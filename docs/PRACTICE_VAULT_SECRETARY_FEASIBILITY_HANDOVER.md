@@ -5,7 +5,7 @@
 > on-premises Practice Vault into a personal secretary, so that another
 > agent can interpret, challenge or act on it without this conversation.
 > Assessed: 2026-11-13. Status: research only; no code was changed.
-> Language: British Professional English (AGENTS.md Policy 15).
+> Language: British Professional English (AGENTS.local.md policy 1).
 
 ---
 
@@ -180,7 +180,7 @@ results.
 |   |                                 |         | nightly; slow on demand    |
 | 8 | Internet look-up when unsure    | Partial | Explicit trigger rules;    |
 |   |                                 |         | persist results offline    |
-|   |                                 |         | (AGENTS.md Policy 16)      |
+|   |                                 |         | (AGENTS.local.md policy 2)      |
 | - | Free-form "do everything" agent | No      | Use scripted workflows     |
 
 Overall: not too ambitious in scope; too ambitious if the LLM is
@@ -213,7 +213,7 @@ Software does the work; the model only handles language.
 3. Add rules-first routing for "recent", "latest", "unread", "today",
    "this week", "from <person>", "invitations". Extend
    `temporal_filter.py` and the router; do not build a parallel parser
-   (AGENTS.md Policy 9).
+   (the golden master's policy 9).
 4. Two-tier classification: rules for newsletters and notifications;
    an embedding-based classifier for the remainder; LLM only for the
    last 90 days and new arrivals.

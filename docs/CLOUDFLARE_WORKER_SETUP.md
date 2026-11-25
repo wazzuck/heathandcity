@@ -6,7 +6,7 @@
 > and proxies live Jev and Luna classification calls for the
 > `clients/kay/` demonstration subpage.
 > Status: Awaiting execution. No infrastructure has been created yet.
-> Language: British Professional English (AGENTS.md Policy 15).
+> Language: British Professional English (AGENTS.local.md policy 1).
 
 ---
 
@@ -229,7 +229,7 @@ Success criterion: the dashboard loads and shows no active zones or Workers.
 workflow. Its licence must be confirmed as permissive, MIT or Apache-2.0, and
 recorded in Section 13 before the operator runs
 `scripts/verify_legal_compliance.py`. If the licence is copyleft, stop and
-report under AGENTS.md Policy 4.
+report under the golden master's policy 4.
 
 ---
 
@@ -589,7 +589,7 @@ project.
    ```
 
    All four gates must pass. If a gate fails, stop and report under
-   AGENTS.md Policy 4.
+   the golden master's policy 4.
 
 2. Run the site verification suite:
 

@@ -29,7 +29,7 @@ import sys
 from typing import List, Set, Tuple
 
 # Maximum line width allowed for Markdown documentation and code comments per
-# AGENTS.md Section 4, Policy 6.
+# the golden master's policy 6.
 # Value: 80 characters. Consumed by: check_line_lengths().
 MAX_DOC_COLUMNS = 80
 
@@ -234,7 +234,8 @@ def check_discoverability() -> List[str]:
 def check_british_english() -> List[str]:
     """
     Verify that all customer-facing text strictly adheres to British
-    Professional English spelling conventions per AGENTS.md Policy 15.
+    Professional English spelling conventions per AGENTS.local.md
+    policy 1.
 
     Returns:
         List of error messages describing any American spellings detected.

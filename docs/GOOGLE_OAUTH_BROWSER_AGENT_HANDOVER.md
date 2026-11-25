@@ -8,7 +8,7 @@
 > are verified live. The Google Calendar API was enabled on 14 November
 > 2026; see
 > `docs/GOOGLE_CALENDAR_API_ENABLE_HANDOVER.md`, Section 10.
-> Language: British Professional English (AGENTS.md Policy 15).
+> Language: British Professional English (AGENTS.local.md policy 1).
 > Line width: 80 columns.
 
 ---

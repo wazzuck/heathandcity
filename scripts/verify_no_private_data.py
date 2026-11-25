@@ -12,7 +12,7 @@ exits non-zero when a forbidden pattern is found.
 
 WHAT THIS FILE IS NOT FOR:
 - It is not a substitute for reading `git diff --cached` by eye
-  (AGENTS.md policy 18): automated patterns catch secrets and
+  (AGENTS.local.md policy 4): automated patterns catch secrets and
   identifiers, not a dossier pasted in prose.
 - It is not an antivirus or a general-purpose secret scanner such as
   `gitleaks`; it implements only the pattern classes this project has
@@ -436,7 +436,7 @@ def main() -> int:
         for line in findings:
             print(f"  {line}")
         print()
-        print("AGENTS.md policy 18 forbids committing this content.")
+        print("AGENTS.local.md policy 4 forbids committing this content.")
         print("Remove or redact the matches, or add an ignore rule,")
         print("then re-run this script.")
         return 1

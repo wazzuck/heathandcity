@@ -1,6 +1,6 @@
 name: Private data gate
 
-# Enforces AGENTS.md policy 18: no private or personal data may
+# Enforces AGENTS.local.md policy 4: no private or personal data may
 # enter this repository. The workflow fails the build when
 # scripts/verify_no_private_data.py finds a credential, identifier
 # or client record in the tracked tree.
@@ -39,6 +39,6 @@ jobs:
 
       # Step 3: run the site verifier so the documentation and
       # British English gates also hold on every push, matching the
-      # local pre-commit checks in AGENTS.md policy 14.
+      # local pre-commit checks in the golden master's policy 14.
       - name: Run site verification
         run: python3 scripts/verify_site.py

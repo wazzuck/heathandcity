@@ -9,7 +9,7 @@
 > Calendar read succeeds, and 558 events from seven calendars were
 > imported into the local diary at 03:42 UTC. Findings and results are
 > in Section 10.
-> Language: British Professional English (AGENTS.md Policy 15).
+> Language: British Professional English (AGENTS.local.md policy 1).
 > Line width: 80 columns.
 
 ---

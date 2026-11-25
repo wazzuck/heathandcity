@@ -4,7 +4,7 @@
 > On-Premises Office Automation and Private Document Intelligence System.
 > Author: Neville Bryce, Heath & City Technology Hampstead.
 > Status: Working Specification.
-> Language: British Professional English (AGENTS.md Policy 15 compliant).
+> Language: British Professional English (AGENTS.local.md policy 1 compliant).
 
 ---
 

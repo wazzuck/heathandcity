@@ -4,7 +4,7 @@
 > Website and Sovereign On-Premises Practice Automation Appliance.
 > Author: Neville Bryce, Heath & City Technology Hampstead.
 > Status: Active Institutional Architecture.
-> Language: British Professional English (AGENTS.md Policy 15 compliant).
+> Language: British Professional English (AGENTS.local.md policy 1 compliant).
 
 ---
 

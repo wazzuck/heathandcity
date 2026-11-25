@@ -4,7 +4,7 @@
 > Status: proposed; awaiting operator approval.
 > Date: 2026-11-13.
 > Companion to `docs/PRACTICE_VAULT_SECRETARY_FEASIBILITY_HANDOVER.md`.
-> Language: British Professional English (AGENTS.md Policy 15).
+> Language: British Professional English (AGENTS.local.md policy 1).
 > Line width: 80 columns.
 
 ---
@@ -103,7 +103,7 @@
    Service (NHS) Caldicott Principles.
 3. `scripts/verify_legal_compliance.py` must pass on every change.
 4. Every online capability requires an offline counterpart
-   (AGENTS.md Policy 16).
+   (AGENTS.local.md policy 2).
 5. No message content leaves the host at any point.
 
 ---
@@ -623,7 +623,7 @@ the simulation group that proves it.
 ### NFR-9. Documentation
 
 1. Every new module carries a file header and step-by-step embedded
-   documentation at 80 columns, per AGENTS.md Policy 13.
+   documentation at 80 columns, per the golden master's policy 6.
 
 ### NFR-10. Compatibility
 
