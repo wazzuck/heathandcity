@@ -111,7 +111,7 @@ INVARIANTS:
           "Golders Green",
           "City of London"
         ],
-        "priceRange": "£750 to £10,000+ fixed fees; £350 to £1,200 a month",
+        "priceRange": "£5,000 to £10,000 typical consultancy for an initial system, plus client-owned hardware",
         "knowsAbout": [
           "Private document search",
           "Statement reconciliation",
@@ -134,7 +134,7 @@ INVARIANTS:
             "name": "What does it cost?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Fees are fixed. A two-week trial on your own documents costs £750 to £1,500. A full set-up in your office costs £3,000 to £10,000 or more and takes three to six weeks. Ongoing local care costs £350 to £1,200 a month and can be cancelled with notice."
+              "text": "You are hiring an experienced principal consultant who meets you in person to design and roll out a custom private system for your office. As a guide, a typical email classification and daily triage system costs £5,000 to £10,000 in consultancy fees, plus hardware. Hardware is separate and purchased directly by your practice so you own the machine outright. This initial build is usually the first step before unlocking an unlimited number of local AI-automated features."
             }
           },
           {
@@ -244,7 +244,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=15" />
+  <link rel="stylesheet" href="css/styles.css?v=17" />
 </head>
 <body>
   <!-- =======================================================================
@@ -271,6 +271,17 @@ INVARIANTS:
       </a>
 
       <div class="site-header__actions">
+        <a href="features/" class="btn btn--secondary header-features-btn">
+          <span class="header-features-btn__icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect>
+            </svg>
+          </span>
+          Features
+        </a>
         <a href="demo/" class="btn btn--primary header-demo-btn">
           Try it out
           <span class="header-demo-btn__arrow" aria-hidden="true">&rarr;</span>
@@ -760,60 +771,106 @@ INVARIANTS:
     >
       <div class="container">
         <h2 id="pricing-heading" class="section-title">
-          Start small. Commit only when it works.
+          Personal consultancy. Built around your practice.
         </h2>
         <p class="section-lead">
-          The first step is a low-risk, fixed-fee trial on a sample of your own
-          documents. You decide on the rest after you have seen the results.
+          You are not buying an off-the-shelf software subscription or dealing
+          with a remote support desk. You are hiring an experienced principal
+          consultant who takes your privacy seriously, handles genuinely complex
+          problems all the way through to rollout, and does not give up until
+          the system works reliably in your office.
         </p>
 
-        <!-- Dynamically populated from PRICING_STEPS in js/config.js -->
-        <div id="pricing-steps-grid" class="pricing-grid">
-          <article class="pricing-card">
-            <div class="pricing-card__step">STEP 01 · TRIAL</div>
-            <h3 class="pricing-card__title">Two-week trial on your own documents</h3>
-            <div class="pricing-card__price-row">
-              <span class="pricing-card__price">£750 – £1,500</span>
-              <span class="pricing-card__duration">10 – 14 days · fixed fee</span>
+        <div class="consultancy-pricing">
+          <article class="consultancy-value-card">
+            <div class="pricing-card__step">
+              EXPERT CONSULTANCY &middot; FACE TO FACE IN LONDON
             </div>
-            <p class="pricing-card__desc">We work from a sample of your past emails or documents. Your live Outlook or Gmail is not touched, and you see the results on your own cases before you commit to anything.</p>
-            <ul class="pricing-card__list">
-              <li class="pricing-card__item">A short meeting at your office or over coffee in Hampstead</li>
-              <li class="pricing-card__item">Read-only work on a sample of your documents</li>
-              <li class="pricing-card__item">A working summary built from your real cases</li>
-              <li class="pricing-card__item">A fixed-price plan, with the expected time saving</li>
+            <h3 class="consultancy-value-card__title">
+              A seasoned specialist building a custom system for your office
+            </h3>
+            <ul class="consultancy-value-list">
+              <li>
+                <strong>Experienced business and technology professional</strong>
+                Over 17 years engineering critical financial and operational
+                systems&mdash;now designing and building a custom private
+                Artificial Intelligence (AI) solution around how your office
+                actually works.
+              </li>
+              <li>
+                <strong>Someone you physically meet in person</strong>
+                Most of our discovery, design, and rollout discussions happen in
+                person at your office or over coffee in North West London and
+                the City&mdash;never handed off to anonymous offshore teams or
+                ticket queues.
+              </li>
+              <li>
+                <strong>Complex requirements, spoken in plain English</strong>
+                Experienced at untangling genuinely difficult workflows, legacy
+                files, edge cases, and compliance boundaries while explaining
+                every decision in clear, plain English.
+              </li>
+              <li>
+                <strong>Your privacy taken seriously</strong>
+                Every architecture choice keeps confidential client, patient,
+                and commercial records strictly inside your own walls behind an
+                air-gapped barrier.
+              </li>
+              <li>
+                <strong>Seen through to live rollout without giving up</strong>
+                End-to-end persistence from first conversation through
+                installation, testing, and team handover until the system runs
+                quietly and reliably every day.
+              </li>
             </ul>
           </article>
-          <article class="pricing-card pricing-card--featured">
-            <div class="pricing-card__step">STEP 02 · SET-UP</div>
-            <h3 class="pricing-card__title">Full set-up in your office</h3>
-            <div class="pricing-card__price-row">
-              <span class="pricing-card__price">£3,000 – £10,000+</span>
-              <span class="pricing-card__duration">3 – 6 weeks · fixed fee</span>
+
+          <aside class="consultancy-investment-card" aria-label="Typical starting investment">
+            <div class="pricing-card__step">TYPICAL STARTING INVESTMENT</div>
+            <div class="consultancy-investment__figure">
+              <span class="consultancy-investment__price">&pound;5,000 &ndash; &pound;10,000</span>
+              <span class="consultancy-investment__sub">Consultancy + separate hardware</span>
             </div>
-            <p class="pricing-card__desc">We install the system on a machine in your office, or in a private UK data vault, tailored to your templates, insurers, banks and clients. Your team is shown how to use it in short sessions.</p>
-            <ul class="pricing-card__list">
-              <li class="pricing-card__item">A private machine in your office, or a private UK data vault</li>
-              <li class="pricing-card__item">Your past documents indexed for search</li>
-              <li class="pricing-card__item">Rules set up for your own forms, bundles and deadlines</li>
-              <li class="pricing-card__item">A daily summary, plus short training for your team</li>
-            </ul>
-          </article>
-          <article class="pricing-card">
-            <div class="pricing-card__step">STEP 03 · CARE</div>
-            <h3 class="pricing-card__title">Ongoing local care</h3>
-            <div class="pricing-card__price-row">
-              <span class="pricing-card__price">£350 – £1,200 / month</span>
-              <span class="pricing-card__duration">Ongoing · cancel with notice</span>
+
+            <div class="consultancy-investment__blocks">
+              <div class="consultancy-investment__block">
+                <h4>A clear first project</h4>
+                <p>
+                  As a practical guide, a typical private email classification
+                  and daily triage system costs &pound;5,000 to &pound;10,000 in
+                  consultancy fees, plus hardware.
+                </p>
+              </div>
+              <div class="consultancy-investment__block">
+                <h4>Hardware is separate and owned by you</h4>
+                <p>
+                  The office hardware (such as a compact mini workstation)
+                  is separate&mdash;purchased directly by your practice in your
+                  own company's name from a United Kingdom supplier, so you own
+                  the physical machine outright from day one.
+                </p>
+              </div>
+              <div class="consultancy-investment__block">
+                <h4>The first step to unlimited local automation</h4>
+                <p>
+                  For most offices, this initial system is simply the first
+                  step. Once your private workstation is running inside your
+                  office, it becomes a sovereign foundation that unlocks an
+                  unlimited number of local AI-automated features&mdash;with
+                  more capabilities to come as your needs grow.
+                </p>
+              </div>
             </div>
-            <p class="pricing-card__desc">Regular checks, backups and updates, plus a monthly visit so the system keeps pace with your practice. You speak to a person, not a ticket queue.</p>
-            <ul class="pricing-card__list">
-              <li class="pricing-card__item">A monthly visit to your office in NW London</li>
-              <li class="pricing-card__item">Security checks, backups and updates</li>
-              <li class="pricing-card__item">Quick changes when banks, insurers or courts change formats</li>
-              <li class="pricing-card__item">Direct telephone access to your named contact</li>
-            </ul>
-          </article>
+
+            <div class="consultancy-investment__actions">
+              <a href="features/" class="btn btn--primary">
+                Explore all features <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="#contact" class="btn btn--secondary">
+                Arrange a 20-minute chat
+              </a>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -831,7 +888,7 @@ INVARIANTS:
         <div class="faq-list">
           <div class="faq-item">
             <h3>What does it cost?</h3>
-            <p>Fees are fixed. A two-week trial on your own documents costs £750 to £1,500. A full set-up in your office costs £3,000 to £10,000 or more and takes three to six weeks. Ongoing local care costs £350 to £1,200 a month and can be cancelled with notice.</p>
+            <p>You are hiring an experienced principal consultant who meets you in person to design and roll out a custom private system for your office. As a guide, a typical email classification and daily triage system costs £5,000 to £10,000 in consultancy fees, plus hardware. Hardware is separate and purchased directly by your practice so you own the machine outright. This initial build is usually the first step before unlocking an unlimited number of local AI-automated features.</p>
           </div>
           <div class="faq-item">
             <h3>Is my data sent to public AI tools?</h3>
@@ -1070,8 +1127,8 @@ INVARIANTS:
               <option value="20-minute coffee in Hampstead (no obligation)">
                 A 20-minute coffee in Hampstead (no obligation)
               </option>
-              <option value="Step 1: Two-week trial on my own documents (£750–£1,500)">
-                The two-week trial on my own documents (£750–£1,500)
+              <option value="Initial email classification system (£5,000–£10,000 consultancy + hardware)">
+                Initial email classification system (£5,000–£10,000 consultancy + hardware)
               </option>
               <option value="Barristers: find old opinions and check disclosure">
                 Finding old opinions and checking disclosure
@@ -1164,6 +1221,6 @@ INVARIANTS:
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261110d"></script>
+  <script type="module" src="js/app.js?v=20261223a"></script>
 </body>
 </html>

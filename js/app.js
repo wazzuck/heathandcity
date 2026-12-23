@@ -23,8 +23,8 @@
 import {
   SITE_CONFIG,
   VERTICAL_DEMOS,
-  PRICING_STEPS
-} from "./config.js?v=20261110d";
+  CONSULTANCY_PRICING
+} from "./config.js?v=20261223a";
 
 /**
  * Step 1: Define calculator multipliers for the Practice Recovery Estimator.
@@ -188,36 +188,15 @@ function applyBrandConfig() {
 }
 
 /**
- * Step 3: Render the Three-Step Pricing Architecture cards from PRICING_STEPS.
+ * Step 3: Verify consultancy pricing configuration hook.
+ * Pricing markup lives directly in index.html so crawlers and visitors see
+ * the complete value-first layout without waiting for JavaScript. This
+ * helper keeps CONSULTANCY_PRICING referenced and ready for future hooks.
  */
-function renderPricingSteps() {
-  const container = document.getElementById("pricing-steps-grid");
-  if (!container) {
+function ensureConsultancyPricing() {
+  if (!CONSULTANCY_PRICING || !CONSULTANCY_PRICING.price) {
     return;
   }
-  container.innerHTML = "";
-
-  PRICING_STEPS.forEach((tier) => {
-    const article = document.createElement("article");
-    article.className =
-      "pricing-card" + (tier.featured ? " pricing-card--featured" : "");
-
-    const listHtml = tier.deliverables
-      .map((d) => `<li class="pricing-card__item">${d}</li>`)
-      .join("");
-
-    article.innerHTML = `
-      <div class="pricing-card__step">${tier.step}</div>
-      <h3 class="pricing-card__title">${tier.title}</h3>
-      <div class="pricing-card__price-row">
-        <span class="pricing-card__price">${tier.price}</span>
-        <span class="pricing-card__duration">${tier.duration}</span>
-      </div>
-      <p class="pricing-card__desc">${tier.description}</p>
-      <ul class="pricing-card__list">${listHtml}</ul>
-    `;
-    container.appendChild(article);
-  });
 }
 
 /**
@@ -383,7 +362,7 @@ function initConsultationBuilder() {
       (document.getElementById("enquiry-postcode") || {}).value || "NW3";
     const bottleneck =
       (document.getElementById("enquiry-bottleneck") || {}).value ||
-      "Step 1: Two-week trial on my own documents (£750–£1,500)";
+      "Initial email classification system (£5,000–£10,000 consultancy + hardware)";
 
     const subject = `Private Consultation (${postcode}) — ${practice}`;
     const body = [
@@ -445,8 +424,8 @@ function bootstrapApp() {
   // 1. Inject centralised brand tokens across the page.
   applyBrandConfig();
 
-  // 2. Render dynamic Pricing Step cards.
-  renderPricingSteps();
+  // 2. Preserve static consultancy pricing markup in index.html.
+  ensureConsultancyPricing();
 
   // 3. Bind the four-practice "A typical morning" tabs.
   document.querySelectorAll("[data-vertical-tab]").forEach((btn) => {

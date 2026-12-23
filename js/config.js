@@ -542,58 +542,64 @@ talent: {
 });
 
 /**
- * Step 3: Define PRICING_STEPS.
- * Implements the three-step, fixed-fee engagement structure. Prices are
- * quoted in Pounds Sterling (£). Each entry is rendered as one pricing card.
+ * Step 3: Define CONSULTANCY_PRICING.
+ * Holds the canonical consultancy-led pricing model mirrored verbatim inside
+ * the #pricing section, JSON-LD, FAQ, and AI crawler documents. Hardware is
+ * purchased separately and owned outright by the client practice.
  */
-export const PRICING_STEPS = Object.freeze([
-  {
-    step: "STEP 01 · TRIAL",
-    title: "Two-week trial on your own documents",
-    price: "£750 – £1,500",
-    duration: "10 – 14 days · fixed fee",
-    description:
-      "We work from a sample of your past emails or documents. Your live " +
-      "Outlook or Gmail is not touched, and you see the results on your " +
-      "own cases before you commit to anything.",
-    deliverables: [
-      "A short meeting at your office or over coffee in Hampstead",
-      "Read-only work on a sample of your documents",
-      "A working summary built from your real cases",
-      "A fixed-price plan, with the expected time saving"
-    ]
-  },
-  {
-    step: "STEP 02 · SET-UP",
-    title: "Full set-up in your office",
-    price: "£3,000 – £10,000+",
-    duration: "3 – 6 weeks · fixed fee",
-    description:
-      "We install the system on a machine in your office, or in a private UK " +
-      "vault, tailored to your templates, insurers, banks and clients. Your " +
-      "team is shown how to use it in short sessions.",
-    deliverables: [
-      "A private machine in your office, or a private UK data vault",
-      "Your past documents indexed for search",
-      "Rules set up for your own forms, bundles and deadlines",
-      "A daily summary, plus short training for your team"
-    ],
-    featured: true
-  },
-  {
-    step: "STEP 03 · CARE",
-    title: "Ongoing local care",
-    price: "£350 – £1,200 / month",
-    duration: "Ongoing · cancel with notice",
-    description:
-      "Regular checks, backups and updates, plus a monthly visit so the " +
-      "system keeps pace with your practice. You speak to a person, not a " +
-      "ticket queue.",
-    deliverables: [
-      "A monthly visit to your office in NW London",
-      "Security checks, backups and updates",
-      "Quick changes when banks, insurers or courts change formats",
-      "Direct telephone access to your named contact"
-    ]
-  }
-]);
+export const CONSULTANCY_PRICING = Object.freeze({
+  eyebrow: "EXPERT CONSULTANCY · FACE TO FACE IN LONDON",
+  title: "A seasoned specialist building a custom system for your office",
+  price: "£5,000 – £10,000",
+  subtitle: "Consultancy + separate hardware",
+  summary:
+    "As a practical guide, a typical private email classification and daily " +
+    "triage system costs £5,000 to £10,000 in consultancy fees, plus hardware.",
+  hardwareNote:
+    "The office hardware (such as a compact mini workstation) is " +
+    "separate—purchased directly by your practice in your own company's name " +
+    "from a United Kingdom supplier, so you own the physical machine outright " +
+    "from day one.",
+  expansionNote:
+    "For most offices, this initial system is simply the first step. Once " +
+    "your private workstation is running inside your office, it becomes a " +
+    "sovereign foundation that unlocks an unlimited number of local " +
+    "AI-automated features—with more capabilities to come as your needs grow.",
+  highlights: [
+    {
+      heading: "Experienced business and technology professional",
+      detail:
+        "Over 17 years engineering critical financial and operational " +
+        "systems—now designing and building a custom private Artificial " +
+        "Intelligence (AI) solution around how your office actually works."
+    },
+    {
+      heading: "Someone you physically meet in person",
+      detail:
+        "Most of our discovery, design, and rollout discussions happen in " +
+        "person at your office or over coffee in North West London and the " +
+        "City—never handed off to anonymous offshore teams or ticket queues."
+    },
+    {
+      heading: "Complex requirements, spoken in plain English",
+      detail:
+        "Experienced at untangling genuinely difficult workflows, legacy " +
+        "files, edge cases, and compliance boundaries while explaining every " +
+        "decision in clear, plain English."
+    },
+    {
+      heading: "Your privacy taken seriously",
+      detail:
+        "Every architecture choice keeps confidential client, patient, and " +
+        "commercial records strictly inside your own walls behind an " +
+        "air-gapped barrier."
+    },
+    {
+      heading: "Seen through to live rollout without giving up",
+      detail:
+        "End-to-end persistence from first conversation through " +
+        "installation, testing, and team handover until the system runs " +
+        "quietly and reliably every day."
+    }
+  ]
+});

@@ -75,14 +75,23 @@ private UK data vault.
   pre-classified synthetic office scenarios alongside a live custom form
   for fictional, non-confidential test emails.
 
-## 4. Transparent Commercial Terms
+## 4. Transparent Consultancy & Commercial Model
 
-- **Two-Week Proof of Concept (PoC) Trial:** £750 to £1,500 fixed fee
-  using the client's actual historical documents on isolated hardware.
-- **Full Office Implementation:** £3,000 to £10,000+ fixed fee, completed
-  within three to six weeks.
-- **Ongoing Practice Support:** £350 to £1,200 monthly retainer, cancellable
-  upon notice.
+Engagements are delivered directly by an experienced principal consultant
+who meets clients in person, explains complex requirements in plain English,
+and sees every rollout through to completion.
+
+- **Typical Initial System:** £5,000 to £10,000 in consultancy fees for a
+  private email classification and daily triage system, plus hardware.
+- **Separate Client-Owned Hardware:** Hardware (such as a compact mini
+  workstation) is purchased separately by the client practice in its own
+  name from a United Kingdom supplier, so the client owns it outright.
+- **Unlimited Local Expansion:** The initial system is typically the first
+  step before unlocking an unlimited number of local AI-automated features
+  on the same office workstation.
+- **Interactive Pages:** See https://heathandcity.com/features/ for the
+  features catalogue and https://heathandcity.com/demo/ for the sandbox
+  email triage demonstration.
 
 ## 5. Contact & Corporate Identity
 

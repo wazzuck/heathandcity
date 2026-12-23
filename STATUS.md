@@ -828,6 +828,27 @@
       LanceDB + SQLite FTS5), `docs/ARCHITECTURE.md`, and
       `docs/CLOUDFLARE_WORKER_SETUP.md`.
 
+65. **Consultancy pricing redesign and standalone features catalogue
+    (23 December 2026):**
+    - Replaced the legacy `£750 / £3,000 / £350` `#pricing` cards with a
+      value-first two-column consultancy layout highlighting five
+      principal-consultancy commitments followed by the `£5,000 –
+      £10,000` typical initial email classification guide, separate
+      client-owned compact mini workstation hardware note, and unlimited
+      local Artificial Intelligence (AI) expansion path.
+    - Synchronised `js/config.js` (`CONSULTANCY_PRICING`), `js/app.js`,
+      JavaScript Object Notation for Linked Data (JSON-LD), visible
+      Frequently Asked Questions (FAQ), enquiry dropdown, `llms.txt`,
+      `llms-full.txt`, `sitemap.xml`, and `scripts/verify_site.py`.
+    - Styled the header `Features` button in British Racing Teal-Emerald
+      (`#115e59`) with a 2x2 grid icon alongside the Deep Oxford Navy
+      `Try it out` button on `index.html` and `demo/index.html`, keeping
+      `Back to home` understated on `features/index.html`.
+    - Added the standalone Warm Paper features catalogue (`features/`
+      with `index.html`, `features.css`, and `features.js`) showcasing
+      ten universal private office capabilities plus four expansion
+      tracks, desktop sticky index rail, and reduced-motion support.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

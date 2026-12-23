@@ -87,6 +87,9 @@ def check_required_files() -> List[str]:
         "sitemap.xml",
         "llms.txt",
         "img/neville-bryce.jpg",
+        "features/index.html",
+        "features/features.css",
+        "features/features.js",
     ]
     # 1. Iterate through each required relative path and check existence.
     for rel_path in required_paths:
@@ -139,9 +142,9 @@ def check_html_structure() -> List[str]:
         "N6",
         "Two-Tower",
         "itoldyouso.tech",
-        "£750",
-        "£3,000",
-        "£350",
+        "£5,000",
+        "£10,000",
+        "features/",
         "Outlook",
     ]
     for phrase in required_phrases:
@@ -241,9 +244,6 @@ def check_british_english() -> List[str]:
         List of error messages describing any American spellings detected.
     """
     errors: List[str] = []
-    raw = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
-    page_text = _plain_text(raw).lower()
-
     # List of common American spellings that must not appear in customer copy.
     american_words = [
         "behavior",
@@ -267,12 +267,15 @@ def check_british_english() -> List[str]:
         "catalog",
     ]
 
-    for word in american_words:
-        if re.search(rf"\b{word}\b", page_text):
-            errors.append(
-                f"American English spelling '{word}' detected in index.html; "
-                f"use British English spelling instead."
-            )
+    for html_rel in ["index.html", "features/index.html"]:
+        raw = (REPO_ROOT / html_rel).read_text(encoding="utf-8")
+        page_text = _plain_text(raw).lower()
+        for word in american_words:
+            if re.search(rf"\b{word}\b", page_text):
+                errors.append(
+                    f"American English spelling '{word}' detected in "
+                    f"{html_rel}; use British English spelling instead."
+                )
 
     return errors
 
@@ -337,6 +340,8 @@ def check_line_lengths() -> List[str]:
         "js/config.js",
         "js/app.js",
         "css/styles.css",
+        "features/features.css",
+        "features/features.js",
         "scripts/verify_site.py",
     ]
     for rel_path in code_files:

@@ -396,6 +396,9 @@ The single-page static interface (`index.html`) runs sequentially:
 | `demo/demo.css` | Responsive Warm Paper styling for `/demo/`. |
 | `demo/data.js` | 250 UK terms, 10 examples, preloaded briefings. |
 | `demo/app.js` | Demo controller, filter, and live triage client. |
+| `features/index.html` | Standalone private office features catalogue. |
+| `features/features.css` | Editorial vignettes and mobile styles. |
+| `features/features.js` | Scroll-reveal and desktop rail tracker. |
 | `img/HP_Z2_Mini_G1a_1_a6d77de7d7.jpg` | Hero office workstation photo. |
 | `img/behind-heath-and-city.webp` | Optimised WebP founder photo (86 KB). |
 | `img/behind-heath-and-city.jpg` | Progressive JPEG fallback (127 KB). |

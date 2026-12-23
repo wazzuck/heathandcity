@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+FILE: features/index.html
+==============================================================================
+
+PURPOSE:
+Standalone editorial features catalogue for Heath & City Technology Hampstead.
+Showcases ten universal, private office Artificial Intelligence (AI)
+capabilities plus four expansion tracks that unlock once a dedicated local
+workstation is installed inside the client's office.
+
+WHAT THIS FILE IS NOT FOR:
+- Does not execute live API calls or transmit visitor data.
+- Does not contain real client, patient, or confidential records; every
+  example name and figure below is fictional for illustration.
+
+INVARIANTS:
+1. Extends ../css/styles.css so the Warm Paper design system matches
+   index.html and demo/index.html.
+2. All customer-facing copy uses British Professional English.
+3. Works on desktop and mobile (360px+) with zero horizontal scrolling, and
+   honours prefers-reduced-motion by rendering every element statically.
+==============================================================================
+-->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    Features Catalogue | Private Office AI | Heath &amp; City Technology Hampstead
+  </title>
+  <meta
+    name="description"
+    content="Explore private, on-premises AI office capabilities: email triage, thread summaries, document extraction, live contacts directory, archive search, daily briefs, fraud guardrails, and expansion tracks."
+  />
+  <link rel="canonical" href="https://heathandcity.com/features/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Heath &amp; City Technology Hampstead" />
+  <meta
+    property="og:title"
+    content="Features Catalogue | Private Office AI | Heath &amp; City Technology Hampstead"
+  />
+  <meta
+    property="og:description"
+    content="Explore universal private office AI capabilities that run on dedicated hardware inside your office—starting with email classification and expanding without limit."
+  />
+  <meta property="og:url" content="https://heathandcity.com/features/" />
+  <meta property="og:image" content="https://heathandcity.com/img/logo-square.png" />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" type="image/x-icon" href="../favicon.ico" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../img/favicon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/styles.css?v=17" />
+  <link rel="stylesheet" href="features.css?v=1" />
+</head>
+<body>
+  <!-- Sticky header matching the main page masthead and navigation. -->
+  <header class="site-header" role="banner">
+    <div class="container site-header__inner">
+      <a href="../" class="brand-lockup">
+        <img
+          src="../img/logo-square.png"
+          alt="Heath &amp; City Technology Hampstead logo"
+          class="brand-logo"
+          width="56"
+          height="56"
+        />
+        <span class="brand-text">
+          <span class="brand-text__name">
+            Heath &amp; City Technology Hampstead
+          </span>
+          <span class="brand-text__meta">
+            NW3 · NW6 · NW8 · NW11 · N6 · The City
+          </span>
+        </span>
+      </a>
+
+      <div class="site-header__actions">
+        <a href="../" class="btn btn--secondary header-demo-btn">
+          Back to home
+        </a>
+        <a href="../demo/" class="btn btn--primary header-demo-btn">
+          Try it out
+          <span class="header-demo-btn__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="tel:02045209114" class="header-phone-btn">
+          <span class="header-phone-btn__icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </span>
+          <span class="header-phone-btn__label">Direct Line</span>
+          <span class="header-phone-btn__number">020 4520 9114</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="feat-container">
+    <!-- 1. Editorial hero introducing the sovereign feature catalogue. -->
+    <section class="feat-hero" id="feat-hero">
+      <p class="feat-hero__eyebrow">
+        PRIVATE OFFICE CAPABILITIES &middot; 100% ON-PREMISES
+      </p>
+      <h1 class="feat-hero__title">
+        Admin automated.<br />
+        <em>Built to grow on your desk.</em>
+      </h1>
+      <p class="feat-hero__sub">
+        Every capability below runs on a dedicated workstation inside your own
+        office&mdash;no client emails, documents, or notes ever leave your
+        premises. Start with a focused first workflow such as email
+        classification, then unlock an unlimited number of local automations as
+        your practice grows.
+      </p>
+      <div class="feat-hero__actions">
+        <a class="feat-scroll-cue" href="#feat-triage">
+          <span class="feat-scroll-cue-line" aria-hidden="true"></span>
+          Explore the capabilities
+        </a>
+        <a class="feat-hero__demo-link" href="../demo/">
+          Try the live email demo <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. Desktop-only sticky index rail following the reader's scroll. -->
+    <nav class="feat-rail" aria-label="Capability index">
+      <a href="#feat-triage">Email Triage</a>
+      <a href="#feat-threads">Summaries</a>
+      <a href="#feat-missing">Missing Details</a>
+      <a href="#feat-documents">Documents</a>
+      <a href="#feat-contacts">Contacts</a>
+      <a href="#feat-search">Ask Archive</a>
+      <a href="#feat-brief">Morning Brief</a>
+      <a href="#feat-calendar">Calendar</a>
+      <a href="#feat-guardrails">Guardrails</a>
+      <a href="#feat-researcher">Researcher</a>
+      <a href="#feat-voice">Voice Notes</a>
+      <a href="#feat-accounts">Accounts</a>
+      <a href="#feat-forms">Form Assist</a>
+      <a href="#feat-backups">Backups</a>
+    </nav>
+
+    <!-- =====================================================================
+         Chapter 1: Ten universal core capabilities for any private office.
+         ===================================================================== -->
+    <section class="feat" id="feat-triage">
+      <div class="feat-copy">
+        <p class="feat-kicker">01 &middot; Email Triage</p>
+        <h2>Every incoming email sorted by meaning, not keywords.</h2>
+        <p class="feat-lede">
+          Rather than fragile inbox rules, the local system reads the context
+          of each message and files it straight into your office's own
+          categories&mdash;separating urgent client instructions from routine
+          confirmations, accounts correspondence, and newsletters.
+        </p>
+        <ul class="feat-points">
+          <li>Tailored categories built around how your practice actually talks
+              and works.</li>
+          <li>Context-aware reading distinguishes &ldquo;awaiting approval&rdquo;
+              from &ldquo;approved, please proceed&rdquo;.</li>
+          <li>Your existing Outlook or email client stays untouched; nothing
+              is deleted or sent automatically.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-triage-grid">
+          <div class="v-inbox">
+            <p class="v-card-title">Incoming inbox</p>
+            <span class="v-chip v-d1">Revised agreement attached</span>
+            <span class="v-chip v-d2">Invoice #4019 payment due</span>
+            <span class="v-chip v-d3">Client query — signed deed</span>
+            <span class="v-chip v-d4">Industry bulletin digest</span>
+          </div>
+          <div class="v-arrow v-d4">&#8594;</div>
+          <div class="v-buckets">
+            <p class="v-card-title">Sorted locally</p>
+            <span class="v-pill v-d5 info">Active Matter</span>
+            <span class="v-pill v-d6 warn">Accounts</span>
+            <span class="v-pill v-d7 bad">Action Today</span>
+            <span class="v-pill v-d8 ok">Filed</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-threads">
+      <div class="feat-copy">
+        <p class="feat-kicker">02 &middot; Thread Summaries</p>
+        <h2>Long email chains summarised in seconds, originals preserved.</h2>
+        <p class="feat-lede">
+          Catch up on a forty-message chain in thirty seconds. Every email
+          receives a crisp, plain-English briefing listing the sender, key
+          figures, dates, and next step&mdash;while the verbatim original
+          message stays right underneath for complete auditability.
+        </p>
+        <ul class="feat-points">
+          <li>Highlights commercial amounts, deadlines, and open questions at a
+              glance.</li>
+          <li>Eliminates scrolling back through nested replies when handing a
+              file to a colleague.</li>
+          <li>Verbatim original text, headers, and signatures are always
+              preserved for proof.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-note">
+          <p class="v-card-title">File briefing &middot; Ref #NB-118</p>
+          <p class="v-summary">
+            <b>Summary:</b>
+            <span class="v-word v-w1">Client</span>
+            <span class="v-word v-w2">confirmed</span>
+            <span class="v-word v-w3">scope</span>
+            <span class="v-word v-w3">at</span>
+            <span class="v-word v-w4">&pound;42,500</span>
+            <span class="v-word v-w5">subject</span>
+            <span class="v-word v-w5">to</span>
+            <span class="v-word v-w6">updated</span>
+            <span class="v-word v-w6">schedule</span>
+            <span class="v-word v-w7">due</span>
+            <span class="v-word v-w8">Thursday</span>
+            <span class="v-word v-w8">at</span>
+            <span class="v-word v-w9">5pm.</span>
+          </p>
+          <p class="v-original v-d9">
+            Verbatim original email preserved below (headers &amp; signature
+            intact)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-missing">
+      <div class="feat-copy">
+        <p class="feat-kicker">03 &middot; Missing Details</p>
+        <h2>Gaps spotted immediately, polite chasers drafted for sign-off.</h2>
+        <p class="feat-lede">
+          Whenever a new instruction, claim, or onboarding pack arrives short
+          of required information, the system checks it against your office's
+          checklist, flags every missing item, and prepares a polite follow-up
+          reply ready for you to review and send.
+        </p>
+        <ul class="feat-points">
+          <li>Built around your own templates for client onboarding,
+              compliance, or project intake.</li>
+          <li>Every detail found in the email or attachments is lifted into its
+              proper place automatically.</li>
+          <li>A human always reviews and approves the message before anything
+              leaves your office.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-checklist">
+          <p class="v-card-title">Onboarding checklist</p>
+          <p class="v-item v-d1"><span class="v-tick">&#10003;</span>
+            Signed engagement letter</p>
+          <p class="v-item v-d2"><span class="v-tick">&#10003;</span>
+            Identity verification copy</p>
+          <p class="v-item v-d3"><span class="v-tick">&#10003;</span>
+            Primary billing contact</p>
+          <p class="v-item v-d4 v-missing"><span class="v-tick">&#33;</span>
+            Proof of address &mdash; missing</p>
+          <span class="v-pill info v-d6">
+            Draft chaser &mdash; ready for your sign-off
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-documents">
+      <div class="feat-copy">
+        <p class="feat-kicker">04 &middot; Documents &amp; Spreadsheets</p>
+        <h2>PDFs, scans, Word files and workbooks read in plain English.</h2>
+        <p class="feat-lede">
+          Important facts rarely sit in the email body alone. The system reads
+          attached PDFs (including scanned pages via local Optical Character
+          Recognition (OCR)), Word documents, nested emails, and multi-sheet
+          spreadsheets&mdash;turning dense rows into clear British English
+          summaries.
+        </p>
+        <ul class="feat-points">
+          <li>Extracts dates, parties, clauses, totals, and exceptions straight
+              from attachments.</li>
+          <li>Narrates multi-sheet Excel workbooks with exact sums, ranges, and
+              largest exposures.</li>
+          <li>Every file processed is logged against its parent record for a
+              clean audit trail.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-docs">
+          <p class="v-card-title">Attachments read locally</p>
+          <div class="v-chipline">
+            <span class="v-file v-d1">Contract.pdf</span>
+            <span class="v-file v-d2">Accounts_Q3.xlsx</span>
+            <span class="v-file v-d3">Appendix.docx</span>
+            <span class="v-file v-d4">Forwarded.eml</span>
+          </div>
+          <p class="v-narration v-d6">
+            <span class="v-word v-w5">Three</span>
+            <span class="v-word v-w5">sheets,</span>
+            <span class="v-word v-w6">48</span>
+            <span class="v-word v-w6">entries,</span>
+            <span class="v-word v-w7">total</span>
+            <span class="v-word v-w8">&pound;184,600</span>
+            <span class="v-word v-w8">&mdash;</span>
+            <span class="v-word v-w9">two</span>
+            <span class="v-word v-w9">unmatched</span>
+            <span class="v-word v-w10">items</span>
+            <span class="v-word v-w10">flagged</span>
+            <span class="v-word v-w11">for</span>
+            <span class="v-word v-w11">review.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-contacts">
+      <div class="feat-copy">
+        <p class="feat-kicker">05 &middot; Contacts Directory</p>
+        <h2>A living office phonebook that updates itself.</h2>
+        <p class="feat-lede">
+          Stop digging through old emails just to find a direct dial number.
+          The system mines closing signatures across your historic and live
+          correspondence to build and maintain a clean, searchable directory of
+          people, organisations, roles, and telephone numbers.
+        </p>
+        <ul class="feat-points">
+          <li>Strips quoted reply chains so one sender's signature is never
+              attributed to someone else.</li>
+          <li>Separates individuals properly even when messages arrive through
+              shared group inboxes.</li>
+          <li>Filters out invoice references, dates, and postcodes masquerading
+              as phone numbers.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-card">
+          <p class="v-card-title">Office directory (illustrative)</p>
+          <div class="v-row v-d1">
+            <span class="v-avatar">EV</span>
+            <span class="v-text">
+              <b>Eleanor Vance</b>
+              <em>Meridian Holdings &mdash; Managing Partner</em>
+            </span>
+          </div>
+          <div class="v-row v-d2">
+            <span class="v-avatar">SP</span>
+            <span class="v-text">
+              <b>Dr Sanjay Patel</b>
+              <em>Northbridge Clinic &mdash; Senior Consultant</em>
+            </span>
+          </div>
+          <div class="v-row v-d3">
+            <span class="v-avatar">HL</span>
+            <span class="v-text">
+              <b>Hannah Lindholm</b>
+              <em>Aldgate Chambers &mdash; Senior Clerk</em>
+            </span>
+          </div>
+          <p class="v-tel v-d5">
+            Direct dial: 020 7946 0182 &mdash; captured from email signature
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-search">
+      <div class="feat-copy">
+        <p class="feat-kicker">06 &middot; Ask Your Archive</p>
+        <h2>Plain-English answers across years of emails and files.</h2>
+        <p class="feat-lede">
+          Ask questions the way you would ask a trusted assistant:
+          <em>&ldquo;Which client agreements renew this month?&rdquo;</em> or
+          <em>&ldquo;Where did we last discuss this clause?&rdquo;</em> Answers
+          are grounded strictly in your stored records, citing the exact source
+          every time.
+        </p>
+        <ul class="feat-points">
+          <li>Instant retrieval across years of past correspondence, drafts,
+              and signed PDFs.</li>
+          <li>Every answer links straight to the supporting email, document,
+              or record.</li>
+          <li>If nothing matches, the system tells you honestly rather than
+              inventing an answer.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-ask">
+          <p class="v-card-title">Ask your archive</p>
+          <p class="v-query">
+            <span class="v-word v-w1">Which</span>
+            <span class="v-word v-w1">client</span>
+            <span class="v-word v-w2">agreements</span>
+            <span class="v-word v-w3">renew</span>
+            <span class="v-word v-w3">this</span>
+            <span class="v-word v-w4">month?</span>
+          </p>
+          <p class="v-answer v-d5">
+            Three agreements due for renewal before month-end &mdash; source
+            records cited below.
+          </p>
+          <div class="v-sources">
+            <span class="v-deeplink v-d6">ENG-204</span>
+            <span class="v-deeplink v-d7">ENG-219</span>
+            <span class="v-deeplink v-d8">ENG-231</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-brief">
+      <div class="feat-copy">
+        <p class="feat-kicker">07 &middot; Morning Brief &amp; Priorities</p>
+        <h2>The whole day on one calm screen&mdash;or one printed sheet.</h2>
+        <p class="feat-lede">
+          Start the morning without inbox anxiety. Overdue items, approaching
+          deadlines, today's meetings, and awaiting replies are distilled into
+          one quiet priority list&mdash;with an optional single-page printable
+          brief for principals who still prefer paper on the desk.
+        </p>
+        <ul class="feat-points">
+          <li>Ranks items by genuine urgency rather than arrival timestamp.</li>
+          <li>Shows clear plain-English status such as &ldquo;12 days
+              overdue&rdquo; rather than cryptic codes.</li>
+          <li>Prints cleanly to one tidy sheet built from the same live
+              records.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-brief">
+          <p class="v-card-title">Today's brief &middot; 08:30</p>
+          <div class="v-deal-figs">
+            <span class="v-deal-fig v-d1"><em>Needs you</em><b>4</b></span>
+            <span class="v-deal-fig v-d2"><em>Meetings</em><b>2</b></span>
+            <span class="v-deal-fig v-d3"><em>Deadlines</em><b>3</b></span>
+          </div>
+          <div class="v-row v-d4">
+            <span class="v-text">
+              <b>Meridian Holdings &mdash; renewal sign-off</b>
+              <em>Response overdue &middot; 12 days</em>
+            </span>
+            <span class="v-pill bad v-inline-pill">Urgent</span>
+          </div>
+          <div class="v-row v-d5">
+            <span class="v-text">
+              <b>Quarterly supplier review</b>
+              <em>Draft prepared &middot; awaiting approval</em>
+            </span>
+            <span class="v-pill warn v-inline-pill">Due Fri</span>
+          </div>
+          <span class="v-pill info v-d7">Print single-page brief</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-calendar">
+      <div class="feat-copy">
+        <p class="feat-kicker">08 &middot; Calendar &amp; Call Notes</p>
+        <h2>Meeting invites tracked and phone agreements logged in seconds.</h2>
+        <p class="feat-lede">
+          Calendar invitations attached to emails are extracted automatically
+          so nothing slips between threads, while a fast call-logging note
+          records who called, for how long, and what was agreed right beside
+          the client's email history.
+        </p>
+        <ul class="feat-points">
+          <li>Reads standard calendar invites and avoids creating duplicate
+              entries when messages are resent.</li>
+          <li>Answers &ldquo;what is on tomorrow?&rdquo; directly from your
+              office's tracked schedule.</li>
+          <li>Keeps telephone agreements searchable alongside emails and
+              documents.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-cal">
+          <p class="v-card-title">Tomorrow</p>
+          <div class="v-row v-d1">
+            <span class="v-cal-time">10:00</span>
+            <span class="v-text">
+              <b>Contract review &mdash; Northbridge</b>
+              <em>In person &middot; Conference Room</em>
+            </span>
+          </div>
+          <div class="v-row v-d3">
+            <span class="v-cal-time">14:30</span>
+            <span class="v-text">
+              <b>Annual adviser check-in</b>
+              <em>Telephone &middot; 18 min follow-up logged</em>
+            </span>
+          </div>
+          <span class="v-pill ok v-d5">Call note saved beside emails</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-guardrails">
+      <div class="feat-copy">
+        <p class="feat-kicker">09 &middot; Fraud &amp; Error Guardrails</p>
+        <h2>Suspicious bank changes and duplicate invoices caught early.</h2>
+        <p class="feat-lede">
+          Urgent payment-detail changes, impersonated sender domains, and
+          accidental double billing cost offices dearly. Built-in guardrails
+          quarantine high-risk messages automatically and hold them for
+          calm human verification before money moves.
+        </p>
+        <ul class="feat-points">
+          <li>Flags Business Email Compromise (BEC) patterns pairing bank
+              detail changes with urgency pressure.</li>
+          <li>Spots duplicate invoice numbers, mismatched totals, and unusual
+              sender addresses instantly.</li>
+          <li>Maintains a dated audit log showing every item held and the exact
+              reason it was flagged.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-quarantine">
+          <p class="v-card-title">Safety quarantine</p>
+          <div class="v-qrow v-d2">
+            <span class="v-qtext">
+              &ldquo;Please pay into our new bank account today&rdquo;
+            </span>
+            <span class="v-pill bad v-inline-pill">
+              Held &mdash; Bank change alert
+            </span>
+          </div>
+          <div class="v-qrow v-d4">
+            <span class="v-qtext">
+              Duplicate invoice #4082 (&pound;3,450)
+            </span>
+            <span class="v-pill warn v-inline-pill">
+              Flagged for review
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-researcher">
+      <div class="feat-copy">
+        <p class="feat-kicker">10 &middot; Private Researcher &amp; Handbook</p>
+        <h2>Question long documents offline and query your own procedures.</h2>
+        <p class="feat-lede">
+          Paste a complex contract, regulatory notice, or lengthy memo and
+          discuss it in plain English right on your own desk. The same helper
+          can also read your office's internal handbook&mdash;answering staff
+          questions from your written procedures and naming the exact note it
+          used.
+        </p>
+        <ul class="feat-points">
+          <li>Zero external uploads; reads long documents even with the
+              internet cable unplugged.</li>
+          <li>Follow-up questions stay in one calm, private workspace on your
+              local machine.</li>
+          <li>Cites your practice's own written procedures instead of guessing
+              generic advice.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-brief">
+          <p class="v-card-title">Private researcher &middot; Air-gapped</p>
+          <div class="v-deal-figs">
+            <span class="v-deal-fig v-d1"><em>Uploaded</em><b>0</b></span>
+            <span class="v-deal-fig v-d2"><em>Internet</em><b>Off</b></span>
+            <span class="v-deal-fig v-d4"><em>Local</em><b>100%</b></span>
+          </div>
+          <span class="v-pill ok v-d6">Read privately on this machine</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         Chapter 2: Four expansion tracks showing how the workstation grows.
+         ===================================================================== -->
+    <section class="feat feat-road" id="feat-roadmap-head">
+      <header class="feat-chapter-head">
+        <p class="feat-chapter-kicker">
+          UNLIMITED EXPANSION &middot; ADDED AS YOU GROW
+        </p>
+        <h2 class="feat-chapter-title">The road ahead.</h2>
+        <p class="feat-chapter-sub">
+          Once your private workstation is running inside your office, it is
+          built to grow with you. The four expansion tracks below are examples
+          of additional local modules that can be scoped, tailored, and added
+          in person whenever your practice is ready.
+        </p>
+      </header>
+    </section>
+
+    <section class="feat" id="feat-voice">
+      <div class="feat-copy">
+        <p class="feat-kicker">Expansion &middot; Voice &amp; Dictation</p>
+        <h2>Offline meeting and dictation notes.</h2>
+        <p class="feat-lede">
+          Dictate post-meeting thoughts or record internal calls with full
+          speech transcription running locally on your office machine. Key
+          decisions, agreed actions, and draft letters appear beside the
+          relevant file without ever sending audio to the cloud.
+        </p>
+        <ul class="feat-points">
+          <li>Local audio transcription tailored to British English accents and
+              office terminology.</li>
+          <li>Automatically pulls agreed actions and follow-up dates onto your
+              priority list.</li>
+          <li>Prepares draft correspondence in your house style, waiting for
+              your sign-off.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-call">
+          <p class="v-card-title">Voice note &mdash; transcribed offline</p>
+          <div class="v-wave">
+            <span class="v-wbar v-b-1"></span>
+            <span class="v-wbar v-b-2"></span>
+            <span class="v-wbar v-b-3"></span>
+            <span class="v-wbar v-b-4"></span>
+            <span class="v-wbar v-b-5"></span>
+            <span class="v-wbar v-b-6"></span>
+            <span class="v-wbar v-b-7"></span>
+            <span class="v-wbar v-b-8"></span>
+          </div>
+          <p class="v-call-line v-d4">
+            Note &mdash; client approved revised timetable for March
+          </p>
+          <p class="v-call-line v-d6">
+            Action &mdash; issue updated engagement letter by Friday
+          </p>
+          <p class="v-call-line v-d8">
+            Draft &mdash; confirmation email ready for review
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-accounts">
+      <div class="feat-copy">
+        <p class="feat-kicker">Expansion &middot; Accounts Bridges</p>
+        <h2>Clean exports to your existing bookkeeping software.</h2>
+        <p class="feat-lede">
+          Keep your operational desk and finance records reading from the same
+          sheet. Ageing breakdowns track unpaid invoices while generating clean,
+          ready-to-import batches for tools such as Xero, Sage, or QuickBooks.
+        </p>
+        <ul class="feat-points">
+          <li>Live 0&ndash;30, 31&ndash;60, 61&ndash;90, and 90+ day debtor
+              summaries without manual pivoting.</li>
+          <li>Flags unmatched receipts and currency variances early rather than
+              at month end.</li>
+          <li>Produces structured Comma-Separated Values (CSV) exports your
+              accountant can trust.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-ledger">
+          <p class="v-card-title">Aged debtors overview</p>
+          <div class="v-bars">
+            <span class="v-bar v-bar1"><i>0&ndash;30</i></span>
+            <span class="v-bar v-bar2"><i>31&ndash;60</i></span>
+            <span class="v-bar v-bar3"><i>61&ndash;90</i></span>
+            <span class="v-bar v-bar4"><i>90+</i></span>
+          </div>
+          <span class="v-pill ok v-d6">Accounts export ready (Xero / Sage / QB)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-forms">
+      <div class="feat-copy">
+        <p class="feat-kicker">Expansion &middot; Guided Form Assist</p>
+        <h2>Repetitive portal forms filled locally under human sign-off.</h2>
+        <p class="feat-lede">
+          Web portals for compliance checks, supplier registrations, and
+          onboarding often require re-typing facts you already hold. Guided
+          form assist prepares each field cleanly on your screen and pauses for
+          your approval before anything is submitted.
+        </p>
+        <ul class="feat-points">
+          <li>Reuses verified facts already extracted from your local files and
+              correspondence.</li>
+          <li>Highlights every populated field visually so checking takes
+              seconds instead of an hour.</li>
+          <li>Never submits a portal form autonomously; a named person always
+              presses confirm.</li>
+        </ul>
+      </div>
+      <div class="feat-stage feat-stage--wide" aria-hidden="true">
+        <svg class="v-portal-svg" viewBox="0 0 640 330" role="img">
+          <title>
+            Local assistant populating a client compliance and onboarding form
+            and pausing for human sign-off
+          </title>
+          <rect class="v-portal-browser" x="14" y="12" width="612" height="306" rx="12" />
+          <rect class="v-portal-chrome" x="14" y="12" width="612" height="38" rx="12" />
+          <circle class="v-portal-dot" cx="38" cy="31" r="5" fill="#b45309" />
+          <circle class="v-portal-dot" cx="56" cy="31" r="5" fill="#8a5d12" />
+          <circle class="v-portal-dot" cx="74" cy="31" r="5" fill="#0f766e" />
+          <rect class="v-portal-url" x="98" y="20" width="420" height="22" rx="6" />
+          <text class="v-portal-urltext" x="112" y="35">
+            Client Compliance &amp; Onboarding Portal (Guided Assist)
+          </text>
+          <rect class="v-portal-panel" x="40" y="66" width="560" height="236" rx="8" />
+          <text class="v-portal-cardlabel" x="60" y="90">
+            Onboarding submission &mdash; paused for human sign-off
+          </text>
+
+          <text class="v-portal-fieldlabel" x="60" y="118">Client reference</text>
+          <rect class="v-portal-field" x="230" y="102" width="340" height="26" rx="5" />
+          <rect class="v-portal-ring v-portal-ringA" x="230" y="102" width="340" height="26" rx="5" />
+          <text class="v-portal-valtext v-portal-valA" x="242" y="119">
+            NB-2026-041 (Meridian Holdings)
+          </text>
+
+          <text class="v-portal-fieldlabel" x="60" y="160">Primary contact</text>
+          <rect class="v-portal-field" x="230" y="144" width="340" height="26" rx="5" />
+          <rect class="v-portal-ring v-portal-ringB" x="230" y="144" width="340" height="26" rx="5" />
+          <text class="v-portal-valtext v-portal-valB" x="242" y="161">
+            Eleanor Vance &middot; 020 7946 0182
+          </text>
+
+          <text class="v-portal-fieldlabel" x="60" y="202">Review category</text>
+          <rect class="v-portal-field" x="230" y="186" width="340" height="26" rx="5" />
+          <rect class="v-portal-ring v-portal-ringC" x="230" y="186" width="340" height="26" rx="5" />
+          <text class="v-portal-valtext v-portal-valC" x="242" y="203">
+            Annual Renewal &amp; Identity Check
+          </text>
+
+          <text class="v-portal-fieldlabel" x="60" y="244">Next review date</text>
+          <rect class="v-portal-field" x="230" y="228" width="340" height="26" rx="5" />
+          <rect class="v-portal-ring v-portal-ringD" x="230" y="228" width="340" height="26" rx="5" />
+          <text class="v-portal-valtext v-portal-valD" x="242" y="245">
+            2027-03-31 (verified from file)
+          </text>
+
+          <rect class="v-portal-signoff" x="230" y="266" width="232" height="26" rx="6" />
+          <text class="v-portal-signofftext" x="248" y="283">
+            Awaiting human sign-off
+          </text>
+
+          <g class="v-ai-cursor">
+            <polygon
+              class="v-portal-cursor"
+              points="0,0 0,20 5,15 11,24 14,22 8,13 15,13"
+            />
+            <rect class="v-portal-badge" x="16" y="12" width="66" height="18" rx="9" />
+            <text class="v-portal-badgetext" x="25" y="24">Local AI</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="feat" id="feat-backups">
+      <div class="feat-copy">
+        <p class="feat-kicker">Expansion &middot; Private Disaster Recovery</p>
+        <h2>Hourly snapshots mirrored to a second machine you own.</h2>
+        <p class="feat-lede">
+          Protect years of indexed records without touching a public cloud.
+          Encrypted hourly snapshots can be mirrored privately to a second
+          workstation or encrypted backup unit at another site owned by your
+          practice&mdash;ensuring rapid recovery from hardware failure, fire,
+          or flood.
+        </p>
+        <ul class="feat-points">
+          <li>Encrypted rolling snapshots keep recovery points fresh down to
+              the hour.</li>
+          <li>Both the main workstation and backup unit stay 100% owned and
+              controlled by you.</li>
+          <li>Restore drills are documented in plain English so recovery is
+              tested, not assumed.</li>
+        </ul>
+      </div>
+      <div class="feat-stage" aria-hidden="true">
+        <div class="v-dr">
+          <p class="v-card-title">Private disaster recovery</p>
+          <div class="v-dr-row">
+            <div class="v-dr-vault v-d1">
+              <span class="v-dr-icon">&#9201;</span>
+              <b>Office Workstation</b>
+              <em>Hourly encrypted snapshot</em>
+            </div>
+            <div class="v-dr-link">
+              <span class="v-dr-pulse"></span>
+            </div>
+            <div class="v-dr-vault v-d3">
+              <span class="v-dr-icon">&#128274;</span>
+              <b>Second Private Machine</b>
+              <em>Owned by you &middot; no cloud</em>
+            </div>
+          </div>
+          <p class="v-dr-note v-d6">
+            Zero third-party cloud storage required &mdash; totally inside your
+            ownership.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Closing coda tying features straight back to personal consultancy. -->
+    <section class="feat-coda" id="feat-coda">
+      <p class="feat-kicker">PERSONAL CONSULTANCY &middot; UNLIMITED ROOM TO GROW</p>
+      <h2>Start with one high-value workflow. Expand without limit.</h2>
+      <p class="feat-coda__lead">
+        A typical initial email classification and daily triage system costs
+        <strong>&pound;5,000 &ndash; &pound;10,000</strong> in personal
+        consultancy fees, plus separate hardware purchased and owned outright
+        by your practice. Once running inside your office, it unlocks every
+        capability above&mdash;with more custom workflows added as you need
+        them.
+      </p>
+      <div class="feat-coda__actions">
+        <a href="../demo/" class="btn btn--primary header-demo-btn">
+          Try the live email demo <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="../#contact" class="btn btn--secondary">
+          Arrange an in person conversation
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container site-footer__inner">
+      <div>
+        <strong>Heath &amp; City Technology Hampstead</strong>
+        <div class="site-footer__tagline">
+          Quiet, private systems for small London practices
+        </div>
+        <div class="site-footer__meta">
+          <a href="../">Home</a> &middot;
+          <a href="../demo/">Live email demo</a> &middot;
+          <a href="../#pricing">Pricing</a> &middot;
+          Corringham Court, Corringham Road, London NW11 7BY
+        </div>
+      </div>
+      <p class="site-footer__disclaimer">
+        Every name, figure, and example on this page is fictional. We provide
+        technology and administrative services only&mdash;no legal, medical,
+        investment, or insurance advice.
+      </p>
+    </div>
+  </footer>
+
+  <script src="features.js?v=1"></script>
+</body>
+</html>

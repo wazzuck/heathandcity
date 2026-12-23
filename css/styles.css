@@ -299,13 +299,45 @@ a:hover {
   flex-shrink: 0;
 }
 
-/* Pill-shaped demo link button matching the header phone button height. */
+/* Pill-shaped navigation links matching the header phone button height. */
+.header-features-btn,
 .header-demo-btn {
   min-height: 2.75rem;
   padding: 0.5rem 1.2rem;
   font-size: 0.95rem;
   border-radius: 999px;
   white-space: nowrap;
+}
+
+/* Calm British Racing Teal-Emerald Features pill paired with Oxford Navy. */
+.header-features-btn,
+.btn--secondary.header-features-btn {
+  background: #115e59;
+  border-color: #115e59;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(17, 94, 89, 0.22);
+}
+
+.header-features-btn:hover,
+.btn--secondary.header-features-btn:hover {
+  background: #0d4a46;
+  border-color: #0d4a46;
+  color: #ffffff;
+  box-shadow: 0 7px 18px rgba(13, 74, 70, 0.28);
+  transform: translateY(-1px);
+}
+
+.header-features-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.9;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.header-features-btn:hover .header-features-btn__icon,
+.header-features-btn:focus-visible .header-features-btn__icon {
+  transform: scale(1.08);
+  opacity: 1;
 }
 
 /* Calm Oxford Navy Try it out pill with a subtle arrow glide on hover. */
@@ -1285,8 +1317,137 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
- * Step 12: Fixed-fee pricing cards and the return estimator.
+ * Step 12: Value-first consultancy pricing layout and investment card.
  * -------------------------------------------------------------------------- */
+.consultancy-pricing {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.consultancy-value-card,
+.consultancy-investment-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 2.15rem 2rem;
+  box-shadow: var(--shadow-card);
+}
+
+.consultancy-value-card__title {
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 1.4rem 0;
+  color: var(--text-primary);
+}
+
+.consultancy-value-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.consultancy-value-list li {
+  position: relative;
+  padding-left: 1.75rem;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.58;
+}
+
+.consultancy-value-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  width: 0.68rem;
+  height: 0.68rem;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  box-shadow: 0 0 0 4px var(--accent-gold-soft);
+}
+
+.consultancy-value-list li strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 1.04rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.consultancy-investment-card {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-card);
+  background: linear-gradient(180deg, #fffdf9 0%, var(--bg-card) 100%);
+}
+
+.consultancy-investment__figure {
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.consultancy-investment__price {
+  display: block;
+  font-size: clamp(1.95rem, 3.2vw, 2.45rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--accent-gold);
+  line-height: 1.12;
+}
+
+.consultancy-investment__sub {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.consultancy-investment__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.consultancy-investment__block {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.15rem;
+}
+
+.consultancy-investment__block h4 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem 0;
+  color: var(--text-primary);
+}
+
+.consultancy-investment__block p {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.consultancy-investment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.45rem;
+}
+
+.consultancy-investment__actions .btn {
+  flex: 1 1 180px;
+}
+
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1604,6 +1765,7 @@ a:hover {
   }
 
   .pricing-grid,
+  .consultancy-pricing,
   .clerk-promises {
     grid-template-columns: 1fr;
   }
