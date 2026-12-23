@@ -7,11 +7,11 @@
 > surveyors, commercial insurance brokers, stockbrokers and investment
 > managers, chartered accountants and tax advisers, IT support engineers
 > and managed service providers, authors, composers, actors, art galleries
-> and creative estates. Client, patient and fund records
-> are never uploaded to public Artificial Intelligence (AI) tools; systems run
-> on sovereign hardware in the client's office or in a private UK data vault.
-> Technology and administrative services only; no legal, medical, investment or
-> insurance advice.
+> and creative estates. Client, patient and fund records are never uploaded
+> to public Artificial Intelligence (AI) tools; private AI automation runs
+> 100% on-site on dedicated hardware behind a complete air-gapped barrier,
+> or in a private UK data vault. Technology and administrative services only;
+> no legal, medical, investment or insurance advice.
 
 ## Details
 
@@ -65,6 +65,8 @@
 ## Pages
 
 - [Home, with questions and answers](https://heathandcity.com/)
+- [Interactive Email Triage Demo](https://heathandcity.com/demo/)
+- [Privacy Notice](https://heathandcity.com/privacy-policy/)
 - [Full Technical and AI Reference](https://heathandcity.com/llms-full.txt)
 
 ## Sister Practices

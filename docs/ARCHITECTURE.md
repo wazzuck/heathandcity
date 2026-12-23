@@ -63,26 +63,36 @@
 
 The single-page static interface (`index.html`) runs sequentially:
 
-1. **Header & Navigation**: Brand emblem, contact details, telephone hotline.
-2. **Hero Narrative**: Primary practice pitch and calls to action.
+1. **Header & Navigation**: Brand emblem, contact details, Deep Oxford Navy
+   "Try it out" pill linking to `/demo/`, and direct telephone hotline.
+2. **Hero Narrative**: Two-column layout pairing the private on-desk AI
+   headline and air-gapped description with the compact office workstation
+   photograph and hardware caption.
 3. **Core Promises**: No Disruption, Sovereign Privacy, Practice Continuity.
-4. **Behind Heath & City**: Founder background (Neville Bryce, BSc Hons), low-
-   latency financial systems credentials, and verified LinkedIn verification.
-5. **The Morning Screen Demo**: Interactive simulation across nine practice
-   verticals (Barristers & KCs, Family Offices, Orthopaedic Surgeons, Prime
-   Estate Agents, Insurance Brokers, Stockbrokers, Tax Specialists, Authors &
-   Composers, Fine Art Galleries).
+4. **Behind Heath & City**: Founder background (Neville Bryce, BSc Hons),
+   optimised WebP/JPEG portrait, financial systems credentials, and
+   LinkedIn verification.
+5. **The Morning Screen Demo**: Interactive simulation across ten practice
+   verticals (Barristers & KCs, Family Offices, Surgeons & Consultants,
+   Estate Agents, Insurance Brokers, Stockbrokers & Wealth, Accountants &
+   Tax, IT & Software Support, Authors/Composers & Talent, and Art
+   Galleries & Fine Art).
 6. **Practice Automation Ledger**: Focused case studies (email organisation,
    private document classification, financial accounts preparation).
-7. **Ways to Work Together**: Four engagement models, plus a collapsed
-   technical panel for technical readers.
-8. **Pricing & ROI Estimator**: Fixed fees and interactive recovery calculator.
-9. **Contractual Safeguards**: Data Processing Agreement (DPA), Non-Disclosure
-   Agreement (NDA), Technical and Organisational Measures (TOMs).
-10. **Questions & Answers**: Structured `FAQPage` answers for human readers and
-    crawlers.
-11. **Direct Contact Card & Footer**: Corringham Road postal address and legal
-    disclaimers.
+7. **Pricing**: Fixed fees across two-week trial, office set-up, and
+   ongoing local care (the earlier ROI estimator section was removed).
+8. **Questions & Answers**: Structured `FAQPage` answers for human readers
+   and crawlers.
+9. **Contractual Safeguards**: Data Processing Agreement (DPA),
+   Non-Disclosure Agreement (NDA), Technical and Organisational Measures
+   (TOMs).
+10. **Direct Contact Card & Footer**: Corringham Road postal address and
+    legal disclaimers.
+11. **Public Triage Demo (`/demo/`)**: Separate Warm Paper page with a
+    250-term UK practice dictionary, 10 read-only pre-classified office
+    examples, and a live "Try Your Own Email" form backed by
+    `POST /api/demo/triage` (Cloudflare Worker in production, local proxy
+    in development).
 
 ---
 
@@ -382,7 +392,15 @@ The single-page static interface (`index.html`) runs sequentially:
 | Path | Responsibility |
 | :--- | :--- |
 | `index.html` | Public semantic showcase page and structured data. |
-| `img/neville-bryce.jpg` | Founder portrait for About section and JSON-LD. |
+| `demo/index.html` | Public interactive email triage demo page. |
+| `demo/demo.css` | Responsive Warm Paper styling for `/demo/`. |
+| `demo/data.js` | 250 UK terms, 10 examples, preloaded briefings. |
+| `demo/app.js` | Demo controller, filter, and live triage client. |
+| `img/HP_Z2_Mini_G1a_1_a6d77de7d7.jpg` | Hero office workstation photo. |
+| `img/behind-heath-and-city.webp` | Optimised WebP founder photo (86 KB). |
+| `img/behind-heath-and-city.jpg` | Progressive JPEG fallback (127 KB). |
+| `img/neville-bryce.jpg` | Legacy founder portrait for JSON-LD. |
+| `scripts/serve_local.py` | Local preview server and demo API proxy. |
 | `css/styles.css` | Typography, responsive grid, and brand styling. |
 | `js/config.js` | Centralised showcase config, vertical data, pricing. |
 | `js/app.js` | Public interactive demo, ROI estimator, contact form. |

@@ -706,6 +706,15 @@ Complete this section during and after execution.
    transfer safeguard are **not yet defined** and must be recorded
    before real correspondence is used. The `clients/kay/` subpage must
    remain `noindex` and unlinked from the public homepage.
+8. **Public demo route added locally (23 December 2026).** Added
+   `POST /api/demo/triage` in `~/kay-worker/src/public_demo.js` (wired
+   into `~/kay-worker/src/index.js`, `MAX_BODY_BYTES = 524288`) for the
+   public `https://heathandcity.com/demo/` page. It runs a fast
+   deterministic two-stage dictionary pre-filter across 250+ practice
+   terms, routes synthetic/non-confidential emails via the OpenRouter
+   secret (`max_tokens: 2600`), and returns a white-labelled response
+   without exposing upstream model or provider names. Deployment to
+   Cloudflare awaits interactive `wrangler login && wrangler deploy`.
 
 ---
 

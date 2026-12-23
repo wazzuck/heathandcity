@@ -244,7 +244,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <link rel="stylesheet" href="css/styles.css?v=15" />
 </head>
 <body>
   <!-- =======================================================================
@@ -270,19 +270,25 @@ INVARIANTS:
         </span>
       </a>
 
-      <a
-        href="tel:02045209114"
-        class="header-phone-btn"
-        data-brand-phone-link
-      >
-        <span class="header-phone-btn__icon" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-          </svg>
-        </span>
-        <span class="header-phone-btn__label">Direct Line</span>
-        <span class="header-phone-btn__number" data-brand-phone>020 4520 9114</span>
-      </a>
+      <div class="site-header__actions">
+        <a href="demo/" class="btn btn--primary header-demo-btn">
+          Try it out
+          <span class="header-demo-btn__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a
+          href="tel:02045209114"
+          class="header-phone-btn"
+          data-brand-phone-link
+        >
+          <span class="header-phone-btn__icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </span>
+          <span class="header-phone-btn__label">Direct Line</span>
+          <span class="header-phone-btn__number" data-brand-phone>020 4520 9114</span>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -292,16 +298,37 @@ INVARIANTS:
          this, and why should I care?" in under ten seconds.
          ===================================================================== -->
     <section class="hero-section" aria-labelledby="hero-heading">
-      <div class="container">
-        <h1 id="hero-heading" class="hero-title">
-          Your information automated.
-          <em>Your time back.</em>
-        </h1>
-        <p class="hero-subtitle">
-          We work with you in person to quietly automate what makes
-          sense—giving you clarity, instant access to your records, and
-          total control over your data.
-        </p>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-heading" class="hero-title">
+            <span class="hero-title__line">Private AI automation, on your own desk.</span>
+            <em>Your time back</em>
+          </h1>
+          <p class="hero-subtitle">
+            We install a quiet, self-contained computer system inside your own
+            office. We then work with you in person to understand and automate
+            what makes sense for your business, giving you instant access to all
+            your records in an incredibly easy-to-use modern system. Your data
+            stays 100% on-site behind a complete air-gapped barrier to prevent
+            any leaks, with all AI processing happening locally on this device.
+          </p>
+        </div>
+
+        <figure class="hero-hardware">
+          <img
+            src="img/HP_Z2_Mini_G1a_1_a6d77de7d7.jpg"
+            alt="Compact local private AI workstation sitting on an office desk"
+            class="hero-hardware__image"
+            width="2260"
+            height="1600"
+            decoding="async"
+            fetchpriority="high"
+          />
+          <figcaption class="hero-hardware__caption">
+            What a typical modern local AI host looks like—installed on a
+            high-quality, reliable device that sits neatly in your office.
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -388,7 +415,8 @@ INVARIANTS:
         </h2>
         <p class="principal-lead">
           Most small practices run on Outlook, scanned PDFs and a few
-          spreadsheets. We tidy that up <strong>without adding another system
+          spreadsheets.<br />
+          We tidy that up <strong>without adding another system
           to learn</strong>.
         </p>
 
@@ -433,14 +461,21 @@ INVARIANTS:
     <section id="about" class="section section--alt" aria-labelledby="about-heading">
       <div class="container about-grid">
         <div class="about-image-wrap">
-          <img
-            src="img/neville-bryce.jpg"
-            alt="Neville Bryce, Founder of Heath &amp; City Technology Hampstead"
-            class="about-photo"
-            width="260"
-            height="260"
-            loading="lazy"
-          />
+          <picture>
+            <source
+              srcset="img/behind-heath-and-city.webp"
+              type="image/webp"
+            />
+            <img
+              src="img/behind-heath-and-city.jpg"
+              alt="Neville Bryce, Founder of Heath &amp; City Technology Hampstead"
+              class="about-photo"
+              width="1020"
+              height="689"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         </div>
         <div class="about-content">
           <h2 id="about-heading" class="section-title">Behind Heath &amp; City</h2>
@@ -779,83 +814,6 @@ INVARIANTS:
               <li class="pricing-card__item">Direct telephone access to your named contact</li>
             </ul>
           </article>
-        </div>
-
-        <!-- Interactive time and money estimator -->
-        <div class="calculator-box" aria-labelledby="calculator-heading">
-          <div>
-            <h3 id="calculator-heading" class="section-title calc-title">
-              What could you get back each year?
-            </h3>
-            <p class="calc-intro">
-              Move the sliders to estimate the time and money saved. These are
-              conservative assumptions, not promises.
-            </p>
-
-            <div class="calc-field">
-              <label for="calc-vertical">Your practice:</label>
-              <select id="calc-vertical">
-                <option value="legal">Barrister / King's Counsel</option>
-                <option value="family-office">Family Office / Private Trustee</option>
-                <option value="medical">Surgeon / Consultant</option>
-                <option value="estate">Prime Estate Agent / Surveyor</option>
-                <option value="insurance">Commercial Insurance Broker</option>
-                <option value="stockbrokers">Stockbroker / Wealth Manager</option>
-                <option value="accountants">Chartered Accountant / Tax Adviser</option>
-                <option value="it-support">IT Support Engineer / Managed Service Provider</option>
-                <option value="talent">Author, Composer or Creative Talent</option>
-                <option value="galleries">Commercial Art Gallery or Dealer</option>
-              </select>
-            </div>
-
-            <div class="calc-field">
-              <label for="calc-hours">
-                <span>Hours a week on admin and chasing:</span>
-                <span id="calc-hours-display">12 hrs / week</span>
-              </label>
-              <input
-                type="range"
-                id="calc-hours"
-                min="4"
-                max="35"
-                step="1"
-                value="12"
-              />
-            </div>
-
-            <div class="calc-field">
-              <label for="calc-revenue">
-                <span>Annual fee income or royalties:</span>
-                <span id="calc-revenue-display">£1.5m / yr</span>
-              </label>
-              <input
-                type="range"
-                id="calc-revenue"
-                min="0.5"
-                max="10.0"
-                step="0.5"
-                value="1.5"
-              />
-            </div>
-          </div>
-
-          <div class="calc-results" aria-live="polite">
-            <div class="calc-metric">
-              <span class="calc-metric__label">Time back each year</span>
-              <strong id="calc-result-hours" class="calc-metric__value">
-                415 hrs / year
-              </strong>
-            </div>
-            <div class="calc-metric">
-              <span class="calc-metric__label">
-                Estimated value of time and money protected
-              </span>
-              <strong id="calc-result-value" class="calc-metric__value">
-                £103,000 / year
-              </strong>
-            </div>
-            <p id="calc-result-note" class="calc-note"></p>
-          </div>
         </div>
       </div>
     </section>

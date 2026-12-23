@@ -291,6 +291,48 @@ a:hover {
   transform: translateY(-1px);
 }
 
+/* Right-hand action group in the sticky header. */
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* Pill-shaped demo link button matching the header phone button height. */
+.header-demo-btn {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.2rem;
+  font-size: 0.95rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Calm Oxford Navy Try it out pill with a subtle arrow glide on hover. */
+.btn--primary.header-demo-btn {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.22);
+}
+
+.btn--primary.header-demo-btn:hover {
+  background: #172554;
+  border-color: #172554;
+  color: #ffffff;
+  box-shadow: 0 7px 18px rgba(23, 37, 84, 0.28);
+}
+
+.header-demo-btn__arrow {
+  display: inline-block;
+  transition: transform 0.18s ease;
+}
+
+.header-demo-btn:hover .header-demo-btn__arrow,
+.header-demo-btn:focus-visible .header-demo-btn__arrow {
+  transform: translateX(3px);
+}
+
 /* Modern Pill Phone Button in Header */
 .header-phone-btn {
   display: inline-flex;
@@ -398,12 +440,30 @@ a:hover {
   border-bottom: 1px solid var(--border-subtle);
 }
 
+/* Two-column hero grid pairing the message with the office hardware. */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(1.75rem, 3.5vw, 3.5rem);
+  align-items: center;
+}
+
+.hero-copy {
+  min-width: 0;
+}
+
 .hero-title {
-  font-size: clamp(2.5rem, 4.2vw, 3.8rem);
-  line-height: 1.08;
+  font-size: clamp(1.5rem, 2.25vw, 2.6rem);
+  line-height: 1.14;
   font-weight: 800;
   letter-spacing: -0.03em;
   margin: 0 0 1.25rem 0;
+}
+
+/* Keep the primary headline phrase on one line on desktop screens. */
+.hero-title__line {
+  display: block;
+  white-space: nowrap;
 }
 
 .hero-title em {
@@ -413,13 +473,41 @@ a:hover {
 }
 
 .hero-subtitle {
-  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  font-size: clamp(1.15rem, 1.45vw, 1.45rem);
   line-height: 1.45;
   font-weight: 500;
   letter-spacing: -0.015em;
   color: #1e293b;
   margin: 0;
-  max-width: 86ch;
+  max-width: 52ch;
+}
+
+/* Framed office workstation photograph matching site card borders. */
+.hero-hardware {
+  margin: 0;
+  background: var(--bg-card);
+  border: 1px solid #000000;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.hero-hardware__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2260 / 1600;
+  object-fit: cover;
+}
+
+/* Caption explaining the typical local AI workstation hardware. */
+.hero-hardware__caption {
+  padding: 0.85rem 1.15rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-card);
 }
 
 .hero-actions {
@@ -690,7 +778,7 @@ a:hover {
  * -------------------------------------------------------------------------- */
 .about-grid {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 340px 1fr;
   gap: 3.5rem;
   align-items: flex-start;
 }
@@ -701,8 +789,10 @@ a:hover {
 }
 
 .about-photo {
-  width: 260px;
-  height: 260px;
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
   border-radius: var(--radius-md);
   object-fit: cover;
   border: 2px solid var(--border-strong);
@@ -1487,6 +1577,27 @@ a:hover {
  * Step 14: Responsive layout for tablet and mobile viewports.
  * -------------------------------------------------------------------------- */
 @media (max-width: 1000px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .hero-title {
+    font-size: clamp(1.65rem, 4.2vw, 2.4rem);
+  }
+
+  .hero-title__line {
+    white-space: normal;
+  }
+
+  .hero-subtitle {
+    max-width: 68ch;
+  }
+
+  .hero-hardware {
+    max-width: 600px;
+  }
+
   .calculator-box,
   .contact-grid {
     grid-template-columns: 1fr;
@@ -1511,6 +1622,10 @@ a:hover {
 }
 
 @media (max-width: 720px) {
+  .hero-section {
+    padding: 2.25rem 0 2.5rem 0;
+  }
+
   .daily-screen__stats,
   .verticals-catalogue-grid,
   .roles-grid,
@@ -1525,6 +1640,11 @@ a:hover {
 
   .site-header__inner {
     flex-wrap: wrap;
+  }
+
+  .site-header__actions {
+    flex-wrap: wrap;
+    gap: 0.55rem;
   }
 
   .brand-text__meta {

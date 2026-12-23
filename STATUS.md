@@ -801,6 +801,33 @@
     first item under "Next", and as the fourth entry under
     "Blocked".
 
+64. **Hero hardware showcase and public email triage demo (23 December
+    2026):**
+    - Added a responsive two-column hero pairing the updated private
+      on-desk Artificial Intelligence (AI) headline and air-gapped copy
+      with `img/HP_Z2_Mini_G1a_1_a6d77de7d7.jpg` and hardware caption.
+    - Added a subtle Deep Oxford Navy (`#1e3a8a`) "Try it out" pill
+      button in the header with a hover arrow glide linking to `/demo/`.
+    - Replaced the Behind Heath & City portrait with optimised 3:2
+      `img/behind-heath-and-city.webp` (86 KB) and progressive JPEG
+      fallback (127 KB) via `<picture>` (raw 6.6 MB file excluded).
+    - Removed the "What could you get back each year?" ROI estimator
+      section from `index.html` and added a line break in the
+      `.principal-lead` paragraph.
+    - Built `demo/` (`index.html`, `demo.css`, `data.js`, `app.js`) in
+      the site's Warm Paper design language: 250 UK practice terms
+      across all 10 office types, custom term input, 10 read-only
+      pre-classified examples, and a dedicated "Try Your Own Email" live
+      form with the Kay-style left-panel blue processing animation.
+    - Added `scripts/serve_local.py` (local loopback proxy) and
+      `POST /api/demo/triage` in `~/kay-worker/src/public_demo.js`
+      (two-stage dictionary pre-filter, `max_tokens: 2600`,
+      white-labelled JSON response).
+    - Updated `sitemap.xml`, `robots.txt` (added modern AI search
+      crawlers), `llms.txt`, `llms-full.txt` (replaced Qdrant note with
+      LanceDB + SQLite FTS5), `docs/ARCHITECTURE.md`, and
+      `docs/CLOUDFLARE_WORKER_SETUP.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
@@ -851,20 +878,23 @@
 9. Rotate the OpenRouter credential (deferred operator decision) and
    update the secret stored by Worker `kay-classify`; also report the 29
    credential files tracked under `keys/` in `wazzuck/vunderland`.
-10. Define and record the lawful basis, the OpenRouter processor
+10. Refresh Cloudflare `wrangler` login and deploy the updated Worker
+    (`cd ~/kay-worker && wrangler login && wrangler deploy`) to activate
+    live `POST /api/demo/triage` requests for `heathandcity.com/demo/`.
+11. Define and record the lawful basis, the OpenRouter processor
    arrangement, and the international transfer safeguard required before
    the Kay demonstration handles real client correspondence.
-11. Restart the Practice Vault service to load the merged
+12. Restart the Practice Vault service to load the merged
    interactive-priority code and the Qwen3-4B interactive model, and
    set `START_INDEXER=1` for it so the Gmail indexer survives that
    restart.
-12. Run the 200-topic calibration set per pack; require 80 per cent
+13. Run the 200-topic calibration set per pack; require 80 per cent
     topic agreement before storing topics or wiring the batch classifier.
     A 50-row high-value queue is ready at
     `~/practice-vault-data/reports/active_learning_queue.csv`.
-13. Rotate the local OpenCode service password, which was printed into
+14. Rotate the local OpenCode service password, which was printed into
     a session transcript during diagnostics.
-14. Resume the continuous indexer after the demonstration with
+15. Resume the continuous indexer after the demonstration with
     `~/practice-vault/scripts/demo_mode.py stop`; new mail will invalidate
     the warmed cache, which is correct.
 

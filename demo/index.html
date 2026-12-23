@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+FILE: demo/index.html
+==============================================================================
+
+PURPOSE:
+Interactive email triage demonstration for Heath & City Technology Hampstead.
+Provides:
+1. A searchable 250-term UK practice terminology dictionary with custom terms.
+2. Ten read-only, pre-classified office examples matching every tile in
+   "A typical morning, on one screen" for instant zero-wait inspection.
+3. A dedicated "Try Your Own Email" live triage section below for testing
+   fictional or non-confidential correspondence.
+
+PRIVACY NOTICE:
+Because this page is publicly accessible for browser evaluation, visitors are
+asked to use fictional or non-confidential text only. Installed client
+systems run 100% on-site behind an air-gapped barrier on dedicated hardware.
+
+INVARIANTS:
+1. Reuses ../css/styles.css so the visual language matches index.html.
+2. All customer-facing copy uses British Professional English.
+3. No credentials or internal provider details appear in this file or JS.
+==============================================================================
+-->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    Try It Out: Private Email Triage Demo | Heath &amp; City Technology Hampstead
+  </title>
+  <meta
+    name="description"
+    content="Explore 10 pre-classified UK office emails, browse 250 practice terms, and test your own non-confidential email live."
+  />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/styles.css?v=11" />
+  <link rel="stylesheet" href="demo.css?v=4" />
+</head>
+<body>
+  <!-- Sticky header matching the main page masthead and brand lockup. -->
+  <header class="site-header" role="banner">
+    <div class="container site-header__inner">
+      <a href="../" class="brand-lockup">
+        <img
+          src="../img/logo-square.png"
+          alt="Heath &amp; City Technology Hampstead logo"
+          class="brand-logo"
+          width="56"
+          height="56"
+        />
+        <span class="brand-text">
+          <span class="brand-text__name">
+            Heath &amp; City Technology Hampstead
+          </span>
+          <span class="brand-text__meta">
+            NW3 · NW6 · NW8 · NW11 · N6 · The City
+          </span>
+        </span>
+      </a>
+
+      <div class="site-header__actions">
+        <a href="../" class="btn btn--secondary header-demo-btn">
+          Back to home
+        </a>
+        <a href="tel:02045209114" class="header-phone-btn">
+          <span class="header-phone-btn__icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </span>
+          <span class="header-phone-btn__label">Direct Line</span>
+          <span class="header-phone-btn__number">020 4520 9114</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero intro + honest public sandbox notice. -->
+    <section class="demo-hero" aria-labelledby="demo-heading">
+      <div class="container">
+        <h1 id="demo-heading" class="hero-title demo-hero__title">
+          Interactive Email Triage Demo
+          <em>Try it live across all 10 practice types.</em>
+        </h1>
+        <p class="demo-hero__lead">
+          See how incoming office correspondence is automatically sorted,
+          prioritised, cross-checked against 250 specialist UK practice terms,
+          and turned into a crisp executive briefing with a draft reply ready
+          for review.
+        </p>
+
+        <div class="demo-notice" role="note" aria-label="Sandbox notice">
+          <strong class="demo-notice__title">
+            Public Sandbox Notice — Sample or Non-Confidential Text Only
+          </strong>
+          <p class="demo-notice__text">
+            This interactive demonstration lets you test the workflow
+            instantly from any browser. <strong>Please use the built-in
+            examples or fictional test text only—never paste real client,
+            patient, or privileged records on a public web page.</strong>
+            Installed client systems run 100% on-site behind an air-gapped
+            barrier on dedicated office hardware.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-step plain-English guide for non-technical principals. -->
+    <section class="section section--alt demo-section-tight" aria-labelledby="guide-heading">
+      <div class="container">
+        <h2 id="guide-heading" class="demo-subheading">How this demonstration works</h2>
+        <div class="demo-steps-grid">
+          <article class="demo-step-card">
+            <span class="demo-step-pill">Step 1</span>
+            <h3>Browse or teach your dictionary</h3>
+            <p>
+              Search 250 pre-loaded terms spanning all 10 practice types on
+              our main page—or add your own office acronym below. Fast
+              pre-filtering keeps lookups instant regardless of dictionary size.
+            </p>
+          </article>
+          <article class="demo-step-card">
+            <span class="demo-step-pill">Step 2</span>
+            <h3>Explore 10 pre-classified examples</h3>
+            <p>
+              Click any office type below to inspect a read-only sample email
+              alongside its pre-classified queue, priority, deadlines, flags,
+              recognised terms, and suggested reply.
+            </p>
+          </article>
+          <article class="demo-step-card">
+            <span class="demo-step-pill">Step 3</span>
+            <h3>Test your own email live</h3>
+            <p>
+              Scroll down to <strong>Try Your Own Email</strong> to paste a
+              fictional or non-confidential message and click
+              <strong>Analyse Email</strong> for a live triage briefing.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practice terminology & acronyms dictionary section. -->
+    <section class="section demo-section-tight" aria-labelledby="dict-heading">
+      <div class="container">
+        <div class="demo-section-head">
+          <div>
+            <h2 id="dict-heading" class="demo-subheading">
+              Practice Terminology &amp; Acronyms Dictionary
+            </h2>
+            <p class="demo-muted-copy">
+              250 UK terms across all 10 office types are indexed below. Only
+              relevant matches and your custom terms are passed per run, keeping
+              analysis rapid and accurate even at large scale.
+            </p>
+          </div>
+          <span id="dict-count-badge" class="demo-count-badge">
+            250 terms indexed
+          </span>
+        </div>
+
+        <div class="demo-dict-card">
+          <div class="demo-dict-toolbar">
+            <input
+              type="search"
+              id="dict-search"
+              class="demo-input"
+              placeholder="Search 250 terms, acronyms, or definitions..."
+              aria-label="Search practice dictionary"
+            />
+            <select
+              id="dict-category"
+              class="demo-select"
+              aria-label="Filter dictionary by practice type"
+            >
+              <option value="">All Categories (250 Terms)</option>
+              <option value="Barristers &amp; KCs">Barristers &amp; KCs</option>
+              <option value="Family Offices">Family Offices</option>
+              <option value="Surgeons &amp; Consultants">Surgeons &amp; Consultants</option>
+              <option value="Estate Agents">Estate Agents</option>
+              <option value="Insurance Brokers">Insurance Brokers</option>
+              <option value="Stockbrokers &amp; Wealth">Stockbrokers &amp; Wealth</option>
+              <option value="Accountants &amp; Tax">Accountants &amp; Tax</option>
+              <option value="IT &amp; Software Support">IT &amp; Software Support</option>
+              <option value="Authors, Composers &amp; Talent">Authors, Composers &amp; Talent</option>
+              <option value="Art Galleries &amp; Fine Art">Art Galleries &amp; Fine Art</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+
+          <div
+            id="dict-list"
+            class="demo-dict-list"
+            role="list"
+            aria-label="Active terminology list"
+          ></div>
+
+          <!-- Inline form allowing visitors to teach a custom acronym. -->
+          <form id="custom-term-form" class="demo-add-term" autocomplete="off">
+            <div class="demo-add-term__title">Add a custom office term</div>
+            <div class="demo-add-term__row">
+              <input
+                type="text"
+                id="custom-term-name"
+                class="demo-input"
+                placeholder="Term or acronym (e.g. QPR)"
+                maxlength="60"
+                required
+              />
+              <input
+                type="text"
+                id="custom-term-def"
+                class="demo-input"
+                placeholder="Short definition (e.g. Quarterly Partner Review)"
+                maxlength="220"
+                required
+              />
+              <button type="submit" class="btn btn--secondary demo-add-btn">
+                Add term
+              </button>
+            </div>
+            <p id="custom-term-status" class="demo-inline-status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="demo-bridge" aria-hidden="true">
+          <span class="demo-bridge__line"></span>
+          <span id="bridge-pill" class="demo-bridge__pill">
+            Active dictionary synchronised: 250 terms indexed across 10 practice types
+          </span>
+          <span class="demo-bridge__line"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section A: Read-only pre-classified examples (no action buttons). -->
+    <section
+      id="workbench"
+      class="section section--alt demo-section-tight"
+      aria-labelledby="workbench-heading"
+    >
+      <div class="container">
+        <div class="demo-section-head">
+          <div>
+            <h2 id="workbench-heading" class="demo-subheading">
+              Pre-Classified Office Examples
+            </h2>
+            <p class="demo-muted-copy">
+              Select any practice type to view a read-only sample email and
+              its completed triage briefing instantly.
+            </p>
+          </div>
+          <a href="#custom-triage" class="btn btn--secondary demo-add-btn">
+            Try your own email ↓
+          </a>
+        </div>
+
+        <div class="demo-workbench">
+          <!-- Left column: read-only scenario picker and message display. -->
+          <div class="demo-panel">
+            <div class="demo-panel__header">
+              <h3>Sample Email (Read-Only)</h3>
+              <span id="scenario-badge" class="demo-scenario-tag">
+                Barristers &amp; KCs
+              </span>
+            </div>
+
+            <div class="demo-field">
+              <label for="preset-select" class="demo-label">
+                Select a pre-classified UK practice scenario (10 office types):
+              </label>
+              <select id="preset-select" class="demo-select">
+                <option value="legal">1. Barristers &amp; KCs — Late Disclosure Bundle &amp; Skeleton Argument</option>
+                <option value="family-office">2. Family Offices — Capital Call Notice &amp; Custodian Check</option>
+                <option value="medical">3. Surgeons &amp; Consultants — Medico-Legal Chronology &amp; Part 35</option>
+                <option value="estate">4. Estate Agents — AML Source of Funds &amp; Exchange Deadline</option>
+                <option value="insurance">5. Insurance Brokers — Renewal Warranty &amp; Subjectivity Alert</option>
+                <option value="stockbrokers">6. Stockbrokers &amp; Wealth — Corporate Action &amp; CREST Check</option>
+                <option value="accountants">7. Accountants &amp; Tax — CT600 Approval &amp; MTD Receipt Check</option>
+                <option value="it-support">8. IT &amp; Software Support — P1 VPN Outage &amp; TLS Expiry</option>
+                <option value="talent">9. Authors, Composers &amp; Talent — Cue Sheet &amp; Royalty Audit</option>
+                <option value="galleries">10. Art Galleries &amp; Fine Art — Consignment, COA &amp; ARR Check</option>
+              </select>
+            </div>
+
+            <div class="demo-chips" role="group" aria-label="Quick-load scenarios">
+              <button type="button" class="demo-chip active" data-preset="legal">Barristers &amp; KCs</button>
+              <button type="button" class="demo-chip" data-preset="family-office">Family Offices</button>
+              <button type="button" class="demo-chip" data-preset="medical">Medical</button>
+              <button type="button" class="demo-chip" data-preset="estate">Estate Agents</button>
+              <button type="button" class="demo-chip" data-preset="insurance">Insurance</button>
+              <button type="button" class="demo-chip" data-preset="stockbrokers">Stockbrokers</button>
+              <button type="button" class="demo-chip" data-preset="accountants">Accountants</button>
+              <button type="button" class="demo-chip" data-preset="it-support">IT Support</button>
+              <button type="button" class="demo-chip" data-preset="talent">Talent &amp; Music</button>
+              <button type="button" class="demo-chip" data-preset="galleries">Art Galleries</button>
+            </div>
+
+            <div class="demo-meta-row">
+              <div class="demo-field">
+                <label for="email-from" class="demo-label">From</label>
+                <input id="email-from" type="text" class="demo-input demo-readonly" readonly />
+              </div>
+              <div class="demo-field">
+                <label for="email-to" class="demo-label">To</label>
+                <input id="email-to" type="text" class="demo-input demo-readonly" readonly />
+              </div>
+            </div>
+
+            <div class="demo-field">
+              <label for="email-subject" class="demo-label">Subject</label>
+              <input id="email-subject" type="text" class="demo-input demo-readonly" readonly />
+            </div>
+
+            <div class="demo-field">
+              <label for="email-body" class="demo-label">Message Body</label>
+              <textarea
+                id="email-body"
+                class="demo-textarea demo-readonly"
+                rows="13"
+                readonly
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Right column: pre-classified routing and briefing dashboard. -->
+          <div class="demo-panel">
+            <div class="demo-panel__header demo-panel__header--wrap">
+              <h3>Automated Analysis &amp; Briefing</h3>
+              <span id="res-status-pill" class="demo-status-pill">
+                Pre-classified example
+              </span>
+            </div>
+
+            <div class="demo-view-tabs" role="group" aria-label="Example result view">
+              <button type="button" class="demo-view-btn active" data-res-view="both">
+                Combined View
+              </button>
+              <button type="button" class="demo-view-btn" data-res-view="routing">
+                Routing &amp; Priority
+              </button>
+              <button type="button" class="demo-view-btn" data-res-view="briefing">
+                Executive Briefing
+              </button>
+            </div>
+
+            <div id="res-card-routing" class="demo-result-card">
+              <div class="demo-result-card__head">
+                <span class="demo-card-eyebrow">Routing &amp; Priority</span>
+                <span id="res-priority-pill" class="demo-priority-pill demo-priority--p0">
+                  P0 · Urgent — Immediate
+                </span>
+              </div>
+
+              <div class="demo-lead-row">
+                <div>
+                  <div class="demo-small-label">Recommended Queue</div>
+                  <div id="res-bucket-name" class="demo-lead-bucket">—</div>
+                </div>
+                <div class="demo-confidence-box">
+                  <div id="res-confidence" class="demo-confidence-value">—</div>
+                  <div class="demo-small-label">Confidence</div>
+                </div>
+              </div>
+
+              <p id="res-rationale" class="demo-rationale"></p>
+
+              <div class="demo-bars-wrap">
+                <div class="demo-small-label">Category Confidence Breakdown</div>
+                <div id="res-bars" class="demo-bars"></div>
+              </div>
+            </div>
+
+            <div id="res-card-briefing" class="demo-result-card">
+              <div class="demo-result-card__head">
+                <span class="demo-card-eyebrow">Executive Briefing</span>
+                <span id="res-practice-pill" class="demo-tag">—</span>
+              </div>
+
+              <p id="res-summary" class="demo-summary"></p>
+
+              <dl class="demo-details-grid">
+                <div>
+                  <dt>Client / Party</dt>
+                  <dd id="res-party">—</dd>
+                </div>
+                <div>
+                  <dt>Reference</dt>
+                  <dd id="res-reference">—</dd>
+                </div>
+                <div>
+                  <dt>Monetary Value</dt>
+                  <dd id="res-value">—</dd>
+                </div>
+                <div>
+                  <dt>Key Deadline</dt>
+                  <dd id="res-deadline">—</dd>
+                </div>
+              </dl>
+
+              <div class="demo-subblock">
+                <div class="demo-small-label">Risk &amp; Compliance Flags</div>
+                <ul id="res-flags" class="demo-list"></ul>
+              </div>
+
+              <div class="demo-subblock">
+                <div class="demo-small-label">Recognised Practice Terms</div>
+                <div id="res-terms" class="demo-terms-wrap"></div>
+              </div>
+
+              <div class="demo-subblock">
+                <div class="demo-small-label">Recommended Next Actions</div>
+                <ul id="res-actions" class="demo-list"></ul>
+              </div>
+
+              <div class="demo-subblock demo-reply-box">
+                <div class="demo-reply-head">
+                  <span class="demo-small-label">
+                    Suggested Draft Reply (human approval required)
+                  </span>
+                  <button
+                    type="button"
+                    id="res-copy-reply-btn"
+                    class="demo-copy-btn"
+                  >
+                    Copy draft
+                  </button>
+                </div>
+                <p id="res-reply" class="demo-reply-text"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section B: Dedicated live classification form for custom test emails. -->
+    <section
+      id="custom-triage"
+      class="section demo-section-tight"
+      aria-labelledby="custom-triage-heading"
+    >
+      <div class="container">
+        <div class="demo-section-head">
+          <div>
+            <h2 id="custom-triage-heading" class="demo-subheading">
+              Try Your Own Email
+            </h2>
+            <p class="demo-muted-copy">
+              Paste or write a fictional, non-confidential email below to run a
+              live classification against the active 250-term dictionary
+              (including any custom terms you added above).
+            </p>
+          </div>
+        </div>
+
+        <div class="demo-workbench">
+          <!-- Left column: editable form with blue flashing animation. -->
+          <div id="custom-intake-panel" class="demo-panel">
+            <div class="demo-panel__header">
+              <h3>Your Test Email</h3>
+              <span class="demo-scenario-tag">Live Test</span>
+            </div>
+
+            <form id="custom-email-form" class="demo-form" novalidate>
+              <div class="demo-meta-row">
+                <div class="demo-field">
+                  <label for="custom-from" class="demo-label">From</label>
+                  <input
+                    id="custom-from"
+                    type="text"
+                    class="demo-input"
+                    placeholder="e.g. sender@example-firm.example"
+                  />
+                </div>
+                <div class="demo-field">
+                  <label for="custom-to" class="demo-label">To</label>
+                  <input
+                    id="custom-to"
+                    type="text"
+                    class="demo-input"
+                    placeholder="e.g. office@your-practice.example"
+                  />
+                </div>
+              </div>
+
+              <div class="demo-field">
+                <label for="custom-subject" class="demo-label">Subject</label>
+                <input
+                  id="custom-subject"
+                  type="text"
+                  class="demo-input"
+                  placeholder="e.g. Urgent renewal query — Policy Ref 2026-44"
+                />
+              </div>
+
+              <div class="demo-field">
+                <label for="custom-body" class="demo-label">
+                  Message Body (fictional or non-confidential text only)
+                </label>
+                <textarea
+                  id="custom-body"
+                  class="demo-textarea"
+                  rows="11"
+                  placeholder="Paste or type a fictional email message here, then click Analyse Email..."
+                ></textarea>
+              </div>
+
+              <div class="demo-actions">
+                <button
+                  type="submit"
+                  id="custom-analyse-btn"
+                  class="btn btn--primary demo-analyse-btn"
+                >
+                  <span id="custom-spinner" class="demo-spinner" hidden></span>
+                  <span id="custom-analyse-text">Analyse Email</span>
+                </button>
+                <button
+                  type="button"
+                  id="custom-clear-btn"
+                  class="btn btn--secondary"
+                >
+                  Clear form
+                </button>
+              </div>
+
+              <p id="custom-error" class="demo-error" role="alert"></p>
+            </form>
+          </div>
+
+          <!-- Right column: live classification results for user input. -->
+          <div id="custom-results-panel" class="demo-panel">
+            <div class="demo-panel__header demo-panel__header--wrap">
+              <h3>Live Analysis &amp; Briefing</h3>
+              <span id="custom-status-pill" class="demo-status-pill">
+                Ready
+              </span>
+            </div>
+
+            <div class="demo-view-tabs" role="group" aria-label="Live result view">
+              <button type="button" class="demo-view-btn active" data-custom-view="both">
+                Combined View
+              </button>
+              <button type="button" class="demo-view-btn" data-custom-view="routing">
+                Routing &amp; Priority
+              </button>
+              <button type="button" class="demo-view-btn" data-custom-view="briefing">
+                Executive Briefing
+              </button>
+            </div>
+
+            <div id="custom-empty-state" class="demo-empty-state">
+              <div class="demo-empty-state__title">
+                No custom email analysed yet
+              </div>
+              <p>
+                Enter a fictional or non-confidential email on the left and
+                click <strong>Analyse Email</strong> to see its recommended
+                queue, priority, extracted details, compliance flags,
+                recognised terms, and draft reply here.
+              </p>
+            </div>
+
+            <div id="custom-results-body" hidden>
+              <div id="custom-card-routing" class="demo-result-card">
+                <div class="demo-result-card__head">
+                  <span class="demo-card-eyebrow">Routing &amp; Priority</span>
+                  <span id="custom-priority-pill" class="demo-priority-pill demo-priority--p1">
+                    P1 · Today
+                  </span>
+                </div>
+
+                <div class="demo-lead-row">
+                  <div>
+                    <div class="demo-small-label">Recommended Queue</div>
+                    <div id="custom-bucket-name" class="demo-lead-bucket">—</div>
+                  </div>
+                  <div class="demo-confidence-box">
+                    <div id="custom-confidence" class="demo-confidence-value">—</div>
+                    <div class="demo-small-label">Confidence</div>
+                  </div>
+                </div>
+
+                <p id="custom-rationale" class="demo-rationale"></p>
+
+                <div class="demo-bars-wrap">
+                  <div class="demo-small-label">Category Confidence Breakdown</div>
+                  <div id="custom-bars" class="demo-bars"></div>
+                </div>
+              </div>
+
+              <div id="custom-card-briefing" class="demo-result-card">
+                <div class="demo-result-card__head">
+                  <span class="demo-card-eyebrow">Executive Briefing</span>
+                  <span id="custom-practice-pill" class="demo-tag">—</span>
+                </div>
+
+                <p id="custom-summary" class="demo-summary"></p>
+
+                <dl class="demo-details-grid">
+                  <div>
+                    <dt>Client / Party</dt>
+                    <dd id="custom-party">—</dd>
+                  </div>
+                  <div>
+                    <dt>Reference</dt>
+                    <dd id="custom-reference">—</dd>
+                  </div>
+                  <div>
+                    <dt>Monetary Value</dt>
+                    <dd id="custom-value">—</dd>
+                  </div>
+                  <div>
+                    <dt>Key Deadline</dt>
+                    <dd id="custom-deadline">—</dd>
+                  </div>
+                </dl>
+
+                <div class="demo-subblock">
+                  <div class="demo-small-label">Risk &amp; Compliance Flags</div>
+                  <ul id="custom-flags" class="demo-list"></ul>
+                </div>
+
+                <div class="demo-subblock">
+                  <div class="demo-small-label">Recognised Practice Terms</div>
+                  <div id="custom-terms" class="demo-terms-wrap"></div>
+                </div>
+
+                <div class="demo-subblock">
+                  <div class="demo-small-label">Recommended Next Actions</div>
+                  <ul id="custom-actions" class="demo-list"></ul>
+                </div>
+
+                <div class="demo-subblock demo-reply-box">
+                  <div class="demo-reply-head">
+                    <span class="demo-small-label">
+                      Suggested Draft Reply (human approval required)
+                    </span>
+                    <button
+                      type="button"
+                      id="custom-copy-reply-btn"
+                      class="demo-copy-btn"
+                    >
+                      Copy draft
+                    </button>
+                  </div>
+                  <p id="custom-reply" class="demo-reply-text"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conversion band bridging from the online sandbox to the on-site box. -->
+    <section class="section section--alt demo-cta-section" aria-labelledby="cta-heading">
+      <div class="container demo-cta-box">
+        <div>
+          <h2 id="cta-heading" class="demo-subheading">
+            Want this running completely offline on your own desk?
+          </h2>
+          <p class="demo-muted-copy">
+            This online sandbox lets you evaluate the workflow from any
+            browser. Installed client systems run completely offline inside your
+            own office with zero external transmission—and we can demonstrate it
+            live with the network cable unplugged.
+          </p>
+        </div>
+        <div class="demo-cta-actions">
+          <a href="../#contact" class="btn btn--primary">
+            Book a 20-minute coffee
+          </a>
+          <a href="tel:02045209114" class="btn btn--secondary">
+            Call 020 4520 9114
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer matching index.html. -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container site-footer__inner">
+      <div>
+        <strong>Heath &amp; City Technology Hampstead</strong>
+        <div class="site-footer__tagline">
+          Quiet, private systems for small London practices
+        </div>
+        <div class="site-footer__meta">
+          Corringham Court, Corringham Road, London NW11 7BY
+          · Serving NW3 · NW6 · NW8 · NW11 · N6 · The City
+          · Sister support service:
+          <a
+            href="https://itoldyouso.tech"
+            target="_blank"
+            rel="noopener noreferrer"
+          >itoldyouso.tech</a>
+        </div>
+      </div>
+      <p class="site-footer__disclaimer">
+        We provide technology and administrative services only. We do not give
+        legal, medical, investment or insurance advice. Private by design.
+      </p>
+    </div>
+  </footer>
+
+  <script src="data.js?v=3" defer></script>
+  <script src="app.js?v=6" defer></script>
+</body>
+</html>
