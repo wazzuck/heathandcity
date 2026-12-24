@@ -974,6 +974,23 @@
       registered across `sitemap.xml` (36 URLs), `feed.xml`, `llms.txt`,
       `llms-full.txt`, `insights/index.html`, and verifier suites.
 
+73. **Technical SEO sweep and private-cloud comparison briefing
+    (24 December 2026):**
+    - Tightened all 14 overly long `<title>` tags across the site to
+      49–62 characters (unique across all 34 public HTML pages).
+    - Standardised `og:image` (`og-card.png`), Twitter `summary_large_image`
+      cards, RSS auto-discovery (`feed.xml`), and `BreadcrumbList` JSON-LD
+      across every public subpage (including updating
+      `scripts/build_glossary_page.py` and regenerating the glossary, plus
+      adding canonical/OG tags to `demo/index.html`).
+    - Published `/insights/local-ai-vs-azure-openai-aws-bedrock-uk/` with
+      balanced residency, DevOps overhead, and three-year cost comparison
+      tables; cross-linked in `insights/`, `index.html`, `sitemap.xml`
+      (37 URLs), `feed.xml` (14 items), `llms.txt`, and `llms-full.txt`.
+    - Extended `scripts/verify_site.py` to guard unique `<title>` lengths,
+      meta description lengths, `og-card.png`, `twitter:card`, RSS links,
+      and `BreadcrumbList` JSON-LD across all 34 HTML pages.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

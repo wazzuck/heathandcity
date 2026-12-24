@@ -5,8 +5,15 @@
     <link>https://heathandcity.com/</link>
     <description>Plain-English United Kingdom briefings, cost guides, and interactive tools on private, air-gapped on-premises Artificial Intelligence (AI) for London professional practices.</description>
     <language>en-gb</language>
-    <lastBuildDate>Thu, 24 Dec 2026 02:35:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 02:40:00 +0000</lastBuildDate>
     <atom:link href="https://heathandcity.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Local AI vs. Azure OpenAI &amp; AWS Bedrock (UK)</title>
+      <link>https://heathandcity.com/insights/local-ai-vs-azure-openai-aws-bedrock-uk/</link>
+      <guid>https://heathandcity.com/insights/local-ai-vs-azure-openai-aws-bedrock-uk/</guid>
+      <pubDate>Thu, 24 Dec 2026 02:40:00 +0000</pubDate>
+      <description>UK comparison of air-gapped local AI workstations versus Azure OpenAI UK South and AWS Bedrock London across residency, DevOps overhead, and 3-year cost.</description>
+    </item>
     <item>
       <title>2026 UK Local AI Hardware &amp; Latency Benchmarks</title>
       <link>https://heathandcity.com/insights/uk-local-ai-hardware-benchmarks-2026/</link>

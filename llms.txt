@@ -90,6 +90,7 @@ rollout discussions held in person in North West London and The City.
 - [Stopping Bank-Change Fraud Locally](https://heathandcity.com/insights/stopping-bank-change-fraud-local-email-guardrails/)
 - [Microsoft 365 Copilot vs. Local AI (UK)](https://heathandcity.com/insights/microsoft-copilot-vs-local-ai-uk/)
 - [ChatGPT Enterprise vs. Local AI (UK)](https://heathandcity.com/insights/chatgpt-enterprise-vs-local-ai-uk/)
+- [Local AI vs. Azure OpenAI & AWS Bedrock (UK)](https://heathandcity.com/insights/local-ai-vs-azure-openai-aws-bedrock-uk/)
 - [Harvey AI Alternatives for Small UK Chambers](https://heathandcity.com/insights/harvey-ai-alternatives-small-uk-chambers/)
 - [Free UK Local AI Calculators & Tools](https://heathandcity.com/tools/)
 - [3-Year Local vs. Cloud AI Cost Calculator](https://heathandcity.com/tools/local-ai-cost-calculator/)

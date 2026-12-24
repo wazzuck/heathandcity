@@ -124,6 +124,7 @@ def check_required_files() -> List[str]:
         "locations/mayfair-st-johns-wood/index.html",
         "insights/ai-data-processing-checklist-uk-boards/index.html",
         "insights/uk-local-ai-hardware-benchmarks-2026/index.html",
+        "insights/local-ai-vs-azure-openai-aws-bedrock-uk/index.html",
         "img/og-card.png",
         "feed.xml",
         ".well-known/security.txt",
@@ -307,6 +308,7 @@ def check_discoverability() -> List[str]:
         "locations/mayfair-st-johns-wood/index.html",
         "insights/ai-data-processing-checklist-uk-boards/index.html",
         "insights/uk-local-ai-hardware-benchmarks-2026/index.html",
+        "insights/local-ai-vs-azure-openai-aws-bedrock-uk/index.html",
     ]
     for rel_path in subpages:
         sub_raw = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
@@ -335,25 +337,73 @@ def check_discoverability() -> List[str]:
                             f"{rel_path} FAQ text not visible: {text[:45]}"
                         )
 
-    # 7. Check meta description lengths stay within Bing's 50..160 char
-    #    range (decoded) across every public HTML page.
+    # 7. Check meta descriptions (50..160 chars), unique <title> tags
+    #    (25..68 chars), OG card, Twitter Card, RSS auto-discovery, and
+    #    BreadcrumbList JSON-LD across every public HTML page.
     meta_pages = ["index.html", "features/index.html", "demo/index.html",
                   "privacy-policy/index.html"] + subpages
     meta_re = re.compile(
         r'<meta\s+name="description"\s+content="([^"]*)"', re.I
     )
+    title_re = re.compile(r"<title>(.*?)</title>", re.S | re.I)
+    seen_titles = {}
     for rel_path in meta_pages:
         page_raw = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
         match = meta_re.search(page_raw)
         if not match:
             errors.append(f"{rel_path} is missing meta description")
-            continue
-        desc = html.unescape(match.group(1))
-        if not (50 <= len(desc) <= 160):
-            errors.append(
-                f"{rel_path} meta description length {len(desc)} "
-                f"outside 50..160 chars"
+        else:
+            desc = html.unescape(match.group(1))
+            if not (50 <= len(desc) <= 160):
+                errors.append(
+                    f"{rel_path} meta description length {len(desc)} "
+                    f"outside 50..160 chars"
+                )
+        tmatch = title_re.search(page_raw)
+        if not tmatch:
+            errors.append(f"{rel_path} is missing <title>")
+        else:
+            title_text = re.sub(
+                r"\s+", " ", html.unescape(tmatch.group(1))
+            ).strip()
+            if not (25 <= len(title_text) <= 68):
+                errors.append(
+                    f"{rel_path} title length {len(title_text)} "
+                    f"outside 25..68 chars"
+                )
+            if title_text in seen_titles:
+                errors.append(
+                    f"{rel_path} duplicates title from "
+                    f"{seen_titles[title_text]}"
+                )
+            seen_titles[title_text] = rel_path
+        if "og-card.png" not in page_raw:
+            errors.append(f"{rel_path} is missing og-card.png social image")
+        if 'name="twitter:card"' not in page_raw:
+            errors.append(f"{rel_path} is missing twitter:card meta tag")
+        if "application/rss+xml" not in page_raw:
+            errors.append(f"{rel_path} is missing RSS auto-discovery link")
+        if rel_path != "index.html":
+            blocks = re.findall(
+                r'<script type="application/ld\+json">(.*?)</script>',
+                page_raw,
+                re.S,
             )
+            if len(blocks) != 1:
+                errors.append(
+                    f"{rel_path} needs 1 JSON-LD block for BreadcrumbList"
+                )
+            else:
+                try:
+                    pgraph = json.loads(blocks[0]).get("@graph", [])
+                    if not any(
+                        n.get("@type") == "BreadcrumbList" for n in pgraph
+                    ):
+                        errors.append(
+                            f"{rel_path} is missing BreadcrumbList JSON-LD"
+                        )
+                except ValueError as exc:
+                    errors.append(f"{rel_path} invalid JSON-LD: {exc}")
 
     return errors
 
@@ -423,6 +473,7 @@ def check_british_english() -> List[str]:
         "locations/mayfair-st-johns-wood/index.html",
         "insights/ai-data-processing-checklist-uk-boards/index.html",
         "insights/uk-local-ai-hardware-benchmarks-2026/index.html",
+        "insights/local-ai-vs-azure-openai-aws-bedrock-uk/index.html",
     ]
     for html_rel in html_pages:
         raw = (REPO_ROOT / html_rel).read_text(encoding="utf-8")

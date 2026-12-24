@@ -109,6 +109,7 @@ and sees every rollout through to completion.
   - Bank-change fraud: https://heathandcity.com/insights/stopping-bank-change-fraud-local-email-guardrails/
   - Copilot vs. local AI: https://heathandcity.com/insights/microsoft-copilot-vs-local-ai-uk/
   - ChatGPT vs. local AI: https://heathandcity.com/insights/chatgpt-enterprise-vs-local-ai-uk/
+  - Azure & AWS vs. local AI: https://heathandcity.com/insights/local-ai-vs-azure-openai-aws-bedrock-uk/
   - Harvey AI alternatives: https://heathandcity.com/insights/harvey-ai-alternatives-small-uk-chambers/
   - Free tools hub: https://heathandcity.com/tools/
   - 3-year cost calculator: https://heathandcity.com/tools/local-ai-cost-calculator/

@@ -189,6 +189,32 @@ def build_html(glossary: list[dict]) -> str:
                     for q, a in faqs
                 ],
             },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Home",
+                        "item": "https://heathandcity.com/",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "Tools",
+                        "item": "https://heathandcity.com/tools/",
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": f"{total_terms}-Term UK Practice AI Glossary",
+                        "item": (
+                            "https://heathandcity.com/tools/"
+                            "uk-practice-ai-glossary/"
+                        ),
+                    },
+                ],
+            },
         ],
     }
 
@@ -222,6 +248,12 @@ Source of truth: demo/data.js (DEMO_DATA.glossary).
     content="Searchable glossary of {total_terms} UK legal, medical, insurance, finance, property, accounting, IT, and creative terms for local private AI triage."
   />
   <link rel="canonical" href="https://heathandcity.com/tools/uk-practice-ai-glossary/" />
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    href="https://heathandcity.com/feed.xml"
+    title="Heath &amp; City London Local AI Briefings"
+  />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Heath &amp; City Technology Hampstead" />
   <meta property="og:title" content="{total_terms}-Term UK Practice AI Glossary | Heath &amp; City" />
