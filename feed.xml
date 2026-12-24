@@ -5,8 +5,15 @@
     <link>https://heathandcity.com/</link>
     <description>Plain-English United Kingdom briefings, cost guides, and interactive tools on private, air-gapped on-premises Artificial Intelligence (AI) for London professional practices.</description>
     <language>en-gb</language>
-    <lastBuildDate>Thu, 24 Dec 2026 02:40:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 02:50:00 +0000</lastBuildDate>
     <atom:link href="https://heathandcity.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>UK GDPR &amp; DPIA Guide for Local Office AI</title>
+      <link>https://heathandcity.com/insights/uk-gdpr-dpia-local-ai-guide/</link>
+      <guid>https://heathandcity.com/insights/uk-gdpr-dpia-local-ai-guide/</guid>
+      <pubDate>Thu, 24 Dec 2026 02:50:00 +0000</pubDate>
+      <description>Plain-English UK GDPR and Article 35 DPIA guide comparing third-party cloud AI sub-processor chains with air-gapped client-owned office workstations.</description>
+    </item>
     <item>
       <title>Local AI vs. Azure OpenAI &amp; AWS Bedrock (UK)</title>
       <link>https://heathandcity.com/insights/local-ai-vs-azure-openai-aws-bedrock-uk/</link>

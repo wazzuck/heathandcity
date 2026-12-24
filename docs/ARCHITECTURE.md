@@ -418,7 +418,7 @@ The single-page static interface (`index.html`) runs sequentially:
 | `tools/local-ai-cost-calculator/` | 3-year TCO calculator and JS. |
 | `tools/uk-ai-privacy-check/` | 60-second privacy check and JS. |
 | `tools/uk-practice-ai-glossary/` | Static 250-term UK glossary. |
-| `locations/` | London hub and four hyper-local postcode pages. |
+| `locations/` | London hub and five hyper-local postcode pages. |
 | `img/og-card.png` | 1200x630 Open Graph social preview card. |
 | `feed.xml` | RSS 2.0 syndication feed for briefings and tools. |
 | `.well-known/security.txt` | RFC 9116 security contact metadata. |
@@ -426,11 +426,13 @@ The single-page static interface (`index.html`) runs sequentially:
 | `scripts/build_og_card.py` | Pillow OG card generator. |
 | `.nojekyll` | Allows GitHub Pages to serve `.well-known/`. |
 | `scripts/submit_indexnow.py` | IndexNow sitemap URL submission client. |
+| `scripts/check_visibility.py` | Live SEO, HTTP 200, and IndexNow auditor. |
 | `google4314506949118db6.html` | Google Search Console ownership token. |
 | `docs/OFFSITE_VISIBILITY_PLAYBOOK.md` | Off-site SEO/GEO checklist. |
 | `docs/OUTREACH_AND_DIRECTORY_PACK.md` | Copy-paste directory/post pack. |
 | `scripts/verify_responsive.py` | Link & 1280px/360px overflow checker. |
 | `img/HP_Z2_Mini_G1a_1_a6d77de7d7.jpg` | Hero office workstation photo. |
+| `img/hero-workstation.webp` | Optimised WebP hero photo (41 KB). |
 | `img/behind-heath-and-city.webp` | Optimised WebP founder photo (86 KB). |
 | `img/behind-heath-and-city.jpg` | Progressive JPEG fallback (127 KB). |
 | `img/neville-bryce.jpg` | Legacy founder portrait for JSON-LD. |

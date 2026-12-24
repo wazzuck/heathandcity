@@ -116,11 +116,13 @@ and sees every rollout through to completion.
   - UK AI privacy check: https://heathandcity.com/tools/uk-ai-privacy-check/
   - 250-term glossary: https://heathandcity.com/tools/uk-practice-ai-glossary/
   - Board AI checklist: https://heathandcity.com/insights/ai-data-processing-checklist-uk-boards/
+  - UK GDPR & DPIA guide: https://heathandcity.com/insights/uk-gdpr-dpia-local-ai-guide/
   - London locations hub: https://heathandcity.com/locations/
   - Hampstead (NW3): https://heathandcity.com/locations/hampstead-nw3/
   - City (EC2/EC3): https://heathandcity.com/locations/city-of-london-ec2-ec3/
   - Harley Street (W1): https://heathandcity.com/locations/harley-street-marylebone-w1/
   - Mayfair & NW8: https://heathandcity.com/locations/mayfair-st-johns-wood/
+  - Temple & WC2: https://heathandcity.com/locations/temple-lincolns-inn-wc2/
   - RSS feed: https://heathandcity.com/feed.xml
   - Features catalogue: https://heathandcity.com/features/
   - Email triage demo: https://heathandcity.com/demo/

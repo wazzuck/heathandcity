@@ -77,6 +77,8 @@ HTML_PAGES = [
     "insights/ai-data-processing-checklist-uk-boards/index.html",
     "insights/uk-local-ai-hardware-benchmarks-2026/index.html",
     "insights/local-ai-vs-azure-openai-aws-bedrock-uk/index.html",
+    "locations/temple-lincolns-inn-wc2/index.html",
+    "insights/uk-gdpr-dpia-local-ai-guide/index.html",
 ]
 
 # Representative routes checked in headless Chrome at 1280px and 360px.
@@ -99,6 +101,8 @@ CHROME_ROUTES = [
     "/insights/ai-data-processing-checklist-uk-boards/",
     "/insights/uk-local-ai-hardware-benchmarks-2026/",
     "/insights/local-ai-vs-azure-openai-aws-bedrock-uk/",
+    "/locations/temple-lincolns-inn-wc2/",
+    "/insights/uk-gdpr-dpia-local-ai-guide/",
 ]
 
 # Viewports inspected for horizontal overflow (width, height).

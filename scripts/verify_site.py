@@ -125,12 +125,16 @@ def check_required_files() -> List[str]:
         "insights/ai-data-processing-checklist-uk-boards/index.html",
         "insights/uk-local-ai-hardware-benchmarks-2026/index.html",
         "insights/local-ai-vs-azure-openai-aws-bedrock-uk/index.html",
+        "locations/temple-lincolns-inn-wc2/index.html",
+        "insights/uk-gdpr-dpia-local-ai-guide/index.html",
+        "img/hero-workstation.webp",
         "img/og-card.png",
         "feed.xml",
         ".well-known/security.txt",
         "scripts/build_glossary_page.py",
         "scripts/build_og_card.py",
         "scripts/submit_indexnow.py",
+        "scripts/check_visibility.py",
         "google4314506949118db6.html",
         "docs/OFFSITE_VISIBILITY_PLAYBOOK.md",
         "docs/OUTREACH_AND_DIRECTORY_PACK.md",
@@ -309,6 +313,8 @@ def check_discoverability() -> List[str]:
         "insights/ai-data-processing-checklist-uk-boards/index.html",
         "insights/uk-local-ai-hardware-benchmarks-2026/index.html",
         "insights/local-ai-vs-azure-openai-aws-bedrock-uk/index.html",
+        "locations/temple-lincolns-inn-wc2/index.html",
+        "insights/uk-gdpr-dpia-local-ai-guide/index.html",
     ]
     for rel_path in subpages:
         sub_raw = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
@@ -474,6 +480,8 @@ def check_british_english() -> List[str]:
         "insights/ai-data-processing-checklist-uk-boards/index.html",
         "insights/uk-local-ai-hardware-benchmarks-2026/index.html",
         "insights/local-ai-vs-azure-openai-aws-bedrock-uk/index.html",
+        "locations/temple-lincolns-inn-wc2/index.html",
+        "insights/uk-gdpr-dpia-local-ai-guide/index.html",
     ]
     for html_rel in html_pages:
         raw = (REPO_ROOT / html_rel).read_text(encoding="utf-8")
@@ -566,6 +574,7 @@ def check_line_lengths() -> List[str]:
         "scripts/build_glossary_page.py",
         "scripts/build_og_card.py",
         "scripts/submit_indexnow.py",
+        "scripts/check_visibility.py",
         "scripts/verify_site.py",
         "scripts/verify_responsive.py",
         "scripts/verify_legal_compliance.py",

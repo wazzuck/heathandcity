@@ -991,6 +991,22 @@
       meta description lengths, `og-card.png`, `twitter:card`, RSS links,
       and `BreadcrumbList` JSON-LD across all 34 HTML pages.
 
+74. **Hero WebP optimisation, Dataset markup, Temple/DPIA pages, and live
+    visibility auditor (24 December 2026):**
+    - Generated `img/hero-workstation.webp` (41 KB vs. 373 KB JPEG, 88.9%
+      smaller) and wrapped the hero workstation `<img>` inside `<picture>`
+      on `index.html` while preserving the original JPEG fallback.
+    - Added Schema.org `Dataset` JSON-LD to
+      `/insights/uk-local-ai-hardware-benchmarks-2026/` describing the
+      measured benchmark variables.
+    - Published `/locations/temple-lincolns-inn-wc2/` (Legal London WC2)
+      and `/insights/uk-gdpr-dpia-local-ai-guide/` (UK GDPR Article 35
+      DPIA guide); cross-linked across hubs, `sitemap.xml` (39 URLs),
+      `feed.xml` (15 items), `llms.txt`, `llms-full.txt`, and verifiers.
+    - Added `scripts/check_visibility.py` (stdlib live HTTP 200, metadata,
+      and optional IndexNow auditor) and extended `verify_site.py` and
+      `verify_responsive.py` (35 pages).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
