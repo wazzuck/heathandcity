@@ -932,6 +932,15 @@
       `docs/ARCHITECTURE.md`, `scripts/verify_site.py`, and
       `scripts/verify_responsive.py` across all 31 HTML pages.
 
+70. **GitHub Pages `.nojekyll` fix and IndexNow automation
+    (24 December 2026):**
+    - Added empty `.nojekyll` at the repository root so GitHub Pages
+      serves `.well-known/security.txt` without ignoring dot-directories.
+    - Added public 32-hex IndexNow ownership marker file
+      (`099ce88111df4007af01d6c22031d0aa.txt`) and
+      `scripts/submit_indexnow.py` to submit all `sitemap.xml` URLs to
+      `api.indexnow.org` (Bing, Copilot, DuckDuckGo, and AI indexes).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

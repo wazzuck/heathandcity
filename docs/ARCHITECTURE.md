@@ -424,6 +424,8 @@ The single-page static interface (`index.html`) runs sequentially:
 | `.well-known/security.txt` | RFC 9116 security contact metadata. |
 | `scripts/build_glossary_page.py` | Glossary generator from demo data. |
 | `scripts/build_og_card.py` | Pillow OG card generator. |
+| `.nojekyll` | Allows GitHub Pages to serve `.well-known/`. |
+| `scripts/submit_indexnow.py` | IndexNow sitemap URL submission client. |
 | `docs/OFFSITE_VISIBILITY_PLAYBOOK.md` | Off-site SEO/GEO checklist. |
 | `docs/OUTREACH_AND_DIRECTORY_PACK.md` | Copy-paste directory/post pack. |
 | `scripts/verify_responsive.py` | Link & 1280px/360px overflow checker. |

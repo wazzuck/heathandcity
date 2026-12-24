@@ -128,6 +128,7 @@ def check_required_files() -> List[str]:
         ".well-known/security.txt",
         "scripts/build_glossary_page.py",
         "scripts/build_og_card.py",
+        "scripts/submit_indexnow.py",
         "docs/OFFSITE_VISIBILITY_PLAYBOOK.md",
         "docs/OUTREACH_AND_DIRECTORY_PACK.md",
         "scripts/verify_responsive.py",
@@ -422,6 +423,10 @@ def check_hosting_constraints() -> List[str]:
     """
     errors: List[str] = []
 
+    # 1. Confirm .nojekyll exists so GitHub Pages serves .well-known/.
+    if not (REPO_ROOT / ".nojekyll").is_file():
+        errors.append("Missing .nojekyll (needed for .well-known/security.txt)")
+
     # 2. Ensure SharedArrayBuffer is never instantiated in code.
     for js_rel in ["js/config.js", "js/app.js"]:
         js_lines = (REPO_ROOT / js_rel).read_text(encoding="utf-8").splitlines()
@@ -485,6 +490,7 @@ def check_line_lengths() -> List[str]:
         "tools/uk-practice-ai-glossary/glossary.js",
         "scripts/build_glossary_page.py",
         "scripts/build_og_card.py",
+        "scripts/submit_indexnow.py",
         "scripts/verify_site.py",
         "scripts/verify_responsive.py",
         "scripts/verify_legal_compliance.py",
