@@ -68,6 +68,13 @@ HTML_PAGES = [
     "tools/index.html",
     "tools/local-ai-cost-calculator/index.html",
     "tools/uk-ai-privacy-check/index.html",
+    "tools/uk-practice-ai-glossary/index.html",
+    "locations/index.html",
+    "locations/hampstead-nw3/index.html",
+    "locations/city-of-london-ec2-ec3/index.html",
+    "locations/harley-street-marylebone-w1/index.html",
+    "locations/mayfair-st-johns-wood/index.html",
+    "insights/ai-data-processing-checklist-uk-boards/index.html",
 ]
 
 # Representative routes checked in headless Chrome at 1280px and 360px.
@@ -84,6 +91,10 @@ CHROME_ROUTES = [
     "/tools/",
     "/tools/local-ai-cost-calculator/",
     "/tools/uk-ai-privacy-check/",
+    "/tools/uk-practice-ai-glossary/",
+    "/locations/",
+    "/locations/hampstead-nw3/",
+    "/insights/ai-data-processing-checklist-uk-boards/",
 ]
 
 # Viewports inspected for horizontal overflow (width, height).

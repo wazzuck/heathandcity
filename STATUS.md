@@ -913,6 +913,25 @@
       `scripts/verify_site.py`, and `scripts/verify_responsive.py`
       (now auditing all 24 HTML pages).
 
+69. **Glossary, London location pages, social card, RSS feed and
+    RFC 9116 security metadata (24 December 2026):**
+    - Generated static, indexable `tools/uk-practice-ai-glossary/` (250
+      terms, `DefinedTermSet` + `FAQPage` JSON-LD) directly from
+      `demo/data.js` via `scripts/build_glossary_page.py`, with instant
+      client-side filtering (`glossary.js`).
+    - Published `/locations/` hub plus four hyper-local postcode pages
+      (`hampstead-nw3/`, `city-of-london-ec2-ec3/`,
+      `harley-street-marylebone-w1/`, `mayfair-st-johns-wood/`) and the
+      12-question `insights/ai-data-processing-checklist-uk-boards/`.
+    - Generated `img/og-card.png` (1200x630 via
+      `scripts/build_og_card.py`) and upgraded Open Graph/Twitter cards
+      to `summary_large_image`.
+    - Added `feed.xml` (RSS 2.0) with `<link rel="alternate">` discovery
+      and `.well-known/security.txt` (RFC 9116).
+    - Synchronised `sitemap.xml`, `llms.txt`, `llms-full.txt`,
+      `docs/ARCHITECTURE.md`, `scripts/verify_site.py`, and
+      `scripts/verify_responsive.py` across all 31 HTML pages.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

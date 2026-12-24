@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Heath &amp; City Technology Hampstead — London Local AI Briefings</title>
+    <link>https://heathandcity.com/</link>
+    <description>Plain-English United Kingdom briefings, cost guides, and interactive tools on private, air-gapped on-premises Artificial Intelligence (AI) for London professional practices.</description>
+    <language>en-gb</language>
+    <lastBuildDate>Thu, 24 Dec 2026 00:30:00 +0000</lastBuildDate>
+    <atom:link href="https://heathandcity.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Local AI London: Cost &amp; Buyer's Guide (2026)</title>
+      <link>https://heathandcity.com/local-ai-london-guide/</link>
+      <guid>https://heathandcity.com/local-ai-london-guide/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:30:00 +0000</pubDate>
+      <description>Compare £5,000–£10,000 personal consultancy plus separate client-owned hardware against enterprise appliances and public cloud AI across UK GDPR, LPP, FCA, and NHS Caldicott rules.</description>
+    </item>
+    <item>
+      <title>250-Term UK Practice AI Glossary</title>
+      <link>https://heathandcity.com/tools/uk-practice-ai-glossary/</link>
+      <guid>https://heathandcity.com/tools/uk-practice-ai-glossary/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:30:00 +0000</pubDate>
+      <description>Static indexable glossary of 250 specialist UK terms spanning all ten London target professions used inside our private email classification sandbox.</description>
+    </item>
+    <item>
+      <title>UK Board &amp; Compliance Checklist: 12 Questions Before Office AI</title>
+      <link>https://heathandcity.com/insights/ai-data-processing-checklist-uk-boards/</link>
+      <guid>https://heathandcity.com/insights/ai-data-processing-checklist-uk-boards/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:30:00 +0000</pubDate>
+      <description>Printable one-page board governance checklist covering UK GDPR, privilege, fraud controls, verbatim retention, and hardware ownership.</description>
+    </item>
+    <item>
+      <title>Microsoft 365 Copilot vs. Air-Gapped Local AI (UK)</title>
+      <link>https://heathandcity.com/insights/microsoft-copilot-vs-local-ai-uk/</link>
+      <guid>https://heathandcity.com/insights/microsoft-copilot-vs-local-ai-uk/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:25:00 +0000</pubDate>
+      <description>Balanced side-by-side comparison for UK offices weighing cloud Copilot licences against a client-owned compact mini workstation.</description>
+    </item>
+    <item>
+      <title>ChatGPT Enterprise vs. On-Premises Local AI (UK)</title>
+      <link>https://heathandcity.com/insights/chatgpt-enterprise-vs-local-ai-uk/</link>
+      <guid>https://heathandcity.com/insights/chatgpt-enterprise-vs-local-ai-uk/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:24:00 +0000</pubDate>
+      <description>Compare recurring cloud chat subscriptions with automated background email classification and cited archive search on office hardware.</description>
+    </item>
+    <item>
+      <title>Harvey AI Alternatives for Small UK Chambers &amp; Firms</title>
+      <link>https://heathandcity.com/insights/harvey-ai-alternatives-small-uk-chambers/</link>
+      <guid>https://heathandcity.com/insights/harvey-ai-alternatives-small-uk-chambers/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:23:00 +0000</pubDate>
+      <description>Practical air-gapped options for solo barristers, King's Counsel, and boutique London chambers without enterprise seat minimums.</description>
+    </item>
+    <item>
+      <title>Legal Professional Privilege vs. Public Cloud AI in the UK</title>
+      <link>https://heathandcity.com/insights/legal-professional-privilege-cloud-ai-uk/</link>
+      <guid>https://heathandcity.com/insights/legal-professional-privilege-cloud-ai-uk/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:20:00 +0000</pubDate>
+      <description>Bar Standards Board, Solicitors Regulation Authority, and UK GDPR confidentiality analysis for air-gapped chambers systems.</description>
+    </item>
+    <item>
+      <title>Inside an Air-Gapped Compact Office AI Workstation</title>
+      <link>https://heathandcity.com/insights/air-gapped-workstation-architecture-london/</link>
+      <guid>https://heathandcity.com/insights/air-gapped-workstation-architecture-london/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:19:00 +0000</pubDate>
+      <description>How local parsing, hybrid full-text and vector indexing, and direct client ownership work together quietly on a London office desk.</description>
+    </item>
+    <item>
+      <title>Stopping Business Email Compromise Bank-Change Fraud Locally</title>
+      <link>https://heathandcity.com/insights/stopping-bank-change-fraud-local-email-guardrails/</link>
+      <guid>https://heathandcity.com/insights/stopping-bank-change-fraud-local-email-guardrails/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:18:00 +0000</pubDate>
+      <description>How on-premises quarantine rules catch spoofed payment updates and duplicate invoices prior to transfer.</description>
+    </item>
+    <item>
+      <title>3-Year Local AI vs. Cloud AI Cost Calculator (UK)</title>
+      <link>https://heathandcity.com/tools/local-ai-cost-calculator/</link>
+      <guid>https://heathandcity.com/tools/local-ai-cost-calculator/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:17:00 +0000</pubDate>
+      <description>Zero-login browser calculator comparing 36-month local, cloud per-seat, and enterprise appliance AI spend.</description>
+    </item>
+    <item>
+      <title>60-Second UK AI Privacy &amp; Compliance Self-Check</title>
+      <link>https://heathandcity.com/tools/uk-ai-privacy-check/</link>
+      <guid>https://heathandcity.com/tools/uk-ai-privacy-check/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:16:00 +0000</pubDate>
+      <description>Interactive sovereignty self-check producing a printable one-page risk brief for regulated UK practices.</description>
+    </item>
+    <item>
+      <title>Interactive Email Triage Demo (250 Terms, 10 UK Scenarios)</title>
+      <link>https://heathandcity.com/demo/</link>
+      <guid>https://heathandcity.com/demo/</guid>
+      <pubDate>Wed, 23 Dec 2026 23:00:00 +0000</pubDate>
+      <description>Explore ten pre-classified fictional UK office emails and test your own non-confidential sample live.</description>
+    </item>
+  </channel>
+</rss>

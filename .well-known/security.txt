@@ -1,0 +1,5 @@
+Contact: mailto:contactus@heathandcity.com
+Expires: 2027-12-24T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://heathandcity.com/.well-known/security.txt
+Policy: https://heathandcity.com/privacy-policy/

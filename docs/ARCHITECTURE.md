@@ -417,6 +417,13 @@ The single-page static interface (`index.html`) runs sequentially:
 | `tools/tools.css` | Shared controls, bars, risk banners, print CSS. |
 | `tools/local-ai-cost-calculator/` | 3-year TCO calculator and JS. |
 | `tools/uk-ai-privacy-check/` | 60-second privacy check and JS. |
+| `tools/uk-practice-ai-glossary/` | Static 250-term UK glossary. |
+| `locations/` | London hub and four hyper-local postcode pages. |
+| `img/og-card.png` | 1200x630 Open Graph social preview card. |
+| `feed.xml` | RSS 2.0 syndication feed for briefings and tools. |
+| `.well-known/security.txt` | RFC 9116 security contact metadata. |
+| `scripts/build_glossary_page.py` | Glossary generator from demo data. |
+| `scripts/build_og_card.py` | Pillow OG card generator. |
 | `docs/OFFSITE_VISIBILITY_PLAYBOOK.md` | Off-site SEO/GEO checklist. |
 | `docs/OUTREACH_AND_DIRECTORY_PACK.md` | Copy-paste directory/post pack. |
 | `scripts/verify_responsive.py` | Link & 1280px/360px overflow checker. |
