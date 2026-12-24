@@ -129,6 +129,7 @@ def check_required_files() -> List[str]:
         "scripts/build_glossary_page.py",
         "scripts/build_og_card.py",
         "scripts/submit_indexnow.py",
+        "google4314506949118db6.html",
         "docs/OFFSITE_VISIBILITY_PLAYBOOK.md",
         "docs/OUTREACH_AND_DIRECTORY_PACK.md",
         "scripts/verify_responsive.py",

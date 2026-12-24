@@ -941,6 +941,23 @@
       `scripts/submit_indexnow.py` to submit all `sitemap.xml` URLs to
       `api.indexnow.org` (Bing, Copilot, DuckDuckGo, and AI indexes).
 
+71. **Google Search Console verification, IndexNow submission, and live
+    audit close-out (24 December 2026):**
+    - Verified Google Search Console (GSC) ownership via
+      `google4314506949118db6.html`, guarded it inside
+      `scripts/verify_site.py`, and documented it in
+      `docs/ARCHITECTURE.md`.
+    - Submitted `sitemap.xml` (35 pages) and `feed.xml` (13 pages) with
+      status `Success` in GSC, and confirmed `Indexing requested` for
+      seven priority Uniform Resource Locators (URLs): `/`,
+      `/local-ai-london-guide/`, `/features/`, `/demo/`,
+      `/tools/local-ai-cost-calculator/`, `/tools/uk-ai-privacy-check/`,
+      and `/tools/uk-practice-ai-glossary/`.
+    - Recorded live IndexNow acceptance (HTTP 202, 35 URLs), live
+      production HTTP 200 audit across all 39/39 checked URLs and
+      assets, and the saved Bing Places draft (`Verify later` at Mail
+      Personal Identification Number (PIN)).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
@@ -981,8 +998,11 @@
    appliances for commercial partner trials.
 5. Extend the deployment profession packs when a partner trial demands a
    new practice type; each pack is one entry plus a test.
-6. Visibility phase 4 (off-page): Google Business Profile, Search Console,
-   Bing Webmaster Tools, LinkedIn, directories, and real testimonials.
+6. Visibility phase 4 (operator-gated off-page steps): Bing Webmaster
+   Tools sign-in and GSC import, three remaining optional GSC priority
+   URLs, Google Business Profile duplicate decision vs.
+   `IToldYouSo Computing`, Bing Places Mail PIN, Apple Business Connect,
+   LinkedIn, directories, and client testimonials.
 7. Rotate the OpenRouter credential (deferred operator decision) and
    update the secret stored by Worker `kay-classify`; also report the 29
    credential files tracked under `keys/` in `wazzuck/vunderland`.

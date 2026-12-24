@@ -426,6 +426,7 @@ The single-page static interface (`index.html`) runs sequentially:
 | `scripts/build_og_card.py` | Pillow OG card generator. |
 | `.nojekyll` | Allows GitHub Pages to serve `.well-known/`. |
 | `scripts/submit_indexnow.py` | IndexNow sitemap URL submission client. |
+| `google4314506949118db6.html` | Google Search Console ownership token. |
 | `docs/OFFSITE_VISIBILITY_PLAYBOOK.md` | Off-site SEO/GEO checklist. |
 | `docs/OUTREACH_AND_DIRECTORY_PACK.md` | Copy-paste directory/post pack. |
 | `scripts/verify_responsive.py` | Link & 1280px/360px overflow checker. |
