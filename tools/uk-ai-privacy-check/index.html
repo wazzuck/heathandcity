@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+FILE: tools/uk-ai-privacy-check/index.html
+==============================================================================
+
+PURPOSE:
+Zero-login 60-second United Kingdom (UK) AI privacy and sovereignty
+self-check producing a printable one-page board risk briefing right inside
+the visitor's browser.
+
+INVARIANTS:
+1. All scoring executes locally in privacy-check.js (zero network requests).
+2. Uses ../../ paths for shared stylesheets and brand assets.
+3. FAQPage JSON-LD matches visible #faq questions and answers verbatim.
+==============================================================================
+-->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    60-Second UK AI Privacy &amp; Compliance Self-Check | Heath &amp; City
+  </title>
+  <meta
+    name="description"
+    content="Free 60-second UK AI privacy self-check for barristers, brokers, medical consultants, family offices, and accountants. Score cloud exposure under UK GDPR, LPP, FCA, and NHS Caldicott rules and print a board brief."
+  />
+  <link rel="canonical" href="https://heathandcity.com/tools/uk-ai-privacy-check/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Heath &amp; City Technology Hampstead" />
+  <meta property="og:title" content="60-Second UK AI Privacy &amp; Compliance Self-Check | Heath &amp; City" />
+  <meta
+    property="og:description"
+    content="Zero-login sovereignty check tailored to regulated UK practices. Generates a printable one-page risk brief inside your browser."
+  />
+  <meta property="og:url" content="https://heathandcity.com/tools/uk-ai-privacy-check/" />
+  <meta property="og:image" content="https://heathandcity.com/img/logo-square.png" />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../img/favicon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../../css/styles.css?v=19" />
+  <link rel="stylesheet" href="../../css/subpages.css?v=1" />
+  <link rel="stylesheet" href="../tools.css?v=1" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "60-Second UK AI Privacy & Compliance Self-Check",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "url": "https://heathandcity.com/tools/uk-ai-privacy-check/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "GBP"
+        },
+        "provider": {
+          "@id": "https://heathandcity.com/#business"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does this check provide formal legal or regulatory advice?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It is an educational self-check highlighting common cloud AI privacy gaps for United Kingdom practices so partners know what to discuss with compliance counsel or their IT advisers."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my answers stored or sent anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Every click is scored solely inside your own browser session with zero analytics, zero cookies, and zero external requests."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="container site-header__inner">
+      <a href="../../" class="brand-lockup">
+        <img
+          src="../../img/logo-square.png"
+          alt="Heath &amp; City Technology Hampstead logo"
+          class="brand-logo"
+          width="56"
+          height="56"
+        />
+        <span class="brand-text">
+          <span class="brand-text__name">Heath &amp; City Technology Hampstead</span>
+          <span class="brand-text__meta">NW3 · NW6 · NW8 · NW11 · N6 · The City</span>
+        </span>
+      </a>
+      <div class="site-header__actions">
+        <a href="../../features/" class="btn btn--secondary header-features-btn">
+          <span class="header-features-btn__icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect>
+            </svg>
+          </span>
+          Features
+        </a>
+        <a href="../../demo/" class="btn btn--primary header-demo-btn">
+          Try it out
+          <span class="header-demo-btn__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="tel:02045209114" class="header-phone-btn">
+          <span class="header-phone-btn__icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </span>
+          <span class="header-phone-btn__label">Direct Line</span>
+          <span class="header-phone-btn__number">020 4520 9114</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="sub-hero" aria-labelledby="check-title">
+      <div class="container">
+        <nav class="sub-breadcrumb" aria-label="Breadcrumb">
+          <a href="../../">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="../">Tools</a>
+          <span aria-hidden="true">/</span>
+          <span>UK AI Privacy Self-Check</span>
+        </nav>
+        <p class="sub-hero__eyebrow">60-SECOND BOARD BRIEF &middot; ZERO DATA SENT</p>
+        <h1 id="check-title" class="sub-hero__title">
+          UK AI privacy &amp; <em>sovereignty self-check</em>
+        </h1>
+        <p class="sub-hero__lead">
+          Select your practice sector and answer six plain-English questions to
+          generate a printable one-page summary right inside your browser.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--alt">
+      <div class="container">
+        <div class="tool-shell">
+          <div class="tool-controls">
+            <p class="tool-section-label">SIX QUICK QUESTIONS</p>
+
+            <div class="tool-field">
+              <label for="sector-select">Your practice sector</label>
+              <select id="sector-select" class="tool-select">
+                <option value="legal">Barristers, KCs &amp; Legal Practice</option>
+                <option value="finance">Insurance Broking &amp; Financial Services (FCA)</option>
+                <option value="medical">Surgeons &amp; Private Medical Clinics</option>
+                <option value="family">Family Offices &amp; Private Trustees</option>
+                <option value="accountancy">Accountancy, Tax &amp; Prime Property</option>
+              </select>
+            </div>
+
+            <div class="tool-field" data-q="q1">
+              <span class="tool-field__prompt">1. Are staff prohibited from pasting client records into public AI tools?</span>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn" data-val="yes">Yes</button>
+                <button type="button" class="toggle-btn is-selected" data-val="unsure">Unsure</button>
+                <button type="button" class="toggle-btn" data-val="no">No</button>
+              </div>
+            </div>
+
+            <div class="tool-field" data-q="q2">
+              <span class="tool-field__prompt">2. Do you know every country where your AI tools process data?</span>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn" data-val="yes">Yes</button>
+                <button type="button" class="toggle-btn is-selected" data-val="unsure">Unsure</button>
+                <button type="button" class="toggle-btn" data-val="no">No</button>
+              </div>
+            </div>
+
+            <div class="tool-field" data-q="q3">
+              <span class="tool-field__prompt">3. Are privileged or Special Category files kept off third-party clouds?</span>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn" data-val="yes">Yes</button>
+                <button type="button" class="toggle-btn is-selected" data-val="unsure">Unsure</button>
+                <button type="button" class="toggle-btn" data-val="no">No</button>
+              </div>
+            </div>
+
+            <div class="tool-field" data-q="q4">
+              <span class="tool-field__prompt">4. Do automated summaries always preserve verbatim original emails?</span>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn" data-val="yes">Yes</button>
+                <button type="button" class="toggle-btn is-selected" data-val="unsure">Unsure</button>
+                <button type="button" class="toggle-btn" data-val="no">No</button>
+              </div>
+            </div>
+
+            <div class="tool-field" data-q="q5">
+              <span class="tool-field__prompt">5. Do you flag urgent bank-change fraud emails before payment?</span>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn" data-val="yes">Yes</button>
+                <button type="button" class="toggle-btn is-selected" data-val="unsure">Unsure</button>
+                <button type="button" class="toggle-btn" data-val="no">No</button>
+              </div>
+            </div>
+
+            <div class="tool-field" data-q="q6">
+              <span class="tool-field__prompt">6. Does your firm physically own the machine storing its AI index?</span>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn" data-val="yes">Yes</button>
+                <button type="button" class="toggle-btn" data-val="unsure">Unsure</button>
+                <button type="button" class="toggle-btn is-selected" data-val="no">No</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-results" aria-live="polite">
+            <p class="tool-section-label">SOVEREIGNTY &amp; RISK SUMMARY</p>
+            <div id="risk-banner" class="risk-banner risk-banner--medium">
+              <span id="risk-score" class="risk-banner__score">35 / 100</span>
+              <span id="risk-label" class="risk-banner__title">Moderate Cloud Exposure</span>
+            </div>
+
+            <p id="sector-note" class="tool-note"></p>
+
+            <h3 style="font-size: 1.05rem; margin: 0 0 0.55rem;">Priority actions</h3>
+            <ul id="risk-actions" class="risk-actions"></ul>
+
+            <div class="tool-actions">
+              <button type="button" id="print-risk-btn" class="btn btn--primary">
+                Print board risk brief
+              </button>
+              <a href="../../local-ai-london-guide/" class="btn btn--secondary">
+                Read buyer's guide
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container">
+        <h2 id="faq-heading" class="section-title">About this self-check</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Does this check provide formal legal or regulatory advice?</h3>
+            <p>No. It is an educational self-check highlighting common cloud AI privacy gaps for United Kingdom practices so partners know what to discuss with compliance counsel or their IT advisers.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Are my answers stored or sent anywhere?</h3>
+            <p>No. Every click is scored solely inside your own browser session with zero analytics, zero cookies, and zero external requests.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container site-footer__inner">
+      <div>
+        <strong>Heath &amp; City Technology Hampstead</strong>
+        <div class="sub-footer-links">
+          <a href="../../">Home</a>
+          <a href="../">All tools</a>
+          <a href="../../local-ai-london-guide/">UK buyer's guide</a>
+          <a href="../../insights/">Insights</a>
+          <a href="../../demo/">Live demo</a>
+        </div>
+      </div>
+      <p class="site-footer__disclaimer">
+        Educational self-check only; not legal, regulatory, medical, or
+        insurance advice.
+      </p>
+    </div>
+  </footer>
+
+  <script src="privacy-check.js?v=1"></script>
+</body>
+</html>

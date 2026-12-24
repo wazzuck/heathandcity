@@ -62,6 +62,12 @@ HTML_PAGES = [
     "insights/legal-professional-privilege-cloud-ai-uk/index.html",
     "insights/air-gapped-workstation-architecture-london/index.html",
     "insights/stopping-bank-change-fraud-local-email-guardrails/index.html",
+    "insights/microsoft-copilot-vs-local-ai-uk/index.html",
+    "insights/chatgpt-enterprise-vs-local-ai-uk/index.html",
+    "insights/harvey-ai-alternatives-small-uk-chambers/index.html",
+    "tools/index.html",
+    "tools/local-ai-cost-calculator/index.html",
+    "tools/uk-ai-privacy-check/index.html",
 ]
 
 # Representative routes checked in headless Chrome at 1280px and 360px.
@@ -74,6 +80,10 @@ CHROME_ROUTES = [
     "/barristers-chambers-london/",
     "/accountants-tax-advisers-london/",
     "/insights/legal-professional-privilege-cloud-ai-uk/",
+    "/insights/microsoft-copilot-vs-local-ai-uk/",
+    "/tools/",
+    "/tools/local-ai-cost-calculator/",
+    "/tools/uk-ai-privacy-check/",
 ]
 
 # Viewports inspected for horizontal overflow (width, height).

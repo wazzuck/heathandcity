@@ -106,6 +106,15 @@ def check_required_files() -> List[str]:
         "insights/legal-professional-privilege-cloud-ai-uk/index.html",
         "insights/air-gapped-workstation-architecture-london/index.html",
         "insights/stopping-bank-change-fraud-local-email-guardrails/index.html",
+        "insights/microsoft-copilot-vs-local-ai-uk/index.html",
+        "insights/chatgpt-enterprise-vs-local-ai-uk/index.html",
+        "insights/harvey-ai-alternatives-small-uk-chambers/index.html",
+        "tools/index.html",
+        "tools/tools.css",
+        "tools/local-ai-cost-calculator/index.html",
+        "tools/local-ai-cost-calculator/calculator.js",
+        "tools/uk-ai-privacy-check/index.html",
+        "tools/uk-ai-privacy-check/privacy-check.js",
         "docs/OFFSITE_VISIBILITY_PLAYBOOK.md",
         "docs/OUTREACH_AND_DIRECTORY_PACK.md",
         "scripts/verify_responsive.py",
@@ -268,6 +277,12 @@ def check_discoverability() -> List[str]:
         "insights/legal-professional-privilege-cloud-ai-uk/index.html",
         "insights/air-gapped-workstation-architecture-london/index.html",
         "insights/stopping-bank-change-fraud-local-email-guardrails/index.html",
+        "insights/microsoft-copilot-vs-local-ai-uk/index.html",
+        "insights/chatgpt-enterprise-vs-local-ai-uk/index.html",
+        "insights/harvey-ai-alternatives-small-uk-chambers/index.html",
+        "tools/index.html",
+        "tools/local-ai-cost-calculator/index.html",
+        "tools/uk-ai-privacy-check/index.html",
     ]
     for rel_path in subpages:
         sub_raw = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
@@ -350,6 +365,12 @@ def check_british_english() -> List[str]:
         "insights/legal-professional-privilege-cloud-ai-uk/index.html",
         "insights/air-gapped-workstation-architecture-london/index.html",
         "insights/stopping-bank-change-fraud-local-email-guardrails/index.html",
+        "insights/microsoft-copilot-vs-local-ai-uk/index.html",
+        "insights/chatgpt-enterprise-vs-local-ai-uk/index.html",
+        "insights/harvey-ai-alternatives-small-uk-chambers/index.html",
+        "tools/index.html",
+        "tools/local-ai-cost-calculator/index.html",
+        "tools/uk-ai-privacy-check/index.html",
     ]
     for html_rel in html_pages:
         raw = (REPO_ROOT / html_rel).read_text(encoding="utf-8")
@@ -431,6 +452,9 @@ def check_line_lengths() -> List[str]:
         "css/subpages.css",
         "features/features.css",
         "features/features.js",
+        "tools/tools.css",
+        "tools/local-ai-cost-calculator/calculator.js",
+        "tools/uk-ai-privacy-check/privacy-check.js",
         "scripts/verify_site.py",
         "scripts/verify_responsive.py",
         "scripts/verify_legal_compliance.py",

@@ -898,6 +898,21 @@
       (Version ID `545abf1b-e93f-48b3-be90-b35017331977`) and verified
       live `POST /api/demo/triage`.
 
+68. **High-volume comparison briefings and zero-login interactive tools
+    (24 December 2026):**
+    - Published three balanced United Kingdom (UK) comparison articles
+      under `insights/`: `microsoft-copilot-vs-local-ai-uk/`,
+      `chatgpt-enterprise-vs-local-ai-uk/`, and
+      `harvey-ai-alternatives-small-uk-chambers/`.
+    - Published the zero-login `/tools/` hub with `tools/tools.css`
+      (responsive + print-ready), `tools/local-ai-cost-calculator/`
+      (3-year Total Cost of Ownership (TCO) calculator), and
+      `tools/uk-ai-privacy-check/` (60-second sovereignty self-check).
+    - Cross-linked from `index.html`, `insights/index.html`,
+      `sitemap.xml`, `llms.txt`, `llms-full.txt`, `docs/ARCHITECTURE.md`,
+      `scripts/verify_site.py`, and `scripts/verify_responsive.py`
+      (now auditing all 24 HTML pages).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

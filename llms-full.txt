@@ -106,6 +106,12 @@ and sees every rollout through to completion.
   - Privilege vs. cloud AI: https://heathandcity.com/insights/legal-professional-privilege-cloud-ai-uk/
   - Workstation architecture: https://heathandcity.com/insights/air-gapped-workstation-architecture-london/
   - Bank-change fraud: https://heathandcity.com/insights/stopping-bank-change-fraud-local-email-guardrails/
+  - Copilot vs. local AI: https://heathandcity.com/insights/microsoft-copilot-vs-local-ai-uk/
+  - ChatGPT vs. local AI: https://heathandcity.com/insights/chatgpt-enterprise-vs-local-ai-uk/
+  - Harvey AI alternatives: https://heathandcity.com/insights/harvey-ai-alternatives-small-uk-chambers/
+  - Free tools hub: https://heathandcity.com/tools/
+  - 3-year cost calculator: https://heathandcity.com/tools/local-ai-cost-calculator/
+  - UK AI privacy check: https://heathandcity.com/tools/uk-ai-privacy-check/
   - Features catalogue: https://heathandcity.com/features/
   - Email triage demo: https://heathandcity.com/demo/
 

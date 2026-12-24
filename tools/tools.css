@@ -1,0 +1,325 @@
+/* ==========================================================================
+ * FILE: tools/tools.css
+ * ==========================================================================
+ *
+ * PURPOSE:
+ * Shared interactive layout, range sliders, toggle controls, comparison bar
+ * charts, risk posture banners, and print-ready styles for the zero-login
+ * browser tools under /tools/. Extends ../css/styles.css and
+ * ../css/subpages.css so the Warm Paper aesthetic stays cohesive.
+ *
+ * INVARIANTS:
+ * 1. Responsive down to 360px phone width with zero horizontal overflow.
+ * 2. All interactive targets keep >= 44px height for easy touch input.
+ * 3. Every comment wraps at or below 80 columns in British English.
+ * ========================================================================== */
+
+.tool-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.tool-controls,
+.tool-results {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.85rem 1.7rem;
+  box-shadow: var(--shadow-card);
+}
+
+.tool-results {
+  border-color: var(--border-strong);
+}
+
+.tool-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin: 0 0 0.9rem;
+}
+
+.tool-field {
+  margin-bottom: 1.25rem;
+}
+
+.tool-field:last-child {
+  margin-bottom: 0;
+}
+
+.tool-field label,
+.tool-field__prompt {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+}
+
+.tool-field__value {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #115e59;
+}
+
+.tool-range {
+  width: 100%;
+  accent-color: #1e3a8a;
+  height: 28px;
+  cursor: pointer;
+}
+
+.tool-select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+}
+
+/* Segmented yes / no / unsure controls for the privacy self-check. */
+.toggle-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.toggle-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.toggle-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.toggle-btn.is-selected {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #ffffff;
+}
+
+/* Summary metric grid inside the results card. */
+.tool-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.35rem;
+}
+
+.tool-kpi {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1rem;
+}
+
+.tool-kpi--highlight {
+  background: rgba(17, 94, 89, 0.08);
+  border-color: rgba(17, 94, 89, 0.35);
+}
+
+.tool-kpi__label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tool-kpi__value {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* Proportional horizontal 3-year cost comparison bars. */
+.tco-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0 0 1.25rem;
+}
+
+.tco-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.3rem;
+}
+
+.tco-bar-track {
+  width: 100%;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.tco-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  width: 0%;
+  transition: width 0.25s ease;
+}
+
+.tco-bar-fill--local { background: #115e59; }
+.tco-bar-fill--cloud { background: #1e3a8a; }
+.tco-bar-fill--enterprise { background: #8a5d12; }
+
+.tool-note {
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  border-left: 3px solid var(--accent-gold);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+/* Privacy risk banner and prioritized actions list. */
+.risk-banner {
+  border-radius: var(--radius-sm);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1.2rem;
+  border: 1px solid var(--border-subtle);
+}
+
+.risk-banner--low {
+  background: rgba(15, 118, 110, 0.1);
+  border-color: rgba(15, 118, 110, 0.35);
+  color: #0f5f58;
+}
+
+.risk-banner--medium {
+  background: rgba(180, 83, 9, 0.1);
+  border-color: rgba(180, 83, 9, 0.35);
+  color: #853e08;
+}
+
+.risk-banner--high {
+  background: rgba(153, 27, 27, 0.1);
+  border-color: rgba(153, 27, 27, 0.35);
+  color: #7f1d1d;
+}
+
+.risk-banner__score {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.risk-banner__title {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 800;
+  margin-top: 0.2rem;
+}
+
+.risk-actions {
+  margin: 0 0 1.25rem;
+  padding-left: 1.25rem;
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+}
+
+.risk-actions li {
+  margin-bottom: 0.5rem;
+}
+
+.tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.tool-actions .btn {
+  min-height: 44px;
+  padding: 0.65rem 1.15rem;
+  font-size: 0.94rem;
+}
+
+/* --------------------------------------------------------------------------
+ * Responsive rules (desktop -> tablet -> 360px phone)
+ * -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .tool-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .tool-controls,
+  .tool-results {
+    padding: 1.35rem 1.1rem;
+  }
+
+  .tool-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .tool-actions .btn {
+    width: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Print mode: produce a clean one-page board briefing summary
+ * -------------------------------------------------------------------------- */
+@media print {
+  .site-header,
+  .site-footer,
+  .sub-breadcrumb,
+  .tool-actions,
+  .sub-hero__actions,
+  #faq {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    font-size: 10.5pt;
+  }
+
+  .tool-shell {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .tool-controls,
+  .tool-results {
+    box-shadow: none;
+    border: 1px solid #cbd5e1;
+  }
+}
