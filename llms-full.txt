@@ -96,6 +96,16 @@ and sees every rollout through to completion.
   - City insurance brokers: https://heathandcity.com/insurance-brokers-city-london/
   - Harley Street consultants: https://heathandcity.com/medical-consultants-harley-street/
   - Family offices: https://heathandcity.com/family-offices-london/
+  - Accountants & tax: https://heathandcity.com/accountants-tax-advisers-london/
+  - Estate agents: https://heathandcity.com/estate-agents-prime-london/
+  - Stockbrokers: https://heathandcity.com/stockbrokers-wealth-managers-london/
+  - IT support & MSPs: https://heathandcity.com/it-support-msp-london/
+  - Authors & composers: https://heathandcity.com/authors-composers-creative-london/
+  - Art galleries: https://heathandcity.com/art-galleries-dealers-london/
+  - Insights hub: https://heathandcity.com/insights/
+  - Privilege vs. cloud AI: https://heathandcity.com/insights/legal-professional-privilege-cloud-ai-uk/
+  - Workstation architecture: https://heathandcity.com/insights/air-gapped-workstation-architecture-london/
+  - Bank-change fraud: https://heathandcity.com/insights/stopping-bank-change-fraud-local-email-guardrails/
   - Features catalogue: https://heathandcity.com/features/
   - Email triage demo: https://heathandcity.com/demo/
 

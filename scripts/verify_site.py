@@ -96,7 +96,19 @@ def check_required_files() -> List[str]:
         "insurance-brokers-city-london/index.html",
         "medical-consultants-harley-street/index.html",
         "family-offices-london/index.html",
+        "accountants-tax-advisers-london/index.html",
+        "estate-agents-prime-london/index.html",
+        "stockbrokers-wealth-managers-london/index.html",
+        "it-support-msp-london/index.html",
+        "authors-composers-creative-london/index.html",
+        "art-galleries-dealers-london/index.html",
+        "insights/index.html",
+        "insights/legal-professional-privilege-cloud-ai-uk/index.html",
+        "insights/air-gapped-workstation-architecture-london/index.html",
+        "insights/stopping-bank-change-fraud-local-email-guardrails/index.html",
         "docs/OFFSITE_VISIBILITY_PLAYBOOK.md",
+        "docs/OUTREACH_AND_DIRECTORY_PACK.md",
+        "scripts/verify_responsive.py",
     ]
     # 1. Iterate through each required relative path and check existence.
     for rel_path in required_paths:
@@ -246,6 +258,16 @@ def check_discoverability() -> List[str]:
         "insurance-brokers-city-london/index.html",
         "medical-consultants-harley-street/index.html",
         "family-offices-london/index.html",
+        "accountants-tax-advisers-london/index.html",
+        "estate-agents-prime-london/index.html",
+        "stockbrokers-wealth-managers-london/index.html",
+        "it-support-msp-london/index.html",
+        "authors-composers-creative-london/index.html",
+        "art-galleries-dealers-london/index.html",
+        "insights/index.html",
+        "insights/legal-professional-privilege-cloud-ai-uk/index.html",
+        "insights/air-gapped-workstation-architecture-london/index.html",
+        "insights/stopping-bank-change-fraud-local-email-guardrails/index.html",
     ]
     for rel_path in subpages:
         sub_raw = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
@@ -318,6 +340,16 @@ def check_british_english() -> List[str]:
         "insurance-brokers-city-london/index.html",
         "medical-consultants-harley-street/index.html",
         "family-offices-london/index.html",
+        "accountants-tax-advisers-london/index.html",
+        "estate-agents-prime-london/index.html",
+        "stockbrokers-wealth-managers-london/index.html",
+        "it-support-msp-london/index.html",
+        "authors-composers-creative-london/index.html",
+        "art-galleries-dealers-london/index.html",
+        "insights/index.html",
+        "insights/legal-professional-privilege-cloud-ai-uk/index.html",
+        "insights/air-gapped-workstation-architecture-london/index.html",
+        "insights/stopping-bank-change-fraud-local-email-guardrails/index.html",
     ]
     for html_rel in html_pages:
         raw = (REPO_ROOT / html_rel).read_text(encoding="utf-8")
@@ -379,6 +411,8 @@ def check_line_lengths() -> List[str]:
         md_files.append("STATUS.md")
     if (REPO_ROOT / "docs/OFFSITE_VISIBILITY_PLAYBOOK.md").is_file():
         md_files.append("docs/OFFSITE_VISIBILITY_PLAYBOOK.md")
+    if (REPO_ROOT / "docs/OUTREACH_AND_DIRECTORY_PACK.md").is_file():
+        md_files.append("docs/OUTREACH_AND_DIRECTORY_PACK.md")
 
     for rel_path in md_files:
         lines = (REPO_ROOT / rel_path).read_text(encoding="utf-8").splitlines()
@@ -398,6 +432,8 @@ def check_line_lengths() -> List[str]:
         "features/features.css",
         "features/features.js",
         "scripts/verify_site.py",
+        "scripts/verify_responsive.py",
+        "scripts/verify_legal_compliance.py",
     ]
     for rel_path in code_files:
         lines = (REPO_ROOT / rel_path).read_text(encoding="utf-8").splitlines()

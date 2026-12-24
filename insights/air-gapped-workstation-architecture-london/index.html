@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+FILE: insights/air-gapped-workstation-architecture-london/index.html
+==============================================================================
+
+PURPOSE:
+Plain-English architectural briefing explaining how a quiet, air-gapped
+compact mini workstation delivers reliable local Artificial Intelligence (AI)
+inside a small London office without racks, noise, or cloud uploads.
+
+INVARIANTS:
+1. Uses ../../ paths for root assets and stylesheets.
+2. Strictly British Professional English; zero confidential client details.
+3. FAQPage JSON-LD matches visible #faq questions and answers verbatim.
+==============================================================================
+-->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    Inside an Air-Gapped Compact Office AI Workstation | Heath &amp; City
+  </title>
+  <meta
+    name="description"
+    content="Plain-English look inside a quiet, air-gapped local AI office workstation: hybrid vector and full-text search, local document parsing, direct hardware ownership, and unlimited workflow expansion."
+  />
+  <link rel="canonical" href="https://heathandcity.com/insights/air-gapped-workstation-architecture-london/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Heath &amp; City Technology Hampstead" />
+  <meta property="og:title" content="Inside an Air-Gapped Compact Office AI Workstation | Heath &amp; City" />
+  <meta
+    property="og:description"
+    content="No server rack, no cloud uploads, and no vendor lock-in: how modern on-premises AI runs quietly beside a London office desk."
+  />
+  <meta property="og:url" content="https://heathandcity.com/insights/air-gapped-workstation-architecture-london/" />
+  <meta property="og:image" content="https://heathandcity.com/img/logo-square.png" />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../img/favicon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../../css/styles.css?v=18" />
+  <link rel="stylesheet" href="../../css/subpages.css?v=1" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Inside an Air-Gapped Compact Office AI Workstation",
+        "datePublished": "2026-12-24",
+        "dateModified": "2026-12-24",
+        "mainEntityOfPage": "https://heathandcity.com/insights/air-gapped-workstation-architecture-london/",
+        "author": {
+          "@id": "https://heathandcity.com/#neville-bryce"
+        },
+        "publisher": {
+          "@id": "https://heathandcity.com/#business"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does an office AI workstation need a dedicated server room?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Modern compact mini workstations are quiet, low-power, and small enough to sit neatly beside a normal office monitor with no noisy server rack required."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does it find exact facts reliably without making answers up?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It combines exact full-text search with local semantic vector indexing so every summary points back to the verbatim original email, paragraph, or page number—and refuses to guess when no matching source exists."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="container site-header__inner">
+      <a href="../../" class="brand-lockup">
+        <img
+          src="../../img/logo-square.png"
+          alt="Heath &amp; City Technology Hampstead logo"
+          class="brand-logo"
+          width="56"
+          height="56"
+        />
+        <span class="brand-text">
+          <span class="brand-text__name">Heath &amp; City Technology Hampstead</span>
+          <span class="brand-text__meta">NW3 · NW6 · NW8 · NW11 · N6 · The City</span>
+        </span>
+      </a>
+      <div class="site-header__actions">
+        <a href="../../features/" class="btn btn--secondary header-features-btn">
+          <span class="header-features-btn__icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect>
+            </svg>
+          </span>
+          Features
+        </a>
+        <a href="../../demo/" class="btn btn--primary header-demo-btn">
+          Try it out
+          <span class="header-demo-btn__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="tel:02045209114" class="header-phone-btn">
+          <span class="header-phone-btn__icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </span>
+          <span class="header-phone-btn__label">Direct Line</span>
+          <span class="header-phone-btn__number">020 4520 9114</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="sub-hero" aria-labelledby="article-title">
+      <div class="container">
+        <nav class="sub-breadcrumb" aria-label="Breadcrumb">
+          <a href="../../">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="../">Insights</a>
+          <span aria-hidden="true">/</span>
+          <span>Workstation Architecture</span>
+        </nav>
+        <p class="sub-hero__eyebrow">ARCHITECTURE &middot; 24 DECEMBER 2026</p>
+        <h1 id="article-title" class="sub-hero__title">
+          Inside an air-gapped <em>compact office AI workstation</em>
+        </h1>
+        <p class="sub-hero__lead">
+          Four clean layers working together inside one quiet, client-owned
+          machine—so private documents stay searchable, auditable, and strictly
+          inside your own walls.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--alt">
+      <div class="container">
+        <div class="sub-grid">
+          <article class="sub-card">
+            <span class="sub-card__tag">LAYER 01 &middot; LOCAL INGESTION</span>
+            <h3>Read PDFs, scans, Word files, and spreadsheets</h3>
+            <p>
+              Incoming emails and attachments—including scanned Portable
+              Document Format (PDF) files via local Optical Character
+              Recognition (OCR)—are parsed locally with zero outbound network
+              calls.
+            </p>
+          </article>
+          <article class="sub-card">
+            <span class="sub-card__tag">LAYER 02 &middot; HYBRID RETRIEVAL</span>
+            <h3>Combine exact keywords with meaning</h3>
+            <p>
+              Pairing SQLite Full-Text Search (FTS5) with local vector indexing
+              lets you search both exact reference codes and plain-English
+              questions across decades of records in milliseconds.
+            </p>
+          </article>
+          <article class="sub-card">
+            <span class="sub-card__tag">LAYER 03 &middot; AIR-GAPPED REASONING</span>
+            <h3>Summaries grounded in verbatim originals</h3>
+            <p>
+              A local language model drafts concise executive briefings and
+              polite chasers, always preserving the verbatim source message and
+              exact citations underneath for human sign-off.
+            </p>
+          </article>
+          <article class="sub-card">
+            <span class="sub-card__tag">LAYER 04 &middot; CLIENT OWNERSHIP</span>
+            <h3>Encrypted storage and unlimited growth</h3>
+            <p>
+              Because your practice buys and owns the compact mini workstation
+              outright, starting with email classification gives you a sovereign
+              foundation ready for unlimited future local automations.
+            </p>
+          </article>
+        </div>
+
+        <div class="sub-pricing-band">
+          <div>
+            <p class="sub-pricing-band__eyebrow">SEE EVERY CAPABILITY</p>
+            <h2>Explore the full private office feature catalogue</h2>
+            <p>
+              Browse ten core capabilities and four expansion tracks designed to
+              run together on one quiet workstation sitting on your own desk.
+            </p>
+          </div>
+          <div class="sub-pricing-band__box">
+            <div class="sub-pricing-band__actions">
+              <a href="../../features/" class="btn btn--primary">Features catalogue</a>
+              <a href="../../local-ai-london-guide/" class="btn btn--secondary">UK buyer's guide</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container">
+        <h2 id="faq-heading" class="section-title">Key questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Does an office AI workstation need a dedicated server room?</h3>
+            <p>No. Modern compact mini workstations are quiet, low-power, and small enough to sit neatly beside a normal office monitor with no noisy server rack required.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How does it find exact facts reliably without making answers up?</h3>
+            <p>It combines exact full-text search with local semantic vector indexing so every summary points back to the verbatim original email, paragraph, or page number—and refuses to guess when no matching source exists.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container site-footer__inner">
+      <div>
+        <strong>Heath &amp; City Technology Hampstead</strong>
+        <div class="sub-footer-links">
+          <a href="../../">Home</a>
+          <a href="../">All insights</a>
+          <a href="../../local-ai-london-guide/">UK buyer's guide</a>
+          <a href="../../features/">Features</a>
+          <a href="../../demo/">Live demo</a>
+        </div>
+      </div>
+      <p class="site-footer__disclaimer">
+        Corringham Court, Corringham Road, London NW11 7BY &middot;
+        020 4520 9114. Technology and administrative services only.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

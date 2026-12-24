@@ -74,21 +74,53 @@ def audit_commercial_licences() -> bool:
         "server side public license",
         "sspl",
     ]
+    permissive_terms = [
+        "mit",
+        "bsd",
+        "apache",
+        "isc",
+        "public domain",
+        "python software foundation",
+        "psf",
+        "mpl-2.0",
+        "zlib",
+        "unlicense",
+        "0bsd",
+    ]
 
     flagged = []
     audited = 0
 
     for dist in importlib.metadata.distributions():
         name = dist.metadata.get("Name", "Unknown")
-        lic = dist.metadata.get("License", "") or ""
-        classifiers = dist.metadata.get_all("Classifier") or []
-        combined = (lic + " " + " ".join(classifiers)).lower()
+        # 1. Inspect structured PEP 639 License-Expression first, then
+        #    License :: classifiers, then only the first header line so
+        #    bundled third-party NOTICE prose does not trigger false hits.
+        lic_expr = (dist.metadata.get("License-Expression", "") or "").strip()
+        classifiers = [
+            c for c in (dist.metadata.get_all("Classifier") or [])
+            if c.startswith("License ::")
+        ]
+        raw_lic = (dist.metadata.get("License", "") or "").strip()
+        first_line = next(
+            (ln.strip() for ln in raw_lic.splitlines() if ln.strip()), ""
+        )
+        structured = " | ".join(
+            part for part in [lic_expr, "; ".join(classifiers), first_line]
+            if part
+        ).lower()
 
         audited += 1
-        for term in copyleft_terms:
-            if re.search(r"\b" + re.escape(term) + r"\b", combined):
-                flagged.append((name, lic))
-                break
+        has_permissive = any(term in structured for term in permissive_terms)
+        has_copyleft = any(
+            re.search(r"\b" + re.escape(term) + r"\b", structured)
+            for term in copyleft_terms
+        )
+        # Dual-licensed packages offering a permissive option (e.g. BSD or
+        # Public Domain alongside GPL) are commercially safe under the
+        # permissive grant; flag only sole copyleft declarations.
+        if has_copyleft and not has_permissive:
+            flagged.append((name, lic_expr or first_line or "; ".join(classifiers)))
 
     if flagged:
         print(f"[FAIL] Found {len(flagged)} potentially restrictive licences:")

@@ -1991,6 +1991,45 @@ a:hover {
   }
 }
 
+.guides-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.35rem;
+}
+
+.guide-pill-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 1.05rem;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.guide-pill-link:hover {
+  border-color: var(--border-strong);
+  background: var(--accent-gold-soft);
+}
+
+.guide-pill-link--accent {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #ffffff;
+}
+
+.guide-pill-link--accent:hover {
+  background: #172554;
+  border-color: #172554;
+  color: #ffffff;
+}
+
 /* --------------------------------------------------------------------------
  * Step 15: Respect the reader's motion setting. Animations and smooth
  * scrolling stop for anyone who has asked their device to reduce motion.

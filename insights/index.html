@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+FILE: insights/index.html
+==============================================================================
+
+PURPOSE:
+Editorial briefings hub for Heath & City Technology Hampstead collecting
+practical, plain-English United Kingdom (UK) guides on air-gapped,
+on-premises local Artificial Intelligence (AI) for London practices.
+
+INVARIANTS:
+1. Extends ../css/styles.css and ../css/subpages.css with zero external JS.
+2. Strictly British Professional English.
+3. Valid CollectionPage JSON-LD referencing published briefing URLs.
+==============================================================================
+-->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    London Local AI Insights &amp; Briefings | Heath &amp; City
+  </title>
+  <meta
+    name="description"
+    content="Practical briefings on private, air-gapped local AI in the United Kingdom: Legal Professional Privilege vs. cloud AI, compact office workstation architecture, fraud guardrails, and 2026 London pricing."
+  />
+  <link rel="canonical" href="https://heathandcity.com/insights/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Heath &amp; City Technology Hampstead" />
+  <meta property="og:title" content="London Local AI Insights &amp; Briefings | Heath &amp; City" />
+  <meta
+    property="og:description"
+    content="Plain-English briefings written for senior partners, clerks, brokers, and consultants across London."
+  />
+  <meta property="og:url" content="https://heathandcity.com/insights/" />
+  <meta property="og:image" content="https://heathandcity.com/img/logo-square.png" />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" type="image/x-icon" href="../favicon.ico" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../img/favicon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/styles.css?v=18" />
+  <link rel="stylesheet" href="../css/subpages.css?v=1" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "London Local AI Insights & Briefings",
+        "description": "Plain-English United Kingdom briefings on private, air-gapped on-premises AI for London professional practices.",
+        "url": "https://heathandcity.com/insights/",
+        "publisher": {
+          "@id": "https://heathandcity.com/#business"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="container site-header__inner">
+      <a href="../" class="brand-lockup">
+        <img
+          src="../img/logo-square.png"
+          alt="Heath &amp; City Technology Hampstead logo"
+          class="brand-logo"
+          width="56"
+          height="56"
+        />
+        <span class="brand-text">
+          <span class="brand-text__name">Heath &amp; City Technology Hampstead</span>
+          <span class="brand-text__meta">NW3 · NW6 · NW8 · NW11 · N6 · The City</span>
+        </span>
+      </a>
+      <div class="site-header__actions">
+        <a href="../features/" class="btn btn--secondary header-features-btn">
+          <span class="header-features-btn__icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect>
+            </svg>
+          </span>
+          Features
+        </a>
+        <a href="../demo/" class="btn btn--primary header-demo-btn">
+          Try it out
+          <span class="header-demo-btn__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="tel:02045209114" class="header-phone-btn">
+          <span class="header-phone-btn__icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </span>
+          <span class="header-phone-btn__label">Direct Line</span>
+          <span class="header-phone-btn__number">020 4520 9114</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="sub-hero" aria-labelledby="insights-title">
+      <div class="container">
+        <nav class="sub-breadcrumb" aria-label="Breadcrumb">
+          <a href="../">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Insights</span>
+        </nav>
+        <p class="sub-hero__eyebrow">PLAIN-ENGLISH LONDON BRIEFINGS</p>
+        <h1 id="insights-title" class="sub-hero__title">
+          Private &amp; local AI <em>insights for UK practices</em>
+        </h1>
+        <p class="sub-hero__lead">
+          Short, practical notes answering the real privacy, cost, hardware, and
+          fraud-prevention questions London principals ask before installing an
+          air-gapped Artificial Intelligence (AI) workstation inside their office.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--alt" aria-labelledby="articles-heading">
+      <div class="container">
+        <h2 id="articles-heading" class="section-title">Published briefings</h2>
+        <div class="sub-grid">
+          <a href="../local-ai-london-guide/" class="guide-link-card">
+            <span class="guide-link-card__tag">BUYER'S GUIDE &middot; 2026</span>
+            <h3>Local AI London: Cost, Privacy &amp; Buyer's Guide</h3>
+            <p>
+              Compare £5,000–£10,000 personal consultancy plus client-owned
+              hardware against enterprise appliances and public cloud AI across
+              UK compliance obligations.
+            </p>
+          </a>
+          <a href="legal-professional-privilege-cloud-ai-uk/" class="guide-link-card">
+            <span class="guide-link-card__tag">REGULATION &amp; PRIVILEGE</span>
+            <h3>Legal Professional Privilege vs. Public Cloud AI in the UK</h3>
+            <p>
+              Why Bar Standards Board and Solicitors Regulation Authority duties
+              make air-gapped on-premises processing safer than third-party cloud
+              prompts for confidential files.
+            </p>
+          </a>
+          <a href="air-gapped-workstation-architecture-london/" class="guide-link-card">
+            <span class="guide-link-card__tag">ARCHITECTURE &amp; HARDWARE</span>
+            <h3>Inside an Air-Gapped Compact Office AI Workstation</h3>
+            <p>
+              How hybrid vector and full-text search, local inference, and
+              direct client hardware ownership fit quietly beside an ordinary
+              London office monitor.
+            </p>
+          </a>
+          <a href="stopping-bank-change-fraud-local-email-guardrails/" class="guide-link-card">
+            <span class="guide-link-card__tag">FRAUD &amp; CLIENT MONEY</span>
+            <h3>Stopping Business Email Compromise Bank-Change Fraud Locally</h3>
+            <p>
+              How local quarantine checks detect spoofed bank updates, urgency
+              pressure, and duplicate invoices before high-value transfers leave
+              your practice account.
+            </p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container site-footer__inner">
+      <div>
+        <strong>Heath &amp; City Technology Hampstead</strong>
+        <div class="sub-footer-links">
+          <a href="../">Home</a>
+          <a href="../features/">Features</a>
+          <a href="../demo/">Live demo</a>
+          <a href="../local-ai-london-guide/">UK buyer's guide</a>
+          <a href="../barristers-chambers-london/">Barristers</a>
+          <a href="../insurance-brokers-city-london/">Insurance brokers</a>
+        </div>
+      </div>
+      <p class="site-footer__disclaimer">
+        Corringham Court, Corringham Road, London NW11 7BY &middot;
+        020 4520 9114. Technology and administrative services only.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

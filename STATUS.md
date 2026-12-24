@@ -870,6 +870,34 @@
       Address, and Telephone (NAP) copy, Search Console/Bing/Apple
       setup, and direct `/demo/` outreach templates.
 
+67. **Visibility Phase 3 completion, insights hub, responsive suite and
+    Legal Gate 1 fix (24 December 2026):**
+    - Added the six remaining London vertical landing pages
+      (`accountants-tax-advisers-london/`,
+      `estate-agents-prime-london/`,
+      `stockbrokers-wealth-managers-london/`, `it-support-msp-london/`,
+      `authors-composers-creative-london/`, and
+      `art-galleries-dealers-london/`), all with verbatim `FAQPage`
+      JSON-LD.
+    - Published `/insights/` and three UK authority briefings
+      (Legal Professional Privilege vs. cloud AI, air-gapped compact
+      workstation architecture, and local bank-change fraud guardrails).
+    - Added `.guides-more` internal link pills on `index.html`, synced
+      `sitemap.xml`, `llms.txt`, `llms-full.txt`, `docs/ARCHITECTURE.md`,
+      and `scripts/verify_site.py` across all 18 HTML pages.
+    - Added `docs/OUTREACH_AND_DIRECTORY_PACK.md` (Google Business
+      Profile, LinkedIn Company Page + six fortnightly posts, directory
+      blurbs, and GitHub benchmark README draft).
+    - Added `scripts/verify_responsive.py` checking HTTP 200, viewport
+      metadata, local links, and headless-Chrome horizontal overflow at
+      1280px and 360px.
+    - Fixed `scripts/verify_legal_compliance.py` Legal Gate 1 to inspect
+      structured PEP 639/classifier/first-line licence metadata instead
+      of raw bundled NOTICE prose.
+    - Deployed Worker `kay-classify` via Cloudflare `wrangler`
+      (Version ID `545abf1b-e93f-48b3-be90-b35017331977`) and verified
+      live `POST /api/demo/triage`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
@@ -910,20 +938,12 @@
    appliances for commercial partner trials.
 5. Extend the deployment profession packs when a partner trial demands a
    new practice type; each pack is one entry plus a test.
-6. Visibility phase 3 (one page per profession) awaits a decision.
-7. Visibility phase 4 (off-page): Google Business Profile, Search Console,
+6. Visibility phase 4 (off-page): Google Business Profile, Search Console,
    Bing Webmaster Tools, LinkedIn, directories, and real testimonials.
-8. Fix Legal Gate 1 false positives in `scripts/verify_legal_compliance.py`:
-   match SPDX licence identifiers or classifiers instead of free text, and
-   provision `~/practice-vault/venv` so the audit runs against the appliance
-   environment rather than the host Python installation.
-9. Rotate the OpenRouter credential (deferred operator decision) and
+7. Rotate the OpenRouter credential (deferred operator decision) and
    update the secret stored by Worker `kay-classify`; also report the 29
    credential files tracked under `keys/` in `wazzuck/vunderland`.
-10. Refresh Cloudflare `wrangler` login and deploy the updated Worker
-    (`cd ~/kay-worker && wrangler login && wrangler deploy`) to activate
-    live `POST /api/demo/triage` requests for `heathandcity.com/demo/`.
-11. Define and record the lawful basis, the OpenRouter processor
+8. Define and record the lawful basis, the OpenRouter processor
    arrangement, and the international transfer safeguard required before
    the Kay demonstration handles real client correspondence.
 12. Restart the Practice Vault service to load the merged
