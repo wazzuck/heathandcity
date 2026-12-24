@@ -331,10 +331,24 @@ def _check_chrome_overflow(base_url: str) -> Tuple[List[str], Optional[str]]:
                         "method": "Runtime.evaluate",
                         "params": {
                             "expression": (
-                                "JSON.stringify({"
+                                "JSON.stringify((() => {"
+                                "const btns = Array.from("
+                                "document.querySelectorAll("
+                                "'header a, header button'));"
+                                "const bad = btns.filter(e => {"
+                                "const r = e.getBoundingClientRect();"
+                                "return r.width > 0 && "
+                                "(r.left < -1 || r.right > "
+                                f"{width} + 1);"
+                                "}).map(e => ({"
+                                "t: (e.innerText || '').trim().slice(0, 24),"
+                                "l: Math.round(e.getBoundingClientRect().left),"
+                                "r: Math.round(e.getBoundingClientRect().right)"
+                                "}));"
+                                "return {"
                                 "sw: document.documentElement.scrollWidth,"
-                                "iw: window.innerWidth"
-                                "})"
+                                "iw: window.innerWidth, bad};"
+                                "})())"
                             ),
                             "returnByValue": True,
                         },
@@ -347,10 +361,19 @@ def _check_chrome_overflow(base_url: str) -> Tuple[List[str], Optional[str]]:
                 metrics = json.loads(val_str)
                 sw = int(metrics.get("sw", 0))
                 iw = int(metrics.get("iw", 0))
-                if sw > iw + 1:
+                bad = metrics.get("bad", [])
+                # Compare against requested viewport width so mobile zoom-out
+                # cannot mask horizontal overflow.
+                if sw > width + 1 or iw > width + 1:
                     errors.append(
                         f"Horizontal overflow on {route} at {width}x{height}: "
-                        f"scrollWidth={sw} > innerWidth={iw}"
+                        f"scrollWidth={sw}, innerWidth={iw}, viewport={width}"
+                    )
+                for item in bad:
+                    errors.append(
+                        f"Header control offscreen on {route} at "
+                        f"{width}x{height}: '{item['t']}' "
+                        f"(left={item['l']}, right={item['r']})"
                     )
     finally:
         if sock is not None:

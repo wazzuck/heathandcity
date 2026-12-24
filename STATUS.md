@@ -1007,6 +1007,18 @@
       and optional IndexNow auditor) and extended `verify_site.py` and
       `verify_responsive.py` (35 pages).
 
+75. **Mobile header banner layout fix and hardened overflow guard
+    (24 December 2026):**
+    - Fixed `.site-header__actions` overflowing offscreen on phones by
+      allowing header wrapping under 1000px and converting mobile headers
+      (<=720px) into a balanced two-row CSS grid inside `css/styles.css`
+      (`?v=20` cache-busted across all public pages and glossary builder).
+    - Hardened `scripts/verify_responsive.py` to compare `scrollWidth` and
+      `window.innerWidth` against requested viewport width and check that
+      every visible header link/button stays inside screen bounds.
+    - Fixed `.governance-grid` `minmax(360px, 1fr)` overflow on 360px
+      phones (`minmax(min(100%, 320px), 1fr)`) caught by the new guard.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
