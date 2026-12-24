@@ -1019,6 +1019,23 @@
     - Fixed `.governance-grid` `minmax(360px, 1fr)` overflow on 360px
       phones (`minmax(min(100%, 320px), 1fr)`) caught by the new guard.
 
+76. **Bing scan completion, Bing Places PIN, GBP decision, and public
+    GitHub benchmark repository (24 December 2026):**
+    - Confirmed `Heath & City Initial Scan` completed in Bing Webmaster
+      Tools (`33` pages scanned, `0` errors, `0` warnings) with `39/39`
+      URLs submitted directly via URL Submission.
+    - Recreated the Bing Places listing with full unit delivery address
+      (`bizid=e7643c43-3a1f-473e-9cf1-5cde264fd83d`) and requested the
+      postal Personal Identification Number (PIN) (`Verification in
+      progress`, estimated `5-6 business days`).
+    - Recorded the operator decision to skip a duplicate Google Business
+      Profile (GBP) for now to protect verified `IToldYouSo Computing` on
+      the shared office line, keeping Apple Business Connect and LinkedIn
+      excluded as requested.
+    - Published public GitHub benchmark repository
+      `https://github.com/wazzuck/uk-local-ai-office-benchmarks`
+      (`a70fda7`, MIT Licence, 10 topics, canonical homepage link).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
@@ -1059,11 +1076,11 @@
    appliances for commercial partner trials.
 5. Extend the deployment profession packs when a partner trial demands a
    new practice type; each pack is one entry plus a test.
-6. Visibility phase 4 (operator-gated off-page steps): three remaining
-   optional GSC priority URLs, Google Business Profile duplicate decision
-   vs. `IToldYouSo Computing`, Bing Places Mail PIN, Apple Business
-   Connect, LinkedIn, public GitHub benchmark repository, directories, and
-   client testimonials.
+6. Visibility phase 4 (remaining off-page steps): enter Bing Places
+   postal PIN upon arrival (then hide street address and add email and
+   description), optional UK/B2B directory listings (Trustpilot, Clutch,
+   Crunchbase, Yell) and verified client reviews, and Day 7 / Day 30
+   ranking and AI citation checks.
 7. Rotate the OpenRouter credential (deferred operator decision) and
    update the secret stored by Worker `kay-classify`; also report the 29
    credential files tracked under `keys/` in `wazzuck/vunderland`.
