@@ -1,0 +1,341 @@
+/* ==========================================================================
+ * FILE: css/subpages.css
+ * ==========================================================================
+ *
+ * PURPOSE:
+ * Shared editorial layout, comparison table wrapper, pricing band, and link
+ * card styles for the London buyer's guide and dedicated vertical practice
+ * landing pages. Extends css/styles.css so typography, Warm Paper surfaces,
+ * Antique Gold accents, Deep Oxford Navy CTAs, and British Racing Teal-Emerald
+ * highlights remain consistent across every page on heathandcity.com.
+ *
+ * INVARIANTS:
+ * 1. Responsive from 360px phone width up to wide desktops with zero
+ *    horizontal page overflow (tables scroll inside .table-wrap).
+ * 2. Interactive links and buttons maintain >= 44px comfortable tap targets.
+ * 3. Every comment wraps at or below 80 columns in British English.
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 1. Breadcrumb trail and editorial hero
+ * -------------------------------------------------------------------------- */
+.sub-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin: 0 0 1.25rem;
+}
+
+.sub-breadcrumb a {
+  color: var(--accent-gold);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.sub-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.sub-hero {
+  padding: 2.75rem 0 2.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+
+.sub-hero__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin: 0 0 0.75rem;
+}
+
+.sub-hero__title {
+  margin: 0 0 1rem;
+  font-size: clamp(1.95rem, 4.4vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  max-width: 24ch;
+}
+
+.sub-hero__title em {
+  font-style: normal;
+  color: var(--accent-gold);
+}
+
+.sub-hero__lead {
+  margin: 0 0 1.45rem;
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 66ch;
+}
+
+.sub-hero__summary {
+  margin: 0 0 1.6rem;
+  padding: 1.1rem 1.3rem;
+  border-left: 4px solid var(--accent-emerald);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  max-width: 68ch;
+}
+
+.sub-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Content card grids
+ * -------------------------------------------------------------------------- */
+.sub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.sub-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sub-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.65rem 1.55rem;
+  box-shadow: var(--shadow-card);
+}
+
+.sub-card__tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-emerald);
+  margin-bottom: 0.5rem;
+}
+
+.sub-card h3 {
+  font-size: 1.22rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 0.55rem;
+  color: var(--text-primary);
+}
+
+.sub-card p {
+  margin: 0;
+  font-size: 0.99rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.sub-card ul {
+  margin: 0.65rem 0 0;
+  padding-left: 1.15rem;
+  color: var(--text-secondary);
+  font-size: 0.97rem;
+  line-height: 1.58;
+}
+
+.sub-card li {
+  margin-bottom: 0.4rem;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Horizontally scrolling comparison table wrapper (safe at 360px)
+ * -------------------------------------------------------------------------- */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 1.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.sub-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.sub-table th,
+.sub-table td {
+  padding: 0.95rem 1.05rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sub-table thead th {
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.sub-table tbody tr:last-child th,
+.sub-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sub-table tbody th {
+  color: var(--text-primary);
+  font-weight: 700;
+  background: var(--bg-elevated);
+  width: 24%;
+}
+
+.sub-table__highlight {
+  background: rgba(17, 94, 89, 0.06);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Consultancy pricing summary band
+ * -------------------------------------------------------------------------- */
+.sub-pricing-band {
+  margin-top: 1.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-card);
+  border-radius: var(--radius-lg);
+  padding: 2.1rem 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.sub-pricing-band__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--accent-gold);
+  margin: 0 0 0.5rem;
+}
+
+.sub-pricing-band h2 {
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  font-weight: 800;
+  margin: 0 0 0.65rem;
+  color: var(--text-primary);
+}
+
+.sub-pricing-band p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.sub-pricing-band__box {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.45rem;
+  text-align: left;
+}
+
+.sub-pricing-band__price {
+  display: block;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  color: var(--accent-gold);
+  line-height: 1.15;
+}
+
+.sub-pricing-band__sub {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 0.3rem 0 1rem;
+}
+
+.sub-pricing-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.sub-pricing-band__actions .btn {
+  min-height: 44px;
+  padding: 0.65rem 1.15rem;
+  font-size: 0.95rem;
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Footer navigation list inside subpages
+ * -------------------------------------------------------------------------- */
+.sub-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  margin-top: 0.65rem;
+  font-size: 0.9rem;
+}
+
+.sub-footer-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.sub-footer-links a:hover {
+  color: var(--accent-gold);
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Responsive rules (desktop -> tablet -> 360px phone)
+ * -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .sub-grid,
+  .sub-grid--three,
+  .sub-pricing-band {
+    grid-template-columns: 1fr;
+  }
+
+  .sub-hero {
+    padding: 2.1rem 0 2rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .sub-card,
+  .sub-pricing-band {
+    padding: 1.35rem 1.15rem;
+  }
+
+  .sub-hero__actions .btn,
+  .sub-pricing-band__actions .btn {
+    width: 100%;
+  }
+}

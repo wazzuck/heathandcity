@@ -8,10 +8,11 @@
 
 ## 1. Overview and Core Purpose
 
-Heath & City Technology Hampstead provides private, sovereign Information
-Technology (IT) infrastructure, semantic document search, and practice
-automation specifically engineered for time-poor principals and boutique
-professional practices across North West (NW) London and The City of London.
+Heath & City Technology Hampstead is a private and local Artificial
+Intelligence (AI) consultancy in London providing air-gapped, on-premises
+infrastructure, semantic document search, and email classification engineered
+for time-poor principals and boutique professional practices across Hampstead,
+North West (NW) London, Harley Street and The City of London.
 
 Client, patient, and financial fund records are strictly protected. Data is
 never transmitted to public multi-tenant AI Application Programming
@@ -89,9 +90,14 @@ and sees every rollout through to completion.
 - **Unlimited Local Expansion:** The initial system is typically the first
   step before unlocking an unlimited number of local AI-automated features
   on the same office workstation.
-- **Interactive Pages:** See https://heathandcity.com/features/ for the
-  features catalogue and https://heathandcity.com/demo/ for the sandbox
-  email triage demonstration.
+- **Interactive Pages & London Guides:**
+  - Buyer's guide: https://heathandcity.com/local-ai-london-guide/
+  - Barristers & chambers: https://heathandcity.com/barristers-chambers-london/
+  - City insurance brokers: https://heathandcity.com/insurance-brokers-city-london/
+  - Harley Street consultants: https://heathandcity.com/medical-consultants-harley-street/
+  - Family offices: https://heathandcity.com/family-offices-london/
+  - Features catalogue: https://heathandcity.com/features/
+  - Email triage demo: https://heathandcity.com/demo/
 
 ## 5. Contact & Corporate Identity
 

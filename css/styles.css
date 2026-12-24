@@ -1912,6 +1912,86 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
+ * Step 14c: London guides and specialist practice link cards on index.html.
+ * -------------------------------------------------------------------------- */
+.guides-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  margin-top: 1.75rem;
+}
+
+.guide-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.5rem 1.4rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.guide-link-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.1);
+}
+
+.guide-link-card--primary {
+  grid-column: span 2;
+  border-color: #115e59;
+  background: linear-gradient(135deg, #f2faf8 0%, var(--bg-card) 65%);
+}
+
+.guide-link-card__tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #115e59;
+}
+
+.guide-link-card h3 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.guide-link-card p {
+  font-size: 0.96rem;
+  line-height: 1.55;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 960px) {
+  .guides-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guide-link-card--primary {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 620px) {
+  .guides-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-link-card--primary {
+    grid-column: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
  * Step 15: Respect the reader's motion setting. Animations and smooth
  * scrolling stop for anyone who has asked their device to reduce motion.
  * -------------------------------------------------------------------------- */

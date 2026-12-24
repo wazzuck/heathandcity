@@ -90,6 +90,13 @@ def check_required_files() -> List[str]:
         "features/index.html",
         "features/features.css",
         "features/features.js",
+        "css/subpages.css",
+        "local-ai-london-guide/index.html",
+        "barristers-chambers-london/index.html",
+        "insurance-brokers-city-london/index.html",
+        "medical-consultants-harley-street/index.html",
+        "family-offices-london/index.html",
+        "docs/OFFSITE_VISIBILITY_PLAYBOOK.md",
     ]
     # 1. Iterate through each required relative path and check existence.
     for rel_path in required_paths:
@@ -231,6 +238,42 @@ def check_discoverability() -> List[str]:
         if value not in page_text:
             errors.append(f"Config text missing from raw HTML: {value}")
 
+    # 6. Validate JSON-LD parses cleanly and matches visible FAQ text on the
+    #    guide and London vertical landing pages.
+    subpages = [
+        "local-ai-london-guide/index.html",
+        "barristers-chambers-london/index.html",
+        "insurance-brokers-city-london/index.html",
+        "medical-consultants-harley-street/index.html",
+        "family-offices-london/index.html",
+    ]
+    for rel_path in subpages:
+        sub_raw = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+        sub_text = _plain_text(sub_raw)
+        sub_blocks = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            sub_raw,
+            re.S,
+        )
+        if len(sub_blocks) != 1:
+            errors.append(f"{rel_path} needs exactly one JSON-LD block")
+            continue
+        try:
+            sub_graph = json.loads(sub_blocks[0]).get("@graph", [])
+        except ValueError as exc:
+            errors.append(f"{rel_path} has invalid JSON-LD: {exc}")
+            continue
+        for node in sub_graph:
+            if node.get("@type") != "FAQPage":
+                continue
+            for question in node.get("mainEntity", []):
+                answer = question["acceptedAnswer"]["text"]
+                for text in (question["name"], answer):
+                    if text not in sub_text:
+                        errors.append(
+                            f"{rel_path} FAQ text not visible: {text[:45]}"
+                        )
+
     return errors
 
 
@@ -267,7 +310,16 @@ def check_british_english() -> List[str]:
         "catalog",
     ]
 
-    for html_rel in ["index.html", "features/index.html"]:
+    html_pages = [
+        "index.html",
+        "features/index.html",
+        "local-ai-london-guide/index.html",
+        "barristers-chambers-london/index.html",
+        "insurance-brokers-city-london/index.html",
+        "medical-consultants-harley-street/index.html",
+        "family-offices-london/index.html",
+    ]
+    for html_rel in html_pages:
         raw = (REPO_ROOT / html_rel).read_text(encoding="utf-8")
         page_text = _plain_text(raw).lower()
         for word in american_words:
@@ -325,6 +377,8 @@ def check_line_lengths() -> List[str]:
     md_files = ["docs/ARCHITECTURE.md", "README.md"]
     if (REPO_ROOT / "STATUS.md").is_file():
         md_files.append("STATUS.md")
+    if (REPO_ROOT / "docs/OFFSITE_VISIBILITY_PLAYBOOK.md").is_file():
+        md_files.append("docs/OFFSITE_VISIBILITY_PLAYBOOK.md")
 
     for rel_path in md_files:
         lines = (REPO_ROOT / rel_path).read_text(encoding="utf-8").splitlines()
@@ -340,6 +394,7 @@ def check_line_lengths() -> List[str]:
         "js/config.js",
         "js/app.js",
         "css/styles.css",
+        "css/subpages.css",
         "features/features.css",
         "features/features.js",
         "scripts/verify_site.py",

@@ -849,6 +849,27 @@
       ten universal private office capabilities plus four expansion
       tracks, desktop sticky index rail, and reduced-motion support.
 
+66. **On-site SEO and Generative Engine Optimisation (GEO) programme
+    (24 December 2026):**
+    - Retargeted `index.html` `<title>`, meta descriptions, Open Graph,
+      and Schema.org `ProfessionalService` JSON-LD (`hasOfferCatalog`,
+      `areaServed: London`, and local AI topics) for "Local AI London"
+      and "Private AI London".
+    - Added the `#guides` internal link block to `index.html` and shared
+      responsive styling in `css/subpages.css` (with `.table-wrap`
+      horizontal scrolling for mobile 360px safety).
+    - Published five dedicated static pages with verbatim-matched
+      `FAQPage` JSON-LD: `local-ai-london-guide/`,
+      `barristers-chambers-london/`, `insurance-brokers-city-london/`,
+      `medical-consultants-harley-street/`, and `family-offices-london/`.
+    - Synchronised `features/index.html`, `demo/index.html`,
+      `sitemap.xml`, `llms.txt`, `llms-full.txt`,
+      `docs/ARCHITECTURE.md`, and `scripts/verify_site.py` (extended to
+      audit all seven HTML pages and subpage FAQ JSON-LD).
+    - Added `docs/OFFSITE_VISIBILITY_PLAYBOOK.md` with canonical Name,
+      Address, and Telephone (NAP) copy, Search Console/Bing/Apple
+      setup, and direct `/demo/` outreach templates.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

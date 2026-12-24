@@ -1,7 +1,8 @@
 # Heath & City Technology Hampstead
 
-> Private Information Technology (IT) and document systems for boutique
-> professional practices in Hampstead, North West (NW) London and The City:
+> Private & Local Artificial Intelligence (AI) consultancy in London providing
+> air-gapped, on-premises document and email systems for boutique professional
+> practices in Hampstead, North West (NW) London, Harley Street and The City:
 > barristers and King's Counsel (KC), single-family offices and private
 > trustees, surgeons and medical consultants, prime estate agents and
 > surveyors, commercial insurance brokers, stockbrokers and investment
@@ -71,6 +72,11 @@ rollout discussions held in person in North West London and The City.
 ## Pages
 
 - [Home, with questions and answers](https://heathandcity.com/)
+- [Local AI London: Cost & Buyer's Guide (2026)](https://heathandcity.com/local-ai-london-guide/)
+- [Private Local AI for London Barristers & Chambers](https://heathandcity.com/barristers-chambers-london/)
+- [On-Premises Local AI for City Insurance Brokers](https://heathandcity.com/insurance-brokers-city-london/)
+- [Local Private AI for Harley Street Consultants](https://heathandcity.com/medical-consultants-harley-street/)
+- [Sovereign On-Site AI for London Family Offices](https://heathandcity.com/family-offices-london/)
 - [Features Catalogue](https://heathandcity.com/features/)
 - [Interactive Email Triage Demo](https://heathandcity.com/demo/)
 - [Privacy Notice](https://heathandcity.com/privacy-policy/)

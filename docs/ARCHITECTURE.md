@@ -399,6 +399,13 @@ The single-page static interface (`index.html`) runs sequentially:
 | `features/index.html` | Standalone private office features catalogue. |
 | `features/features.css` | Editorial vignettes and mobile styles. |
 | `features/features.js` | Scroll-reveal and desktop rail tracker. |
+| `css/subpages.css` | Shared guide and vertical landing page styles. |
+| `local-ai-london-guide/index.html` | 2026 UK local AI cost guide. |
+| `barristers-chambers-london/index.html` | Barristers landing page. |
+| `insurance-brokers-city-london/index.html` | Brokers landing page. |
+| `medical-consultants-harley-street/index.html` | Medical page. |
+| `family-offices-london/index.html` | Family offices landing page. |
+| `docs/OFFSITE_VISIBILITY_PLAYBOOK.md` | Off-site SEO/GEO checklist. |
 | `img/HP_Z2_Mini_G1a_1_a6d77de7d7.jpg` | Hero office workstation photo. |
 | `img/behind-heath-and-city.webp` | Optimised WebP founder photo (86 KB). |
 | `img/behind-heath-and-city.jpg` | Progressive JPEG fallback (127 KB). |
