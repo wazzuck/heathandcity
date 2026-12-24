@@ -75,6 +75,7 @@ HTML_PAGES = [
     "locations/harley-street-marylebone-w1/index.html",
     "locations/mayfair-st-johns-wood/index.html",
     "insights/ai-data-processing-checklist-uk-boards/index.html",
+    "insights/uk-local-ai-hardware-benchmarks-2026/index.html",
 ]
 
 # Representative routes checked in headless Chrome at 1280px and 360px.
@@ -95,6 +96,7 @@ CHROME_ROUTES = [
     "/locations/",
     "/locations/hampstead-nw3/",
     "/insights/ai-data-processing-checklist-uk-boards/",
+    "/insights/uk-local-ai-hardware-benchmarks-2026/",
 ]
 
 # Viewports inspected for horizontal overflow (width, height).

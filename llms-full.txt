@@ -105,6 +105,7 @@ and sees every rollout through to completion.
   - Insights hub: https://heathandcity.com/insights/
   - Privilege vs. cloud AI: https://heathandcity.com/insights/legal-professional-privilege-cloud-ai-uk/
   - Workstation architecture: https://heathandcity.com/insights/air-gapped-workstation-architecture-london/
+  - 2026 hardware benchmarks: https://heathandcity.com/insights/uk-local-ai-hardware-benchmarks-2026/
   - Bank-change fraud: https://heathandcity.com/insights/stopping-bank-change-fraud-local-email-guardrails/
   - Copilot vs. local AI: https://heathandcity.com/insights/microsoft-copilot-vs-local-ai-uk/
   - ChatGPT vs. local AI: https://heathandcity.com/insights/chatgpt-enterprise-vs-local-ai-uk/

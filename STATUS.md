@@ -958,6 +958,22 @@
       assets, and the saved Bing Places draft (`Verify later` at Mail
       Personal Identification Number (PIN)).
 
+72. **Bing Webmaster Tools import, meta description fix, and 2026 UK
+    benchmark briefing (24 December 2026):**
+    - Imported `https://heathandcity.com/` into Bing Webmaster Tools via
+      Google Search Console (GSC), with `sitemap.xml` and `feed.xml`
+      active (0 errors, 0 warnings) and `/` confirmed indexed on Bing.
+    - Tightened `<meta name="description">` across all 32 existing HTML
+      pages (including regenerating the 250-term glossary via
+      `scripts/build_glossary_page.py`) to 139–156 decoded characters,
+      fixing Bing's `Meta Description too long or too short` error, and
+      added a 50–160 character verifier guard in `scripts/verify_site.py`.
+    - Published `/insights/uk-local-ai-hardware-benchmarks-2026/` with
+      measured 4-core CPU inference speeds, hybrid retrieval timings,
+      client-owned UK hardware tiers, and matched `FAQPage` JSON-LD;
+      registered across `sitemap.xml` (36 URLs), `feed.xml`, `llms.txt`,
+      `llms-full.txt`, `insights/index.html`, and verifier suites.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
@@ -998,11 +1014,11 @@
    appliances for commercial partner trials.
 5. Extend the deployment profession packs when a partner trial demands a
    new practice type; each pack is one entry plus a test.
-6. Visibility phase 4 (operator-gated off-page steps): Bing Webmaster
-   Tools sign-in and GSC import, three remaining optional GSC priority
-   URLs, Google Business Profile duplicate decision vs.
-   `IToldYouSo Computing`, Bing Places Mail PIN, Apple Business Connect,
-   LinkedIn, directories, and client testimonials.
+6. Visibility phase 4 (operator-gated off-page steps): three remaining
+   optional GSC priority URLs, Google Business Profile duplicate decision
+   vs. `IToldYouSo Computing`, Bing Places Mail PIN, Apple Business
+   Connect, LinkedIn, public GitHub benchmark repository, directories, and
+   client testimonials.
 7. Rotate the OpenRouter credential (deferred operator decision) and
    update the secret stored by Worker `kay-classify`; also report the 29
    credential files tracked under `keys/` in `wazzuck/vunderland`.

@@ -219,7 +219,7 @@ Source of truth: demo/data.js (DEMO_DATA.glossary).
   </title>
   <meta
     name="description"
-    content="Searchable reference glossary of {total_terms} United Kingdom legal, medical, insurance, finance, property, accounting, IT, creative, and art-gallery terms used for private on-premises AI email classification."
+    content="Searchable glossary of {total_terms} UK legal, medical, insurance, finance, property, accounting, IT, and creative terms for local private AI triage."
   />
   <link rel="canonical" href="https://heathandcity.com/tools/uk-practice-ai-glossary/" />
   <meta property="og:type" content="website" />

@@ -5,8 +5,15 @@
     <link>https://heathandcity.com/</link>
     <description>Plain-English United Kingdom briefings, cost guides, and interactive tools on private, air-gapped on-premises Artificial Intelligence (AI) for London professional practices.</description>
     <language>en-gb</language>
-    <lastBuildDate>Thu, 24 Dec 2026 00:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 02:35:00 +0000</lastBuildDate>
     <atom:link href="https://heathandcity.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>2026 UK Local AI Hardware &amp; Latency Benchmarks</title>
+      <link>https://heathandcity.com/insights/uk-local-ai-hardware-benchmarks-2026/</link>
+      <guid>https://heathandcity.com/insights/uk-local-ai-hardware-benchmarks-2026/</guid>
+      <pubDate>Thu, 24 Dec 2026 02:35:00 +0000</pubDate>
+      <description>Measured 2026 UK local AI benchmarks on compact 4-core CPU office workstations: 9.1–11.2 tok/s speed, 20 ms glossary lookups, and &gt;93% top-1 precision.</description>
+    </item>
     <item>
       <title>Local AI London: Cost &amp; Buyer's Guide (2026)</title>
       <link>https://heathandcity.com/local-ai-london-guide/</link>

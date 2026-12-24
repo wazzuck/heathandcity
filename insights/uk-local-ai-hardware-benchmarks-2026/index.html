@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+FILE: insights/uk-local-ai-hardware-benchmarks-2026/index.html
+==============================================================================
+
+PURPOSE:
+Empirical 2026 United Kingdom (UK) hardware and local Artificial Intelligence
+(AI) latency benchmark briefing for small London professional practices.
+Publishes measured Central Processing Unit (CPU) inference speeds, hybrid
+retrieval timings, and direct client-owned workstation cost tiers.
+
+INVARIANTS:
+1. Uses ../../ paths for root assets and stylesheets.
+2. Strictly British Professional English; zero confidential client details.
+3. Every figure is sourced verbatim from measured engineering runs recorded
+   in STATUS.md and docs/ARCHITECTURE.md.
+4. FAQPage JSON-LD matches visible #faq questions and answers verbatim.
+==============================================================================
+-->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    2026 UK Local AI Hardware Benchmarks (Compact Office) | Heath &amp; City
+  </title>
+  <meta
+    name="description"
+    content="Measured 2026 UK local AI benchmarks on compact 4-core office workstations: 9–11 tok/s CPU speed, 20 ms glossary lookups, >93% top-1 retrieval precision."
+  />
+  <link
+    rel="canonical"
+    href="https://heathandcity.com/insights/uk-local-ai-hardware-benchmarks-2026/"
+  />
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    href="https://heathandcity.com/feed.xml"
+    title="Heath &amp; City London Local AI Briefings"
+  />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Heath &amp; City Technology Hampstead" />
+  <meta
+    property="og:title"
+    content="2026 UK Local AI Hardware Benchmarks (Compact Office) | Heath &amp; City"
+  />
+  <meta
+    property="og:description"
+    content="Real measured inference speeds, retrieval precision, and client-owned hardware tiers for quiet air-gapped AI inside small London offices."
+  />
+  <meta
+    property="og:url"
+    content="https://heathandcity.com/insights/uk-local-ai-hardware-benchmarks-2026/"
+  />
+  <meta property="og:image" content="https://heathandcity.com/img/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://heathandcity.com/img/og-card.png" />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../img/favicon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../../css/styles.css?v=18" />
+  <link rel="stylesheet" href="../../css/subpages.css?v=1" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "2026 UK Local AI Hardware Benchmarks for Small Offices",
+        "datePublished": "2026-12-24",
+        "dateModified": "2026-12-24",
+        "mainEntityOfPage": "https://heathandcity.com/insights/uk-local-ai-hardware-benchmarks-2026/",
+        "author": {
+          "@id": "https://heathandcity.com/#neville-bryce"
+        },
+        "publisher": {
+          "@id": "https://heathandcity.com/#business"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do you need an expensive GPU server to run private AI inside a London office?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Measured engineering runs on a compact 4-core CPU-only mini workstation with 16 GB RAM achieved 9.1 to 11.2 tokens per second on 3B to 4B models, 2.05 to 4.70 second warm responses, and 100% citation compliance on structured synthetic tests."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How fast is local document and email search across tens of thousands of records?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Across more than 69,000 indexed chunks (roughly 22.5 million words), deterministic lookups finish in 1 to 100 milliseconds, practice glossary lookups take about 20 milliseconds, and hybrid Best Matching 25 plus vector search with neural reranking returns in 0.02 to 0.8 seconds."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does a complete client-owned London workstation setup typically cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Practices purchase hardware directly in their own name, starting around £400 to £900 for an entry compact mini workstation, £1,500 to £3,000 for mid-range unified memory, or £3,000 to £5,000+ for multi-user offices. Typical initial email triage consultancy is £5,000 to £10,000 plus separate hardware."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="container site-header__inner">
+      <a href="../../" class="brand-lockup">
+        <img
+          src="../../img/logo-square.png"
+          alt="Heath &amp; City Technology Hampstead logo"
+          class="brand-logo"
+          width="56"
+          height="56"
+        />
+        <span class="brand-text">
+          <span class="brand-text__name">Heath &amp; City Technology Hampstead</span>
+          <span class="brand-text__meta">NW3 · NW6 · NW8 · NW11 · N6 · The City</span>
+        </span>
+      </a>
+      <div class="site-header__actions">
+        <a href="../../features/" class="btn btn--secondary header-features-btn">
+          <span class="header-features-btn__icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect>
+              <rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect>
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect>
+            </svg>
+          </span>
+          Features
+        </a>
+        <a href="../../demo/" class="btn btn--primary header-demo-btn">
+          Try it out
+          <span class="header-demo-btn__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="tel:02045209114" class="header-phone-btn">
+          <span class="header-phone-btn__icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </span>
+          <span class="header-phone-btn__label">Direct Line</span>
+          <span class="header-phone-btn__number">020 4520 9114</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="sub-hero" aria-labelledby="benchmark-title">
+      <div class="container">
+        <nav class="sub-breadcrumb" aria-label="Breadcrumb">
+          <a href="../../">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="../">Insights</a>
+          <span aria-hidden="true">/</span>
+          <span>2026 Hardware Benchmarks</span>
+        </nav>
+        <p class="sub-hero__eyebrow">EMPIRICAL UK BENCHMARKS &middot; 24 DECEMBER 2026</p>
+        <h1 id="benchmark-title" class="sub-hero__title">
+          2026 UK local AI <em>hardware &amp; latency benchmarks</em>
+        </h1>
+        <p class="sub-hero__lead">
+          Real measured timings from a quiet, compact four-core Central
+          Processing Unit (CPU) office mini workstation running entirely
+          offline—showing what boutique London practices achieve without server
+          racks or cloud uploads.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--alt" aria-labelledby="inference-heading">
+      <div class="container">
+        <h2 id="inference-heading" class="section-title">
+          1. Local inference speed on a 4-core office mini workstation
+        </h2>
+        <p class="sub-prose">
+          Test environment: 4-core CPU-only mini workstation, 16 GB Random
+          Access Memory (RAM), native C++ <code>llama-server</code> with Flash
+          Attention, memory locking, and an 8,192-token context window. Compiling
+          the native C++ runtime cut end-to-end query latency by
+          <strong>32.7%</strong> compared with a default containerised setup.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model class</th>
+                <th>Representative models</th>
+                <th>CPU speed</th>
+                <th>Warm response / role</th>
+                <th>Structured citation check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>3B–4B interactive</strong></td>
+                <td>Phi-4-mini (3.8B), Qwen2.5-3B, Qwen3-4B / Qwen3.5-4B</td>
+                <td>9.1–11.2 tok/s</td>
+                <td>2.05–4.70 s interactive answers</td>
+                <td>100% compliance on test set</td>
+              </tr>
+              <tr>
+                <td><strong>7B background</strong></td>
+                <td>Qwen2.5-7B</td>
+                <td>4.5 tok/s</td>
+                <td>Loaded on demand; evicted after batch</td>
+                <td>Multi-document synthesis</td>
+              </tr>
+              <tr>
+                <td><strong>35B Mixture-of-Experts (MoE)</strong></td>
+                <td>Qwen3.6-35B-A3B (streamed)</td>
+                <td>~0.8 tok/s</td>
+                <td>Scheduled overnight batch only</td>
+                <td>Deep nightly review queue</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="sub-note">
+          Note: <code>Phi-4-mini</code> delivered 2.05 s warm latency at
+          11.2 tok/s; <code>Qwen3.5-4B</code> with thinking disabled delivered
+          4.70 s at 9.1 tok/s. Larger models stay unloaded during office hours
+          so RAM returns immediately to interactive queries.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="retrieval-heading">
+      <div class="container">
+        <h2 id="retrieval-heading" class="section-title">
+          2. Deterministic &amp; hybrid retrieval latency (69,000+ chunks)
+        </h2>
+        <p class="sub-prose">
+          Most everyday office questions do not need a language model to guess
+          from scratch. By resolving lists, dates, totals, and practice
+          terminology deterministically first—and pairing SQLite Full-Text
+          Search with local vector indexing—the backend operates comfortably
+          inside a <strong>&lt; 700 MB RAM</strong> resident footprint across
+          more than 69,000 indexed chunks (~22.5 million words).
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Workload stage</th>
+                <th>Measured latency</th>
+                <th>Key accuracy / efficiency metric</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Structured deterministic queries (lists, totals, diary)</td>
+                <td>0.001–0.1 s</td>
+                <td>p95 0.96 ms (58,000+ messages); 0.02 s ledger totals</td>
+              </tr>
+              <tr>
+                <td>Practice glossary term expansion</td>
+                <td>~20 ms</td>
+                <td>Zero model calls; deterministic pack lookup</td>
+              </tr>
+              <tr>
+                <td>Corrective Retrieval-Augmented Generation (RAG) refusal gate</td>
+                <td>~30 ms</td>
+                <td>Instant refusal for out-of-domain queries</td>
+              </tr>
+              <tr>
+                <td>Hybrid Best Matching 25 (BM25) + LanceDB vector + neural reranker</td>
+                <td>0.02–0.8 s</td>
+                <td>Top-1 precision lifted from 78% to &gt; 93%</td>
+              </tr>
+              <tr>
+                <td>Rules-first batch triage pass</td>
+                <td>12.8 s total</td>
+                <td>84.3% of 58,000+ messages assigned without a model</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" aria-labelledby="hardware-heading">
+      <div class="container">
+        <h2 id="hardware-heading" class="section-title">
+          3. 2026 UK client-owned workstation tiers (purchased direct)
+        </h2>
+        <p class="sub-prose">
+          Every practice buys its own physical hardware directly in its own
+          name from a United Kingdom (UK) supplier—with zero vendor lock-in, no
+          server room required, and no recurring per-seat cloud Artificial
+          Intelligence (AI) fees.
+        </p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Office tier</th>
+                <th>Typical specification</th>
+                <th>Direct UK hardware guide</th>
+                <th>Best fit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Entry compact mini</strong></td>
+                <td>4–8 CPU cores, 16–32 GB RAM</td>
+                <td>~£400–£900</td>
+                <td>Solo barrister, consultant, or boutique office desk</td>
+              </tr>
+              <tr>
+                <td><strong>Mid-range unified memory</strong></td>
+                <td>32–64 GB unified RAM</td>
+                <td>~£1,500–£3,000</td>
+                <td>Small chambers, family office, or accounting team</td>
+              </tr>
+              <tr>
+                <td><strong>Multi-user practice host</strong></td>
+                <td>64–128 GB RAM or dedicated Graphics Processing Unit (GPU)</td>
+                <td>~£3,000–£5,000+</td>
+                <td>Multi-desk brokerage, clinic, or heavy overnight batch</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sub-pricing-band">
+          <div>
+            <p class="sub-pricing-band__eyebrow">MODEL YOUR 3-YEAR SPEND</p>
+            <h2>Compare client-owned hardware against cloud subscriptions</h2>
+            <p>
+              Typical initial email classification and daily triage consultancy
+              is £5,000 to £10,000 plus separate client-owned hardware—the
+              foundation before unlocking unlimited additional local workflows.
+            </p>
+          </div>
+          <div class="sub-pricing-band__box">
+            <div class="sub-pricing-band__actions">
+              <a href="../../tools/local-ai-cost-calculator/" class="btn btn--primary">3-year cost calculator</a>
+              <a href="../../demo/" class="btn btn--secondary">Try live demo</a>
+              <a href="../../#contact" class="btn btn--secondary">Arrange a coffee</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container">
+        <h2 id="faq-heading" class="section-title">Key questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Do you need an expensive GPU server to run private AI inside a London office?</h3>
+            <p>No. Measured engineering runs on a compact 4-core CPU-only mini workstation with 16 GB RAM achieved 9.1 to 11.2 tokens per second on 3B to 4B models, 2.05 to 4.70 second warm responses, and 100% citation compliance on structured synthetic tests.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How fast is local document and email search across tens of thousands of records?</h3>
+            <p>Across more than 69,000 indexed chunks (roughly 22.5 million words), deterministic lookups finish in 1 to 100 milliseconds, practice glossary lookups take about 20 milliseconds, and hybrid Best Matching 25 plus vector search with neural reranking returns in 0.02 to 0.8 seconds.</p>
+          </div>
+          <div class="faq-item">
+            <h3>What does a complete client-owned London workstation setup typically cost?</h3>
+            <p>Practices purchase hardware directly in their own name, starting around £400 to £900 for an entry compact mini workstation, £1,500 to £3,000 for mid-range unified memory, or £3,000 to £5,000+ for multi-user offices. Typical initial email triage consultancy is £5,000 to £10,000 plus separate hardware.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container site-footer__inner">
+      <div>
+        <strong>Heath &amp; City Technology Hampstead</strong>
+        <div class="sub-footer-links">
+          <a href="../../">Home</a>
+          <a href="../">All insights</a>
+          <a href="../air-gapped-workstation-architecture-london/">Architecture</a>
+          <a href="../../local-ai-london-guide/">UK buyer's guide</a>
+          <a href="../../tools/local-ai-cost-calculator/">Cost calculator</a>
+          <a href="../../demo/">Live demo</a>
+        </div>
+      </div>
+      <p class="site-footer__disclaimer">
+        Corringham Court, Corringham Road, London NW11 7BY &middot;
+        020 4520 9114. Technology and administrative services only.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

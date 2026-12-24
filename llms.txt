@@ -86,6 +86,7 @@ rollout discussions held in person in North West London and The City.
 - [London Local AI Insights & Briefings](https://heathandcity.com/insights/)
 - [Privilege vs. Public Cloud AI (UK)](https://heathandcity.com/insights/legal-professional-privilege-cloud-ai-uk/)
 - [Air-Gapped Workstation Architecture](https://heathandcity.com/insights/air-gapped-workstation-architecture-london/)
+- [2026 UK Local AI Hardware Benchmarks](https://heathandcity.com/insights/uk-local-ai-hardware-benchmarks-2026/)
 - [Stopping Bank-Change Fraud Locally](https://heathandcity.com/insights/stopping-bank-change-fraud-local-email-guardrails/)
 - [Microsoft 365 Copilot vs. Local AI (UK)](https://heathandcity.com/insights/microsoft-copilot-vs-local-ai-uk/)
 - [ChatGPT Enterprise vs. Local AI (UK)](https://heathandcity.com/insights/chatgpt-enterprise-vs-local-ai-uk/)

@@ -412,7 +412,7 @@ The single-page static interface (`index.html`) runs sequentially:
 | `authors-composers-creative-london/index.html` | Creative estates page. |
 | `art-galleries-dealers-london/index.html` | Art galleries page. |
 | `insights/index.html` | Editorial briefings hub. |
-| `insights/*/` | Three UK briefings and three versus comparisons. |
+| `insights/*/` | UK briefings, benchmarks, and versus guides. |
 | `tools/index.html` | Free UK local AI tools hub. |
 | `tools/tools.css` | Shared controls, bars, risk banners, print CSS. |
 | `tools/local-ai-cost-calculator/` | 3-year TCO calculator and JS. |
