@@ -203,7 +203,7 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=10`),
-     mobile MP4/WebP (`?v=9`), CSS (`?v=42`), and JS (`?v=20261229u`)
+     mobile MP4/WebP (`?v=9`), CSS (`?v=43`), and JS (`?v=20261229u`)
      URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -211,6 +211,10 @@ Files wired for the hero opener and companion demo suite:
      guarantee clean pause-bar vs. right-arrow toggling.
    - `@media (min-aspect-ratio: 12/5)` switches video/poster to
      `object-fit: contain` on ultrawide displays.
+   - `@media (max-width: 720px), (max-aspect-ratio: 3/4)` switches
+     portrait/mobile video and poster to `object-fit: contain`
+     (`object-position: center top`, `12px` bottom reserve) so shorter
+     phone viewports never crop the typing prompt behind bottom controls.
    - `@media (prefers-reduced-motion: reduce)` hides the opener and replay
      link so static Warm Paper copy renders immediately.
 3. **`js/app.js`:**
@@ -219,8 +223,8 @@ Files wired for the hero opener and companion demo suite:
      opener followed by two unique selling points), switching at `2.7s`
      and `5.8s` with identical font size and vertical alignment (poster
      fallback cycles all three lines every `2.8s` when autoplay is
-     blocked; `.is-zoomed` triggers at `3.8s` for the short-phone fade
-     guard below `700px` viewport height); switches `#cinema-explore-cue`
+     blocked; `.is-zoomed` triggers at `3.8s` for the very-short-phone
+     fade guard below `540px` viewport height); switches `#cinema-explore-cue`
      to `"Find out more"` and
      marks `.cinema-opener__stage` as `.is-ended` (`cursor: pointer`) on
      `ended` so clicking anywhere on the finished animation triggers the
@@ -409,3 +413,15 @@ All 5 hero scenarios were regenerated and re-encoded with:
     scenes alike. Re-encoded all five desktop Quad High Definition
     (QHD) and five mobile MP4s plus Frame-0 WebP posters (`?v=10`
     desktop, `?v=9` mobile, `js/app.js?v=20261229u`).
+21. **Mobile portrait framing fix for bottom cue overlap
+    (29 December 2026):**
+    Switched portrait/mobile video and poster rules inside
+    `@media (max-width: 720px), (max-aspect-ratio: 3/4)` to
+    `object-fit: contain; object-position: center top;` with a `12px`
+    bottom reserve, tightened mobile `.cinema-headline` padding
+    (`0.85rem 0.75rem 1.5rem`) and bottom control offset (`0.45rem`,
+    keeping `44px` touch targets), and lowered the short-phone headline
+    fade guard to `max-height: 540px` (`css/styles.css?v=43`). On phones
+    with browser address bars, the typing prompt bar and `Office AI`
+    header now remain completely uncropped and clear of `"Find out
+    more"` and the pause/replay button.

@@ -1408,6 +1408,21 @@
        mobile, `js/app.js?v=20261229u`) and updated
        `docs/HERO_VIDEO_PIPELINE.md`.
 
+102. **Fix mobile "Find out more" overlap on typing prompt
+     (29 December 2026):**
+     - Switched portrait/mobile hero video and poster framing
+       (`max-width: 720px` or `max-aspect-ratio: 3/4`) in
+       `css/styles.css` from `object-fit: cover` to
+       `object-fit: contain` (`object-position: center top`, `12px`
+       bottom reserve) so shorter phone viewports with browser address
+       bars never crop the dark lower bezel behind `#cinema-explore-cue`
+       or `#cinema-pause-btn`.
+     - Tightened mobile `.cinema-headline` padding (`0.85rem 0.75rem
+       1.5rem`) and bottom control offset (`0.45rem`, preserving `44px`
+       touch targets), lowered the short-phone headline fade guard to
+       `max-height: 540px`, bumped `css/styles.css?v=43` in `index.html`,
+       and updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
