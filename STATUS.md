@@ -1340,6 +1340,14 @@
       and bumped `js/app.js?v=20261229p`.
     - Updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+95. **Update Canary Wharf and Harley Street headlines
+    (29 December 2026):**
+    - Updated `canary-wharf-night` to `"On-premises. Zero cloud."` ->
+      `"Zero monthly fees."` and `harley-street-clinic` to
+      `"Customised to your needs."` -> `"Installed in person."` in
+      `index.html`, bumping `js/app.js?v=20261229q`.
+    - Updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

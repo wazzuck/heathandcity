@@ -173,13 +173,13 @@ Files wired for the hero opener and companion demo suite:
      - `city-office`: `"Instant answers."` ->
        `"Nothing leaves your office."`
      - `canary-wharf-night`: `"On-premises. Zero cloud."` ->
-       `"Client-owned hardware."`
+       `"Zero monthly fees."`
      - `hampstead-garden`: `"Every answer cited."` ->
        `"Your files. Your rules."`
      - `mayfair-evening`: `"Works while you sleep."` ->
        `"Reports ready before breakfast."`
-     - `harley-street-clinic`: `"Installed in person."` ->
-       `"Zero monthly AI fees."`
+     - `harley-street-clinic`: `"Customised to your needs."` ->
+       `"Installed in person."`
      Never duplicates the single `<h1>`.
    - Purely visual end frame with click-to-continue: the monitor inside
      the hero video stays non-interactive. Once `video.ended` fires,
@@ -199,7 +199,7 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=7`),
-     mobile MP4/WebP (`?v=6`), CSS (`?v=42`), and JS (`?v=20261229p`)
+     mobile MP4/WebP (`?v=6`), CSS (`?v=42`), and JS (`?v=20261229q`)
      URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -377,4 +377,4 @@ All 5 hero scenarios were regenerated and re-encoded with:
     Added `"Local private AI on your desk."` as the universal first line
     across all five intro videos ahead of each scene's two unique selling
     points (`0.0–2.7s`, `2.7–5.8s`, `>= 5.8s` / ended), with pre-paint
-    sync and 3-beat poster fallback cycling (`js/app.js?v=20261229p`).
+    sync and 3-beat poster fallback cycling (`js/app.js?v=20261229q`).
