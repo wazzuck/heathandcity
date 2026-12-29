@@ -1330,9 +1330,15 @@
       and `>= 5.8s` / ended), adding `"Instant answers."` as the middle
       beat for `city-office`.
     - Updated `applySceneHeadlines()`, `syncHeadline()`, and
-      `startPosterHeadlineCycle()` in `js/app.js?v=20261229o` (keeping
+      `startPosterHeadlineCycle()` in `js/app.js?v=20261229p` (keeping
       `.is-zoomed` at `3.8s` for the short-phone fade guard), and
       updated `docs/HERO_VIDEO_PIPELINE.md`.
+
+94. **Update Mayfair Evening intro video headlines (29 December 2026):**
+    - Updated `mayfair-evening` (`8am Briefing`) in `index.html` to
+      `"Works while you sleep."` -> `"Reports ready before breakfast."`
+      and bumped `js/app.js?v=20261229p`.
+    - Updated `docs/HERO_VIDEO_PIPELINE.md`.
 
 ## 2. Next
 
