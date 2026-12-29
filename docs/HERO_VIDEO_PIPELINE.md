@@ -129,9 +129,12 @@ Key invariants:
 3. **Zoomed-in finish (no pull-back, no loop):** Once zoomed in and the
    interaction and follow-up chips finish, hold `18 frames` (`0.75s`) on the
    sharp completed answer screen and end the MP4 cleanly there.
-4. **Zoom safe margins:** Desktop uses generous `pad_x` (`96–130 px` at base
-   scale, ~17% top/bottom headroom) so non-fullscreen browser windows never
-   crop the UI top bar or composer. Mobile uses `pad_top=82, pad_bot=92`.
+4. **Zoom safe margins:** Desktop uses a uniform looser zoom
+   (`target_h = scr_h / 0.54`, `target_cy = sy0_b + 0.235 * target_h`,
+   giving `26.5%` top headroom and `19.5%` bottom margin) so the
+   headline plaque stays strictly above the monitor bezel across laptops
+   and non-fullscreen browser windows. Mobile uses `pad_top=108,
+   pad_bot=92`.
 5. **Encoding flags (`24 fps`, audio stripped, fast start):**
    - `libx264 -profile:v high -pix_fmt yuv420p -crf 20 -preset medium`
    - `-movflags +faststart -an`
@@ -196,9 +199,9 @@ Files wired for the hero opener and companion demo suite:
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=5`),
-     mobile MP4/WebP (`?v=4`, or `?v=5` for the three `16:9` corrected
-     scenes), CSS (`?v=40`), and JS (`?v=20261229k`) URLs.
+   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=6`),
+     mobile MP4/WebP (`?v=6`), CSS (`?v=41`), and JS (`?v=20261229l`)
+     URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -350,3 +353,14 @@ All 5 hero scenarios were regenerated and re-encoded with:
     Removed the `.is-zoomed` padding shift so Line 1 and Line 2 share
     the exact same vertical position on desktop and mobile with zero
     jump (`css/styles.css?v=40`).
+15. **Looser zoom headroom & frosted gold-bordered headline plaque
+    (29 December 2026):**
+    Re-framed all five desktop MP4s (`target_h = scr_h / 0.54`, `26.5%`
+    top headroom, `19.5%` bottom margin) and expanded mobile `pad_top`
+    to `108` (`scripts/build_hero_demo.py`, `scripts/hero_scenes.py`) so
+    the headline never overlaps the zoomed-in monitor bezel across real
+    laptop and desktop Chrome viewports. Styled `#cinema-headline` beats
+    as frosted obsidian-slate architectural plaques (`12px` radius,
+    burnished-gold hairline border, `backdrop-filter: blur(14px)`) with
+    `object-position: center 46%` (`?v=6` assets, `css/styles.css?v=41`,
+    `js/app.js?v=20261229l`).

@@ -786,7 +786,7 @@ def render_scene_mobile_ui(
 ) -> Image.Image:
     """Render a crisp 540x960 portrait mobile UI customised to cfg."""
     outer = Image.new("RGBA", (MOB_W, MOB_H), C_BEZEL + (255,))
-    pad_x, pad_top, pad_bot = 12, 82, 92
+    pad_x, pad_top, pad_bot = 12, 108, 92
     uw, uh = MOB_W - 2 * pad_x, MOB_H - pad_top - pad_bot
     img = Image.new("RGBA", (uw, uh), C_BG + (255,))
     draw = ImageDraw.Draw(img)

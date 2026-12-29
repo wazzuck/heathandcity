@@ -678,7 +678,7 @@ def render_mobile_ui(
     """Render the crisp 540x960 mobile-native portrait assistant UI."""
     # Generous top/bottom safe margins so short phones never clip top/bottom.
     outer = Image.new("RGBA", (MOB_W, MOB_H), C_BEZEL + (255,))
-    pad_x, pad_top, pad_bot = 12, 82, 92
+    pad_x, pad_top, pad_bot = 12, 108, 92
     uw, uh = MOB_W - 2 * pad_x, MOB_H - pad_top - pad_bot
     img = Image.new("RGBA", (uw, uh), C_BG + (255,))
     draw = ImageDraw.Draw(img)
@@ -1159,18 +1159,18 @@ def compose_desktop_frame(
     sx1_b = DESK_SCR[2] * sx
     sy1_b = DESK_SCR[3] * sy
 
-    # Generous 130px safe margin (17.6% top/bottom) so non-fullscreen windows
-    # never crop the monitor top bar or bottom composer under object-fit:cover.
-    pad_x = 130.0 * sx
-    target_w = (sx1_b - sx0_b) + 2.0 * pad_x
-    target_h = target_w * (OUT_DESK_H / OUT_DESK_W)
+    # Looser zoom leaves 26.5% top headroom so the headline plaque always
+    # clears the monitor bezel across laptops and non-fullscreen windows.
+    scr_h = sy1_b - sy0_b
+    target_h = scr_h / 0.54
+    target_w = target_h * (OUT_DESK_W / OUT_DESK_H)
     scr_cx = (sx0_b + sx1_b) / 2.0
-    scr_cy = (sy0_b + sy1_b) / 2.0
+    target_cy = sy0_b + 0.235 * target_h
 
     cur_w = bw + (target_w - bw) * zoom
     cur_h = bh + (target_h - bh) * zoom
     cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
-    cur_cy = (bh / 2.0) + (scr_cy - bh / 2.0) * zoom
+    cur_cy = (bh / 2.0) + (target_cy - bh / 2.0) * zoom
 
     vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
     vx1, vy1 = cur_cx + cur_w / 2.0, cur_cy + cur_h / 2.0
@@ -1494,14 +1494,17 @@ def build_new_scene_videos(
         sy0_b = cfg["desk_scr"][1] * sy
         sx1_b = cfg["desk_scr"][2] * sx
         sy1_b = cfg["desk_scr"][3] * sy
-        pad_x = cfg["desk_pad_x"] * sx
-        target_w = (sx1_b - sx0_b) + 2.0 * pad_x
-        target_h = target_w * (OUT_DESK_H / OUT_DESK_W)
-        scr_cx, scr_cy = (sx0_b + sx1_b) / 2.0, (sy0_b + sy1_b) / 2.0
+        # Looser zoom leaves 26.5% top headroom so the headline plaque
+        # clears the monitor bezel across laptops and non-fullscreen windows.
+        scr_h = sy1_b - sy0_b
+        target_h = scr_h / 0.54
+        target_w = target_h * (OUT_DESK_W / OUT_DESK_H)
+        scr_cx = (sx0_b + sx1_b) / 2.0
+        target_cy = sy0_b + 0.235 * target_h
         cur_w = bw + (target_w - bw) * zoom
         cur_h = bh + (target_h - bh) * zoom
         cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
-        cur_cy = (bh / 2.0) + (scr_cy - bh / 2.0) * zoom
+        cur_cy = (bh / 2.0) + (target_cy - bh / 2.0) * zoom
         vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
         vx1, vy1 = cur_cx + cur_w / 2.0, cur_cy + cur_h / 2.0
         crop = (

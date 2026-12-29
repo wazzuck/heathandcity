@@ -1290,6 +1290,23 @@
     - Bumped `css/styles.css?v=40` and updated
       `docs/HERO_VIDEO_PIPELINE.md`.
 
+91. **Re-frame hero zoom headroom and add frosted headline plaque
+    (29 December 2026):**
+    - Updated `scripts/build_hero_demo.py` desktop zoom framing across
+      all five scenes (`target_h = scr_h / 0.54`,
+      `target_cy = sy0_b + 0.235 * target_h`) for `26.5%` top headroom
+      and `19.5%` bottom margin, and expanded mobile `pad_top` from `82`
+      to `108` in `scripts/build_hero_demo.py` and
+      `scripts/hero_scenes.py`.
+    - Re-encoded all five desktop (`2560x1440` QHD) and five mobile
+      (`540x960`) MP4s and Frame-0 WebP posters (`?v=6`).
+    - Styled `.cinema-headline__beat` in `css/styles.css?v=41` as a
+      frosted obsidian-slate architectural plaque (`12px` radius,
+      burnished-gold hairline border, `blur(14px)`) over unobstructed
+      office views, biased video framing to `object-position: center
+      46%`, bumped `js/app.js?v=20261229l`, and updated
+      `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

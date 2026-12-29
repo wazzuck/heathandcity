@@ -1806,7 +1806,7 @@ details.faq-item p {
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: center center;
+  object-position: center 46%;
 }
 
 .page-home .cinema-opener__video {
@@ -1832,14 +1832,9 @@ details.faq-item p {
   right: 0;
   z-index: 4;
   pointer-events: none;
-  padding: clamp(0.85rem, 2.4vh, 2.1rem) 1.5rem clamp(1.5rem, 4vh, 2.8rem);
+  padding: clamp(0.9rem, 2.2vh, 1.75rem) 1.5rem 0;
   text-align: center;
-  background: linear-gradient(
-    to bottom,
-    rgba(11, 17, 29, 0.72) 0%,
-    rgba(11, 17, 29, 0.36) 62%,
-    rgba(11, 17, 29, 0) 100%
-  );
+  background: none;
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
@@ -1856,9 +1851,18 @@ details.faq-item p {
 .cinema-headline__beat {
   grid-area: 1 / 1;
   max-width: min(920px, 92vw);
+  padding: clamp(0.5rem, 1.05vw, 0.78rem) clamp(1.25rem, 2.6vw, 2.2rem);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.80);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid rgba(243, 210, 133, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 32px rgba(0, 0, 0, 0.36);
   opacity: 0;
   transform: translateY(8px);
-  /* Outgoing beat clears swiftly so two headlines never ghost on top. */
+  /* Outgoing beat clears swiftly so two plaques never ghost on top. */
   transition: opacity 0.18s ease, transform 0.22s ease;
 }
 
@@ -1873,13 +1877,13 @@ details.faq-item p {
 .cinema-headline__text {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(1.85rem, 3.6vw, 3.5rem);
+  font-size: clamp(1.65rem, 3.1vw, 3.05rem);
   font-weight: 800;
   line-height: 1.06;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   color: #faf9f6;
   white-space: nowrap;
-  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.52);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .page-home .cinema-opener__stage.is-ended {
@@ -2326,19 +2330,16 @@ details.faq-item p {
   }
 
   .page-home .cinema-headline {
-    padding: 0.95rem 0.75rem 1.4rem;
+    padding: 0.85rem 0.75rem 0;
+  }
+
+  .cinema-headline__beat {
+    padding: 0.48rem 0.95rem;
+    border-radius: 10px;
   }
 
   .cinema-headline__text {
-    font-size: clamp(1.22rem, 5.4vw, 2.05rem);
-  }
-
-  .page-home .cinema-headline.is-zoomed {
-    background: linear-gradient(
-      to bottom,
-      rgba(20, 18, 16, 0.82) 0%,
-      rgba(20, 18, 16, 0) 100%
-    );
+    font-size: clamp(1.12rem, 4.9vw, 1.85rem);
   }
 
   .page-home .cinema-explore-cue {
