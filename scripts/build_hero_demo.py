@@ -1098,6 +1098,122 @@ def _render_sleeping_screen(size: Tuple[int, int]) -> Image.Image:
     return img
 
 
+def _draw_partial_polyline(
+    draw: ImageDraw.ImageDraw,
+    pts: List[Tuple[float, float]],
+    progress: float,
+    color: Tuple[int, int, int, int],
+    width: int,
+) -> Tuple[float, float]:
+    """Draw fraction [0..1] of a polyline and return its tip point."""
+    if len(pts) < 2 or progress <= 0.0:
+        return pts[0]
+    p = min(1.0, max(0.0, progress))
+    seg_lens: List[float] = []
+    total = 0.0
+    for i in range(len(pts) - 1):
+        dx = pts[i + 1][0] - pts[i][0]
+        dy = pts[i + 1][1] - pts[i][1]
+        d = math.hypot(dx, dy)
+        seg_lens.append(d)
+        total += d
+    if total <= 0.0:
+        return pts[0]
+    target = total * p
+    rem = target
+    out_pts: List[Tuple[float, float]] = [pts[0]]
+    for i, slen in enumerate(seg_lens):
+        if rem >= slen:
+            out_pts.append(pts[i + 1])
+            rem -= slen
+        else:
+            t = rem / slen if slen > 0 else 0.0
+            nx = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t
+            ny = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t
+            out_pts.append((nx, ny))
+            break
+    if len(out_pts) >= 2:
+        draw.line(out_pts, fill=color, width=width, joint="curve")
+    return out_pts[-1]
+
+
+def _arc_points(
+    cx: float,
+    cy: float,
+    r: float,
+    start_deg: float,
+    end_deg: float,
+    steps: int = 8,
+) -> List[Tuple[float, float]]:
+    """Sample points along a circular arc from start_deg to end_deg."""
+    pts: List[Tuple[float, float]] = []
+    for k in range(steps + 1):
+        ang = math.radians(start_deg + (end_deg - start_deg) * (k / steps))
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    return pts
+
+
+def _rounded_rect_halves(
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+    r: float,
+    entry_side: str,
+) -> Tuple[List[Tuple[float, float]], List[Tuple[float, float]]]:
+    """Return symmetric CW and CCW perimeter halves from entry midpoint."""
+    rr = max(1.0, min(r, (x1 - x0) / 2.0, (y1 - y0) / 2.0))
+    mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    if entry_side == "bottom":
+        cw = (
+            [(mx, y1), (x0 + rr, y1)]
+            + _arc_points(x0 + rr, y1 - rr, rr, 90, 180)
+            + [(x0, y0 + rr)]
+            + _arc_points(x0 + rr, y0 + rr, rr, 180, 270)
+            + [(mx, y0)]
+        )
+        ccw = (
+            [(mx, y1), (x1 - rr, y1)]
+            + _arc_points(x1 - rr, y1 - rr, rr, 90, 0)
+            + [(x1, y0 + rr)]
+            + _arc_points(x1 - rr, y0 + rr, rr, 0, -90)
+            + [(mx, y0)]
+        )
+        return cw, ccw
+    if entry_side == "top":
+        cw = (
+            [(mx, y0), (x1 - rr, y0)]
+            + _arc_points(x1 - rr, y0 + rr, rr, -90, 0)
+            + [(x1, y1 - rr)]
+            + _arc_points(x1 - rr, y1 - rr, rr, 0, 90)
+            + [(mx, y1)]
+        )
+        ccw = (
+            [(mx, y0), (x0 + rr, y0)]
+            + _arc_points(x0 + rr, y0 + rr, rr, -90, -180)
+            + [(x0, y1 - rr)]
+            + _arc_points(x0 + rr, y1 - rr, rr, 180, 90)
+            + [(mx, y1)]
+        )
+        return cw, ccw
+    # Default: entry at midpoint of left vertical edge.
+    cw = (
+        [(x0, my), (x0, y0 + rr)]
+        + _arc_points(x0 + rr, y0 + rr, rr, 180, 270)
+        + [(x1 - rr, y0)]
+        + _arc_points(x1 - rr, y0 + rr, rr, -90, 0)
+        + [(x1, my)]
+    )
+    ccw = (
+        [(x0, my), (x0, y1 - rr)]
+        + _arc_points(x0 + rr, y1 - rr, rr, 180, 90)
+        + [(x1 - rr, y1)]
+        + _arc_points(x1 - rr, y1 - rr, rr, 90, 0)
+        + [(x1, my)]
+    )
+    return cw, ccw
+
+
 def _apply_device_cue(
     crop: Image.Image,
     box_px: Tuple[float, float, float, float],
@@ -1106,8 +1222,11 @@ def _apply_device_cue(
     cue_alpha: float,
     pulse_t: float,
     is_mobile: bool = False,
+    line_p: float = 1.0,
+    border_p: float = 1.0,
+    fill_a: float = 1.0,
 ) -> Image.Image:
-    """Composite a subtle gold LED ripple and LOCAL AI hairline callout."""
+    """Composite LED ripples and progressive LOCAL AI hairline callout."""
     if cue_alpha <= 0.02:
         return crop
     w, h = crop.size
@@ -1142,7 +1261,7 @@ def _apply_device_cue(
         overlay = Image.alpha_composite(overlay, ripple_layer)
         od = ImageDraw.Draw(overlay)
 
-    # 2. Hairline architectural leader + compact slate/gold LOCAL AI tag.
+    # 2. Compute leader polyline and tag geometry.
     label = "LOCAL AI"
     font_sz = int(round((15 if not is_mobile else 11) * gs))
     fnt = ImageFont.truetype(FONT_MONO_BOLD, max(9, font_sz))
@@ -1154,18 +1273,19 @@ def _apply_device_cue(
     tag_w = pad_x * 2 + dot_r * 2 + gap_dt + tw
 
     bcx = (bx0 + bx1) / 2.0
-    line_col = (243, 210, 133, 218)
+    line_col = (243, 210, 133, 224)
     line_w = max(1, int(round((1.4 if not is_mobile else 1.2) * gs)))
     anchor_r = (3.8 if not is_mobile else 2.8) * gs
 
     if not is_mobile:
         if bcx > sx1 + 95.0 * gs:
-            # Plenty of clear room directly above Mini-PC (city-office).
+            # Clear headroom straight above Mini-PC (city-office).
             ax, ay = bcx, by0 - 8.0 * gs
             ex, ey = ax, ay - 46.0 * gs
             tx0 = ax - tag_w / 2.0
             ty0 = ey - tag_h
-            od.line([ax, ay, ex, ey], fill=line_col, width=line_w)
+            leader_pts = [(ax, ay), (ex, ey)]
+            entry_side = "bottom"
         else:
             # Angle cleanly up-right to keep well clear of monitor bezel.
             ax = min(bx1 - 18.0 * gs, max(bcx + 12.0 * gs, sx1 + 12.0 * gs))
@@ -1174,8 +1294,8 @@ def _apply_device_cue(
             ex, ey = kx + 26.0 * gs, ky
             tx0 = ex
             ty0 = ey - tag_h / 2.0
-            od.line([ax, ay, kx, ky], fill=line_col, width=line_w)
-            od.line([kx, ky, ex, ey], fill=line_col, width=line_w)
+            leader_pts = [(ax, ay), (kx, ky), (ex, ey)]
+            entry_side = "left"
     else:
         # Mobile: drop cleanly below keyboard/mouse onto empty wooden desk.
         ax, ay = bcx, by1 + 5.0 * gs
@@ -1183,35 +1303,60 @@ def _apply_device_cue(
         ex = ax
         tx0 = max(16.0, min(w - 16.0 - tag_w, ax - tag_w / 2.0))
         ty0 = ey
-        od.line([ax, ay, ex, ey], fill=line_col, width=line_w)
+        leader_pts = [(ax, ay), (ex, ey)]
+        entry_side = "top"
 
     tx0 = max(16.0 * gs, min(w - 16.0 * gs - tag_w, tx0))
     ty0 = max(16.0 * gs, min(h - 16.0 * gs - tag_h, ty0))
-
-    # Crisp anchor dot at device edge.
-    od.ellipse(
-        [ax - anchor_r, ay - anchor_r, ax + anchor_r, ay + anchor_r],
-        fill=(243, 210, 133, 245),
-    )
-
-    # Compact dark-slate tag with subtle burnished-gold hairline rim.
+    tx1, ty1 = tx0 + tag_w, ty0 + tag_h
     rad_tag = (7 if not is_mobile else 6) * gs
-    od.rounded_rectangle(
-        [tx0, ty0, tx0 + tag_w, ty0 + tag_h],
-        radius=rad_tag,
-        fill=(15, 23, 42, 212),
-        outline=(243, 210, 133, 185),
-        width=max(1, int(round(1.0 * gs))),
-    )
-    d_cx = tx0 + pad_x + dot_r
-    d_cy = ty0 + tag_h / 2.0
-    od.ellipse(
-        [d_cx - dot_r, d_cy - dot_r, d_cx + dot_r, d_cy + dot_r],
-        fill=(243, 210, 133, 255),
-    )
-    text_x = d_cx + dot_r + gap_dt
-    text_y = ty0 + (tag_h - font_sz) / 2.0 - 1.0 * gs
-    od.text((text_x, text_y), label, font=fnt, fill=(248, 247, 243, 255))
+
+    # 3. Progressive anchor dot + leader line radiating outward from device.
+    if line_p > 0.01:
+        anc_a = int(round(245 * min(1.0, line_p / 0.22)))
+        od.ellipse(
+            [ax - anchor_r, ay - anchor_r, ax + anchor_r, ay + anchor_r],
+            fill=(243, 210, 133, anc_a),
+        )
+        tip_x, tip_y = _draw_partial_polyline(
+            od, leader_pts, line_p, line_col, line_w
+        )
+        if 0.05 < line_p < 0.98:
+            tr = (2.6 if not is_mobile else 2.0) * gs
+            od.ellipse(
+                [tip_x - tr, tip_y - tr, tip_x + tr, tip_y + tr],
+                fill=(255, 246, 214, 240),
+            )
+
+    # 4. Dark-slate tag fill and LOCAL AI copy unfurl cleanly.
+    if fill_a > 0.01:
+        od.rounded_rectangle(
+            [tx0, ty0, tx1, ty1],
+            radius=rad_tag,
+            fill=(15, 23, 42, int(round(212 * fill_a))),
+        )
+        d_cx = tx0 + pad_x + dot_r
+        d_cy = ty0 + tag_h / 2.0
+        od.ellipse(
+            [d_cx - dot_r, d_cy - dot_r, d_cx + dot_r, d_cy + dot_r],
+            fill=(243, 210, 133, int(round(255 * fill_a))),
+        )
+        text_x = d_cx + dot_r + gap_dt
+        text_y = ty0 + (tag_h - font_sz) / 2.0 - 1.0 * gs
+        od.text(
+            (text_x, text_y),
+            label,
+            font=fnt,
+            fill=(248, 247, 243, int(round(255 * fill_a))),
+        )
+
+    # 5. Symmetrical burnished-gold rounded border trace around the tag.
+    if border_p > 0.01:
+        b_col = (243, 210, 133, 210)
+        b_w = max(1, int(round(1.1 * gs)))
+        cw, ccw = _rounded_rect_halves(tx0, ty0, tx1, ty1, rad_tag, entry_side)
+        _draw_partial_polyline(od, cw, border_p, b_col, b_w)
+        _draw_partial_polyline(od, ccw, border_p, b_col, b_w)
 
     if cue_alpha < 0.995:
         scaled_a = overlay.getchannel("A").point(
@@ -1224,23 +1369,44 @@ def _apply_device_cue(
 
 def _opening_wake_and_cue(
     frame_idx: int, total_frames: int
-) -> Tuple[float, float, float]:
-    """Return (screen_wake, cue_alpha, pulse_t) for opening frame."""
-    wake_start = total_frames - (14 if total_frames >= 50 else 12)
-    fade_start = total_frames - (18 if total_frames >= 50 else 16)
-    fade_end = total_frames - 6
+) -> Tuple[float, float, float, float, float, float]:
+    """Return (wake, cue_a, pulse_t, line_p, border_p, fill_a) for frame."""
+    is_desk = total_frames >= 50
+    if is_desk:
+        l_start, l_end = 5, 15
+        b_start, b_end = 15, 24
+        f_start, f_end = 16, 25
+        fade_start, fade_end = 38, 48
+        wake_start = 40
+    else:
+        l_start, l_end = 4, 13
+        b_start, b_end = 13, 21
+        f_start, f_end = 14, 22
+        fade_start, fade_end = 34, 43
+        wake_start = 36
+
+    def _ramp(idx: int, s: int, e: int) -> float:
+        if idx <= s:
+            return 0.0
+        if idx >= e:
+            return 1.0
+        return ease_in_out_cubic((idx - s) / float(e - s))
+
+    line_p = _ramp(frame_idx, l_start, l_end)
+    border_p = _ramp(frame_idx, b_start, b_end)
+    fill_a = _ramp(frame_idx, f_start, f_end)
+    wake = min(1.0, max(0.0, (frame_idx - wake_start + 1) / (total_frames - wake_start)))
     if frame_idx < wake_start:
         wake = 0.0
-    else:
-        wake = min(1.0, (frame_idx - wake_start + 1) / (total_frames - wake_start))
+
     if frame_idx < fade_start:
         cue_a = 1.0
     elif frame_idx < fade_end:
-        cue_a = 1.0 - (frame_idx - fade_start) / max(1, fade_end - fade_start)
+        cue_a = 1.0 - (frame_idx - fade_start) / float(fade_end - fade_start)
     else:
         cue_a = 0.0
     pulse_t = frame_idx / max(1, total_frames - 10)
-    return wake, max(0.0, min(1.0, cue_a)), pulse_t
+    return wake, max(0.0, min(1.0, cue_a)), pulse_t, line_p, border_p, fill_a
 
 
 def _open_ffmpeg_writer(
@@ -1317,6 +1483,9 @@ def compose_desktop_frame(
     screen_wake: float = 1.0,
     cue_alpha: float = 0.0,
     pulse_t: float = 0.0,
+    line_p: float = 1.0,
+    border_p: float = 1.0,
+    fill_a: float = 1.0,
 ) -> Image.Image:
     """Composite super-sampled UI onto 5K master at crisp 2560x1440."""
     bw, bh = office_img.size
@@ -1395,6 +1564,9 @@ def compose_desktop_frame(
             cue_alpha,
             pulse_t,
             is_mobile=False,
+            line_p=line_p,
+            border_p=border_p,
+            fill_a=fill_a,
         )
 
     return crop.convert("RGB")
@@ -1408,6 +1580,9 @@ def compose_mobile_wide(
     screen_wake: float = 1.0,
     cue_alpha: float = 0.0,
     pulse_t: float = 0.0,
+    line_p: float = 1.0,
+    border_p: float = 1.0,
+    fill_a: float = 1.0,
 ) -> Image.Image:
     """Render portrait office zoom from 5K master before UI morph."""
     bw, bh = office_img.size
@@ -1471,6 +1646,9 @@ def compose_mobile_wide(
             cue_alpha,
             pulse_t,
             is_mobile=True,
+            line_p=line_p,
+            border_p=border_p,
+            fill_a=fill_a,
         )
 
     return crop.convert("RGB")
@@ -1486,7 +1664,7 @@ def build_desktop_video() -> None:
     poster_path = IMG_DIR / "hero-office-poster-desktop.webp"
     proc = _open_ffmpeg_writer(out_mp4, OUT_DESK_W, OUT_DESK_H, crf=20)
 
-    # Save Frame-0 poster + wide/peak inspection PNGs.
+    # Save Frame-0 poster (clean hardware-first opening) + stage PNGs.
     frame0 = compose_desktop_frame(
         office_img,
         idle_ui,
@@ -1494,24 +1672,27 @@ def build_desktop_video() -> None:
         led_glow=0.68,
         screen_wake=0.0,
         cue_alpha=1.0,
-        pulse_t=0.18,
+        pulse_t=0.12,
+        line_p=0.0,
+        border_p=0.0,
+        fill_a=0.0,
     )
     frame0.save(poster_path, format="WEBP", quality=85, method=6)
     frame0.save(SCRATCH_DIR / "city_desk_wide.png")
     compose_desktop_frame(
-        office_img,
-        idle_ui,
-        zoom=0.0,
-        led_glow=1.0,
-        screen_wake=0.0,
-        cue_alpha=1.0,
-        pulse_t=0.35,
-    ).save(SCRATCH_DIR / "city_desk_glow_peak.png")
+        office_img, idle_ui, 0.0, 0.85, 0.0, 1.0, 0.28, 0.65, 0.0, 0.0
+    ).save(SCRATCH_DIR / "city_desk_draw_mid.png")
+    compose_desktop_frame(
+        office_img, idle_ui, 0.0, 0.90, 0.0, 1.0, 0.45, 1.0, 0.55, 0.55
+    ).save(SCRATCH_DIR / "city_desk_border_mid.png")
+    compose_desktop_frame(
+        office_img, idle_ui, 0.0, 1.0, 0.0, 1.0, 0.60, 1.0, 1.0, 1.0
+    ).save(SCRATCH_DIR / "city_desk_cue_full.png")
 
-    # 1. Establishing wide shot: sleeping screen, glowing Mini-PC + cue.
+    # 1. Establishing wide shot: sleeping screen -> progressive Mini-PC cue.
     for i in range(54):
         glow = _opening_glow(i, 54)
-        wake, cue_a, pulse_t = _opening_wake_and_cue(i, 54)
+        wake, cue_a, pulse_t, lp, bp, fa = _opening_wake_and_cue(i, 54)
         _write_frames(
             proc,
             compose_desktop_frame(
@@ -1522,6 +1703,9 @@ def build_desktop_video() -> None:
                 screen_wake=wake,
                 cue_alpha=cue_a,
                 pulse_t=pulse_t,
+                line_p=lp,
+                border_p=bp,
+                fill_a=fa,
             ),
             1,
         )
@@ -1624,24 +1808,21 @@ def build_mobile_video() -> None:
         led_glow=0.68,
         screen_wake=0.0,
         cue_alpha=1.0,
-        pulse_t=0.18,
+        pulse_t=0.12,
+        line_p=0.0,
+        border_p=0.0,
+        fill_a=0.0,
     )
     frame0.save(poster_path, format="WEBP", quality=86, method=6)
     frame0.save(SCRATCH_DIR / "city_mob_wide.png")
     compose_mobile_wide(
-        office_img,
-        desk_idle,
-        zoom=0.0,
-        led_glow=1.0,
-        screen_wake=0.0,
-        cue_alpha=1.0,
-        pulse_t=0.35,
-    ).save(SCRATCH_DIR / "city_mob_glow_peak.png")
+        office_img, desk_idle, 0.0, 1.0, 0.0, 1.0, 0.55, 1.0, 1.0, 1.0
+    ).save(SCRATCH_DIR / "city_mob_cue_full.png")
 
-    # 1. Establishing portrait shot: sleeping screen, glowing Mini-PC + cue.
+    # 1. Establishing portrait shot: sleeping screen -> progressive cue.
     for i in range(48):
         glow = _opening_glow(i, 48)
-        wake, cue_a, pulse_t = _opening_wake_and_cue(i, 48)
+        wake, cue_a, pulse_t, lp, bp, fa = _opening_wake_and_cue(i, 48)
         _write_frames(
             proc,
             compose_mobile_wide(
@@ -1652,6 +1833,9 @@ def build_mobile_video() -> None:
                 screen_wake=wake,
                 cue_alpha=cue_a,
                 pulse_t=pulse_t,
+                line_p=lp,
+                border_p=bp,
+                fill_a=fa,
             ),
             1,
         )
@@ -1741,6 +1925,9 @@ def build_new_scene_videos(
         screen_wake=1.0,
         cue_alpha=0.0,
         pulse_t=0.0,
+        line_p=1.0,
+        border_p=1.0,
+        fill_a=1.0,
     ):
         bw, bh = office.size
         ow, oh = cfg.get("orig_desk_size", (ORIG_DESK_W, ORIG_DESK_H))
@@ -1812,6 +1999,9 @@ def build_new_scene_videos(
                 cue_alpha,
                 pulse_t,
                 is_mobile=False,
+                line_p=line_p,
+                border_p=border_p,
+                fill_a=fill_a,
             )
         return crop.convert("RGB")
 
@@ -1823,6 +2013,9 @@ def build_new_scene_videos(
         screen_wake=1.0,
         cue_alpha=0.0,
         pulse_t=0.0,
+        line_p=1.0,
+        border_p=1.0,
+        fill_a=1.0,
     ):
         bw, bh = office.size
         ow, oh = cfg.get("orig_mob_size", (ORIG_MOB_W, ORIG_MOB_H))
@@ -1878,6 +2071,9 @@ def build_new_scene_videos(
                 cue_alpha,
                 pulse_t,
                 is_mobile=True,
+                line_p=line_p,
+                border_p=border_p,
+                fill_a=fill_a,
             )
         return crop.convert("RGB")
 
@@ -1890,21 +2086,33 @@ def build_new_scene_videos(
         desk_crf = 21 if scene_id == "hampstead-garden" else 20
         proc = _open_ffmpeg_writer(d_mp4, OUT_DESK_W, OUT_DESK_H, crf=desk_crf)
         f0 = comp_desk(
-            desk_img, desk_idle, 0.0, 0.68, 0.0, 1.0, 0.18
+            desk_img, desk_idle, 0.0, 0.68, 0.0, 1.0, 0.12, 0.0, 0.0, 0.0
         )
         f0.save(d_poster, format="WEBP", quality=85, method=6)
         f0.save(SCRATCH_DIR / f"{cfg['slug']}_desk_wide.png")
-        comp_desk(desk_img, desk_idle, 0.0, 1.0, 0.0, 1.0, 0.35).save(
-            SCRATCH_DIR / f"{cfg['slug']}_desk_glow_peak.png"
-        )
+        comp_desk(
+            desk_img, desk_idle, 0.0, 0.90, 0.0, 1.0, 0.45, 1.0, 0.55, 0.55
+        ).save(SCRATCH_DIR / f"{cfg['slug']}_desk_border_mid.png")
+        comp_desk(
+            desk_img, desk_idle, 0.0, 1.0, 0.0, 1.0, 0.60, 1.0, 1.0, 1.0
+        ).save(SCRATCH_DIR / f"{cfg['slug']}_desk_cue_full.png")
 
         for i in range(54):
             glow = _opening_glow(i, 54)
-            wake, cue_a, pulse_t = _opening_wake_and_cue(i, 54)
+            wake, cue_a, pulse_t, lp, bp, fa = _opening_wake_and_cue(i, 54)
             _write_frames(
                 proc,
                 comp_desk(
-                    desk_img, desk_idle, 0.0, glow, wake, cue_a, pulse_t
+                    desk_img,
+                    desk_idle,
+                    0.0,
+                    glow,
+                    wake,
+                    cue_a,
+                    pulse_t,
+                    lp,
+                    bp,
+                    fa,
                 ),
                 1,
             )
@@ -1969,19 +2177,32 @@ def build_new_scene_videos(
     m_mp4 = IMG_DIR / f"{prefix}-mobile.mp4"
     m_poster = IMG_DIR / f"{prefix}-poster-mobile.webp"
     proc = _open_ffmpeg_writer(m_mp4, MOB_W, MOB_H)
-    mf0 = comp_mob_wide(mob_img, desk_idle, 0.0, 0.68, 0.0, 1.0, 0.18)
+    mf0 = comp_mob_wide(
+        mob_img, desk_idle, 0.0, 0.68, 0.0, 1.0, 0.12, 0.0, 0.0, 0.0
+    )
     mf0.save(m_poster, format="WEBP", quality=84, method=6)
     mf0.save(SCRATCH_DIR / f"{cfg['slug']}_mob_wide.png")
-    comp_mob_wide(mob_img, desk_idle, 0.0, 1.0, 0.0, 1.0, 0.35).save(
-        SCRATCH_DIR / f"{cfg['slug']}_mob_glow_peak.png"
-    )
+    comp_mob_wide(
+        mob_img, desk_idle, 0.0, 1.0, 0.0, 1.0, 0.55, 1.0, 1.0, 1.0
+    ).save(SCRATCH_DIR / f"{cfg['slug']}_mob_cue_full.png")
 
     for i in range(48):
         glow = _opening_glow(i, 48)
-        wake, cue_a, pulse_t = _opening_wake_and_cue(i, 48)
+        wake, cue_a, pulse_t, lp, bp, fa = _opening_wake_and_cue(i, 48)
         _write_frames(
             proc,
-            comp_mob_wide(mob_img, desk_idle, 0.0, glow, wake, cue_a, pulse_t),
+            comp_mob_wide(
+                mob_img,
+                desk_idle,
+                0.0,
+                glow,
+                wake,
+                cue_a,
+                pulse_t,
+                lp,
+                bp,
+                fa,
+            ),
             1,
         )
     for i in range(1, 35):

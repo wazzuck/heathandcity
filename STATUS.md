@@ -1383,6 +1383,19 @@
       `js/app.js?v=20261229s`).
     - Updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+100. **Animate LOCAL AI cue progressively from Mini-PC
+     (29 December 2026):**
+     - Added `_draw_partial_polyline()` and `_rounded_rect_halves()` in
+       `scripts/build_hero_demo.py` so Frame 0 opens cleanly on the
+       sleeping monitor and glowing Mini-PC (no disconnected tag).
+     - Animated the burnished-gold hairline radiating outward from the
+       Mini-PC, then splitting symmetrically to trace the rounded
+       `LOCAL AI` border as its dark-slate fill and copy unfurl, before
+       fading out as the monitor wakes to Warm Paper.
+     - Re-encoded all 10 MP4s and Frame-0 WebP posters (`?v=9` desktop,
+       `?v=8` mobile, `js/app.js?v=20261229t`) and updated
+       `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

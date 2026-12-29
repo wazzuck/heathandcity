@@ -122,13 +122,13 @@ Key invariants:
 
 1. **Coordinate scaling:** Store original `1344x756` / `756x1344` coordinates
    and scale automatically by `bw / orig_w` and `bh / orig_h`.
-2. **Opening attention glow, sleeping monitor & LOCAL AI cue:** Each
-   video opens with the monitor asleep (matte charcoal glass) so the
-   glowing Mini-PC commands immediate focus via its amber halo, two slow
-   concentric LED ripples, and a compact burnished-gold `LOCAL AI`
-   hairline callout (`54 frames` desktop / `48 frames` mobile). The cue
-   fades out cleanly as the monitor wakes to Warm Paper just before the
-   single smooth glide into the screen.
+2. **Opening attention glow, sleeping monitor & progressive LOCAL AI cue:**
+   Each video opens cleanly with the monitor asleep (matte charcoal glass)
+   and the Mini-PC glowing softly (`54 frames` desktop / `48 frames`
+   mobile). A burnished-gold hairline draws itself outward from the
+   Mini-PC, splits symmetrically to trace the rounded `LOCAL AI` border as
+   its slate fill and copy unfurl, holds cleanly, and fades out gently as
+   the monitor wakes to Warm Paper before the single zoom glide.
 3. **Zoomed-in finish (no pull-back, no loop):** Once zoomed in and the
    interaction and follow-up chips finish, hold `18 frames` (`0.75s`) on the
    sharp completed answer screen and end the MP4 cleanly there.
@@ -201,8 +201,8 @@ Files wired for the hero opener and companion demo suite:
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=8`),
-     mobile MP4/WebP (`?v=7`), CSS (`?v=42`), and JS (`?v=20261229s`)
+   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=9`),
+     mobile MP4/WebP (`?v=8`), CSS (`?v=42`), and JS (`?v=20261229t`)
      URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -391,3 +391,11 @@ All 5 hero scenarios were regenerated and re-encoded with:
     The cue fades cleanly as the monitor wakes smoothly to Warm Paper
     before the single zoom glide (`?v=8` desktop, `?v=7` mobile,
     `js/app.js?v=20261229s`).
+19. **Progressive "Originate & Unfurl" LOCAL AI cue (29 December 2026):**
+    Added `_draw_partial_polyline()` and `_rounded_rect_halves()` in
+    `scripts/build_hero_demo.py` so Frame 0 opens cleanly on the sleeping
+    monitor and glowing Mini-PC, then a gold hairline draws outward from
+    the device and splits symmetrically to trace the rounded `LOCAL AI`
+    border as its slate fill and copy unfurl before fading out as the
+    monitor wakes (`?v=9` desktop, `?v=8` mobile,
+    `js/app.js?v=20261229t`).
