@@ -1117,6 +1117,13 @@
       Bridge via `updateFollowupBridge()`.
     - Updated `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
 
+80. **Hide hero animation selector on mobile (29 December 2026):**
+    - Hidden `.page-home .cinema-scene-selector` on mobile and portrait
+      video viewports (`@media (max-width: 720px), (max-aspect-ratio: 3/4)`)
+      in `css/styles.css` (`?v=30` in `index.html`) and removed the unused
+      `@media (max-width: 560px)` selector rules.
+    - Updated `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

@@ -2235,25 +2235,10 @@ details.faq-item p {
   }
 }
 
-@media (max-width: 560px) {
-  .page-home .cinema-scene-btn__full {
-    display: none;
-  }
-
-  .page-home .cinema-scene-btn__short {
-    display: inline;
-  }
-
+/* Hide the animation selector on mobile and portrait video viewports. */
+@media (max-width: 720px), (max-aspect-ratio: 3/4) {
   .page-home .cinema-scene-selector {
-    gap: 0.12rem;
-    padding: 0.2rem;
-    bottom: 4rem;
-  }
-
-  .page-home .cinema-scene-btn {
-    min-height: 36px;
-    padding: 0.35rem 0.55rem;
-    font-size: 0.74rem;
+    display: none;
   }
 }
 

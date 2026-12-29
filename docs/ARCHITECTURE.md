@@ -75,11 +75,13 @@ The public static site centres on `index.html` and runs sequentially:
    pre-paint script picks a scene randomly while avoiding back-to-back
    repeats (`sessionStorage`), supports `?scene=<id>`, and pairs with a
    manual-only bottom five-scene selector synced to the Follow-Up Bridge
-   (never auto-advancing on `ended` or scroll). Every desk shot includes a
-   matching wireless keyboard and mouse. The pause button switches to a
-   play/replay arrow when paused or ended, decoding pauses once covered by
-   the rising sheet, and `prefers-reduced-motion` is honoured. Full
-   production steps are documented in `docs/HERO_VIDEO_PIPELINE.md`.
+   on desktop and landscape tablets (hidden on mobile and portrait video
+   viewports; never auto-advancing on `ended` or scroll). Every desk
+   shot includes a matching wireless keyboard and mouse. The pause
+   button switches to a play/replay arrow when paused or ended, decoding
+   pauses once covered by the rising sheet, and `prefers-reduced-motion`
+   is honoured. Full production steps are documented in
+   `docs/HERO_VIDEO_PIPELINE.md`.
 2. **Bottom-Docked Sticky Header & Rising Warm Paper Sheet**: Compact two-row
    mobile header shared by `.page-home` and `.page-demo`, pairing the core
    headline and actions with the **Synchronised Follow-Up Bridge**

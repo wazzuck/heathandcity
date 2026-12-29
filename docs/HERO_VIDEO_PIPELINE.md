@@ -166,12 +166,13 @@ Files wired for the hero opener and companion demo suite:
      `window.__HC_HERO_SCENE`.
    - Bottom `<nav class="cinema-scene-selector">` holds five manual-only
      pill buttons (`City`, `Canary Wharf`, `Hampstead`, `Mayfair`,
-     `Harley St`, with compact phone labels `City`, `Wharf`, `NW3`,
-     `Mayfair`, `Harley`). Videos never auto-advance or change unless a
+     `Harley St`) on desktop and landscape tablets; it is hidden on mobile
+     and portrait video viewports (`max-width: 720px` or
+     `max-aspect-ratio: 3/4`). Videos never auto-advance or change unless a
      visitor clicks one of those buttons.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated MP4/WebP (`?v=4`), CSS (`?v=29`),
+   - Bump `?v=` query strings on updated MP4/WebP (`?v=4`), CSS (`?v=30`),
      and JS (`?v=20261229b`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -239,4 +240,5 @@ All 5 hero scenarios were regenerated and re-encoded with:
    keyboards and mice (`hampstead-garden` desktop regenerated; four mobile
    shots composited 5K-to-5K with soft contact shadows from each scene's
    own desktop master). Added a manual-only bottom video selector synced
-   with the Follow-Up Bridge (`?v=4`).
+   with the Follow-Up Bridge (`?v=4`), hidden on mobile and portrait video
+   viewports.
