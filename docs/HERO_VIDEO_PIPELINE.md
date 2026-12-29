@@ -168,24 +168,13 @@ Files wired for the hero opener and companion demo suite:
      across all five scenarios: `"Private AI on your desk."` then
      `"Nothing leaves your office."`, fading cleanly as zoom starts
      (`t >= 4.1s`) and never duplicating the single `<h1>`.
-   - Seamless live on-screen interactive monitor hand-off
-     (`#cinema-live-screen`, inside `.cinema-opener__stage`) replacing the
-     former floating pop-up dock. When `video.ended` fires, the Warm Paper
-     HyperText Markup Language (HTML) / Cascading Style Sheets (CSS) screen
-     projects onto the exact inner monitor rectangle of the final zoomed-in
-     video frame, wakes the three follow-up buttons with a finite two-pulse
-     ring and `LIVE DEMO` indicator, reveals cited local answers directly
-     inside the monitor, offers `<- Back to summary`, and synchronises the
-     Follow-Up Bridge below. Exact desktop (`1440x810`) monitor rectangles:
-     - `city-office`: `[251.6, 141.8, 1188.4, 668.2]`
-     - `canary-wharf-night`: `[261.8, 145.9, 1178.2, 664.1]`
-     - `hampstead-garden`: `[260.3, 144.7, 1179.7, 665.3]`
-     - `mayfair-evening`: `[252.3, 139.6, 1187.7, 670.4]`
-     - `harley-street-clinic`: `[258.0, 142.3, 1182.0, 667.7]`
-     Mobile (`540x960`) inner card box across all scenes:
-     `[12, 82, 528, 868]`.
-   - Explore cue (`#cinema-explore-cue`) switches to `"Continue this
-     conversation"` on `ended`.
+   - Purely visual end frame with click-to-continue: the monitor inside
+     the hero video stays non-interactive. Once `video.ended` fires,
+     `.cinema-opener__stage` gains `.is-ended` (`cursor: pointer`) and
+     clicking anywhere on the animation performs the same action as
+     clicking `#cinema-explore-cue` (scrolling smoothly to `#top`).
+   - Explore cue (`#cinema-explore-cue`) switches to `"Find out more"` on
+     `ended`.
    - Bottom `<nav class="cinema-scene-selector">` holds `Example:` plus
      five practice/workflow labels (`Accounts & FX`, `Payment Fraud`,
      `Lease Archive`, `8am Briefing`, `Harley St Clinic`) on desktop and
@@ -197,7 +186,7 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=5`),
-     mobile MP4/WebP (`?v=4`), CSS (`?v=36`), and JS (`?v=20261229g`) URLs.
+     mobile MP4/WebP (`?v=4`), CSS (`?v=37`), and JS (`?v=20261229h`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -209,11 +198,11 @@ Files wired for the hero opener and companion demo suite:
 3. **`js/app.js`:**
    - `initCinemaOpener()`: cycles `#cinema-headline` across the opening
      establishing shot (with poster fallback cycling when autoplay is
-     blocked); projects `#cinema-live-screen` onto the active monitor
-     rectangle using the `object-fit` scale and viewport clamping formula,
-     populates each scene's Warm Paper summary (`MONITOR_SCENES`) and live
-     follow-up thread (`BRIDGE_SCENES`), and switches the explore cue to
-     `"Continue this conversation"` on `ended`; wires manual-only
+     blocked); switches `#cinema-explore-cue` to `"Find out more"` and
+     marks `.cinema-opener__stage` as `.is-ended` (`cursor: pointer`) on
+     `ended` so clicking anywhere on the finished animation triggers the
+     same scroll to `#top` (no onscreen monitor interactivity); wires
+     manual-only
      `selectScene()` on the five desktop selector pills and bidirectional
      `#bridge-scene-select` (never auto-switches on `ended` or scroll);
      syncs `#cinema-pause-btn` on `play`, `playing`, `pause`, `ended`, and
@@ -302,3 +291,10 @@ All 5 hero scenarios were regenerated and re-encoded with:
    empty composer state, and a four-stage local composer resolver
    (practice overview intents, stop-word-filtered scene search, cross-
    scene switch hints, and honest browser-preview fallback).
+9. **Simplified post-animation flow (29 December 2026):** Removed
+   `#cinema-live-screen` and all onscreen monitor interactivity so the
+   final zoomed-in video frame remains purely visual. Renamed the ended
+   explore cue to `"Find out more"` and wired clicks anywhere on
+   `.cinema-opener__stage` after `video.ended` to perform the same scroll
+   action (`css/styles.css?v=37`, `js/app.js?v=20261229h`; `2560x1440`
+   desktop `?v=5` and mobile `?v=4` assets unchanged).

@@ -77,15 +77,10 @@ The public static site centres on `index.html` and runs sequentially:
    avoiding back-to-back repeats (`sessionStorage`) and supports
    `?scene=<id>`. Two dramatic shared headline beats (*"Private AI on your
    desk."* / *"Nothing leaves your office."*) cycle across the opening shot
-   and fade before zoom. When a film ends, `#cinema-live-screen` hands off
-   seamlessly inside the monitor bezel with pixel-aligned Warm Paper
-   HyperText Markup Language (HTML) and Cascading Style Sheets (CSS)
-   summary content, a three-register visual affordance system
-   (`INTERACTIVE` tag, visible resting chevrons, unified mobile ledger
-   sheet, and unified teal controls), 17 dedicated per-row drill-downs,
-   instantaneous `RECENT` thread switching, spatially anchored status and
-   privacy popovers, a four-stage local composer, and the explore cue
-   switching to *"Continue this conversation"*. A
+   and fade before zoom. Once a film ends, the monitor image remains
+   purely visual and non-interactive, `#cinema-explore-cue` switches to
+   *"Find out more"*, and clicking anywhere on `.cinema-opener__stage`
+   performs the same smooth scroll to `#top`. A
    manual-only bottom selector on desktop and landscape tablets uses
    practice labels (`Accounts & FX`, `Payment Fraud`, `Lease Archive`,
    `8am Briefing`, `Harley St Clinic`); mobile and portrait video

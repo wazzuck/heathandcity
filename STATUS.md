@@ -1208,6 +1208,21 @@
       exposure?`, British `vs`, and consultant-appropriate Harley Street
       wording); bumped `css/styles.css?v=36` and `js/app.js?v=20261229g`.
 
+85. **Simplify finished hero film to click-to-continue
+    (29 December 2026):**
+    - Removed `#cinema-live-screen` and all onscreen monitor interactivity
+      from `index.html`, `css/styles.css`, and `js/app.js` so the completed
+      `2560x1440` Quad High Definition (QHD) monitor frame stays purely
+      visual and crisp.
+    - Renamed the ended `#cinema-explore-cue` label from
+      `"Continue this conversation"` to `"Find out more"`.
+    - Wired clicks anywhere on `.cinema-opener__stage` once `video.ended`
+      fires (`.is-ended`, `cursor: pointer`) to trigger the same smooth
+      scroll action as `"Find out more"`.
+    - Kept `2560x1440` desktop (`?v=5`) and mobile (`?v=4`) videos,
+      headline beats, manual selector, and Warm Paper Follow-Up Bridge
+      intact; bumped `css/styles.css?v=37` and `js/app.js?v=20261229h`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
