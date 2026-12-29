@@ -1307,6 +1307,21 @@
       46%`, bumped `js/app.js?v=20261229l`, and updated
       `docs/HERO_VIDEO_PIPELINE.md`.
 
+92. **Replace boxed headline with editorial radial scrim and 60% zoom
+    (29 December 2026):**
+    - Removed the dark frosted box and gold border from
+      `.cinema-headline__beat` in `css/styles.css?v=42`, replacing them
+      with an invisible elliptical radial scrim behind the letters, a
+      3-layer optical `text-shadow`, and warm off-white type (`#f8f7f3`)
+      for clean separation without heavy container edges.
+    - Tightened desktop zoom slightly in `scripts/build_hero_demo.py`
+      from `54%` to `60%` (`target_h = scr_h / 0.60`,
+      `target_cy = sy0_b + 0.270 * target_h`, `23.0%` top headroom) and
+      re-encoded all five desktop `2560x1440` QHD MP4s (`--desktop-only`,
+      `?v=7`; mobile `?v=6` unchanged).
+    - Bumped `js/app.js?v=20261229m` and updated
+      `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

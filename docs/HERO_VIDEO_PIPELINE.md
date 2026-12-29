@@ -129,12 +129,11 @@ Key invariants:
 3. **Zoomed-in finish (no pull-back, no loop):** Once zoomed in and the
    interaction and follow-up chips finish, hold `18 frames` (`0.75s`) on the
    sharp completed answer screen and end the MP4 cleanly there.
-4. **Zoom safe margins:** Desktop uses a uniform looser zoom
-   (`target_h = scr_h / 0.54`, `target_cy = sy0_b + 0.235 * target_h`,
-   giving `26.5%` top headroom and `19.5%` bottom margin) so the
-   headline plaque stays strictly above the monitor bezel across laptops
-   and non-fullscreen browser windows. Mobile uses `pad_top=108,
-   pad_bot=92`.
+4. **Zoom safe margins:** Desktop uses a uniform `60%` sweet-spot zoom
+   (`target_h = scr_h / 0.60`, `target_cy = sy0_b + 0.270 * target_h`,
+   giving `23.0%` top headroom and `17.0%` bottom margin) so the
+   editorial headline stays crisp above the monitor bezel across laptops
+   and wide screens. Mobile uses `pad_top=108, pad_bot=92`.
 5. **Encoding flags (`24 fps`, audio stripped, fast start):**
    - `libx264 -profile:v high -pix_fmt yuv420p -crf 20 -preset medium`
    - `-movflags +faststart -an`
@@ -199,8 +198,8 @@ Files wired for the hero opener and companion demo suite:
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=6`),
-     mobile MP4/WebP (`?v=6`), CSS (`?v=41`), and JS (`?v=20261229l`)
+   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=7`),
+     mobile MP4/WebP (`?v=6`), CSS (`?v=42`), and JS (`?v=20261229m`)
      URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -364,3 +363,12 @@ All 5 hero scenarios were regenerated and re-encoded with:
     burnished-gold hairline border, `backdrop-filter: blur(14px)`) with
     `object-position: center 46%` (`?v=6` assets, `css/styles.css?v=41`,
     `js/app.js?v=20261229l`).
+16. **Editorial radial scrim & 60% sweet-spot zoom (29 December 2026):**
+    Replaced the dark bordered headline box with the modern luxury
+    editorial standard: an invisible soft elliptical radial scrim
+    (`radial-gradient`) paired with a 3-layer optical `text-shadow` and
+    warm off-white type (`#f8f7f3`), preserving bright edge architecture
+    with zero harsh borders or cartoon-like outlines. Tightened desktop
+    zoom slightly from `54%` to `60%` (`23.0%` top headroom, `17.0%`
+    bottom margin) and re-encoded all five desktop QHD MP4s (`?v=7`,
+    `css/styles.css?v=42`, `js/app.js?v=20261229m`).

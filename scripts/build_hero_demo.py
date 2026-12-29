@@ -1159,13 +1159,13 @@ def compose_desktop_frame(
     sx1_b = DESK_SCR[2] * sx
     sy1_b = DESK_SCR[3] * sy
 
-    # Looser zoom leaves 26.5% top headroom so the headline plaque always
-    # clears the monitor bezel across laptops and non-fullscreen windows.
+    # Sweet-spot zoom leaves 23.0% top headroom and 17.0% bottom margin so
+    # text stays crisp above the monitor bezel across laptop and wide screens.
     scr_h = sy1_b - sy0_b
-    target_h = scr_h / 0.54
+    target_h = scr_h / 0.60
     target_w = target_h * (OUT_DESK_W / OUT_DESK_H)
     scr_cx = (sx0_b + sx1_b) / 2.0
-    target_cy = sy0_b + 0.235 * target_h
+    target_cy = sy0_b + 0.270 * target_h
 
     cur_w = bw + (target_w - bw) * zoom
     cur_h = bh + (target_h - bh) * zoom
@@ -1494,13 +1494,13 @@ def build_new_scene_videos(
         sy0_b = cfg["desk_scr"][1] * sy
         sx1_b = cfg["desk_scr"][2] * sx
         sy1_b = cfg["desk_scr"][3] * sy
-        # Looser zoom leaves 26.5% top headroom so the headline plaque
-        # clears the monitor bezel across laptops and non-fullscreen windows.
+        # Sweet-spot zoom leaves 23.0% top headroom and 17.0% bottom margin
+        # so text stays crisp above the monitor bezel across desktop screens.
         scr_h = sy1_b - sy0_b
-        target_h = scr_h / 0.54
+        target_h = scr_h / 0.60
         target_w = target_h * (OUT_DESK_W / OUT_DESK_H)
         scr_cx = (sx0_b + sx1_b) / 2.0
-        target_cy = sy0_b + 0.235 * target_h
+        target_cy = sy0_b + 0.270 * target_h
         cur_w = bw + (target_w - bw) * zoom
         cur_h = bh + (target_h - bh) * zoom
         cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
