@@ -1396,6 +1396,18 @@
        `?v=8` mobile, `js/app.js?v=20261229t`) and updated
        `docs/HERO_VIDEO_PIPELINE.md`.
 
+101. **Switch LOCAL AI callout tag to high-contrast Warm Paper
+     (29 December 2026):**
+     - Updated `_apply_device_cue()` in `scripts/build_hero_demo.py` to
+       use a Warm Paper ivory pill (`#faf9f6`) with Deep Slate
+       (`#0f172a`) copy, a burnished-gold status dot and border trace,
+       and a subtle drop shadow composited behind the tag so it lifts
+       cleanly off both dark rooms and pale oak desks.
+     - Re-encoded all five desktop Quad High Definition (QHD) and five
+       mobile MP4s plus Frame-0 WebP posters (`?v=10` desktop, `?v=9`
+       mobile, `js/app.js?v=20261229u`) and updated
+       `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

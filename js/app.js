@@ -295,10 +295,10 @@ function initCinemaOpener() {
 
   const fallbackScene = {
     id: "city-office",
-    desktopPoster: "img/hero-office-poster-desktop.webp?v=9",
-    mobilePoster: "img/hero-office-poster-mobile.webp?v=8",
-    desktopVideo: "img/hero-office-desktop.mp4?v=9",
-    mobileVideo: "img/hero-office-mobile.mp4?v=8",
+    desktopPoster: "img/hero-office-poster-desktop.webp?v=10",
+    mobilePoster: "img/hero-office-poster-mobile.webp?v=9",
+    desktopVideo: "img/hero-office-desktop.mp4?v=10",
+    mobileVideo: "img/hero-office-mobile.mp4?v=9",
     alt:
       "Sunlit London executive office with a centred monitor and compact " +
       "brushed-silver local AI mini-PC beside it",

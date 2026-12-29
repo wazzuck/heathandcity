@@ -127,8 +127,9 @@ Key invariants:
    and the Mini-PC glowing softly (`54 frames` desktop / `48 frames`
    mobile). A burnished-gold hairline draws itself outward from the
    Mini-PC, splits symmetrically to trace the rounded `LOCAL AI` border as
-   its slate fill and copy unfurl, holds cleanly, and fades out gently as
-   the monitor wakes to Warm Paper before the single zoom glide.
+   its Warm Paper fill and Deep Slate copy unfurl over a soft drop shadow,
+   holds cleanly, and fades out gently as the monitor wakes to Warm Paper
+   before the single zoom glide.
 3. **Zoomed-in finish (no pull-back, no loop):** Once zoomed in and the
    interaction and follow-up chips finish, hold `18 frames` (`0.75s`) on the
    sharp completed answer screen and end the MP4 cleanly there.
@@ -201,8 +202,8 @@ Files wired for the hero opener and companion demo suite:
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=9`),
-     mobile MP4/WebP (`?v=8`), CSS (`?v=42`), and JS (`?v=20261229t`)
+   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=10`),
+     mobile MP4/WebP (`?v=9`), CSS (`?v=42`), and JS (`?v=20261229u`)
      URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -399,3 +400,12 @@ All 5 hero scenarios were regenerated and re-encoded with:
     border as its slate fill and copy unfurl before fading out as the
     monitor wakes (`?v=9` desktop, `?v=8` mobile,
     `js/app.js?v=20261229t`).
+20. **Warm Paper contrast upgrade for LOCAL AI cue (29 December 2026):**
+    Updated `_apply_device_cue()` in `scripts/build_hero_demo.py` from
+    dark slate to Warm Paper ivory (`#faf9f6`) with Deep Slate
+    (`#0f172a`) monospace copy, a burnished-gold status dot and
+    symmetrical border trace, and a soft blurred drop shadow composited
+    beneath the tag so the callout lifts cleanly off dark and light
+    scenes alike. Re-encoded all five desktop Quad High Definition
+    (QHD) and five mobile MP4s plus Frame-0 WebP posters (`?v=10`
+    desktop, `?v=9` mobile, `js/app.js?v=20261229u`).

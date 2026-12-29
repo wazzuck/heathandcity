@@ -1273,7 +1273,7 @@ def _apply_device_cue(
     tag_w = pad_x * 2 + dot_r * 2 + gap_dt + tw
 
     bcx = (bx0 + bx1) / 2.0
-    line_col = (243, 210, 133, 224)
+    line_col = (243, 210, 133, 235)
     line_w = max(1, int(round((1.4 if not is_mobile else 1.2) * gs)))
     anchor_r = (3.8 if not is_mobile else 2.8) * gs
 
@@ -1328,18 +1328,32 @@ def _apply_device_cue(
                 fill=(255, 246, 214, 240),
             )
 
-    # 4. Dark-slate tag fill and LOCAL AI copy unfurl cleanly.
+    # 4. Soft shadow lift, Warm Paper fill and Deep Slate copy.
     if fill_a > 0.01:
+        shadow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shadow_layer)
+        sy_off = 3.0 * gs
+        sd.rounded_rectangle(
+            [tx0, ty0 + sy_off, tx1, ty1 + sy_off],
+            radius=rad_tag,
+            fill=(15, 23, 42, int(round(110 * fill_a))),
+        )
+        shadow_layer = shadow_layer.filter(
+            ImageFilter.GaussianBlur(radius=5.5 * gs)
+        )
+        # Composite shadow underneath so the gold leader stays bright.
+        overlay = Image.alpha_composite(shadow_layer, overlay)
+        od = ImageDraw.Draw(overlay)
         od.rounded_rectangle(
             [tx0, ty0, tx1, ty1],
             radius=rad_tag,
-            fill=(15, 23, 42, int(round(212 * fill_a))),
+            fill=(250, 249, 246, int(round(245 * fill_a))),
         )
         d_cx = tx0 + pad_x + dot_r
         d_cy = ty0 + tag_h / 2.0
         od.ellipse(
             [d_cx - dot_r, d_cy - dot_r, d_cx + dot_r, d_cy + dot_r],
-            fill=(243, 210, 133, int(round(255 * fill_a))),
+            fill=(184, 128, 24, int(round(255 * fill_a))),
         )
         text_x = d_cx + dot_r + gap_dt
         text_y = ty0 + (tag_h - font_sz) / 2.0 - 1.0 * gs
@@ -1347,13 +1361,13 @@ def _apply_device_cue(
             (text_x, text_y),
             label,
             font=fnt,
-            fill=(248, 247, 243, int(round(255 * fill_a))),
+            fill=(15, 23, 42, int(round(255 * fill_a))),
         )
 
     # 5. Symmetrical burnished-gold rounded border trace around the tag.
     if border_p > 0.01:
-        b_col = (243, 210, 133, 210)
-        b_w = max(1, int(round(1.1 * gs)))
+        b_col = (196, 144, 46, 240)
+        b_w = max(1, int(round(1.35 * gs)))
         cw, ccw = _rounded_rect_halves(tx0, ty0, tx1, ty1, rad_tag, entry_side)
         _draw_partial_polyline(od, cw, border_p, b_col, b_w)
         _draw_partial_polyline(od, ccw, border_p, b_col, b_w)
