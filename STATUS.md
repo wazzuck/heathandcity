@@ -1267,6 +1267,22 @@
     - Bumped `js/app.js?v=20261229j` and updated
       `docs/HERO_VIDEO_PIPELINE.md`.
 
+89. **Unify headline font size and add unique pairs per video
+    (29 December 2026):**
+    - Removed the `.is-zoomed` font-size reduction in `css/styles.css`
+      so Line 1 and Line 2 render at the exact same font size on both
+      desktop (`clamp(1.85rem, 3.6vw, 3.5rem)`) and mobile
+      (`clamp(1.22rem, 5.4vw, 2.05rem)`), keeping `.is-zoomed` padding
+      strictly for top-margin bezel clearance.
+    - Assigned five unique two-line selling-point pairs across `SCENES`
+      in `index.html` (`city-office`, `canary-wharf-night`,
+      `hampstead-garden`, `mayfair-evening`, `harley-street-clinic`)
+      with a pre-paint inline sync script.
+    - Replaced `HEADLINE_PAIRS` rotation in `js/app.js` with
+      `applySceneHeadlines()`; bumped `css/styles.css?v=39` and
+      `js/app.js?v=20261229k`, and updated
+      `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

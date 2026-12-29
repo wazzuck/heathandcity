@@ -1832,7 +1832,7 @@ details.faq-item p {
   right: 0;
   z-index: 4;
   pointer-events: none;
-  padding: clamp(1.5rem, 4.2vh, 3.2rem) 1.5rem clamp(2.25rem, 6vh, 4rem);
+  padding: clamp(1.4rem, 4vh, 3rem) 1.5rem clamp(2rem, 5.5vh, 3.8rem);
   text-align: center;
   background: linear-gradient(
     to bottom,
@@ -1883,18 +1883,13 @@ details.faq-item p {
 .cinema-headline__text {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(1.9rem, 4.3vw, 3.9rem);
+  font-size: clamp(1.85rem, 3.6vw, 3.5rem);
   font-weight: 800;
   line-height: 1.06;
   letter-spacing: -0.035em;
   color: #faf9f6;
   white-space: nowrap;
   text-shadow: 0 6px 28px rgba(0, 0, 0, 0.52);
-  transition: font-size 0.35s ease;
-}
-
-.page-home .cinema-headline.is-zoomed .cinema-headline__text {
-  font-size: clamp(1.5rem, 3.1vw, 3.25rem);
 }
 
 .page-home .cinema-opener__stage.is-ended {
@@ -2341,24 +2336,20 @@ details.faq-item p {
   }
 
   .page-home .cinema-headline {
-    padding: 1.35rem 0.85rem 2.4rem;
+    padding: 1.25rem 0.75rem 2.2rem;
   }
 
   .cinema-headline__text {
-    font-size: clamp(1.3rem, 5.8vw, 2.15rem);
+    font-size: clamp(1.22rem, 5.4vw, 2.05rem);
   }
 
   .page-home .cinema-headline.is-zoomed {
-    padding: 0.9rem 0.75rem 0.85rem;
+    padding: 0.95rem 0.75rem 0.85rem;
     background: linear-gradient(
       to bottom,
       rgba(20, 18, 16, 0.82) 0%,
       rgba(20, 18, 16, 0) 100%
     );
-  }
-
-  .page-home .cinema-headline.is-zoomed .cinema-headline__text {
-    font-size: clamp(1.22rem, 5.2vw, 1.75rem);
   }
 
   .page-home .cinema-explore-cue {

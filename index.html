@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=38" />
+  <link rel="stylesheet" href="css/styles.css?v=39" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -332,7 +332,8 @@ INVARIANTS:
               mobilePoster: "img/hero-office-poster-mobile.webp?v=4",
               desktopVideo: "img/hero-office-desktop.mp4?v=5",
               mobileVideo: "img/hero-office-mobile.mp4?v=4",
-              alt: "Sunlit London executive office with a centred monitor and compact brushed-silver local AI mini-PC beside it"
+              alt: "Sunlit London executive office with a centred monitor and compact brushed-silver local AI mini-PC beside it",
+              headlines: ["Private AI on your desk.", "Nothing leaves your office."]
             },
             {
               id: "canary-wharf-night",
@@ -340,7 +341,8 @@ INVARIANTS:
               mobilePoster: "img/hero-canary-wharf-poster-mobile.webp?v=5",
               desktopVideo: "img/hero-canary-wharf-desktop.mp4?v=5",
               mobileVideo: "img/hero-canary-wharf-mobile.mp4?v=5",
-              alt: "Canary Wharf high-floor glass corner office at night overlooking illuminated towers and the Thames, with a matte-black local AI workstation beside the monitor"
+              alt: "Canary Wharf high-floor glass corner office at night overlooking illuminated towers and the Thames, with a matte-black local AI workstation beside the monitor",
+              headlines: ["On-premises. Zero cloud.", "Client-owned hardware."]
             },
             {
               id: "hampstead-garden",
@@ -348,7 +350,8 @@ INVARIANTS:
               mobilePoster: "img/hero-hampstead-garden-poster-mobile.webp?v=5",
               desktopVideo: "img/hero-hampstead-garden-desktop.mp4?v=5",
               mobileVideo: "img/hero-hampstead-garden-mobile.mp4?v=5",
-              alt: "Sunlit Hampstead oak-and-glass garden home office opening onto a walled English garden, with a slim matte-white local AI mini-PC beside the monitor"
+              alt: "Sunlit Hampstead oak-and-glass garden home office opening onto a walled English garden, with a slim matte-white local AI mini-PC beside the monitor",
+              headlines: ["Every answer cited.", "Your files. Your rules."]
             },
             {
               id: "mayfair-evening",
@@ -356,7 +359,8 @@ INVARIANTS:
               mobilePoster: "img/hero-mayfair-evening-poster-mobile.webp?v=5",
               desktopVideo: "img/hero-mayfair-evening-desktop.mp4?v=5",
               mobileVideo: "img/hero-mayfair-evening-mobile.mp4?v=5",
-              alt: "Central London Georgian drawing-room study at twilight overlooking a lit garden square, with a two-tone silver and black local AI workstation beside the monitor"
+              alt: "Central London Georgian drawing-room study at twilight overlooking a lit garden square, with a two-tone silver and black local AI workstation beside the monitor",
+              headlines: ["Ready before 8am.", "No disruption to staff."]
             },
             {
               id: "harley-street-clinic",
@@ -364,7 +368,8 @@ INVARIANTS:
               mobilePoster: "img/hero-harley-street-poster-mobile.webp?v=4",
               desktopVideo: "img/hero-harley-street-desktop.mp4?v=5",
               mobileVideo: "img/hero-harley-street-mobile.mp4?v=4",
-              alt: "Harley Street private doctor's consulting lounge in soft morning daylight with Georgian panelling, a boucle armchair, and a compact white and silver local AI workstation tower beside the monitor"
+              alt: "Harley Street private doctor's consulting lounge in soft morning daylight with Georgian panelling, a boucle armchair, and a compact white and silver local AI workstation tower beside the monitor",
+              headlines: ["Installed in person.", "Zero monthly AI fees."]
             }
           ];
           var chosen = null;
@@ -419,16 +424,21 @@ INVARIANTS:
           <p class="cinema-headline__text">Private AI on your desk.</p>
         </div>
         <div class="cinema-headline__beat" data-headline-beat="1">
-          <p class="cinema-headline__text">On-premises. Zero cloud.</p>
-        </div>
-        <div class="cinema-headline__beat" data-headline-beat="2">
-          <p class="cinema-headline__text">Client-owned hardware.</p>
-        </div>
-        <div class="cinema-headline__beat" data-headline-beat="3">
           <p class="cinema-headline__text">Nothing leaves your office.</p>
         </div>
       </div>
     </div>
+    <script>
+      (function () {
+        var s = window.__HC_HERO_SCENE;
+        if (!s || !s.headlines) return;
+        var nodes = document.querySelectorAll(
+          "#cinema-headline .cinema-headline__text"
+        );
+        if (nodes[0] && s.headlines[0]) nodes[0].textContent = s.headlines[0];
+        if (nodes[1] && s.headlines[1]) nodes[1].textContent = s.headlines[1];
+      })();
+    </script>
 
     <a id="cinema-explore-cue" href="#top" class="cinema-explore-cue">
       <span class="cinema-explore-cue__label">Explore Heath &amp; City</span>
@@ -1516,6 +1526,6 @@ INVARIANTS:
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261229j"></script>
+  <script type="module" src="js/app.js?v=20261229k"></script>
 </body>
 </html>

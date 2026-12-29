@@ -301,7 +301,8 @@ function initCinemaOpener() {
     mobileVideo: "img/hero-office-mobile.mp4?v=4",
     alt:
       "Sunlit London executive office with a centred monitor and compact " +
-      "brushed-silver local AI mini-PC beside it"
+      "brushed-silver local AI mini-PC beside it",
+    headlines: ["Private AI on your desk.", "Nothing leaves your office."]
   };
   const scene = window.__HC_HERO_SCENE || fallbackScene;
   const allScenes =
@@ -337,23 +338,20 @@ function initCinemaOpener() {
     if (playIcon) playIcon.hidden = !isPaused;
   }
 
-  // Rotate two single-line headlines per video across complementary pairs.
-  const HEADLINE_PAIRS = [
-    [0, 3],
-    [1, 2]
-  ];
-  let activePairIndex = 0;
-  try {
-    const lastPair = sessionStorage.getItem("hc_last_headline_pair");
-    activePairIndex = lastPair === "0" ? 1 : 0;
-    sessionStorage.setItem("hc_last_headline_pair", String(activePairIndex));
-  } catch (_e) {}
-
-  function advanceHeadlinePair() {
-    activePairIndex = (activePairIndex + 1) % HEADLINE_PAIRS.length;
-    try {
-      sessionStorage.setItem("hc_last_headline_pair", String(activePairIndex));
-    } catch (_e) {}
+  // Show two unique single-line selling points tailored to each video.
+  function applySceneHeadlines(targetScene) {
+    const pair =
+      targetScene &&
+      Array.isArray(targetScene.headlines) &&
+      targetScene.headlines.length >= 2
+        ? targetScene.headlines
+        : fallbackScene.headlines;
+    headlineBeats.forEach((beat, idx) => {
+      const textEl = beat.querySelector(".cinema-headline__text");
+      if (textEl && pair[idx]) {
+        textEl.textContent = pair[idx];
+      }
+    });
   }
 
   function setActiveBeat(beatIndex) {
@@ -365,11 +363,10 @@ function initCinemaOpener() {
   function syncHeadline(currentTime, isEnded) {
     if (!headlineEl || !headlineBeats.length) return;
     headlineEl.classList.remove("is-hidden");
-    const pair = HEADLINE_PAIRS[activePairIndex] || HEADLINE_PAIRS[0];
     // Switch right after the zoom settles (desktop 3.75s, mobile 3.42s).
     const isSecond = isEnded || currentTime >= 3.8;
-    setActiveBeat(isSecond ? pair[1] : pair[0]);
-    // Keep zoomed-in line cleanly inside the top margin above the bezel.
+    setActiveBeat(isSecond ? 1 : 0);
+    // Shift line cleanly into the top margin above the bezel when zoomed.
     headlineEl.classList.toggle("is-zoomed", isSecond);
   }
 
@@ -383,14 +380,13 @@ function initCinemaOpener() {
   function startPosterHeadlineCycle() {
     if (!headlineEl || headlineBeats.length < 2) return;
     stopPosterHeadlineCycle();
-    const pair = HEADLINE_PAIRS[activePairIndex] || HEADLINE_PAIRS[0];
     let step = 0;
     headlineEl.classList.remove("is-hidden");
     headlineEl.classList.remove("is-zoomed");
-    setActiveBeat(pair[step]);
+    setActiveBeat(step);
     posterCycleTimer = window.setInterval(() => {
-      step = (step + 1) % pair.length;
-      setActiveBeat(pair[step]);
+      step = (step + 1) % 2;
+      setActiveBeat(step);
     }, 3200);
   }
 
@@ -480,6 +476,7 @@ function initCinemaOpener() {
     syncHeadline(video.currentTime, Boolean(video.ended));
   });
 
+  applySceneHeadlines(currentScene);
   syncHeadline(0, false);
 
   const playAttempt = video.play();
@@ -634,7 +631,7 @@ function initCinemaOpener() {
     }
 
     // 3. Synchronise selector buttons, headline, cue, and follow-up bridge.
-    advanceHeadlinePair();
+    applySceneHeadlines(next);
     syncSceneButtons(next.id);
     syncHeadline(0, false);
     syncEndState();
