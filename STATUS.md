@@ -1181,6 +1181,33 @@
     - Bumped `css/styles.css?v=35` and `js/app.js?v=20261229f`; updated
       `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
 
+84. **Coherent interaction model & three-register affordance redesign
+    (29 December 2026):**
+    - Applied a three-register material system across
+      `#cinema-live-screen` separating flat chrome, verified local
+      evidence (including a unified mobile ledger sheet), and tactile
+      Deep British Racing Teal (`#115e59`) interactive controls with
+      visible resting affordances (`+`, `›`, `▾`, `ⓘ`, `→`, `↑`),
+      docked follow-up actions above the composer, an editorial
+      `INTERACTIVE` topbar tag, and a single calm display-unlock
+      wake-up sequence (`prefers-reduced-motion` compliant).
+    - Engineered a coherent finite-state interaction model with 17
+      dedicated per-row drill-downs (`rowDetails`), valid accessible
+      table-row button triggers, instantaneous `RECENT` thread switching
+      with contextual workspace action chips, spatially anchored
+      status/privacy popovers (`status-top-right` vs
+      `privacy-bottom-left`) with `document` dismissal and focus return,
+      a mobile `+` New Chat button, static mobile brand header, disabled
+      empty composer send button, and a four-stage honest local composer
+      (seven Heath & City practice intents, stop-word-filtered scene
+      matching, cross-scene switch suggestions, and honest browser-
+      preview fallback).
+    - Reconciled domain copy and arithmetic across all five scenarios
+      (`68.7%` USD/EUR share, complete 4-date NW3 lease chronology,
+      expanded acronyms, user-voice `How can we reduce currency
+      exposure?`, British `vs`, and consultant-appropriate Harley Street
+      wording); bumped `css/styles.css?v=36` and `js/app.js?v=20261229g`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

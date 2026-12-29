@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=35" />
+  <link rel="stylesheet" href="css/styles.css?v=36" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -427,34 +427,50 @@ INVARIANTS:
             type="button"
             id="live-screen-new-btn"
             class="live-screen__new-btn"
+            aria-pressed="false"
           >
-            + &nbsp;New private chat
+            <span class="live-screen__new-icon" aria-hidden="true">+</span>
+            <span>New private chat</span>
           </button>
-          <span class="live-screen__section-label">RECENT</span>
+          <div class="live-screen__section-head">
+            <span class="live-screen__section-label">RECENT CHATS</span>
+            <span
+              id="live-screen-recent-count"
+              class="live-screen__section-count"
+              aria-hidden="true"
+            >5</span>
+          </div>
           <ul id="live-screen-recents" class="live-screen__recents"></ul>
           <button
             type="button"
             id="live-screen-privacy-btn"
             class="live-screen__sidebar-footer"
+            title="Inspect on-site privacy safeguards"
             aria-expanded="false"
             aria-controls="live-screen-status-popover"
           >
-            <span class="live-screen__dot" aria-hidden="true"></span>
-            <span>100% On-Site &middot; Private</span>
+            <span class="live-screen__pill-main">
+              <span class="live-screen__dot" aria-hidden="true"></span>
+              <span>100% On-Site &middot; Private</span>
+            </span>
+            <span class="live-screen__pill-glyph" aria-hidden="true">
+              &#9432;
+            </span>
           </button>
         </aside>
 
         <div class="live-screen__main">
           <header class="live-screen__topbar">
-            <span class="live-screen__desktop-title">
-              Private Practice Assistant
-            </span>
-            <button
-              type="button"
-              id="live-screen-mobile-home"
-              class="live-screen__mobile-brand"
-              title="Back to summary"
-            >
+            <div class="live-screen__title-group">
+              <span class="live-screen__desktop-title">
+                Private Practice Assistant
+              </span>
+              <span class="live-screen__live-tag">
+                <span class="live-screen__live-dot" aria-hidden="true"></span>
+                INTERACTIVE
+              </span>
+            </div>
+            <div class="live-screen__mobile-brand">
               <span class="live-screen__monogram live-screen__monogram--sm">
                 H
               </span>
@@ -462,56 +478,45 @@ INVARIANTS:
                 <strong class="live-screen__brand-name">Office AI</strong>
                 <span class="live-screen__brand-sub">Local Workstation</span>
               </span>
-            </button>
-            <button
-              type="button"
-              id="live-screen-status-btn"
-              class="live-screen__status-pill"
-              aria-expanded="false"
-              aria-controls="live-screen-status-popover"
-            >
-              <span class="live-screen__dot" aria-hidden="true"></span>
-              <span id="live-screen-pill">Local Ledger Connected</span>
-            </button>
-          </header>
-
-          <div
-            id="live-screen-status-popover"
-            class="live-screen__status-popover"
-            role="dialog"
-            aria-label="On-site workstation status"
-            hidden
-          >
-            <div class="live-screen__popover-head">
-              <span class="live-screen__popover-eyebrow">
-                ON-SITE WORKSTATION STATUS
-              </span>
+            </div>
+            <div class="live-screen__topbar-actions">
               <button
                 type="button"
-                id="live-screen-status-close"
-                class="live-screen__popover-close"
-                aria-label="Close status panel"
-              >&times;</button>
+                id="live-screen-mobile-new-btn"
+                class="live-screen__mobile-new-btn"
+                aria-label="New private chat"
+                title="New private chat"
+                aria-pressed="false"
+              >+</button>
+              <button
+                type="button"
+                id="live-screen-status-btn"
+                class="live-screen__status-pill"
+                title="Inspect on-site workstation status"
+                aria-expanded="false"
+                aria-controls="live-screen-status-popover"
+              >
+                <span class="live-screen__dot" aria-hidden="true"></span>
+                <span id="live-screen-pill">Local Ledger Connected</span>
+                <svg
+                  class="live-screen__pill-chevron"
+                  viewBox="0 0 12 12"
+                  width="10"
+                  height="10"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2.5 4.5L6 8l3.5-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
             </div>
-            <dl class="live-screen__popover-list">
-              <div class="live-screen__popover-row">
-                <dt>Network</dt>
-                <dd>Air-gapped &middot; 0 external connections</dd>
-              </div>
-              <div class="live-screen__popover-row">
-                <dt>Storage</dt>
-                <dd>Read-only local office share (files untouched)</dd>
-              </div>
-              <div class="live-screen__popover-row">
-                <dt>Active Index</dt>
-                <dd id="live-screen-status-index"></dd>
-              </div>
-              <div class="live-screen__popover-row">
-                <dt>Safeguard</dt>
-                <dd>Drafts staged locally &middot; Human sign-off required</dd>
-              </div>
-            </dl>
-          </div>
+          </header>
 
           <div id="live-screen-body" class="live-screen__body">
             <div id="live-screen-summary-view" class="live-screen__view">
@@ -534,10 +539,11 @@ INVARIANTS:
                 <div class="live-screen__live-cue">
                   <span class="live-screen__live-dot" aria-hidden="true"></span>
                   <span class="live-screen__live-cue-desktop">
-                    LIVE DEMO &mdash; CLICK ANY QUESTION BELOW
+                    CONTINUE THIS ENQUIRY &mdash; SELECT ANY ROW, FOLLOW-UP,
+                    OR TYPE BELOW
                   </span>
                   <span class="live-screen__live-cue-mobile">
-                    LIVE DEMO &mdash; TAP ANY QUESTION
+                    CONTINUE &mdash; TAP ANY ITEM, FOLLOW-UP, OR TYPE BELOW
                   </span>
                 </div>
                 <div
@@ -598,7 +604,10 @@ INVARIANTS:
                 >
                   &larr; Back to summary
                 </button>
-                <span class="live-screen__local-tag">
+                <span
+                  id="live-screen-local-tag"
+                  class="live-screen__local-tag"
+                >
                   LOCAL RESPONSE &middot; ZERO CLOUD
                 </span>
               </div>
@@ -613,7 +622,9 @@ INVARIANTS:
               <div id="live-screen-thinking" class="live-screen__thinking" hidden>
                 <span class="live-screen__ai-badge" aria-hidden="true">AI</span>
                 <span class="live-screen__thinking-text">
-                  Reading local files<span
+                  <span id="live-screen-thinking-label">
+                    Reading local files
+                  </span><span
                     class="live-screen__thinking-dots"
                     aria-hidden="true"
                   ><span>.</span><span>.</span><span>.</span></span>
@@ -642,49 +653,22 @@ INVARIANTS:
                 </div>
               </div>
 
-              <div class="live-screen__more-followups">
-                <span class="live-screen__more-label">
-                  ASK ANOTHER FOLLOW-UP
+              <div
+                id="live-screen-thread-actions"
+                class="live-screen__more-followups"
+              >
+                <span
+                  id="live-screen-thread-actions-label"
+                  class="live-screen__more-label"
+                >
+                  RELATED FOLLOW-UPS
                 </span>
                 <div
+                  id="live-screen-thread-chips"
                   class="live-screen__chips live-screen__chips--compact"
                   role="group"
-                  aria-label="Ask another follow-up question"
-                >
-                  <button
-                    type="button"
-                    class="live-screen__chip"
-                    data-live-followup="0"
-                    aria-pressed="false"
-                  >
-                    <span class="live-screen__chip-label"></span>
-                    <span class="live-screen__chip-arrow" aria-hidden="true">
-                      &rarr;
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    class="live-screen__chip"
-                    data-live-followup="1"
-                    aria-pressed="false"
-                  >
-                    <span class="live-screen__chip-label"></span>
-                    <span class="live-screen__chip-arrow" aria-hidden="true">
-                      &rarr;
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    class="live-screen__chip"
-                    data-live-followup="2"
-                    aria-pressed="false"
-                  >
-                    <span class="live-screen__chip-label"></span>
-                    <span class="live-screen__chip-arrow" aria-hidden="true">
-                      &rarr;
-                    </span>
-                  </button>
-                </div>
+                  aria-label="Next actions"
+                ></div>
               </div>
             </div>
             <div
@@ -704,25 +688,27 @@ INVARIANTS:
                   NEW PRIVATE SESSION &middot; ZERO CLOUD
                 </span>
               </div>
-              <div class="live-screen__new-hero">
-                <span class="live-screen__monogram live-screen__new-logo">
-                  H
-                </span>
-                <strong
-                  id="live-screen-greeting"
-                  class="live-screen__greeting"
-                ></strong>
-                <p
-                  id="live-screen-greeting-sub"
-                  class="live-screen__greeting-sub"
-                ></p>
+              <div class="live-screen__new-stage">
+                <div class="live-screen__new-hero">
+                  <span class="live-screen__monogram live-screen__new-logo">
+                    H
+                  </span>
+                  <strong
+                    id="live-screen-greeting"
+                    class="live-screen__greeting"
+                  ></strong>
+                  <p
+                    id="live-screen-greeting-sub"
+                    class="live-screen__greeting-sub"
+                  ></p>
+                </div>
+                <div
+                  id="live-screen-starter-list"
+                  class="live-screen__starter-grid"
+                  role="group"
+                  aria-label="Choose a starter prompt"
+                ></div>
               </div>
-              <div
-                id="live-screen-starter-list"
-                class="live-screen__starter-grid"
-                role="group"
-                aria-label="Choose a starter prompt"
-              ></div>
             </div>
           </div>
 
@@ -732,6 +718,9 @@ INVARIANTS:
               class="live-screen__composer"
               autocomplete="off"
             >
+              <span class="live-screen__composer-glyph" aria-hidden="true">
+                &rsaquo;
+              </span>
               <input
                 type="text"
                 id="live-screen-input"
@@ -744,6 +733,8 @@ INVARIANTS:
                 id="live-screen-send-btn"
                 class="live-screen__send-btn"
                 aria-label="Send local question"
+                aria-disabled="true"
+                disabled
               >&#8593;</button>
             </form>
             <a
@@ -754,6 +745,30 @@ INVARIANTS:
               Inspect full FX ledger demo &rarr;
             </a>
           </footer>
+        </div>
+
+        <div
+          id="live-screen-status-popover"
+          class="live-screen__status-popover is-anchor-top-right"
+          role="dialog"
+          aria-label="On-site workstation details"
+          hidden
+        >
+          <div class="live-screen__popover-head">
+            <span
+              id="live-screen-popover-eyebrow"
+              class="live-screen__popover-eyebrow"
+            >
+              CONNECTED LOCAL WORKSPACE
+            </span>
+            <button
+              type="button"
+              id="live-screen-status-close"
+              class="live-screen__popover-close"
+              aria-label="Close status panel"
+            >&times;</button>
+          </div>
+          <dl id="live-screen-popover-list" class="live-screen__popover-list"></dl>
         </div>
       </div>
     </div>
@@ -991,7 +1006,7 @@ INVARIANTS:
                 Family Office &middot; 8am Briefing
               </option>
               <option value="harley-street-clinic">
-                Harley St &middot; Medical Clinic
+                Harley Street &middot; Private Clinic
               </option>
             </select>
           </div>
@@ -1009,7 +1024,7 @@ INVARIANTS:
               data-followup="fx"
               aria-pressed="true"
             >
-              Want me to help you reduce currency exposure?
+              How can we reduce currency exposure?
             </button>
             <button
               type="button"
@@ -1017,7 +1032,7 @@ INVARIANTS:
               data-followup="margin"
               aria-pressed="false"
             >
-              Compare margin by currency vs. last year
+              Compare margin by currency vs last year
             </button>
             <button
               type="button"
@@ -1864,6 +1879,6 @@ INVARIANTS:
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261229f"></script>
+  <script type="module" src="js/app.js?v=20261229g"></script>
 </body>
 </html>

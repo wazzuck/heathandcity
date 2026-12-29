@@ -80,10 +80,12 @@ The public static site centres on `index.html` and runs sequentially:
    and fade before zoom. When a film ends, `#cinema-live-screen` hands off
    seamlessly inside the monitor bezel with pixel-aligned Warm Paper
    HyperText Markup Language (HTML) and Cascading Style Sheets (CSS)
-   summary content, a pulsing `LIVE DEMO` indicator, three interactive
-   follow-up buttons that answer directly inside the monitor
-   (`BRIDGE_SCENES`), and the explore cue switching to *"Continue this
-   conversation"*. A
+   summary content, a three-register visual affordance system
+   (`INTERACTIVE` tag, visible resting chevrons, unified mobile ledger
+   sheet, and unified teal controls), 17 dedicated per-row drill-downs,
+   instantaneous `RECENT` thread switching, spatially anchored status and
+   privacy popovers, a four-stage local composer, and the explore cue
+   switching to *"Continue this conversation"*. A
    manual-only bottom selector on desktop and landscape tablets uses
    practice labels (`Accounts & FX`, `Payment Fraud`, `Lease Archive`,
    `8am Briefing`, `Harley St Clinic`); mobile and portrait video

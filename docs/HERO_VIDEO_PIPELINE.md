@@ -197,7 +197,7 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=5`),
-     mobile MP4/WebP (`?v=4`), CSS (`?v=35`), and JS (`?v=20261229f`) URLs.
+     mobile MP4/WebP (`?v=4`), CSS (`?v=36`), and JS (`?v=20261229g`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -274,8 +274,8 @@ All 5 hero scenarios were regenerated and re-encoded with:
 6. **Live on-screen interactive monitor hand-off:** Replaced the floating
    `#cinema-end-overlay` pop-up with `#cinema-live-screen`, a pixel-aligned
    Warm Paper interactive screen inside `.cinema-opener__stage` across all
-   five desktop and mobile scenarios (`css/styles.css?v=35`,
-   `js/app.js?v=20261229f`).
+   five desktop and mobile scenarios (`css/styles.css?v=36`,
+   `js/app.js?v=20261229g`).
 7. **2560x1440 QHD desktop sharpness & full monitor interactivity:**
    Upgraded all five desktop MP4s and Frame-0 WebP posters from `1440x810`
    to native `2560x1440` Quad High Definition (QHD) with High Profile
@@ -289,3 +289,16 @@ All 5 hero scenarios were regenerated and re-encoded with:
    on-site status/privacy popover, clickable summary rows/cards, live
    prompt composer with keyword-matched local replies, and follow-up
    buttons.
+8. **Three-register affordance system & coherent interaction model:**
+   Refined `#cinema-live-screen` with strict visual separation between
+   flat chrome, verified local evidence (including a unified mobile ledger
+   sheet), and tactile Deep British Racing Teal interactive controls with
+   visible resting chevrons, info/disclosure glyphs, and a single calm
+   display-unlock sweep (`prefers-reduced-motion` compliant). Added 17
+   dedicated per-row drill-downs (`rowDetails`), instantaneous `RECENT`
+   thread switching (`0ms` spinner) with contextual workspace chips,
+   spatially anchored status/privacy popovers with `document`-level
+   dismissal and focus return, a mobile `+` New Chat button, disabled
+   empty composer state, and a four-stage local composer resolver
+   (practice overview intents, stop-word-filtered scene search, cross-
+   scene switch hints, and honest browser-preview fallback).

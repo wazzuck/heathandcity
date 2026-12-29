@@ -305,6 +305,7 @@ function initCinemaOpener() {
     : [];
   const liveScreen = document.getElementById("cinema-live-screen");
   const lsRecents = document.getElementById("live-screen-recents");
+  const lsRecentCount = document.getElementById("live-screen-recent-count");
   const lsPill = document.getElementById("live-screen-pill");
   const lsQuery = document.getElementById("live-screen-query");
   const lsSummaryContent = document.getElementById(
@@ -316,14 +317,23 @@ function initCinemaOpener() {
   const lsBackBtn = document.getElementById("live-screen-back-btn");
   const lsNewBackBtn = document.getElementById("live-screen-new-back-btn");
   const lsNewBtn = document.getElementById("live-screen-new-btn");
-  const lsMobileHome = document.getElementById("live-screen-mobile-home");
+  const lsMobileNewBtn = document.getElementById("live-screen-mobile-new-btn");
   const lsStatusBtn = document.getElementById("live-screen-status-btn");
   const lsPrivacyBtn = document.getElementById("live-screen-privacy-btn");
   const lsStatusPopover = document.getElementById(
     "live-screen-status-popover"
   );
+  const lsPopoverEyebrow = document.getElementById(
+    "live-screen-popover-eyebrow"
+  );
+  const lsPopoverList = document.getElementById("live-screen-popover-list");
   const lsStatusClose = document.getElementById("live-screen-status-close");
-  const lsStatusIndex = document.getElementById("live-screen-status-index");
+  const lsLocalTag = document.getElementById("live-screen-local-tag");
+  const lsThinkingLabel = document.getElementById("live-screen-thinking-label");
+  const lsThreadActionsLabel = document.getElementById(
+    "live-screen-thread-actions-label"
+  );
+  const lsThreadChips = document.getElementById("live-screen-thread-chips");
   const lsGreeting = document.getElementById("live-screen-greeting");
   const lsGreetingSub = document.getElementById("live-screen-greeting-sub");
   const lsStarterList = document.getElementById("live-screen-starter-list");
@@ -338,9 +348,17 @@ function initCinemaOpener() {
   const lsAnswerSource = document.getElementById("live-screen-answer-source");
   const lsDemoLink = document.getElementById("live-screen-demo-link");
   const lsBody = document.getElementById("live-screen-body");
-  const lsChips = liveScreen
-    ? liveScreen.querySelectorAll("[data-live-followup]")
+  const lsSummaryChips = lsSummaryView
+    ? lsSummaryView.querySelectorAll("[data-live-followup]")
     : [];
+  const lsState = {
+    view: "SUMMARY",
+    activeRecentIdx: 0,
+    activeFollowupIdx: -1,
+    popoverAnchor: "none",
+    popoverTrigger: null,
+    isThinking: false
+  };
   const exploreCue = document.getElementById("cinema-explore-cue");
   const exploreCueLabel = exploreCue
     ? exploreCue.querySelector(".cinema-explore-cue__label")
@@ -499,18 +517,37 @@ function initCinemaOpener() {
     liveScreen.style.setProperty("--ls-font", `${fontPx.toFixed(2)}px`);
   }
 
-  function bindClickableRow(el, idx) {
-    el.classList.add("is-clickable");
-    el.setAttribute("role", "button");
-    el.setAttribute("tabindex", "0");
-    const targetIdx = Math.min(idx, 2);
-    el.addEventListener("click", () => handleLiveFollowupClick(targetIdx));
-    el.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        handleLiveFollowupClick(targetIdx);
+  function syncSendButtonState() {
+    if (!lsSendBtn || !lsInput) return;
+    const hasText = lsInput.value.trim().length > 0;
+    lsSendBtn.disabled = !hasText;
+    lsSendBtn.setAttribute("aria-disabled", hasText ? "false" : "true");
+  }
+
+  function syncComposerChrome() {
+    const cfg =
+      BRIDGE_SCENES[currentScene.id] || BRIDGE_SCENES["city-office"];
+    const mon = MONITOR_SCENES[currentScene.id] ||
+      MONITOR_SCENES["city-office"];
+    const isMob = portraitMq.matches;
+    if (lsInput) {
+      let ph = isMob ? "Ask a follow-up..." : mon.placeholderDone;
+      if (lsState.view === "NEW_CHAT") {
+        ph = isMob
+          ? "Ask a private question..."
+          : "Ask a private question across local files...";
+      } else if (lsState.view === "RECENT_THREAD") {
+        ph = isMob
+          ? "Ask about these records..."
+          : "Ask across this local workspace...";
       }
-    });
+      lsInput.setAttribute("placeholder", ph);
+    }
+    if (lsDemoLink) {
+      lsDemoLink.setAttribute("href", cfg.demoHref);
+      lsDemoLink.textContent = isMob ? "Full demo \u2192" : cfg.demoLabel;
+    }
+    syncSendButtonState();
   }
 
   function renderTableSummary(mon) {
@@ -526,7 +563,8 @@ function initCinemaOpener() {
       ["CURRENCY", ""],
       ["BILLED AMOUNT", "is-num"],
       ["FX RATE", "is-num"],
-      ["GBP EQUIVALENT", "is-num"]
+      ["GBP EQUIVALENT", "is-num"],
+      ["", "live-table__chev"]
     ].forEach(([label, cls]) => {
       headRow.appendChild(makeEl("th", cls, label));
     });
@@ -535,12 +573,22 @@ function initCinemaOpener() {
 
     const tbody = makeEl("tbody");
     mon.tableRows.forEach(([cur, native, fx, gbp], idx) => {
-      const tr = makeEl("tr");
-      tr.appendChild(makeEl("td", "is-cur", cur));
+      const tr = makeEl("tr", "is-clickable");
+      const firstTd = makeEl("td", "is-cur");
+      const trigger = makeEl("button", "live-table__row-trigger", cur);
+      trigger.setAttribute("type", "button");
+      trigger.setAttribute("aria-label", `Inspect ${cur} invoices`);
+      trigger.addEventListener("click", (event) => {
+        event.stopPropagation();
+        enterRowDetail(idx);
+      });
+      firstTd.appendChild(trigger);
+      tr.appendChild(firstTd);
       tr.appendChild(makeEl("td", "is-num", native));
       tr.appendChild(makeEl("td", "is-num", fx));
       tr.appendChild(makeEl("td", "is-num is-gbp", gbp));
-      bindClickableRow(tr, idx);
+      tr.appendChild(makeEl("td", "live-table__chev", "\u203a"));
+      tr.addEventListener("click", () => enterRowDetail(idx));
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
@@ -551,21 +599,24 @@ function initCinemaOpener() {
     lblTd.setAttribute("colspan", "3");
     totRow.appendChild(lblTd);
     totRow.appendChild(makeEl("td", "is-num is-total-val", mon.totalValue));
+    totRow.appendChild(makeEl("td", ""));
     tfoot.appendChild(totRow);
     table.appendChild(tfoot);
     frag.appendChild(table);
 
     const cards = makeEl("div", "live-fx-cards");
     mon.tableRows.forEach(([cur, native, fx, gbp], idx) => {
-      const card = makeEl("div", "live-fx-card");
-      const left = makeEl("div", "live-fx-card__left");
+      const card = makeEl("button", "live-fx-card is-clickable");
+      card.setAttribute("type", "button");
+      const left = makeEl("span", "live-fx-card__left");
       left.appendChild(makeEl("span", "live-fx-card__cur", cur));
       left.appendChild(
         makeEl("span", "live-fx-card__meta", `${native} \u00b7 FX ${fx}`)
       );
       card.appendChild(left);
       card.appendChild(makeEl("span", "live-fx-card__gbp", gbp));
-      bindClickableRow(card, idx);
+      card.appendChild(makeEl("span", "live-row-chevron", "\u203a"));
+      card.addEventListener("click", () => enterRowDetail(idx));
       cards.appendChild(card);
     });
     const totCard = makeEl("div", "live-fx-total");
@@ -601,26 +652,32 @@ function initCinemaOpener() {
     mon.rows.forEach(([badge, kind, title, detail], idx) => {
       const badgeCls = `live-badge live-badge--${kind}`;
       if (mon.layout === "archive") {
-        const row = makeEl("div", "live-row live-row--archive");
-        const top = makeEl("div", "live-row__archive-top");
+        const row = makeEl("button", "live-row live-row--archive is-clickable");
+        row.setAttribute("type", "button");
+        const top = makeEl("span", "live-row__archive-top");
         top.appendChild(makeEl("span", "live-row__title", title));
         top.appendChild(makeEl("span", badgeCls, badge));
         row.appendChild(top);
-        row.appendChild(makeEl("span", "live-row__detail", detail));
-        bindClickableRow(row, idx);
+        const sub = makeEl("span", "live-row__archive-top");
+        sub.appendChild(makeEl("span", "live-row__detail", detail));
+        sub.appendChild(makeEl("span", "live-row-chevron", "\u203a"));
+        row.appendChild(sub);
+        row.addEventListener("click", () => enterRowDetail(idx));
         list.appendChild(row);
       } else {
-        const row = makeEl("div", "live-row");
+        const row = makeEl("button", "live-row is-clickable");
+        row.setAttribute("type", "button");
         row.appendChild(makeEl("span", badgeCls, badge));
         const contentCls = mon.layout === "guardrails"
           ? "live-row__content live-row__content--inline"
           : "live-row__content";
-        const content = makeEl("div", contentCls);
+        const content = makeEl("span", contentCls);
         const titleTxt = mon.layout === "guardrails" ? `${title}:` : title;
         content.appendChild(makeEl("span", "live-row__title", titleTxt));
         content.appendChild(makeEl("span", "live-row__detail", detail));
         row.appendChild(content);
-        bindClickableRow(row, idx);
+        row.appendChild(makeEl("span", "live-row-chevron", "\u203a"));
+        row.addEventListener("click", () => enterRowDetail(idx));
         list.appendChild(row);
       }
     });
@@ -637,15 +694,76 @@ function initCinemaOpener() {
     return frag;
   }
 
-  function setStatusPopoverOpen(isOpen) {
+  function buildPopoverContent(anchor) {
+    const mon = MONITOR_SCENES[currentScene.id] ||
+      MONITOR_SCENES["city-office"];
+    if (!lsPopoverEyebrow || !lsPopoverList) return;
+    lsPopoverList.innerHTML = "";
+    const isPrivacy = anchor === "privacy-bottom-left";
+    lsPopoverEyebrow.textContent = isPrivacy
+      ? "PRIVACY & DATA SOVEREIGNTY"
+      : "CONNECTED LOCAL WORKSPACE";
+    const items = isPrivacy
+      ? [
+          ["Network", "Zero cloud \u00b7 Zero external connections"],
+          ["Hardware", "Client-owned on-site workstation"],
+          [
+            "Compliance",
+            "UK GDPR, Legal Privilege & Caldicott aligned"
+          ],
+          ["Safeguard", "Read-only files \u00b7 Human sign-off required"]
+        ]
+      : [
+          ["Active Index", mon.statusIndex],
+          ["Storage", "Read-only local office share (files untouched)"],
+          ["Safeguard", "Drafts staged locally \u00b7 Sign-off required"],
+          ["Network", "Air-gapped \u00b7 Zero external connections"]
+        ];
+    items.forEach(([dtTxt, ddTxt]) => {
+      const row = makeEl("div", "live-screen__popover-row");
+      row.appendChild(makeEl("dt", "", dtTxt));
+      row.appendChild(makeEl("dd", "", ddTxt));
+      lsPopoverList.appendChild(row);
+    });
+  }
+
+  function setPopoverAnchor(anchor, triggerEl, restoreFocus) {
     if (!lsStatusPopover) return;
+    const isOpen = anchor !== "none";
+    const prevTrigger = lsState.popoverTrigger;
+    lsState.popoverAnchor = anchor;
+    lsState.popoverTrigger = isOpen ? triggerEl || null : null;
+
+    lsStatusPopover.classList.toggle(
+      "is-anchor-top-right",
+      anchor === "status-top-right"
+    );
+    lsStatusPopover.classList.toggle(
+      "is-anchor-bottom-left",
+      anchor === "privacy-bottom-left"
+    );
+    if (isOpen) buildPopoverContent(anchor);
     lsStatusPopover.hidden = !isOpen;
-    const val = isOpen ? "true" : "false";
-    if (lsStatusBtn) lsStatusBtn.setAttribute("aria-expanded", val);
-    if (lsPrivacyBtn) lsPrivacyBtn.setAttribute("aria-expanded", val);
+
+    if (lsStatusBtn) {
+      lsStatusBtn.setAttribute(
+        "aria-expanded",
+        anchor === "status-top-right" ? "true" : "false"
+      );
+    }
+    if (lsPrivacyBtn) {
+      lsPrivacyBtn.setAttribute(
+        "aria-expanded",
+        anchor === "privacy-bottom-left" ? "true" : "false"
+      );
+    }
+    if (!isOpen && restoreFocus && prevTrigger) {
+      prevTrigger.focus();
+    }
   }
 
   function setActiveRecent(idx) {
+    lsState.activeRecentIdx = idx;
     if (!lsRecents) return;
     lsRecents.querySelectorAll("[data-recent-idx]").forEach((btn) => {
       const btnIdx = parseInt(btn.getAttribute("data-recent-idx"), 10);
@@ -655,144 +773,549 @@ function initCinemaOpener() {
     });
   }
 
-  function renderThreadResponse(queryText, title, body, source, delayMs) {
+  function setNewButtonsActive(active) {
+    const val = active ? "true" : "false";
+    if (lsNewBtn) {
+      lsNewBtn.classList.toggle("is-active", active);
+      lsNewBtn.setAttribute("aria-pressed", val);
+    }
+    if (lsMobileNewBtn) {
+      lsMobileNewBtn.classList.toggle("is-active", active);
+      lsMobileNewBtn.setAttribute("aria-pressed", val);
+    }
+  }
+
+  function renderThreadChips(labelText, chipDefs) {
+    if (lsThreadActionsLabel) lsThreadActionsLabel.textContent = labelText;
+    if (!lsThreadChips) return;
+    lsThreadChips.innerHTML = "";
+    chipDefs.forEach((def) => {
+      const cls = def.active
+        ? "live-screen__chip is-active"
+        : "live-screen__chip";
+      const btn = makeEl("button", cls);
+      btn.setAttribute("type", "button");
+      btn.setAttribute("aria-pressed", def.active ? "true" : "false");
+      btn.appendChild(makeEl("span", "live-screen__chip-label", def.label));
+      btn.appendChild(makeEl("span", "live-screen__chip-arrow", "\u2192"));
+      btn.addEventListener("click", def.onClick);
+      lsThreadChips.appendChild(btn);
+    });
+  }
+
+  function renderThreadResponse(opts) {
     clearThinkingTimer();
-    setStatusPopoverOpen(false);
+    setPopoverAnchor("none", null, false);
     if (lsSummaryView) lsSummaryView.hidden = true;
     if (lsNewView) lsNewView.hidden = true;
     if (lsThreadView) lsThreadView.hidden = false;
-    if (lsNewBtn) lsNewBtn.classList.remove("is-active");
-    if (lsActiveQ) lsActiveQ.textContent = queryText;
-    if (lsThinking) lsThinking.hidden = false;
-    if (lsAnswerCard) lsAnswerCard.hidden = true;
+    setNewButtonsActive(false);
+
+    if (lsLocalTag) {
+      lsLocalTag.textContent = opts.tag || "LOCAL RESPONSE \u00b7 ZERO CLOUD";
+    }
+    if (lsBackBtn) {
+      lsBackBtn.textContent = opts.backLabel || "\u2190 Back to summary";
+    }
+    if (lsActiveQ) lsActiveQ.textContent = opts.queryText;
+    renderThreadChips(opts.actionsLabel, opts.actions);
     if (lsBody) lsBody.scrollTop = 0;
 
-    thinkingTimer = window.setTimeout(() => {
+    const finish = () => {
+      lsState.isThinking = false;
       thinkingTimer = null;
       if (lsThinking) lsThinking.hidden = true;
-      if (lsAnswerTitle) lsAnswerTitle.textContent = title;
-      if (lsAnswerBody) lsAnswerBody.textContent = body;
-      if (lsAnswerSource) lsAnswerSource.textContent = source;
+      if (lsAnswerTitle) lsAnswerTitle.textContent = opts.title;
+      if (lsAnswerBody) lsAnswerBody.textContent = opts.body;
+      if (lsAnswerSource) lsAnswerSource.textContent = opts.source;
       if (lsAnswerCard) lsAnswerCard.hidden = false;
-    }, delayMs);
+    };
+
+    if (opts.delayMs > 0) {
+      lsState.isThinking = true;
+      if (lsThinkingLabel) {
+        lsThinkingLabel.textContent =
+          opts.thinkingText || "Reading local files";
+      }
+      if (lsThinking) lsThinking.hidden = false;
+      if (lsAnswerCard) lsAnswerCard.hidden = true;
+      thinkingTimer = window.setTimeout(finish, opts.delayMs);
+    } else {
+      finish();
+    }
   }
 
-  function handleRecentClick(idx) {
+  function enterSummary() {
+    clearThinkingTimer();
+    lsState.view = "SUMMARY";
+    lsState.activeFollowupIdx = -1;
+    lsState.isThinking = false;
+    setPopoverAnchor("none", null, false);
+    setActiveRecent(0);
+    setNewButtonsActive(false);
+    if (lsSummaryView) lsSummaryView.hidden = false;
+    if (lsThreadView) lsThreadView.hidden = true;
+    if (lsNewView) lsNewView.hidden = true;
+    if (lsThinking) lsThinking.hidden = true;
+    if (lsAnswerCard) lsAnswerCard.hidden = true;
+    lsSummaryChips.forEach((chip) => {
+      chip.classList.remove("is-active");
+      chip.setAttribute("aria-pressed", "false");
+    });
+    syncComposerChrome();
+    if (lsBody) lsBody.scrollTop = 0;
+  }
+
+  function enterRowDetail(rowIdx) {
+    const mon = MONITOR_SCENES[currentScene.id] ||
+      MONITOR_SCENES["city-office"];
+    const cfg = BRIDGE_SCENES[currentScene.id] ||
+      BRIDGE_SCENES["city-office"];
+    const detail = mon.rowDetails && mon.rowDetails[rowIdx];
+    if (!detail) return;
+    lsState.view = "ROW_DETAIL";
+    lsState.activeFollowupIdx = -1;
+    setActiveRecent(0);
+    syncComposerChrome();
+
+    const actions = [];
+    if (typeof detail.nextPromptIdx === "number" &&
+        cfg.prompts[detail.nextPromptIdx]) {
+      const pIdx = detail.nextPromptIdx;
+      actions.push({
+        label: cfg.prompts[pIdx].label,
+        active: false,
+        onClick: () => enterFollowup(pIdx)
+      });
+    }
+    if (typeof detail.nextRecentIdx === "number" &&
+        mon.recents[detail.nextRecentIdx]) {
+      const rIdx = detail.nextRecentIdx;
+      actions.push({
+        label: `Open ${mon.recents[rIdx][0]}`,
+        active: false,
+        onClick: () => enterRecentThread(rIdx)
+      });
+    }
+    actions.push({
+      label: "Return to full summary",
+      active: false,
+      onClick: enterSummary
+    });
+
+    renderThreadResponse({
+      tag: "SOURCE CITATION \u00b7 ZERO CLOUD",
+      backLabel: "\u2190 Back to summary",
+      queryText: detail.query,
+      title: detail.title,
+      body: detail.body,
+      source: detail.source,
+      delayMs: 200,
+      thinkingText: "Reading local files",
+      actionsLabel: "NEXT ACTIONS FOR THIS ITEM",
+      actions
+    });
+  }
+
+  function enterFollowup(idx) {
+    if (
+      lsState.view === "FOLLOWUP_THREAD" &&
+      lsState.activeFollowupIdx === idx &&
+      !lsState.isThinking
+    ) {
+      return;
+    }
+    const cfg =
+      BRIDGE_SCENES[currentScene.id] || BRIDGE_SCENES["city-office"];
+    const prompt = cfg.prompts[idx] || cfg.prompts[0];
+    if (!prompt) return;
+
+    lsState.view = "FOLLOWUP_THREAD";
+    lsState.activeFollowupIdx = idx;
+    setActiveRecent(0);
+    syncComposerChrome();
+
+    lsSummaryChips.forEach((chip) => {
+      const chipIdx = parseInt(chip.getAttribute("data-live-followup"), 10);
+      const active = chipIdx === idx;
+      chip.classList.toggle("is-active", active);
+      chip.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    const actions = cfg.prompts.map((p, i) => ({
+      label: p.label,
+      active: i === idx,
+      onClick: () => enterFollowup(i)
+    }));
+
+    renderThreadResponse({
+      tag: "LOCAL RESPONSE \u00b7 ZERO CLOUD",
+      backLabel: "\u2190 Back to summary",
+      queryText: prompt.label,
+      title: prompt.title,
+      body: prompt.body,
+      source: prompt.source,
+      delayMs: 320,
+      thinkingText: "Reading local files",
+      actionsLabel: "RELATED FOLLOW-UPS",
+      actions
+    });
+    showBridgePrompt(idx);
+  }
+
+  function enterRecentThread(idx) {
     if (idx === 0) {
-      resetLiveScreenView();
+      enterSummary();
       return;
     }
     const mon = MONITOR_SCENES[currentScene.id] ||
       MONITOR_SCENES["city-office"];
+    const cfg = BRIDGE_SCENES[currentScene.id] ||
+      BRIDGE_SCENES["city-office"];
     const thread = mon.recentThreads && mon.recentThreads[idx - 1];
     if (!thread) return;
+
+    lsState.view = "RECENT_THREAD";
+    lsState.activeFollowupIdx = -1;
     setActiveRecent(idx);
-    lsChips.forEach((chip) => {
-      chip.classList.remove("is-active");
-      chip.setAttribute("aria-pressed", "false");
+    syncComposerChrome();
+
+    const actions = [
+      {
+        label: `Return to ${mon.recents[0][0]}`,
+        active: false,
+        onClick: enterSummary
+      }
+    ];
+    if (typeof thread.relatedPromptIdx === "number" &&
+        cfg.prompts[thread.relatedPromptIdx]) {
+      const pIdx = thread.relatedPromptIdx;
+      actions.push({
+        label: cfg.prompts[pIdx].label,
+        active: false,
+        onClick: () => enterFollowup(pIdx)
+      });
+    }
+    if (typeof thread.relatedRecentIdx === "number" &&
+        mon.recents[thread.relatedRecentIdx]) {
+      const rIdx = thread.relatedRecentIdx;
+      actions.push({
+        label: `Open ${mon.recents[rIdx][0]}`,
+        active: false,
+        onClick: () => enterRecentThread(rIdx)
+      });
+    }
+
+    renderThreadResponse({
+      tag: "SAVED LOCAL THREAD \u00b7 ZERO CLOUD",
+      backLabel: "\u2190 Back to live summary",
+      queryText: thread.query,
+      title: thread.title,
+      body: thread.body,
+      source: thread.source,
+      delayMs: 0,
+      actionsLabel: "RELATED IN THIS WORKSPACE",
+      actions
     });
-    renderThreadResponse(
-      thread.query,
-      thread.title,
-      thread.body,
-      thread.source,
-      280
-    );
   }
 
-  function openNewChatView() {
+  function enterNewChat() {
     clearThinkingTimer();
-    setStatusPopoverOpen(false);
+    lsState.view = "NEW_CHAT";
+    lsState.activeFollowupIdx = -1;
+    lsState.isThinking = false;
+    setPopoverAnchor("none", null, false);
     setActiveRecent(-1);
-    if (lsNewBtn) lsNewBtn.classList.add("is-active");
+    setNewButtonsActive(true);
     if (lsSummaryView) lsSummaryView.hidden = true;
     if (lsThreadView) lsThreadView.hidden = true;
     if (lsNewView) lsNewView.hidden = false;
+    syncComposerChrome();
     if (lsBody) lsBody.scrollTop = 0;
     if (lsInput) lsInput.focus();
   }
 
-  function scoreQueryTokens(tokens, text) {
+  function matchKeywords(queryLower, words, keywords) {
+    let score = 0;
+    (keywords || []).forEach((kw) => {
+      if (kw.includes(" ")) {
+        if (queryLower.includes(kw)) score += 3;
+      } else if (words.has(kw)) {
+        score += 3;
+      }
+    });
+    return score;
+  }
+
+  function scoreTokens(tokens, text, weight) {
     const hay = text.toLowerCase();
     let score = 0;
     tokens.forEach((tok) => {
-      if (hay.includes(tok)) score += 1;
+      const re = new RegExp(`\\b${tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
+      if (re.test(hay)) score += weight;
     });
     return score;
+  }
+
+  function renderPracticeIntent(intentIdx, queryText) {
+    const intent = PRACTICE_INTENTS[intentIdx];
+    if (!intent) return;
+    lsState.view = "CUSTOM_RESPONSE";
+    lsState.activeFollowupIdx = -1;
+    setActiveRecent(-1);
+    syncComposerChrome();
+
+    const actions = [];
+    PRACTICE_INTENTS.forEach((item, i) => {
+      if (i !== intentIdx && actions.length < 2) {
+        actions.push({
+          label: item.chipLabel,
+          active: false,
+          onClick: () => renderPracticeIntent(i, item.chipLabel)
+        });
+      }
+    });
+    actions.push({
+      label: "Return to office preview",
+      active: false,
+      onClick: enterSummary
+    });
+
+    renderThreadResponse({
+      tag: "HEATH & CITY \u00b7 PRACTICE OVERVIEW",
+      backLabel: "\u2190 Back to summary",
+      queryText,
+      title: intent.title,
+      body: intent.body,
+      source: intent.source,
+      delayMs: 180,
+      thinkingText: "Checking practice details",
+      actionsLabel: "COMMON PRACTICE QUESTIONS",
+      actions
+    });
   }
 
   function handleComposerSubmit(rawText) {
     const trimmed = rawText.trim();
     if (!trimmed) {
-      handleLiveFollowupClick(0);
+      if (lsInput) lsInput.focus();
       return;
     }
     const cfg =
       BRIDGE_SCENES[currentScene.id] || BRIDGE_SCENES["city-office"];
     const mon = MONITOR_SCENES[currentScene.id] ||
       MONITOR_SCENES["city-office"];
-    const tokens = trimmed
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
+    const qLower = trimmed.toLowerCase();
+    const rawWords = qLower
+      .replace(/[^a-z0-9\s-]/g, " ")
       .split(/\s+/)
-      .filter((t) => t.length >= 3);
+      .filter(Boolean);
+    const words = new Set(rawWords);
+    const meaningful = rawWords.filter(
+      (t) => t.length >= 3 && !STOP_WORDS.has(t)
+    );
 
-    let bestPromptIdx = -1;
-    let bestThread = null;
+    // Stage 1: General Heath & City practice questions.
+    let bestIntent = -1;
+    let bestIntentScore = 0;
+    PRACTICE_INTENTS.forEach((item, idx) => {
+      const sc = matchKeywords(qLower, words, item.keywords);
+      if (sc > bestIntentScore) {
+        bestIntentScore = sc;
+        bestIntent = idx;
+      }
+    });
+    if (bestIntent >= 0 && bestIntentScore >= 3) {
+      renderPracticeIntent(bestIntent, trimmed);
+      return;
+    }
+
+    // Stage 2: Stop-word-filtered whole-word matcher across current scene.
+    let bestHit = null;
     let bestScore = 0;
 
+    (mon.rowDetails || []).forEach((row, idx) => {
+      const sc = matchKeywords(qLower, words, row.keywords) +
+        scoreTokens(meaningful, row.title, 2) +
+        scoreTokens(meaningful, row.body, 1);
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestHit = { kind: "row", idx };
+      }
+    });
+
     cfg.prompts.forEach((p, idx) => {
-      const sc = scoreQueryTokens(
-        tokens,
-        `${p.label} ${p.title} ${p.body}`
-      );
+      const sc = scoreTokens(meaningful, `${p.label} ${p.title}`, 2) +
+        scoreTokens(meaningful, p.body, 1);
       if (sc > bestScore) {
         bestScore = sc;
-        bestPromptIdx = idx;
-        bestThread = null;
+        bestHit = { kind: "prompt", idx };
       }
     });
 
-    (mon.recentThreads || []).forEach((t) => {
-      const sc = scoreQueryTokens(tokens, `${t.query} ${t.title} ${t.body}`);
+    (mon.recentThreads || []).forEach((t, idx) => {
+      const sc = matchKeywords(qLower, words, t.keywords) +
+        scoreTokens(meaningful, `${t.query} ${t.title}`, 2) +
+        scoreTokens(meaningful, t.body, 1);
       if (sc > bestScore) {
         bestScore = sc;
-        bestThread = t;
-        bestPromptIdx = -1;
+        bestHit = { kind: "recent", idx: idx + 1 };
       }
     });
 
-    setActiveRecent(-1);
-    lsChips.forEach((chip) => {
-      const chipIdx = parseInt(chip.getAttribute("data-live-followup"), 10);
-      const active = bestPromptIdx >= 0 && chipIdx === bestPromptIdx;
-      chip.classList.toggle("is-active", active);
-      chip.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-
-    if (bestScore >= 1 && bestPromptIdx >= 0) {
-      const p = cfg.prompts[bestPromptIdx];
-      renderThreadResponse(trimmed, p.title, p.body, p.source, 350);
-      showBridgePrompt(bestPromptIdx);
-    } else if (bestScore >= 1 && bestThread) {
-      renderThreadResponse(
-        trimmed,
-        bestThread.title,
-        bestThread.body,
-        bestThread.source,
-        350
-      );
-    } else {
-      renderThreadResponse(
-        trimmed,
-        "Local preview assistant ready",
-        "This showcase screen previews indexed files for " +
-          `${mon.statusIndex}. Try one of the follow-up prompts below ` +
-          "or open the full interactive suite to test custom text.",
-        "Zero cloud upload \u00b7 Illustrative on-site preview",
-        350
-      );
+    if (bestHit && bestScore >= 2) {
+      if (bestHit.kind === "row") {
+        const d = mon.rowDetails[bestHit.idx];
+        lsState.view = "ROW_DETAIL";
+        lsState.activeFollowupIdx = -1;
+        setActiveRecent(0);
+        syncComposerChrome();
+        renderThreadResponse({
+          tag: "SOURCE CITATION \u00b7 ZERO CLOUD",
+          backLabel: "\u2190 Back to summary",
+          queryText: trimmed,
+          title: d.title,
+          body: d.body,
+          source: d.source,
+          delayMs: 260,
+          thinkingText: "Reading local files",
+          actionsLabel: "NEXT ACTIONS FOR THIS ITEM",
+          actions: [
+            {
+              label: cfg.prompts[d.nextPromptIdx || 0].label,
+              active: false,
+              onClick: () => enterFollowup(d.nextPromptIdx || 0)
+            },
+            {
+              label: "Return to full summary",
+              active: false,
+              onClick: enterSummary
+            }
+          ]
+        });
+        return;
+      }
+      if (bestHit.kind === "prompt") {
+        const p = cfg.prompts[bestHit.idx];
+        lsState.view = "FOLLOWUP_THREAD";
+        lsState.activeFollowupIdx = bestHit.idx;
+        setActiveRecent(0);
+        syncComposerChrome();
+        renderThreadResponse({
+          tag: "LOCAL RESPONSE \u00b7 ZERO CLOUD",
+          backLabel: "\u2190 Back to summary",
+          queryText: trimmed,
+          title: p.title,
+          body: p.body,
+          source: p.source,
+          delayMs: 320,
+          thinkingText: "Reading local files",
+          actionsLabel: "RELATED FOLLOW-UPS",
+          actions: cfg.prompts.map((pr, i) => ({
+            label: pr.label,
+            active: i === bestHit.idx,
+            onClick: () => enterFollowup(i)
+          }))
+        });
+        showBridgePrompt(bestHit.idx);
+        return;
+      }
+      if (bestHit.kind === "recent") {
+        const t = mon.recentThreads[bestHit.idx - 1];
+        lsState.view = "RECENT_THREAD";
+        lsState.activeFollowupIdx = -1;
+        setActiveRecent(bestHit.idx);
+        syncComposerChrome();
+        renderThreadResponse({
+          tag: "SAVED LOCAL THREAD \u00b7 ZERO CLOUD",
+          backLabel: "\u2190 Back to live summary",
+          queryText: trimmed,
+          title: t.title,
+          body: t.body,
+          source: t.source,
+          delayMs: 0,
+          actionsLabel: "RELATED IN THIS WORKSPACE",
+          actions: [
+            {
+              label: `Return to ${mon.recents[0][0]}`,
+              active: false,
+              onClick: enterSummary
+            }
+          ]
+        });
+        return;
+      }
     }
+
+    // Stage 3: Cross-scene hint with one-click switch.
+    const cross = CROSS_SCENE_HINTS.find(
+      (h) =>
+        h.sceneId !== currentScene.id &&
+        matchKeywords(qLower, words, h.keywords) >= 3
+    );
+    lsState.view = "CUSTOM_RESPONSE";
+    lsState.activeFollowupIdx = -1;
+    setActiveRecent(-1);
+    syncComposerChrome();
+
+    if (cross) {
+      renderThreadResponse({
+        tag: "ANOTHER OFFICE EXAMPLE",
+        backLabel: "\u2190 Back to summary",
+        queryText: trimmed,
+        title: `That topic is featured in ${cross.label}`,
+        body:
+          `This screen currently previews ${mon.statusIndex}. You can ` +
+          `switch directly to the ${cross.label} film to inspect ` +
+          `${cross.topic}.`,
+        source: "Browser preview \u00b7 Zero data transmitted",
+        delayMs: 160,
+        thinkingText: "Checking practice examples",
+        actionsLabel: "SWITCH OR CONTINUE",
+        actions: [
+          {
+            label: `Switch to ${cross.label}`,
+            active: false,
+            onClick: () => selectScene(cross.sceneId)
+          },
+          {
+            label: "Return to current summary",
+            active: false,
+            onClick: enterSummary
+          }
+        ]
+      });
+      return;
+    }
+
+    // Stage 4: Honest, helpful preview scope fallback.
+    renderThreadResponse({
+      tag: "BROWSER PREVIEW \u00b7 ZERO CLOUD",
+      backLabel: "\u2190 Back to summary",
+      queryText: trimmed,
+      title: "Browser preview \u2014 synthetic local archive",
+      body:
+        "This interactive monitor previews synthetic records for " +
+        `${mon.statusIndex} directly in your browser. Try asking about ` +
+        "a figure or item shown above, or ask about on-site privacy, " +
+        "Outlook and Word compatibility, or consultancy fees.",
+      source: "Illustrative browser preview \u00b7 Zero data transmitted",
+      delayMs: 220,
+      thinkingText: "Checking preview scope",
+      actionsLabel: "SUGGESTED ENQUIRIES",
+      actions: [
+        ...cfg.prompts.slice(0, 2).map((p, i) => ({
+          label: p.label,
+          active: false,
+          onClick: () => enterFollowup(i)
+        })),
+        {
+          label: "What does it cost?",
+          active: false,
+          onClick: () => renderPracticeIntent(2, "What does it cost?")
+        }
+      ]
+    });
   }
 
   // Populate sidebar, summary content, chips, and footer link for a scene.
@@ -816,30 +1339,22 @@ function initCinemaOpener() {
         btn.appendChild(
           makeEl("span", "live-screen__recent-chevron", "\u203a")
         );
-        btn.addEventListener("click", () => handleRecentClick(idx));
+        btn.addEventListener("click", () => enterRecentThread(idx));
         li.appendChild(btn);
         lsRecents.appendChild(li);
       });
     }
+    if (lsRecentCount) lsRecentCount.textContent = String(mon.recents.length);
     if (lsPill) lsPill.textContent = mon.headerPill;
-    if (lsStatusIndex) lsStatusIndex.textContent = mon.statusIndex;
     if (lsQuery) lsQuery.textContent = mon.query;
     if (lsGreeting) lsGreeting.textContent = mon.greeting;
     if (lsGreetingSub) lsGreetingSub.textContent = mon.greetingSub;
-    if (lsInput) {
-      lsInput.setAttribute(
-        "placeholder",
-        portraitMq.matches ? "Ask a follow-up..." : mon.placeholderDone
-      );
-    }
 
     if (lsStarterList) {
       lsStarterList.innerHTML = "";
-      const starters = [
-        [mon.query, () => resetLiveScreenView()]
-      ];
+      const starters = [[mon.query, enterSummary]];
       cfg.prompts.forEach((p, idx) => {
-        starters.push([p.label, () => handleLiveFollowupClick(idx)]);
+        starters.push([p.label, () => enterFollowup(idx)]);
       });
       starters.forEach(([label, handler]) => {
         const btn = makeEl("button", "live-screen__starter-btn");
@@ -861,7 +1376,7 @@ function initCinemaOpener() {
       lsSummaryContent.appendChild(summaryNode);
     }
 
-    lsChips.forEach((chip) => {
+    lsSummaryChips.forEach((chip) => {
       const idx = parseInt(chip.getAttribute("data-live-followup"), 10);
       const labelEl = chip.querySelector(".live-screen__chip-label");
       if (labelEl && cfg.prompts[idx]) {
@@ -871,46 +1386,28 @@ function initCinemaOpener() {
       chip.setAttribute("aria-pressed", "false");
     });
 
-    if (lsDemoLink) {
-      lsDemoLink.setAttribute("href", cfg.demoHref);
-      lsDemoLink.textContent = portraitMq.matches
-        ? "Full demo \u2192"
-        : cfg.demoLabel;
-    }
+    syncComposerChrome();
   }
 
   function resetLiveScreenView() {
-    clearThinkingTimer();
-    setStatusPopoverOpen(false);
-    setActiveRecent(0);
-    if (lsNewBtn) lsNewBtn.classList.remove("is-active");
-    if (lsSummaryView) lsSummaryView.hidden = false;
-    if (lsThreadView) lsThreadView.hidden = true;
-    if (lsNewView) lsNewView.hidden = true;
-    if (lsThinking) lsThinking.hidden = true;
-    if (lsAnswerCard) lsAnswerCard.hidden = true;
-    lsChips.forEach((chip) => {
-      chip.classList.remove("is-active");
-      chip.setAttribute("aria-pressed", "false");
-    });
-    if (lsBody) lsBody.scrollTop = 0;
+    enterSummary();
   }
 
   function hideLiveScreen() {
     if (!liveScreen) return;
     clearThinkingTimer();
-    setStatusPopoverOpen(false);
+    setPopoverAnchor("none", null, false);
     if (lsInput) lsInput.value = "";
-    if (lsSendBtn) lsSendBtn.classList.remove("has-text");
+    syncSendButtonState();
     liveScreen.classList.remove("is-visible", "is-awake");
     liveScreen.hidden = true;
-    resetLiveScreenView();
+    enterSummary();
   }
 
   function showLiveScreen() {
     if (!liveScreen || posterFallbackActive) return;
     positionLiveScreen();
-    resetLiveScreenView();
+    enterSummary();
     liveScreen.hidden = false;
     liveScreen.classList.remove("is-visible", "is-awake");
     void liveScreen.offsetWidth;
@@ -918,30 +1415,6 @@ function initCinemaOpener() {
       if (!video.ended || posterFallbackActive) return;
       liveScreen.classList.add("is-visible", "is-awake");
     });
-  }
-
-  function handleLiveFollowupClick(idx) {
-    const cfg =
-      BRIDGE_SCENES[currentScene.id] || BRIDGE_SCENES["city-office"];
-    const prompt = cfg.prompts[idx] || cfg.prompts[0];
-    if (!prompt || !lsThreadView) return;
-
-    setActiveRecent(0);
-    lsChips.forEach((chip) => {
-      const chipIdx = parseInt(chip.getAttribute("data-live-followup"), 10);
-      const active = chipIdx === idx;
-      chip.classList.toggle("is-active", active);
-      chip.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-
-    renderThreadResponse(
-      prompt.label,
-      prompt.title,
-      prompt.body,
-      prompt.source,
-      350
-    );
-    showBridgePrompt(idx);
   }
 
   function syncEndState() {
@@ -959,76 +1432,79 @@ function initCinemaOpener() {
     }
   }
 
-  lsChips.forEach((chip) => {
+  lsSummaryChips.forEach((chip) => {
     chip.addEventListener("click", () => {
       const idx = parseInt(chip.getAttribute("data-live-followup"), 10);
-      if (!isNaN(idx)) handleLiveFollowupClick(idx);
+      if (!isNaN(idx)) enterFollowup(idx);
     });
   });
 
-  if (lsBackBtn) {
-    lsBackBtn.addEventListener("click", resetLiveScreenView);
-  }
-  if (lsNewBackBtn) {
-    lsNewBackBtn.addEventListener("click", resetLiveScreenView);
-  }
-  if (lsMobileHome) {
-    lsMobileHome.addEventListener("click", resetLiveScreenView);
-  }
-  if (lsNewBtn) {
-    lsNewBtn.addEventListener("click", openNewChatView);
-  }
+  if (lsBackBtn) lsBackBtn.addEventListener("click", enterSummary);
+  if (lsNewBackBtn) lsNewBackBtn.addEventListener("click", enterSummary);
+  if (lsNewBtn) lsNewBtn.addEventListener("click", enterNewChat);
+  if (lsMobileNewBtn) lsMobileNewBtn.addEventListener("click", enterNewChat);
 
   if (lsStatusBtn) {
     lsStatusBtn.addEventListener("click", (event) => {
       event.stopPropagation();
-      setStatusPopoverOpen(Boolean(lsStatusPopover && lsStatusPopover.hidden));
+      const next = lsState.popoverAnchor === "status-top-right"
+        ? "none"
+        : "status-top-right";
+      setPopoverAnchor(next, lsStatusBtn, false);
     });
   }
   if (lsPrivacyBtn) {
     lsPrivacyBtn.addEventListener("click", (event) => {
       event.stopPropagation();
-      setStatusPopoverOpen(Boolean(lsStatusPopover && lsStatusPopover.hidden));
+      const next = lsState.popoverAnchor === "privacy-bottom-left"
+        ? "none"
+        : "privacy-bottom-left";
+      setPopoverAnchor(next, lsPrivacyBtn, false);
     });
   }
   if (lsStatusClose) {
-    lsStatusClose.addEventListener("click", () => setStatusPopoverOpen(false));
-  }
-  if (liveScreen) {
-    liveScreen.addEventListener("click", (event) => {
-      if (
-        lsStatusPopover &&
-        !lsStatusPopover.hidden &&
-        !lsStatusPopover.contains(event.target)
-      ) {
-        setStatusPopoverOpen(false);
-      }
-    });
-    liveScreen.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && lsStatusPopover && !lsStatusPopover.hidden) {
-        setStatusPopoverOpen(false);
-      }
+    lsStatusClose.addEventListener("click", () => {
+      setPopoverAnchor("none", null, true);
     });
   }
 
-  if (lsInput && lsSendBtn) {
-    lsInput.addEventListener("input", () => {
-      lsSendBtn.classList.toggle("has-text", lsInput.value.trim().length > 0);
-    });
+  document.addEventListener("click", (event) => {
+    if (lsState.popoverAnchor === "none") return;
+    if (lsStatusPopover && lsStatusPopover.contains(event.target)) return;
+    if (lsStatusBtn && lsStatusBtn.contains(event.target)) return;
+    if (lsPrivacyBtn && lsPrivacyBtn.contains(event.target)) return;
+    setPopoverAnchor("none", null, false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && lsState.popoverAnchor !== "none") {
+      setPopoverAnchor("none", null, true);
+    }
+  });
+
+  if (lsInput) {
+    lsInput.addEventListener("input", syncSendButtonState);
   }
   if (lsComposer) {
     lsComposer.addEventListener("submit", (event) => {
       event.preventDefault();
       const val = lsInput ? lsInput.value : "";
+      if (!val.trim()) {
+        if (lsInput) lsInput.focus();
+        return;
+      }
       if (lsInput) lsInput.value = "";
-      if (lsSendBtn) lsSendBtn.classList.remove("has-text");
+      syncSendButtonState();
       handleComposerSubmit(val);
     });
   }
 
   window.addEventListener("resize", () => {
     if (liveScreen && !liveScreen.hidden) {
+      if (portraitMq.matches && lsState.popoverAnchor === "privacy-bottom-left") {
+        setPopoverAnchor("none", null, false);
+      }
       positionLiveScreen();
+      syncComposerChrome();
     }
   });
 
@@ -1156,7 +1632,11 @@ function initCinemaOpener() {
     }
     activeSrc = nextSrc;
     if (liveScreen && !liveScreen.hidden) {
+      if (portraitMq.matches && lsState.popoverAnchor === "privacy-bottom-left") {
+        setPopoverAnchor("none", null, false);
+      }
       positionLiveScreen();
+      syncComposerChrome();
     }
   }
   activeSrc = portraitMq.matches
@@ -1264,8 +1744,165 @@ function initCinemaOpener() {
 const MOBILE_CARD_BOX = Object.freeze([12, 82, 528, 868]);
 
 /**
- * Per-scene monitor coordinates (1440x810 desktop space) and initial Warm
- * Paper UI summary state matching the final frame of each hero video.
+ * Common English stop-words excluded from local composer keyword matching.
+ */
+const STOP_WORDS = new Set([
+  "the", "and", "for", "with", "that", "this", "from", "are", "was",
+  "were", "have", "has", "had", "not", "but", "can", "could", "will",
+  "would", "should", "what", "which", "who", "when", "where", "why",
+  "how", "does", "did", "about", "our", "your", "their", "into", "over",
+  "more", "some", "any", "all", "its", "out", "you", "they", "them",
+  "been", "being", "than", "then", "also", "just", "only", "much"
+]);
+
+/**
+ * High-precision practice overview intents answered directly in the monitor.
+ */
+const PRACTICE_INTENTS = Object.freeze([
+  {
+    chipLabel: "Does any data leave my office?",
+    keywords: [
+      "leave", "cloud", "privacy", "private", "air-gap", "airgap",
+      "gdpr", "caldicott", "privilege", "openai", "chatgpt", "copilot",
+      "security", "confidential", "offline", "upload", "server"
+    ],
+    title: "Nothing leaves your office",
+    body:
+      "Client, patient, and fund records are never uploaded to public " +
+      "AI tools or external cloud servers. Everything runs on dedicated " +
+      "hardware owned by your practice behind an air-gapped barrier, " +
+      "preserving Legal Professional Privilege, Caldicott governance, " +
+      "and United Kingdom General Data Protection Regulation (UK GDPR).",
+    source: "Heath & City architecture \u00b7 UK GDPR DPA & NDA available"
+  },
+  {
+    chipLabel: "Does it work with Outlook & Word?",
+    keywords: [
+      "outlook", "word", "excel", "microsoft", "365", "train",
+      "retrain", "software", "integrate", "integration", "workflow"
+    ],
+    title: "Works quietly alongside Outlook, Word and Excel",
+    body:
+      "Your team keeps using Outlook, Excel, Word, and existing local " +
+      "PDF folders as normal \u2014 no new package to learn and zero " +
+      "staff retraining. The workstation reads from a read-only local " +
+      "office share and stages drafts in familiar formats for review.",
+    source: "Read-only local integration \u00b7 Zero staff retraining"
+  },
+  {
+    chipLabel: "What does it cost?",
+    keywords: [
+      "cost", "price", "pricing", "subscription", "monthly",
+      "hardware", "buy", "budget", "invest", "expensive", "quote"
+    ],
+    title: "Typical consultancy & client-owned hardware",
+    body:
+      "A typical initial private email classification and daily triage " +
+      "system is \u00a35,000 to \u00a310,000 in consultancy fees, with " +
+      "no monthly subscription fees. Your practice purchases the compact " +
+      "workstation directly from a UK supplier in its own name, owning " +
+      "the hardware outright from day one.",
+    source: "Heath & City pricing guide \u00b7 Direct principal consultancy"
+  },
+  {
+    chipLabel: "How does installation work?",
+    keywords: [
+      "install", "installation", "timeline", "setup", "start",
+      "process", "handover", "visit", "person", "deploy", "how long"
+    ],
+    title: "Designed and installed in person in London",
+    body:
+      "Every build starts with an informal 20-minute meeting at your " +
+      "London office with founder Neville Bryce to map your folders, " +
+      "inbox rules, and compliance boundaries. Discovery, setup, testing, " +
+      "and handover are completed directly in person.",
+    source: "NW3 \u00b7 NW6 \u00b7 NW8 \u00b7 NW11 \u00b7 N6 & The City"
+  },
+  {
+    chipLabel: "Can it send anything automatically?",
+    keywords: [
+      "send", "automatic", "automatically", "approve", "approval",
+      "sign-off", "hallucinate", "hallucination", "accurate",
+      "accuracy", "verify", "advice", "mistake", "safe"
+    ],
+    title: "Nothing is sent without your approval",
+    body:
+      "Every answer cites the exact local file, page, or clause so you " +
+      "can verify it in seconds, and every email or letter is staged " +
+      "strictly as a draft requiring human sign-off. We provide " +
+      "technology services only \u2014 never legal, medical, or tax advice.",
+    source: "Human sign-off gate \u00b7 Verbatim local citations"
+  },
+  {
+    chipLabel: "Who do you work with?",
+    keywords: [
+      "barrister", "chambers", "solicitor", "surgeon", "doctor",
+      "family office", "accountant", "estate agent", "gallery",
+      "neville", "experience", "credentials"
+    ],
+    title: "Built for boutique London professional practices",
+    body:
+      "Led by Neville Bryce (17+ years building financial systems at " +
+      "Bank of America Merrill Lynch, Nomura, Citigroup, Instinet, and " +
+      "Exegy), Heath & City serves barristers and King's Counsel, " +
+      "family offices, Harley Street consultants, brokers, and galleries.",
+    source: "Heath & City Technology Hampstead \u00b7 NW11"
+  },
+  {
+    chipLabel: "How do we book a coffee?",
+    keywords: [
+      "book", "coffee", "contact", "phone", "telephone", "call",
+      "meet", "meeting", "speak"
+    ],
+    title: "Arrange a 20-minute coffee in London",
+    body:
+      "Call our direct line on 020 4520 9114, email " +
+      "contactus@heathandcity.com, or scroll down to book an informal " +
+      "20-minute coffee in Hampstead, North West London, Harley Street, " +
+      "or The City.",
+    source: "Direct line: 020 4520 9114 \u00b7 In person across London"
+  }
+]);
+
+/**
+ * Cross-scene keywords allowing the composer to offer a one-click switch.
+ */
+const CROSS_SCENE_HINTS = Object.freeze([
+  {
+    sceneId: "city-office",
+    label: "Accounts & FX",
+    topic: "multi-currency invoicing and foreign-exchange reconciliation",
+    keywords: ["caledonian", "revenue", "invoice", "nok", "fx", "currency"]
+  },
+  {
+    sceneId: "canary-wharf-night",
+    label: "Payment Fraud",
+    topic: "lookalike domain and payment-change fraud checks",
+    keywords: ["fraud", "thames", "maritime", "lookalike", "sort code", "phishing"]
+  },
+  {
+    sceneId: "hampstead-garden",
+    label: "Lease Archive",
+    topic: "cited NW3 commercial lease break clauses and rent reviews",
+    keywords: ["lease", "leases", "break clause", "nw3", "fitzjohns", "dilapidations"]
+  },
+  {
+    sceneId: "mayfair-evening",
+    label: "8am Briefing",
+    topic: "overnight priority briefings and trust liquidity checks",
+    keywords: ["briefing", "trust", "nordic", "willow", "belsize gallery"]
+  },
+  {
+    sceneId: "harley-street-clinic",
+    label: "Harley St Clinic",
+    topic: "medico-legal bundles, insurer shortfalls, and clinic letters",
+    keywords: ["part 35", "mri", "opcs", "bramwell", "macleod", "clinic", "theatre"]
+  }
+]);
+
+/**
+ * Per-scene monitor coordinates (1440x810 desktop space), row drill-downs,
+ * and initial Warm Paper UI summary state matching each hero video.
  */
 const MONITOR_SCENES = Object.freeze({
   "city-office": {
@@ -1290,50 +1927,118 @@ const MONITOR_SCENES = Object.freeze({
       ["NOK (kr)", "kr 4,900,000", "0.0742", "\u00a3363,580"],
       ["GBP (\u00a3)", "\u00a3412,500", "1.0000", "\u00a3412,500"]
     ],
+    rowDetails: [
+      {
+        query: "Inspect USD ($) invoices \u2014 $1,420,000 (\u00a31,118,960)",
+        title: "USD billings: 5 invoices \u00b7 45.1% of revenue",
+        body:
+          "Five offshore subsea and rig advisory invoices totalled " +
+          "$1,420,000 at a weighted rate of 0.7880 (\u00a31,118,960). " +
+          "Average settlement was 33 days; gross margin eased 2.8 " +
+          "percentage points after Sterling strengthened in Q3.",
+        source: "Cited: Inv_CNS_01 to 05 (USD) \u00b7 Local ledger",
+        keywords: ["usd", "dollar", "dollars", "rig", "subsea"],
+        nextPromptIdx: 0,
+        nextRecentIdx: 1
+      },
+      {
+        query: "Inspect EUR (\u20ac) invoices \u2014 \u20ac685,000 (\u00a3583,620)",
+        title: "EUR billings: 4 invoices \u00b7 23.5% of revenue",
+        body:
+          "Four continental-shelf charter advisory invoices totalled " +
+          "\u20ac685,000 at a weighted rate of 0.8520 (\u00a3583,620). " +
+          "Gross margin held at 58.4% with 27-day average settlement; " +
+          "partially offsets your Euro supplier outgoings.",
+        source: "Cited: Inv_CNS_06 to 09 (EUR) \u00b7 Local ledger",
+        keywords: ["eur", "euro", "euros", "charter"],
+        nextPromptIdx: 1,
+        nextRecentIdx: 2
+      },
+      {
+        query: "Inspect NOK (kr) invoices \u2014 kr 4,900,000 (\u00a3363,580)",
+        title: "NOK billings: 2 invoices \u00b7 14.7% of revenue",
+        body:
+          "Two Stavanger joint-venture technical audits totalled " +
+          "kr 4,900,000 at a weighted rate of 0.0742 (\u00a3363,580). " +
+          "Norwegian Krone receivables carried the longest settlement " +
+          "window in the ledger at 49 days.",
+        source: "Cited: Inv_CNS_10 to 11 (NOK) \u00b7 Local ledger",
+        keywords: ["nok", "krone", "stavanger", "norway", "49"],
+        nextPromptIdx: 1,
+        nextRecentIdx: 2
+      },
+      {
+        query: "Inspect GBP (\u00a3) invoices \u2014 \u00a3412,500",
+        title: "GBP billings: 3 invoices \u00b7 16.6% of revenue",
+        body:
+          "Three onshore London and Aberdeen retainer invoices totalled " +
+          "\u00a3412,500 with zero Foreign Exchange (FX) conversion " +
+          "variance, the highest gross margin (61.2%), and the fastest " +
+          "settlement at 21 days.",
+        source: "Cited: Inv_CNS_12 to 14 (GBP) \u00b7 Local ledger",
+        keywords: ["gbp", "sterling", "pound", "aberdeen", "onshore"],
+        nextPromptIdx: 2,
+        nextRecentIdx: 3
+      }
+    ],
     totalLabel: "Total Revenue (converted to GBP)",
     totalValue: "\u00a32,478,660",
     greeting: "Good morning. Ask anything across your office records.",
     greetingSub:
       "Invoices, shared emails, statements and archives indexed locally.",
     placeholderDone:
-      "Ask a follow-up about currency exposure or invoices...",
-    statusIndex: "14 invoices & FX ledger (FY 2025/26)",
+      "Ask about USD/NOK rows, exposure, or pricing...",
+    statusIndex: "14 invoices & currency ledger (FY 2025/26)",
     recentThreads: [
       {
         query: "Show Q4 currency exposure concentration",
         title: "Q4 foreign-currency concentration memo",
         body:
-          "USD and EUR accounted for 68.6% of FY 2025/26 billings, " +
-          "peaking in Q4 during North Sea charter renewals. A 4% " +
-          "quarterly collar keeps budget variance within \u00a362,000.",
-        source: "Derived from Q4 FX ledger \u00b7 Illustrative"
+          "USD and EUR accounted for 68.7% of FY 2025/26 billings " +
+          "(\u00a31,702,580 of \u00a32,478,660), peaking in Q4 during " +
+          "North Sea charter renewals. A 4% quarterly collar keeps " +
+          "budget variance within \u00a362,000.",
+        source: "Derived from Q4 FX ledger \u00b7 Illustrative",
+        keywords: ["concentration", "collar", "q4"],
+        relatedPromptIdx: 0,
+        relatedRecentIdx: 2
       },
       {
         query: "Reconcile the 2025/26 invoice ledger",
         title: "14 invoices reconciled to \u00a32,478,660",
         body:
-          "All 14 issued invoices across USD, EUR, NOK, and GBP match " +
-          "bank receipts with zero duplicate entries or missing VAT " +
-          "references. Settlement averages 31 days overall.",
-        source: "Local Excel & PDF invoice pack \u00b7 Zero cloud"
+          "All 14 issued invoices (5 USD, 4 EUR, 2 NOK, 3 GBP) match " +
+          "bank receipts with zero duplicate entries or missing Value " +
+          "Added Tax (VAT) references. Weighted settlement is 31 days.",
+        source: "Local Excel & PDF invoice pack \u00b7 Zero cloud",
+        keywords: ["reconcile", "vat", "receipts", "duplicate"],
+        relatedPromptIdx: 1,
+        relatedRecentIdx: 4
       },
       {
-        query: "Summarise renewal fee adjustments",
-        title: "Proposed renewal schedule ready",
+        query: "Show prior-year fee schedule & renewal terms",
+        title: "FY 2025/26 retainer schedule vs prior year",
         body:
-          "Recommended terms: cap USD settlement windows at 30 days, " +
-          "issue UK onshore lines in GBP, and add an annual CPI " +
-          "review clause ahead of the September renewal.",
-        source: "Draft renewal note staged locally \u00b7 Review required"
+          "Retainers rose 4.2% against FY 2024/25 with blended offshore " +
+          "day rates held steady. Next commercial review opens 60 days " +
+          "ahead of the September renewal, with an annual Consumer " +
+          "Prices Index (CPI) indexation option.",
+        source: "Local renewal history \u00b7 Review required",
+        keywords: ["retainer", "cpi", "day rate", "september"],
+        relatedPromptIdx: 2,
+        relatedRecentIdx: 4
       },
       {
         query: "List audit pack source citations",
         title: "Audit pack citations indexed (28 refs)",
         body:
-          "Every total links directly to its local invoice PDF and " +
-          "date-stamped bank feed row so external accountants can " +
+          "28 source references pair all 14 invoice PDFs with their " +
+          "14 date-stamped bank-feed receipt lines so accountants can " +
           "sample transactions in minutes without cloud exports.",
-        source: "Local audit index \u00b7 Read-only share"
+        source: "Local audit index \u00b7 Read-only share",
+        keywords: ["audit", "citation", "citations", "accountant"],
+        relatedPromptIdx: 2,
+        relatedRecentIdx: 2
       }
     ]
   },
@@ -1378,11 +2083,65 @@ const MONITOR_SCENES = Object.freeze({
         "Unreachable by phone \u00b7 settle before 15:00"
       ]
     ],
+    rowDetails: [
+      {
+        query: "Inspect lookalike domain \u2014 thames-maritime-uk.example",
+        title: "Sender domain fails counterparty alignment",
+        body:
+          "Inbound email arrived from thames-maritime-uk.example rather " +
+          "than your stored domain (thamesmaritime.example). It has " +
+          "zero prior correspondence locally and failed Sender Policy " +
+          "Framework (SPF) alignment.",
+        source: "Local mail-header check \u00b7 Risk contribution +32",
+        keywords: ["domain", "lookalike", "spf", "sender"],
+        nextPromptIdx: 0,
+        nextRecentIdx: 2
+      },
+      {
+        query: "Inspect Reply-To \u2014 clearing@offshore-remit-desk.example",
+        title: "Reply-To header redirects outside supplier domain",
+        body:
+          "The display name reads 'Thames Maritime Accounts', while the " +
+          "hidden Reply-To header routes replies to " +
+          "clearing@offshore-remit-desk.example \u2014 never seen across " +
+          "19 prior verified settlements.",
+        source: "Local SMTP header check \u00b7 Risk contribution +24",
+        keywords: ["reply-to", "reply", "header", "offshore", "smtp"],
+        nextPromptIdx: 0,
+        nextRecentIdx: 2
+      },
+      {
+        query: "Inspect unregistered bank \u2014 00-00-99 / 00008417",
+        title: "Sort code & account absent from 2022 vendor master",
+        body:
+          "Requested details (00-00-99 / 00008417) differ from Thames " +
+          "Maritime Brokers Ltd's verified London clearing account " +
+          "locked in Vendor_Master_2026.csv since March 2022. Payment " +
+          "entry is held automatically.",
+        source: "Vendor_Master_2026.csv \u00b7 Risk contribution +26",
+        keywords: ["00-00-99", "00008417", "sort code", "unregistered", "bank"],
+        nextPromptIdx: 1,
+        nextRecentIdx: 2
+      },
+      {
+        query: "Inspect coercion cues \u2014 settle before 15:00",
+        title: "Urgency & call-avoidance language flagged",
+        body:
+          "Message insists the \u00a3184,500 transfer must clear before " +
+          "15:00 today and claims the finance director is unreachable " +
+          "by telephone. Policy requires verbal verification on stored " +
+          "directory line 020 7946 0612.",
+        source: "Local tone guardrail \u00b7 Risk contribution +12",
+        keywords: ["coercion", "urgency", "15:00", "unreachable", "tone"],
+        nextPromptIdx: 0,
+        nextRecentIdx: 4
+      }
+    ],
     summaryLabel: "MANDATORY CALL-BACK",
     summaryText: "Verify via directory line 020 7946 0612",
     greeting: "Fraud guardrails active across every payment email.",
     greetingSub: "Vendor master, mail headers and tone verified locally.",
-    placeholderDone: "Ask a follow-up about Thames Maritime...",
+    placeholderDone: "Ask about any check above, privacy, or pricing...",
     statusIndex: "Vendor master & 214 Q4 payment emails",
     recentThreads: [
       {
@@ -1392,7 +2151,10 @@ const MONITOR_SCENES = Object.freeze({
           "All 18 Q4 binder bordereaux cleared domain alignment, " +
           "Reply-To matching, and registered sort-code verification " +
           "against your approved counterparty directory.",
-        source: "Local compliance log \u00b7 Illustrative"
+        source: "Local compliance log \u00b7 Illustrative",
+        keywords: ["lloyd", "binder", "bordereaux"],
+        relatedPromptIdx: 1,
+        relatedRecentIdx: 2
       },
       {
         query: "Review verified vendor master file",
@@ -1401,25 +2163,36 @@ const MONITOR_SCENES = Object.freeze({
           "142 active supplier profiles are locked on a read-only " +
           "local store. Any bank-detail amendment automatically " +
           "triggers a dual-sign-off hold before entering payments.",
-        source: "Vendor_Master_2026.csv \u00b7 Read-only"
+        source: "Vendor_Master_2026.csv \u00b7 Read-only",
+        keywords: ["vendor", "master", "142", "supplier"],
+        relatedPromptIdx: 1,
+        relatedRecentIdx: 4
       },
       {
-        query: "List Q4 bank exceptions",
-        title: "3 Q4 exceptions resolved or held",
+        query: "Show dated Q4 bank exceptions",
+        title: "Q4 exception log (EX-41 to EX-43)",
         body:
-          "Two minor VAT formatting mismatches were corrected by " +
-          "accounts staff within 24 hours; the \u00a3184,500 Thames " +
-          "Maritime request remains quarantined pending call-back.",
-        source: "Local exception trail \u00b7 Zero cloud upload"
+          "Across 214 Q4 invoices: EX-41 (14 Oct, VAT typo \u2014 " +
+          "cleared in 6 hours), EX-42 (02 Nov, duplicate PO prefix " +
+          "\u2014 cleared in 19 hours), and EX-43 (Thames Maritime " +
+          "\u00a3184,500 \u2014 held pending call-back).",
+        source: "Local exception trail \u00b7 Zero cloud upload",
+        keywords: ["exception", "exceptions", "ex-41", "ex-42", "ex-43"],
+        relatedPromptIdx: 2,
+        relatedRecentIdx: 4
       },
       {
         query: "Show partner call-back log",
-        title: "Mandatory call-back template staged",
+        title: "FY 2025/26 partner call-back register",
         body:
-          "No outbound payment release is recorded until a partner " +
-          "completes independent verbal verification on the stored " +
-          "directory number 020 7946 0612.",
-        source: "Partner governance log \u00b7 Sign-off required"
+          "Four legitimate supplier bank changes were verbally " +
+          "confirmed and countersigned by partners during FY 2025/26. " +
+          "One open entry remains: Thames Maritime (\u00a3184,500) on " +
+          "directory line 020 7946 0612.",
+        source: "Partner governance log \u00b7 Sign-off required",
+        keywords: ["call-back", "callback", "register", "0612"],
+        relatedPromptIdx: 0,
+        relatedRecentIdx: 3
       }
     ]
   },
@@ -1454,14 +2227,56 @@ const MONITOR_SCENES = Object.freeze({
         "Mews_Deed.pdf \u00b7 p.7 Cl.4.4",
         "ref",
         "7 Belsize Mews",
-        "Rolling 6-mo break \u00b7 Next 30 Jun 2027"
+        "Rolling 6-month break \u00b7 Next 30 Jun 2027"
       ]
+    ],
+    rowDetails: [
+      {
+        query: "Inspect 18 Fitzjohns Yard \u2014 Lease_2022.pdf p.19 Cl.14.2",
+        title: "18 Fitzjohns Yard \u2014 strict break clause excerpt",
+        body:
+          "Tenant break date falls on 30 September 2027, requiring " +
+          "six months' prior written notice on or before 31 March " +
+          "2027 by hand or recorded delivery, conditional on vacant " +
+          "possession and nil principal rent arrears.",
+        source: "Cited: Lease_2022.pdf \u00b7 p.19 Cl.14.2 & p.20 Cl.14.3",
+        keywords: ["fitzjohns", "18", "lease_2022", "14.2"],
+        nextPromptIdx: 0,
+        nextRecentIdx: 2
+      },
+      {
+        query: "Inspect 44 Heath Street \u2014 Chambers_2023.pdf p.11 Cl.9.1",
+        title: "44 Heath Street \u2014 upward-only rent review",
+        body:
+          "Five-year open-market rent review takes effect on 29 " +
+          "September 2027 against the current passing rent of " +
+          "\u00a394,000 per annum. Either party may serve a trigger " +
+          "notice from 29 March 2027 onwards.",
+        source: "Cited: Chambers_2023.pdf \u00b7 p.11 Cl.9.1",
+        keywords: ["heath", "44", "94,000", "94000", "rent review"],
+        nextPromptIdx: 2,
+        nextRecentIdx: 4
+      },
+      {
+        query: "Inspect 7 Belsize Mews \u2014 Mews_Deed.pdf p.7 Cl.4.4",
+        title: "7 Belsize Mews \u2014 rolling six-month break option",
+        body:
+          "Mutual rolling break permits termination on any quarter " +
+          "day upon six months' written notice. The next notice " +
+          "deadline is 30 June 2027 (for a 31 December 2027 exit). " +
+          "Service charge caps remain linked to the Retail Prices " +
+          "Index (RPI).",
+        source: "Cited: Mews_Deed.pdf \u00b7 p.7 Cl.4.4",
+        keywords: ["belsize", "mews", "mews_deed", "rolling", "rpi"],
+        nextPromptIdx: 2,
+        nextRecentIdx: 3
+      }
     ],
     summaryLabel: "EARLIEST STRICT NOTICE",
     summaryText: "31 March 2027 (6 months' written notice)",
     greeting: "Ask anything across years of private documents.",
     greetingSub: "Leases, deeds and opinions cited to page & clause.",
-    placeholderDone: "Ask a follow-up about NW3 leases...",
+    placeholderDone: "Ask about any NW3 lease, Outlook, or pricing...",
     statusIndex: "2,480 indexed PDFs (leases & deeds)",
     recentThreads: [
       {
@@ -1471,34 +2286,49 @@ const MONITOR_SCENES = Object.freeze({
           "Current property advisory retainer covers three NW3 " +
           "commercial holdings through December 2027 with 30-day " +
           "notice for supplemental surveyor instructions.",
-        source: "Cited: Retainer_2024.pdf \u00b7 p.4 Cl.3.1"
+        source: "Cited: Retainer_2024.pdf \u00b7 p.4 Cl.3.1",
+        keywords: ["meridian", "retainer", "holdings"],
+        relatedPromptIdx: 0,
+        relatedRecentIdx: 4
       },
       {
         query: "Check Fitzjohns Yard counterpart",
-        title: "18 Fitzjohns Yard counterpart status",
+        title: "18 Fitzjohns Yard counterpart & title pack",
         body:
-          "Executed counterpart and licence for alterations are " +
-          "filed together. Notice to exercise the 30 September " +
-          "2027 break must be served strictly by 31 March 2027.",
-        source: "Cited: Lease_2022.pdf \u00b7 p.19 Cl.14.2"
+          "Executed counterpart lease and licence for alterations " +
+          "are filed alongside the HM Land Registry title summary. " +
+          "Notice for the 30 September 2027 break must be served " +
+          "strictly by 31 March 2027.",
+        source: "Cited: Lease_2022.pdf \u00b7 HM Land Registry summary",
+        keywords: ["counterpart", "land registry", "alterations"],
+        relatedPromptIdx: 1,
+        relatedRecentIdx: 4
       },
       {
         query: "Locate Belsize Mews deed covenants",
         title: "7 Belsize Mews deed summary",
         body:
-          "Rolling six-month break option allows service before " +
-          "30 June 2027. Service charge caps remain linked to " +
-          "RPI with annual reconciliation due in October.",
-        source: "Cited: Mews_Deed.pdf \u00b7 p.7 Cl.4.4"
+          "Rolling six-month break option allows notice before " +
+          "30 June 2027 (for a 31 December 2027 exit). Service " +
+          "charge caps remain linked to the Retail Prices Index " +
+          "(RPI) with annual reconciliation in October.",
+        source: "Cited: Mews_Deed.pdf \u00b7 p.7 Cl.4.4",
+        keywords: ["covenants", "october", "service charge"],
+        relatedPromptIdx: 2,
+        relatedRecentIdx: 4
       },
       {
-        query: "Show 2027 diary deadlines",
-        title: "Three key 2027 dates extracted",
+        query: "Show complete 2027 diary chronology",
+        title: "Four 2027 milestones across all 3 holdings",
         body:
           "15 January 2027 (surveyor walkthrough), 31 March 2027 " +
-          "(18 Fitzjohns Yard break notice), and 29 September 2027 " +
-          "(44 Heath Street rent review at \u00a394,000 p.a.).",
-        source: "Extracted from 3 cited PDFs \u00b7 Draft .ics ready"
+          "(18 Fitzjohns Yard strict break notice), 30 June 2027 " +
+          "(7 Belsize Mews rolling notice window), and 29 September " +
+          "2027 (44 Heath Street \u00a394,000 p.a. rent review).",
+        source: "Extracted from 3 cited PDFs \u00b7 Draft .ics ready",
+        keywords: ["2027", "diary", "deadlines", "chronology"],
+        relatedPromptIdx: 2,
+        relatedRecentIdx: 1
       }
     ]
   },
@@ -1537,49 +2367,104 @@ const MONITOR_SCENES = Object.freeze({
         "Brought forward to Thu 16:00 \u00b7 3 items due"
       ]
     ],
+    rowDetails: [
+      {
+        query: "Inspect P0 \u2014 Nordic Infra Fund IV (\u20ac640,000)",
+        title: "P0 \u00b7 Capital call notice verified against commitment",
+        body:
+          "Tranche 4 drawdown of \u20ac640,000 falls due Thursday at " +
+          "14:00 (8.0% of total \u20ac8.0m commitment). Wire details " +
+          "match the original subscription agreement; draft custodian " +
+          "instruction awaits principal sign-off.",
+        source: "Cited: NIF_IV_CallNotice_04.pdf \u00b7 Custodian clear",
+        keywords: ["nordic", "infra", "640,000", "640000", "capital call"],
+        nextPromptIdx: 0,
+        nextRecentIdx: 1
+      },
+      {
+        query: "Inspect P1 \u2014 Belsize Gallery endorsement (\u00a3250k)",
+        title: "P1 \u00b7 Fine-art transit cover & alarm certificate",
+        body:
+          "Temporary \u00a3250,000 transit endorsement satisfies " +
+          "National Security Inspectorate (NSI) Gold courier and " +
+          "two-person attendance conditions. Note that the residence " +
+          "alarm certificate requires renewal by 15 January 2027.",
+        source: "Cited: Policy_Endorsement_09.pdf \u00b7 Draft ready",
+        keywords: ["gallery", "transit", "endorsement", "nsi", "alarm"],
+        nextPromptIdx: 2,
+        nextRecentIdx: 2
+      },
+      {
+        query: "Inspect P1 \u2014 14 Willow Mews exchange (Thu 16:00)",
+        title: "P1 \u00b7 Exchange timetable & 3 missing items (WM-14)",
+        body:
+          "Counterparty solicitors brought exchange forward to " +
+          "Thursday at 16:00. Five items are verified; only fresh " +
+          "proof of funds (<90 days), the Electrical Installation " +
+          "Condition Report (EICR) PDF, and lender valuation remain.",
+        source: "Chain tracker (WM-14) \u00b7 Draft chaser staged",
+        keywords: ["willow", "wm-14", "eicr", "exchange", "valuation"],
+        nextPromptIdx: 1,
+        nextRecentIdx: 3
+      }
+    ],
     summaryLabel: "HUMAN SIGN-OFF GATE",
     summaryText:
       "3 Items Awaiting Sign-Off \u00b7 Nothing Sent Automatically",
     greeting: "Good evening. Your calm morning briefing is ready.",
     greetingSub: "Urgent trust calls and deadlines surfaced before 08:00.",
-    placeholderDone: "Ask a follow-up on tomorrow's briefing...",
-    statusIndex: "Overnight inbox & family trust ledger",
+    placeholderDone: "Ask about any briefing item, privacy, or pricing...",
+    statusIndex: "42 routine emails filed \u00b7 3 priority items surfaced",
     recentThreads: [
       {
         query: "Review family trust liquidity",
-        title: "Combined cash buffer ahead of call",
+        title: "Custodian balances ahead of Thursday's call",
         body:
-          "Sterling and Euro call accounts cover Thursday's " +
-          "\u20ac640,000 Nordic Infra Fund IV notice with comfortable " +
-          "working headroom remaining across both custodians.",
-        source: "Local treasury sheet \u00b7 Illustrative"
+          "Illustrative balances across both custodians: \u20ac1.18m in " +
+          "EUR call deposits and \u00a3940,000 in Sterling instant-" +
+          "access reserves \u2014 covering the \u20ac640,000 drawdown " +
+          "with \u20ac540,000 Euro headroom remaining.",
+        source: "Local treasury sheet \u00b7 Illustrative",
+        keywords: ["liquidity", "custodian", "balances", "headroom"],
+        relatedPromptIdx: 0,
+        relatedRecentIdx: 4
       },
       {
         query: "Check Belsize Gallery endorsement",
         title: "Transit endorsement awaiting signature",
         body:
           "\u00a3250,000 fine-art courier endorsement verified for " +
-          "NSI Gold vehicle requirements. Alarm certificate expiry " +
-          "is flagged for 15 January 2027.",
-        source: "Cited: Policy_Endorsement_09.pdf \u00b7 Draft ready"
+          "National Security Inspectorate (NSI) Gold vehicle terms. " +
+          "Alarm certificate expiry is flagged for 15 January 2027.",
+        source: "Cited: Policy_Endorsement_09.pdf \u00b7 Draft ready",
+        keywords: ["courier", "certificate", "signature"],
+        relatedPromptIdx: 2,
+        relatedRecentIdx: 4
       },
       {
-        query: "Open 14 Willow Mews chain notes",
-        title: "Exchange brought forward to Thu 16:00",
+        query: "Open 14 Willow Mews chain progression",
+        title: "Three-party chain progression (WM-14)",
         body:
-          "Five verified items are already cleared. Only fresh " +
-          "proof of funds, the omitted EICR PDF, and the lender " +
-          "valuation letter remain outstanding.",
-        source: "Chain tracker (WM-14) \u00b7 Draft chaser staged"
+          "Upper-chain search enquiries have cleared and deposit funds " +
+          "are confirmed on account; five buyer compliance items are " +
+          "verified. Three documents remain ahead of Thursday 16:00.",
+        source: "Chain tracker (WM-14) \u00b7 Draft chaser staged",
+        keywords: ["chain", "deposit", "searches", "progression"],
+        relatedPromptIdx: 1,
+        relatedRecentIdx: 4
       },
       {
         query: "Inspect the 42 filed routine emails",
-        title: "42 overnight confirmations filed silently",
+        title: "Breakdown of 42 filed overnight emails",
         body:
-          "Bank statements, trade-settlement confirmations, and " +
-          "newsletters were categorised into local folders so " +
-          "only three actionable decisions await you at 08:00.",
-        source: "Local inbox rules \u00b7 Nothing deleted"
+          "19 custodian trade confirmations, 11 bank and card " +
+          "statements, 8 research bulletins, and 4 routine supplier " +
+          "receipts were filed into local folders \u2014 nothing " +
+          "deleted, leaving only three decisions at 08:00.",
+        source: "Local inbox rules \u00b7 Nothing deleted",
+        keywords: ["42", "filed", "routine", "overnight"],
+        relatedPromptIdx: 2,
+        relatedRecentIdx: 1
       }
     ]
   },
@@ -1618,32 +2503,81 @@ const MONITOR_SCENES = Object.freeze({
         "Draft staged for consultant sign-off \u00b7 6-week review"
       ]
     ],
+    rowDetails: [
+      {
+        query: "Inspect Part 35 Chronology \u2014 Mr Arthur Bramwell",
+        title: "Part 35 bundle chronology & 2 missing MRI reports",
+        body:
+          "Across the 2,140-page fictional bundle for Mr Arthur " +
+          "Bramwell, 18 consultation and imaging dates were extracted " +
+          "chronologically. Two Magnetic Resonance Imaging (MRI) " +
+          "reports (March 2024 and November 2024) are absent.",
+        source: "2,140 pages indexed locally \u00b7 Zero cloud upload",
+        keywords: ["bramwell", "part 35", "chronology", "mri", "bundle"],
+        nextPromptIdx: 1,
+        nextRecentIdx: 4
+      },
+      {
+        query: "Inspect Insurer Remittance Underpayment \u2014 \u00a31,480",
+        title: "\u00a31,480 Q4 shortfall across 3 OPCS theatre codes",
+        body:
+          "Three Q4 remittances settled at lower Office of Population " +
+          "Censuses and Surveys (OPCS) fee bands than agreed on your " +
+          "consultant schedule: shortfalls of \u00a3620, \u00a3490, " +
+          "and \u00a3370 (\u00a31,480 total). Query draft is staged.",
+        source: "Q4_Remittance_Ledger.csv \u00b7 Consultant review",
+        keywords: ["shortfall", "1,480", "1480", "opcs", "remittance"],
+        nextPromptIdx: 0,
+        nextRecentIdx: 1
+      },
+      {
+        query: "Inspect GP Referral Reply \u2014 Dr Fiona MacLeod",
+        title: "Draft clinic reply ready for consultant sign-off",
+        body:
+          "Formatted on clinic letterhead for Dr Fiona MacLeod, " +
+          "summarising consultation attendance, the six-week review " +
+          "window, and standard rehabilitation guidance. Draft only; " +
+          "consultant approval is required before dispatch.",
+        source: "Caldicott & UK GDPR aligned \u00b7 Zero cloud",
+        keywords: ["macleod", "fiona", "gp", "referral", "letter"],
+        nextPromptIdx: 2,
+        nextRecentIdx: 2
+      }
+    ],
     summaryLabel: "CALDICOTT & UK GDPR",
     summaryText:
-      "Zero Patient Data Leaves The Room \u00b7 Sign-Off Required",
-    greeting: "Good morning, Doctor. Private clinic admin ready.",
+      "Zero Patient Data Leaves the Room \u00b7 Sign-Off Required",
+    greeting: "Good morning. Private clinic administration ready.",
     greetingSub:
       "Letters, bundles and insurer checks run strictly on-site.",
-    placeholderDone: "Ask a follow-up on Mr Bramwell or Q4 fees...",
+    placeholderDone: "Ask about Mr Bramwell, Q4 fees, or UK GDPR...",
     statusIndex: "2,140-page bundle & Q4 remittance ledger",
     recentThreads: [
       {
-        query: "Open insurer fee reconciliation",
-        title: "Q4 remittance gap: \u00a31,480 across 3 codes",
+        query: "Open Q4 insurer reconciliation batch",
+        title: "42 Q4 remittances checked (39 matched in full)",
         body:
-          "Three theatre settlements reimbursed at lower OPCS fee " +
-          "bands than agreed on your published consultant rate " +
-          "card. Polite query draft awaits secretary review.",
-        source: "Local remittance CSV \u00b7 Illustrative"
+          "Of 42 private-insurer remittances reconciled locally in " +
+          "Q4, 39 matched your published consultant fee schedule in " +
+          "full; three theatre settlements underpaid by \u00a31,480 " +
+          "combined due to lower OPCS bandings.",
+        source: "Local remittance CSV \u00b7 Illustrative",
+        keywords: ["batch", "42", "39", "reconciled"],
+        relatedPromptIdx: 0,
+        relatedRecentIdx: 4
       },
       {
         query: "Review pending GP dictation letters",
         title: "2 GP referral replies awaiting sign-off",
         body:
-          "Draft post-clinic letters are formatted on clinic " +
-          "letterhead with follow-up dates and standard leaflets. " +
-          "Consultant approval is required before release.",
-        source: "Caldicott-aligned draft folder \u00b7 Zero cloud"
+          "Two post-clinic General Practitioner (GP) letters \u2014 " +
+          "including Dr Fiona MacLeod's six-week review reply \u2014 " +
+          "are formatted on clinic letterhead from local dictation " +
+          "and staged for consultant sign-off.",
+        source: "Caldicott-aligned draft folder \u00b7 Zero cloud",
+        keywords: ["dictation", "replies", "letterhead"],
+        relatedPromptIdx: 2,
+        relatedRecentIdx: 4
       },
       {
         query: "Check theatre list & pre-auth",
@@ -1652,7 +2586,10 @@ const MONITOR_SCENES = Object.freeze({
           "All four booked procedures carry confirmed insurer " +
           "pre-authorisation codes and signed consent copies in " +
           "the local encrypted clinic folder.",
-        source: "On-site clinic diary \u00b7 Illustrative"
+        source: "On-site clinic diary \u00b7 Illustrative",
+        keywords: ["theatre", "pre-auth", "consent", "booked"],
+        relatedPromptIdx: 0,
+        relatedRecentIdx: 4
       },
       {
         query: "Show clinic secretary queue",
@@ -1661,7 +2598,10 @@ const MONITOR_SCENES = Object.freeze({
           "One insurer shortfall note, one missing-MRI solicitor " +
           "chaser, and one GP reply are staged for morning review " +
           "with zero external cloud processing.",
-        source: "Clinic vault queue \u00b7 Human sign-off gate"
+        source: "Clinic vault queue \u00b7 Human sign-off gate",
+        keywords: ["secretary", "queue", "morning"],
+        relatedPromptIdx: 1,
+        relatedRecentIdx: 1
       }
     ]
   }
@@ -1678,7 +2618,7 @@ const BRIDGE_SCENES = Object.freeze({
     demoLabel: "Inspect full FX ledger demo \u2192",
     prompts: [
       {
-        label: "Want me to help you reduce currency exposure?",
+        label: "How can we reduce currency exposure?",
         title: "Currency exposure breakdown (FY 2025/26)",
         body:
           "83.4% of revenue (\u00a32,066,160) was billed outside Sterling " +
@@ -1688,8 +2628,8 @@ const BRIDGE_SCENES = Object.freeze({
         source: "Derived from 14 local invoices \u00b7 Illustrative example"
       },
       {
-        label: "Compare margin by currency vs. last year",
-        title: "Margin by currency vs. prior year",
+        label: "Compare margin by currency vs last year",
+        title: "Margin by currency vs prior year",
         body:
           "Gross margin held strongest on GBP (\u00a3412,500, 61.2%) and " +
           "EUR (58.4%). USD margin eased 2.8 points year-on-year after " +
@@ -1773,12 +2713,13 @@ const BRIDGE_SCENES = Object.freeze({
       },
       {
         label: "Export 2027 lease deadlines to Outlook",
-        title: "3 diary reminders staged locally",
+        title: "4 diary reminders staged locally",
         body:
-          "Calendar alerts prepared for 15 January 2027 (surveyor check), " +
-          "31 March 2027 (18 Fitzjohns Yard break notice), and 29 " +
-          "September 2027 (44 Heath Street \u00a394,000 p.a. rent review). " +
-          "Nothing is written to Outlook until approved.",
+          "Calendar alerts prepared for 15 January 2027 (surveyor " +
+          "check), 31 March 2027 (18 Fitzjohns Yard break notice), " +
+          "30 June 2027 (7 Belsize Mews rolling notice window), and " +
+          "29 September 2027 (44 Heath Street \u00a394,000 p.a. rent " +
+          "review). Nothing is written to Outlook until approved.",
         source: "Draft .ics staged on-site \u00b7 Human approval required"
       }
     ]
@@ -1804,8 +2745,8 @@ const BRIDGE_SCENES = Object.freeze({
         body:
           "Exchange moved forward to Thursday 16:00. Draft replies only " +
           "request the 3 missing items: fresh proof of funds (<90 days), " +
-          "the omitted EICR PDF attachment, and the formal lender " +
-          "valuation letter.",
+          "the omitted Electrical Installation Condition Report (EICR) " +
+          "PDF attachment, and the formal lender valuation letter.",
         source: "5 verified items excluded from chaser \u00b7 Draft only"
       },
       {
@@ -1823,7 +2764,7 @@ const BRIDGE_SCENES = Object.freeze({
   "harley-street-clinic": {
     heading: "Harley Street Clinic \u00b7 Part 35 & Fee Check",
     demoHref: "demo/#voice",
-    demoLabel: "Inspect voice-to-letter demo \u2192",
+    demoLabel: "Inspect clinic letter & voice demo \u2192",
     prompts: [
       {
         label: "Draft the insurer fee shortfall query",
