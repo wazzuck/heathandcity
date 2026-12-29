@@ -1163,6 +1163,24 @@
     - Bumped `css/styles.css?v=33` and `js/app.js?v=20261229d`; updated
       `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
 
+83. **2560x1440 QHD desktop sharpness & fully interactive monitor UI
+    (29 December 2026):**
+    - Upgraded all five desktop hero MP4s and Frame-0 WebP posters to
+      native `2560x1440` Quad High Definition (QHD, H.264 High Level 5.0,
+      `+faststart`) from the 5K masters with `2x` (`2880x1620`)
+      super-sampled vector desktop UI (`ScaledDraw`), scaled glow radii,
+      and subtle optical unsharp filtering so wide and zoomed frames stay
+      sharp on large monitors (`?v=5` desktop URLs; mobile `?v=4` intact).
+    - Made every control inside `#cinema-live-screen` interactive: all
+      five `RECENT` sidebar threads per scene (20 local threads across
+      `MONITOR_SCENES`), `+ New private chat` session view with four
+      starter cards, top-right status pill and bottom-left privacy badge
+      opening the on-site status popover, clickable summary table/card
+      rows, interactive bottom prompt composer with upward send button
+      and keyword-matched local replies, and follow-up chips.
+    - Bumped `css/styles.css?v=35` and `js/app.js?v=20261229f`; updated
+      `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

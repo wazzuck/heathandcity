@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=33" />
+  <link rel="stylesheet" href="css/styles.css?v=35" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -294,12 +294,12 @@ INVARIANTS:
           type="image/webp"
         />
         <img
-          src="img/hero-office-poster-desktop.webp?v=4"
+          src="img/hero-office-poster-desktop.webp?v=5"
           alt="Sunlit London executive office with a centred monitor and compact local AI workstation beside it"
           fetchpriority="high"
           decoding="sync"
-          width="1440"
-          height="810"
+          width="2560"
+          height="1440"
         />
       </picture>
 
@@ -318,8 +318,8 @@ INVARIANTS:
           media="(prefers-reduced-motion: no-preference) and (max-width: 720px), (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 3/4)"
         />
         <source
-          src="img/hero-office-desktop.mp4?v=4"
-          type='video/mp4; codecs="avc1.640028"'
+          src="img/hero-office-desktop.mp4?v=5"
+          type="video/mp4"
           media="(prefers-reduced-motion: no-preference)"
         />
       </video>
@@ -328,41 +328,41 @@ INVARIANTS:
           var SCENES = [
             {
               id: "city-office",
-              desktopPoster: "img/hero-office-poster-desktop.webp?v=4",
+              desktopPoster: "img/hero-office-poster-desktop.webp?v=5",
               mobilePoster: "img/hero-office-poster-mobile.webp?v=4",
-              desktopVideo: "img/hero-office-desktop.mp4?v=4",
+              desktopVideo: "img/hero-office-desktop.mp4?v=5",
               mobileVideo: "img/hero-office-mobile.mp4?v=4",
               alt: "Sunlit London executive office with a centred monitor and compact brushed-silver local AI mini-PC beside it"
             },
             {
               id: "canary-wharf-night",
-              desktopPoster: "img/hero-canary-wharf-poster-desktop.webp?v=4",
+              desktopPoster: "img/hero-canary-wharf-poster-desktop.webp?v=5",
               mobilePoster: "img/hero-canary-wharf-poster-mobile.webp?v=4",
-              desktopVideo: "img/hero-canary-wharf-desktop.mp4?v=4",
+              desktopVideo: "img/hero-canary-wharf-desktop.mp4?v=5",
               mobileVideo: "img/hero-canary-wharf-mobile.mp4?v=4",
               alt: "Canary Wharf high-floor glass corner office at night overlooking illuminated towers and the Thames, with a matte-black local AI workstation beside the monitor"
             },
             {
               id: "hampstead-garden",
-              desktopPoster: "img/hero-hampstead-garden-poster-desktop.webp?v=4",
+              desktopPoster: "img/hero-hampstead-garden-poster-desktop.webp?v=5",
               mobilePoster: "img/hero-hampstead-garden-poster-mobile.webp?v=4",
-              desktopVideo: "img/hero-hampstead-garden-desktop.mp4?v=4",
+              desktopVideo: "img/hero-hampstead-garden-desktop.mp4?v=5",
               mobileVideo: "img/hero-hampstead-garden-mobile.mp4?v=4",
               alt: "Sunlit Hampstead oak-and-glass garden home office opening onto a walled English garden, with a slim matte-white local AI mini-PC beside the monitor"
             },
             {
               id: "mayfair-evening",
-              desktopPoster: "img/hero-mayfair-evening-poster-desktop.webp?v=4",
+              desktopPoster: "img/hero-mayfair-evening-poster-desktop.webp?v=5",
               mobilePoster: "img/hero-mayfair-evening-poster-mobile.webp?v=4",
-              desktopVideo: "img/hero-mayfair-evening-desktop.mp4?v=4",
+              desktopVideo: "img/hero-mayfair-evening-desktop.mp4?v=5",
               mobileVideo: "img/hero-mayfair-evening-mobile.mp4?v=4",
               alt: "Central London Georgian drawing-room study at twilight overlooking a lit garden square, with a two-tone silver and black local AI workstation beside the monitor"
             },
             {
               id: "harley-street-clinic",
-              desktopPoster: "img/hero-harley-street-poster-desktop.webp?v=4",
+              desktopPoster: "img/hero-harley-street-poster-desktop.webp?v=5",
               mobilePoster: "img/hero-harley-street-poster-mobile.webp?v=4",
-              desktopVideo: "img/hero-harley-street-desktop.mp4?v=4",
+              desktopVideo: "img/hero-harley-street-desktop.mp4?v=5",
               mobileVideo: "img/hero-harley-street-mobile.mp4?v=4",
               alt: "Harley Street private doctor's consulting lounge in soft morning daylight with Georgian panelling, a boucle armchair, and a compact white and silver local AI workstation tower beside the monitor"
             }
@@ -415,7 +415,7 @@ INVARIANTS:
         aria-label="Interactive office monitor demonstration"
         hidden
       >
-        <aside class="live-screen__sidebar" aria-hidden="true">
+        <aside class="live-screen__sidebar" aria-label="Workspace navigation">
           <div class="live-screen__brand">
             <span class="live-screen__monogram">H</span>
             <div class="live-screen__brand-text">
@@ -432,10 +432,16 @@ INVARIANTS:
           </button>
           <span class="live-screen__section-label">RECENT</span>
           <ul id="live-screen-recents" class="live-screen__recents"></ul>
-          <div class="live-screen__sidebar-footer">
+          <button
+            type="button"
+            id="live-screen-privacy-btn"
+            class="live-screen__sidebar-footer"
+            aria-expanded="false"
+            aria-controls="live-screen-status-popover"
+          >
             <span class="live-screen__dot" aria-hidden="true"></span>
             <span>100% On-Site &middot; Private</span>
-          </div>
+          </button>
         </aside>
 
         <div class="live-screen__main">
@@ -443,20 +449,69 @@ INVARIANTS:
             <span class="live-screen__desktop-title">
               Private Practice Assistant
             </span>
-            <div class="live-screen__mobile-brand">
+            <button
+              type="button"
+              id="live-screen-mobile-home"
+              class="live-screen__mobile-brand"
+              title="Back to summary"
+            >
               <span class="live-screen__monogram live-screen__monogram--sm">
                 H
               </span>
-              <div class="live-screen__brand-text">
+              <span class="live-screen__brand-text">
                 <strong class="live-screen__brand-name">Office AI</strong>
                 <span class="live-screen__brand-sub">Local Workstation</span>
-              </div>
-            </div>
-            <span class="live-screen__status-pill">
+              </span>
+            </button>
+            <button
+              type="button"
+              id="live-screen-status-btn"
+              class="live-screen__status-pill"
+              aria-expanded="false"
+              aria-controls="live-screen-status-popover"
+            >
               <span class="live-screen__dot" aria-hidden="true"></span>
               <span id="live-screen-pill">Local Ledger Connected</span>
-            </span>
+            </button>
           </header>
+
+          <div
+            id="live-screen-status-popover"
+            class="live-screen__status-popover"
+            role="dialog"
+            aria-label="On-site workstation status"
+            hidden
+          >
+            <div class="live-screen__popover-head">
+              <span class="live-screen__popover-eyebrow">
+                ON-SITE WORKSTATION STATUS
+              </span>
+              <button
+                type="button"
+                id="live-screen-status-close"
+                class="live-screen__popover-close"
+                aria-label="Close status panel"
+              >&times;</button>
+            </div>
+            <dl class="live-screen__popover-list">
+              <div class="live-screen__popover-row">
+                <dt>Network</dt>
+                <dd>Air-gapped &middot; 0 external connections</dd>
+              </div>
+              <div class="live-screen__popover-row">
+                <dt>Storage</dt>
+                <dd>Read-only local office share (files untouched)</dd>
+              </div>
+              <div class="live-screen__popover-row">
+                <dt>Active Index</dt>
+                <dd id="live-screen-status-index"></dd>
+              </div>
+              <div class="live-screen__popover-row">
+                <dt>Safeguard</dt>
+                <dd>Drafts staged locally &middot; Human sign-off required</dd>
+              </div>
+            </dl>
+          </div>
 
           <div id="live-screen-body" class="live-screen__body">
             <div id="live-screen-summary-view" class="live-screen__view">
@@ -632,12 +687,65 @@ INVARIANTS:
                 </div>
               </div>
             </div>
+            <div
+              id="live-screen-new-view"
+              class="live-screen__view live-screen__new-view"
+              hidden
+            >
+              <div class="live-screen__thread-bar">
+                <button
+                  type="button"
+                  id="live-screen-new-back-btn"
+                  class="live-screen__back-btn"
+                >
+                  &larr; Back to summary
+                </button>
+                <span class="live-screen__local-tag">
+                  NEW PRIVATE SESSION &middot; ZERO CLOUD
+                </span>
+              </div>
+              <div class="live-screen__new-hero">
+                <span class="live-screen__monogram live-screen__new-logo">
+                  H
+                </span>
+                <strong
+                  id="live-screen-greeting"
+                  class="live-screen__greeting"
+                ></strong>
+                <p
+                  id="live-screen-greeting-sub"
+                  class="live-screen__greeting-sub"
+                ></p>
+              </div>
+              <div
+                id="live-screen-starter-list"
+                class="live-screen__starter-grid"
+                role="group"
+                aria-label="Choose a starter prompt"
+              ></div>
+            </div>
           </div>
 
           <footer class="live-screen__footer">
-            <span class="live-screen__footer-hint">
-              Select any follow-up above &mdash; runs locally
-            </span>
+            <form
+              id="live-screen-composer"
+              class="live-screen__composer"
+              autocomplete="off"
+            >
+              <input
+                type="text"
+                id="live-screen-input"
+                class="live-screen__input"
+                aria-label="Ask a local follow-up question"
+                placeholder="Ask a follow-up..."
+              />
+              <button
+                type="submit"
+                id="live-screen-send-btn"
+                class="live-screen__send-btn"
+                aria-label="Send local question"
+              >&#8593;</button>
+            </form>
             <a
               id="live-screen-demo-link"
               class="live-screen__demo-link"
@@ -1756,6 +1864,6 @@ INVARIANTS:
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261229d"></script>
+  <script type="module" src="js/app.js?v=20261229f"></script>
 </body>
 </html>

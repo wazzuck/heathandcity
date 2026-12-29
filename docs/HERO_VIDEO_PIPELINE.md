@@ -196,8 +196,8 @@ Files wired for the hero opener and companion demo suite:
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated MP4/WebP (`?v=4`), CSS (`?v=33`),
-     and JS (`?v=20261229d`) URLs.
+   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=5`),
+     mobile MP4/WebP (`?v=4`), CSS (`?v=35`), and JS (`?v=20261229f`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -274,5 +274,18 @@ All 5 hero scenarios were regenerated and re-encoded with:
 6. **Live on-screen interactive monitor hand-off:** Replaced the floating
    `#cinema-end-overlay` pop-up with `#cinema-live-screen`, a pixel-aligned
    Warm Paper interactive screen inside `.cinema-opener__stage` across all
-   five desktop and mobile scenarios (`css/styles.css?v=33`,
-   `js/app.js?v=20261229d`).
+   five desktop and mobile scenarios (`css/styles.css?v=35`,
+   `js/app.js?v=20261229f`).
+7. **2560x1440 QHD desktop sharpness & full monitor interactivity:**
+   Upgraded all five desktop MP4s and Frame-0 WebP posters from `1440x810`
+   to native `2560x1440` Quad High Definition (QHD) with High Profile
+   Level 5.0 (`+faststart`), `2x` (`2880x1620`) super-sampled vector
+   desktop UI (`ScaledDraw`), and subtle optical unsharp filtering
+   (`UnsharpMask(radius=0.85, percent=42, threshold=2)`) so both wide
+   establishing shots and zoomed-in frames stay crisp on large monitors
+   (`?v=5` desktop URLs; mobile `?v=4` unchanged). Made every control
+   inside `#cinema-live-screen` interactive: all five `RECENT` sidebar
+   threads per scene, `+ New private chat` view with four starter prompts,
+   on-site status/privacy popover, clickable summary rows/cards, live
+   prompt composer with keyword-matched local replies, and follow-up
+   buttons.

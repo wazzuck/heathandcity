@@ -46,7 +46,59 @@ C_AMBER = (146, 64, 14)
 C_AMBER_BG = (255, 247, 237)
 
 DESK_W, DESK_H = 1440, 810
+UI_SCALE = 2
 MOB_W, MOB_H = 540, 960
+
+
+class ScaledDraw:
+    """Thin Pillow ImageDraw wrapper scaling logical coords by a factor."""
+
+    def __init__(self, img: Image.Image, scale: float = 1.0) -> None:
+        self._d = ImageDraw.Draw(img)
+        self.s = float(scale)
+
+    def _sc(self, coords):
+        if coords and isinstance(coords[0], (tuple, list)):
+            return [(c[0] * self.s, c[1] * self.s) for c in coords]
+        return [c * self.s for c in coords]
+
+    def _sw(self, width: int) -> int:
+        return max(1, int(round(width * self.s))) if width else 0
+
+    def rectangle(self, xy, fill=None, outline=None, width=1):
+        self._d.rectangle(
+            self._sc(xy), fill=fill, outline=outline, width=self._sw(width)
+        )
+
+    def rounded_rectangle(
+        self, xy, radius=0, fill=None, outline=None, width=1
+    ):
+        self._d.rounded_rectangle(
+            self._sc(xy),
+            radius=radius * self.s,
+            fill=fill,
+            outline=outline,
+            width=self._sw(width),
+        )
+
+    def ellipse(self, xy, fill=None, outline=None, width=1):
+        self._d.ellipse(
+            self._sc(xy), fill=fill, outline=outline, width=self._sw(width)
+        )
+
+    def line(self, xy, fill=None, width=0):
+        self._d.line(
+            self._sc(xy), fill=fill, width=self._sw(width or 1)
+        )
+
+    def polygon(self, xy, fill=None, outline=None):
+        self._d.polygon(self._sc(xy), fill=fill, outline=outline)
+
+    def text(self, xy, text, fill=None, font=None):
+        self._d.text((xy[0] * self.s, xy[1] * self.s), text, fill=fill, font=font)
+
+    def textlength(self, text, font=None) -> float:
+        return self._d.textlength(text, font=font) / self.s
 
 NEW_SCENES: Dict[str, dict] = {
     "canary-wharf-night": {
@@ -313,9 +365,11 @@ def render_scene_desktop_ui(
     show_summary: bool = False,
     followups_alpha: float = 0.0,
 ) -> Image.Image:
-    """Render a crisp 1440x810 desktop UI customised to cfg."""
-    img = Image.new("RGBA", (DESK_W, DESK_H), C_BG + (255,))
-    draw = ImageDraw.Draw(img)
+    """Render a super-sampled 2880x1620 desktop UI customised to cfg."""
+    img = Image.new(
+        "RGBA", (DESK_W * UI_SCALE, DESK_H * UI_SCALE), C_BG + (255,)
+    )
+    draw = ScaledDraw(img, UI_SCALE)
 
     # 1. Left sidebar.
     sb_w = 306
@@ -609,8 +663,12 @@ def render_scene_desktop_ui(
                 ry += sum_h + 18
 
             if followups_alpha > 0.01:
-                cl = Image.new("RGBA", (DESK_W, DESK_H), (0, 0, 0, 0))
-                cd = ImageDraw.Draw(cl)
+                cl = Image.new(
+                    "RGBA",
+                    (DESK_W * UI_SCALE, DESK_H * UI_SCALE),
+                    (0, 0, 0, 0),
+                )
+                cd = ScaledDraw(cl, UI_SCALE)
                 fy = ry + 4
                 cd.text(
                     (ax0, fy),
@@ -661,7 +719,7 @@ def render_scene_desktop_ui(
                     )
                     cl.putalpha(alpha)
                 img = Image.alpha_composite(img, cl)
-                draw = ImageDraw.Draw(img)
+                draw = ScaledDraw(img, UI_SCALE)
 
     # 5. Bottom prompt composer bar.
     comp_y0, comp_y1 = DESK_H - 87, DESK_H - 21
@@ -981,7 +1039,7 @@ def render_scene_mobile_ui(
                     )
                     cl.putalpha(alpha)
                 img = Image.alpha_composite(img, cl)
-                draw = ImageDraw.Draw(img)
+                draw = ScaledDraw(img, UI_SCALE)
 
     # 4. Bottom composer pill.
     comp_h = 58

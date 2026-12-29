@@ -41,6 +41,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from hero_scenes import (
     NEW_SCENES,
+    ScaledDraw,
+    UI_SCALE,
     render_scene_desktop_ui,
     render_scene_mobile_ui,
 )
@@ -62,9 +64,10 @@ MOB_BASE_NAME = "city_office_mobile_4x.png"
 ORIG_DESK_W, ORIG_DESK_H = 1344.0, 756.0
 ORIG_MOB_W, ORIG_MOB_H = 756.0, 1344.0
 
-# Output video dimensions (exact 16:9 desktop, exact 9:16 mobile).
+# Logical UI dimensions (DESK_W/H) and QHD output video dimensions.
 FPS = 24
 DESK_W, DESK_H = 1440, 810
+OUT_DESK_W, OUT_DESK_H = 2560, 1440
 MOB_W, MOB_H = 540, 960
 
 # Measured inner monitor screen rectangles, device boxes, and LED coordinates.
@@ -141,21 +144,22 @@ FOLLOW_UPS = [
 ]
 
 
-def load_desktop_fonts() -> dict:
-    """Load TrueType fonts scaled 1.5x for native 1440x810 desktop UI."""
+def load_desktop_fonts(scale: int = UI_SCALE) -> dict:
+    """Load TrueType fonts scaled for super-sampled desktop UI."""
+    s = scale
     return {
-        "xs": ImageFont.truetype(FONT_MED, 16),
-        "sm": ImageFont.truetype(FONT_REG, 20),
-        "sm_med": ImageFont.truetype(FONT_MED, 20),
-        "sm_bold": ImageFont.truetype(FONT_BOLD, 20),
-        "base": ImageFont.truetype(FONT_REG, 22),
-        "base_med": ImageFont.truetype(FONT_MED, 22),
-        "base_bold": ImageFont.truetype(FONT_BOLD, 22),
-        "title": ImageFont.truetype(FONT_BOLD, 24),
-        "mono": ImageFont.truetype(FONT_MONO, 19),
-        "mono_bold": ImageFont.truetype(FONT_MONO_BOLD, 21),
-        "mono_total": ImageFont.truetype(FONT_MONO_BOLD, 23),
-        "mono_xs": ImageFont.truetype(FONT_MONO_BOLD, 16),
+        "xs": ImageFont.truetype(FONT_MED, 16 * s),
+        "sm": ImageFont.truetype(FONT_REG, 20 * s),
+        "sm_med": ImageFont.truetype(FONT_MED, 20 * s),
+        "sm_bold": ImageFont.truetype(FONT_BOLD, 20 * s),
+        "base": ImageFont.truetype(FONT_REG, 22 * s),
+        "base_med": ImageFont.truetype(FONT_MED, 22 * s),
+        "base_bold": ImageFont.truetype(FONT_BOLD, 22 * s),
+        "title": ImageFont.truetype(FONT_BOLD, 24 * s),
+        "mono": ImageFont.truetype(FONT_MONO, 19 * s),
+        "mono_bold": ImageFont.truetype(FONT_MONO_BOLD, 21 * s),
+        "mono_total": ImageFont.truetype(FONT_MONO_BOLD, 23 * s),
+        "mono_xs": ImageFont.truetype(FONT_MONO_BOLD, 16 * s),
     }
 
 
@@ -267,9 +271,11 @@ def render_desktop_ui(
     show_total: bool = False,
     followups_alpha: float = 0.0,
 ) -> Image.Image:
-    """Render the crisp 1440x810 private ChatGPT-style desktop UI."""
-    img = Image.new("RGBA", (DESK_W, DESK_H), C_BG + (255,))
-    draw = ImageDraw.Draw(img)
+    """Render the super-sampled 2880x1620 desktop office assistant UI."""
+    img = Image.new(
+        "RGBA", (DESK_W * UI_SCALE, DESK_H * UI_SCALE), C_BG + (255,)
+    )
+    draw = ScaledDraw(img, UI_SCALE)
 
     # 1. Left navigation sidebar (scaled 1.5x from 960x540 layout).
     sb_w = 306
@@ -537,9 +543,11 @@ def render_desktop_ui(
 
             if followups_alpha > 0.01:
                 chip_layer = Image.new(
-                    "RGBA", (DESK_W, DESK_H), (0, 0, 0, 0)
+                    "RGBA",
+                    (DESK_W * UI_SCALE, DESK_H * UI_SCALE),
+                    (0, 0, 0, 0),
                 )
-                cdraw = ImageDraw.Draw(chip_layer)
+                cdraw = ScaledDraw(chip_layer, UI_SCALE)
                 fy = ty0 + table_h + 24
                 cdraw.text(
                     (tx0, fy),
@@ -596,7 +604,7 @@ def render_desktop_ui(
                     )
                     chip_layer.putalpha(alpha)
                 img = Image.alpha_composite(img, chip_layer)
-                draw = ImageDraw.Draw(img)
+                draw = ScaledDraw(img, UI_SCALE)
 
     # 5. Bottom prompt composer bar.
     comp_y0, comp_y1 = DESK_H - 87, DESK_H - 21
@@ -982,25 +990,30 @@ def _apply_box_glow(
 
     # 1. Soft elliptical backlight halo masked out over the device face so
     #    silver, white, and black housings keep their true crisp finish.
+    gs = (w / 1440.0) if not is_mobile else 1.0
     halo = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    px = 22 if not is_mobile else 15
-    py = 18 if not is_mobile else 12
+    px = int(round((22 if not is_mobile else 15) * gs))
+    py = int(round((18 if not is_mobile else 12) * gs))
     ImageDraw.Draw(halo).ellipse(
         [bx0 - px, by0 - py, bx1 + px, by1 + py],
         fill=(245, 162, 16, int(165 * intensity)),
     )
     halo = halo.filter(
-        ImageFilter.GaussianBlur(radius=36 if not is_mobile else 24)
+        ImageFilter.GaussianBlur(
+            radius=(36 if not is_mobile else 24) * gs
+        )
     )
     cutout = Image.new("L", (w, h), 255)
-    inset = 4 if not is_mobile else 3
+    inset = int(round((4 if not is_mobile else 3) * gs))
     ImageDraw.Draw(cutout).rounded_rectangle(
         [bx0 + inset, by0 + inset, bx1 - inset, by1 - inset],
-        radius=10 if not is_mobile else 7,
+        radius=(10 if not is_mobile else 7) * gs,
         fill=0,
     )
     cutout = cutout.filter(
-        ImageFilter.GaussianBlur(radius=10 if not is_mobile else 7)
+        ImageFilter.GaussianBlur(
+            radius=(10 if not is_mobile else 7) * gs
+        )
     )
     halo_a = halo.getchannel("A")
     halo.putalpha(ImageChops.multiply(halo_a, cutout))
@@ -1008,64 +1021,69 @@ def _apply_box_glow(
 
     # 2. Warm under-glow desk-bounce pool strictly beneath the device base.
     bounce = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    bp = 18 if not is_mobile else 12
-    bd = 22 if not is_mobile else 15
-    bt = 5 if not is_mobile else 4
+    bp = int(round((18 if not is_mobile else 12) * gs))
+    bd = int(round((22 if not is_mobile else 15) * gs))
+    bt = int(round((5 if not is_mobile else 4) * gs))
     ImageDraw.Draw(bounce).ellipse(
         [bx0 - bp, by1 - bt, bx1 + bp, by1 + bd],
         fill=(251, 182, 28, int(175 * intensity)),
     )
     bounce = bounce.filter(
-        ImageFilter.GaussianBlur(radius=14 if not is_mobile else 10)
+        ImageFilter.GaussianBlur(
+            radius=(14 if not is_mobile else 10) * gs
+        )
     )
     desk_mask = Image.new("L", (w, h), 0)
-    cut_y = by1 - (3 if not is_mobile else 2)
+    cut_y = by1 - int(round((3 if not is_mobile else 2) * gs))
     ImageDraw.Draw(desk_mask).rectangle([0, cut_y, w, h], fill=255)
-    desk_mask = desk_mask.filter(ImageFilter.GaussianBlur(radius=4))
+    desk_mask = desk_mask.filter(ImageFilter.GaussianBlur(radius=4 * gs))
     bounce.putalpha(ImageChops.multiply(bounce.getchannel("A"), desk_mask))
     out = Image.alpha_composite(out, bounce)
 
     # 3. Radiant three-ring warm amber flare at the front power LED dot.
     if 0 <= lx < w and 0 <= ly < h:
-        r_wide = 38 if not is_mobile else 26
+        r_wide = (38 if not is_mobile else 26) * gs
         bloom = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         ImageDraw.Draw(bloom).ellipse(
             [lx - r_wide, ly - r_wide, lx + r_wide, ly + r_wide],
             fill=(251, 178, 24, int(130 * intensity)),
         )
         bloom = bloom.filter(
-            ImageFilter.GaussianBlur(radius=14 if not is_mobile else 10)
+            ImageFilter.GaussianBlur(
+                radius=(14 if not is_mobile else 10) * gs
+            )
         )
         out = Image.alpha_composite(out, bloom)
 
-        r_mid = 14 if not is_mobile else 10
+        r_mid = (14 if not is_mobile else 10) * gs
         mid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         ImageDraw.Draw(mid).ellipse(
             [lx - r_mid, ly - r_mid, lx + r_mid, ly + r_mid],
             fill=(255, 206, 72, int(230 * intensity)),
         )
         mid = mid.filter(
-            ImageFilter.GaussianBlur(radius=5 if not is_mobile else 4)
+            ImageFilter.GaussianBlur(radius=(5 if not is_mobile else 4) * gs)
         )
         out = Image.alpha_composite(out, mid)
 
-        r_core = 4 if not is_mobile else 3
+        r_core = (4 if not is_mobile else 3) * gs
         core = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         ImageDraw.Draw(core).ellipse(
             [lx - r_core, ly - r_core, lx + r_core, ly + r_core],
             fill=(255, 250, 224, int(255 * intensity)),
         )
-        core = core.filter(ImageFilter.GaussianBlur(radius=1))
+        core = core.filter(ImageFilter.GaussianBlur(radius=1 * gs))
         out = Image.alpha_composite(out, core)
 
     return out
 
 
 def _open_ffmpeg_writer(
-    out_path: Path, width: int, height: int
+    out_path: Path, width: int, height: int, crf: int = 20
 ) -> subprocess.Popen:
     """Spawn ffmpeg reading raw 24-bit RGB frames from stdin."""
     exe = _resolve_ffmpeg()
+    level = "5.0" if width >= 2048 else "4.0"
     cmd = [
         exe,
         "-y",
@@ -1086,10 +1104,12 @@ def _open_ffmpeg_writer(
         "libx264",
         "-profile:v",
         "high",
+        "-level:v",
+        level,
         "-pix_fmt",
         "yuv420p",
         "-crf",
-        "20",
+        str(crf),
         "-preset",
         "medium",
         "-movflags",
@@ -1130,7 +1150,7 @@ def compose_desktop_frame(
     zoom: float,
     led_glow: float = 0.0,
 ) -> Image.Image:
-    """Composite crisp 1440x810 UI onto 5K desktop master with safe bezel."""
+    """Composite super-sampled UI onto 5K master at crisp 2560x1440."""
     bw, bh = office_img.size
     sx = bw / ORIG_DESK_W
     sy = bh / ORIG_DESK_H
@@ -1143,7 +1163,7 @@ def compose_desktop_frame(
     # never crop the monitor top bar or bottom composer under object-fit:cover.
     pad_x = 130.0 * sx
     target_w = (sx1_b - sx0_b) + 2.0 * pad_x
-    target_h = target_w * (DESK_H / DESK_W)
+    target_h = target_w * (OUT_DESK_H / OUT_DESK_W)
     scr_cx = (sx0_b + sx1_b) / 2.0
     scr_cy = (sy0_b + sy1_b) / 2.0
 
@@ -1157,14 +1177,15 @@ def compose_desktop_frame(
 
     crop = (
         office_img.crop((vx0, vy0, vx1, vy1))
-        .resize((DESK_W, DESK_H), Image.Resampling.LANCZOS)
+        .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
+        .filter(ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2))
         .convert("RGBA")
     )
 
-    dx0 = int(round((sx0_b - vx0) / cur_w * DESK_W))
-    dy0 = int(round((sy0_b - vy0) / cur_h * DESK_H))
-    dx1 = int(round((sx1_b - vx0) / cur_w * DESK_W))
-    dy1 = int(round((sy1_b - vy0) / cur_h * DESK_H))
+    dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
+    dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
+    dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
+    dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
     ui_scaled = ui_img.resize(
         (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
     )
@@ -1184,13 +1205,13 @@ def compose_desktop_frame(
     if led_glow > 0.02 and zoom < 0.45:
         eff = led_glow * (1.0 - zoom / 0.45)
         box_px = (
-            (DESK_BOX[0] * sx - vx0) / cur_w * DESK_W,
-            (DESK_BOX[1] * sy - vy0) / cur_h * DESK_H,
-            (DESK_BOX[2] * sx - vx0) / cur_w * DESK_W,
-            (DESK_BOX[3] * sy - vy0) / cur_h * DESK_H,
+            (DESK_BOX[0] * sx - vx0) / cur_w * OUT_DESK_W,
+            (DESK_BOX[1] * sy - vy0) / cur_h * OUT_DESK_H,
+            (DESK_BOX[2] * sx - vx0) / cur_w * OUT_DESK_W,
+            (DESK_BOX[3] * sy - vy0) / cur_h * OUT_DESK_H,
         )
-        lx = (DESK_LED[0] * sx - vx0) / cur_w * DESK_W
-        ly = (DESK_LED[1] * sy - vy0) / cur_h * DESK_H
+        lx = (DESK_LED[0] * sx - vx0) / cur_w * OUT_DESK_W
+        ly = (DESK_LED[1] * sy - vy0) / cur_h * OUT_DESK_H
         crop = _apply_box_glow(crop, box_px, (lx, ly), eff, is_mobile=False)
 
     return crop.convert("RGB")
@@ -1255,18 +1276,18 @@ def compose_mobile_wide(
 
 
 def build_desktop_video() -> None:
-    """Encode 1440x810 desktop MP4 opener and Frame-0 WebP poster."""
+    """Encode 2560x1440 QHD desktop MP4 opener and Frame-0 WebP poster."""
     office_img = Image.open(ASSETS_DIR / DESK_BASE_NAME).convert("RGB")
     fonts = load_desktop_fonts()
     idle_ui = render_desktop_ui(fonts, typed_chars=0, submitted=False)
 
     out_mp4 = IMG_DIR / "hero-office-desktop.mp4"
     poster_path = IMG_DIR / "hero-office-poster-desktop.webp"
-    proc = _open_ffmpeg_writer(out_mp4, DESK_W, DESK_H)
+    proc = _open_ffmpeg_writer(out_mp4, OUT_DESK_W, OUT_DESK_H, crf=20)
 
     # Save Frame-0 poster + wide/peak inspection PNGs.
     frame0 = compose_desktop_frame(office_img, idle_ui, zoom=0.0, led_glow=0.5)
-    frame0.save(poster_path, format="WEBP", quality=86, method=6)
+    frame0.save(poster_path, format="WEBP", quality=85, method=6)
     frame0.save(SCRATCH_DIR / "city_desk_wide.png")
     compose_desktop_frame(office_img, idle_ui, zoom=0.0, led_glow=1.0).save(
         SCRATCH_DIR / "city_desk_glow_peak.png"
@@ -1451,8 +1472,8 @@ def build_mobile_video() -> None:
     )
 
 
-def build_new_scene_videos(scene_id: str) -> None:
-    """Encode desktop 16:9 and mobile 9:16 MP4s + posters for a new scene."""
+def build_new_scene_videos(scene_id: str, desktop_only: bool = False) -> None:
+    """Encode QHD desktop 16:9 and mobile 9:16 MP4s + posters for a scene."""
     cfg = NEW_SCENES[scene_id]
     prefix = cfg["out_prefix"]
     desk_fonts = load_desktop_fonts()
@@ -1471,7 +1492,7 @@ def build_new_scene_videos(scene_id: str) -> None:
         sy1_b = cfg["desk_scr"][3] * sy
         pad_x = cfg["desk_pad_x"] * sx
         target_w = (sx1_b - sx0_b) + 2.0 * pad_x
-        target_h = target_w * (DESK_H / DESK_W)
+        target_h = target_w * (OUT_DESK_H / OUT_DESK_W)
         scr_cx, scr_cy = (sx0_b + sx1_b) / 2.0, (sy0_b + sy1_b) / 2.0
         cur_w = bw + (target_w - bw) * zoom
         cur_h = bh + (target_h - bh) * zoom
@@ -1481,13 +1502,16 @@ def build_new_scene_videos(scene_id: str) -> None:
         vx1, vy1 = cur_cx + cur_w / 2.0, cur_cy + cur_h / 2.0
         crop = (
             office.crop((vx0, vy0, vx1, vy1))
-            .resize((DESK_W, DESK_H), Image.Resampling.LANCZOS)
+            .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
+            .filter(
+                ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2)
+            )
             .convert("RGBA")
         )
-        dx0 = int(round((sx0_b - vx0) / cur_w * DESK_W))
-        dy0 = int(round((sy0_b - vy0) / cur_h * DESK_H))
-        dx1 = int(round((sx1_b - vx0) / cur_w * DESK_W))
-        dy1 = int(round((sy1_b - vy0) / cur_h * DESK_H))
+        dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
+        dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
+        dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
+        dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
         ui_s = ui.resize(
             (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
         )
@@ -1505,13 +1529,13 @@ def build_new_scene_videos(scene_id: str) -> None:
             eff = led_glow * (1.0 - zoom / 0.45)
             dbox = cfg["desk_box"]
             box_px = (
-                (dbox[0] * sx - vx0) / cur_w * DESK_W,
-                (dbox[1] * sy - vy0) / cur_h * DESK_H,
-                (dbox[2] * sx - vx0) / cur_w * DESK_W,
-                (dbox[3] * sy - vy0) / cur_h * DESK_H,
+                (dbox[0] * sx - vx0) / cur_w * OUT_DESK_W,
+                (dbox[1] * sy - vy0) / cur_h * OUT_DESK_H,
+                (dbox[2] * sx - vx0) / cur_w * OUT_DESK_W,
+                (dbox[3] * sy - vy0) / cur_h * OUT_DESK_H,
             )
-            lx = (cfg["desk_led"][0] * sx - vx0) / cur_w * DESK_W
-            ly = (cfg["desk_led"][1] * sy - vy0) / cur_h * DESK_H
+            lx = (cfg["desk_led"][0] * sx - vx0) / cur_w * OUT_DESK_W
+            ly = (cfg["desk_led"][1] * sy - vy0) / cur_h * OUT_DESK_H
             crop = _apply_box_glow(crop, box_px, (lx, ly), eff, is_mobile=False)
         return crop.convert("RGB")
 
@@ -1559,14 +1583,15 @@ def build_new_scene_videos(scene_id: str) -> None:
             crop = _apply_box_glow(crop, box_px, (lx, ly), eff, is_mobile=True)
         return crop.convert("RGB")
 
-    # --- Desktop 16:9 ---
+    # --- Desktop 16:9 (2560x1440 QHD) ---
     desk_img = Image.open(ASSETS_DIR / cfg["desk_base"]).convert("RGB")
     desk_idle = render_scene_desktop_ui(cfg, desk_fonts)
     d_mp4 = IMG_DIR / f"{prefix}-desktop.mp4"
     d_poster = IMG_DIR / f"{prefix}-poster-desktop.webp"
-    proc = _open_ffmpeg_writer(d_mp4, DESK_W, DESK_H)
+    desk_crf = 21 if scene_id == "hampstead-garden" else 20
+    proc = _open_ffmpeg_writer(d_mp4, OUT_DESK_W, OUT_DESK_H, crf=desk_crf)
     f0 = comp_desk(desk_img, desk_idle, 0.0, 0.5)
-    f0.save(d_poster, format="WEBP", quality=84, method=6)
+    f0.save(d_poster, format="WEBP", quality=85, method=6)
     f0.save(SCRATCH_DIR / f"{cfg['slug']}_desk_wide.png")
     comp_desk(desk_img, desk_idle, 0.0, 1.0).save(
         SCRATCH_DIR / f"{cfg['slug']}_desk_glow_peak.png"
@@ -1625,6 +1650,9 @@ def build_new_scene_videos(scene_id: str) -> None:
         f"{scene_id} Desktop MP4: {d_mp4.stat().st_size / 1024:.1f} KB | "
         f"Poster: {d_poster.stat().st_size / 1024:.1f} KB"
     )
+
+    if desktop_only:
+        return
 
     # --- Mobile 9:16 ---
     mob_img = Image.open(ASSETS_DIR / cfg["mob_base"]).convert("RGB")
@@ -1718,6 +1746,11 @@ def main() -> None:
         default=DEFAULT_SCRATCH_DIR,
         help="Directory for inspection PNG outputs",
     )
+    parser.add_argument(
+        "--desktop-only",
+        action="store_true",
+        help="Re-encode only 2560x1440 desktop MP4s and posters",
+    )
     args = parser.parse_args()
     ASSETS_DIR = args.assets_dir.expanduser()
     SCRATCH_DIR = args.scratch_dir.expanduser()
@@ -1725,12 +1758,13 @@ def main() -> None:
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     if args.scene in ("all", "city-office"):
         build_desktop_video()
-        build_mobile_video()
+        if not args.desktop_only:
+            build_mobile_video()
     if args.scene in ("all", "new"):
         for sid in NEW_SCENES:
-            build_new_scene_videos(sid)
+            build_new_scene_videos(sid, desktop_only=args.desktop_only)
     elif args.scene in NEW_SCENES:
-        build_new_scene_videos(args.scene)
+        build_new_scene_videos(args.scene, desktop_only=args.desktop_only)
 
 
 if __name__ == "__main__":

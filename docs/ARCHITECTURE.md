@@ -66,22 +66,24 @@ The public static site centres on `index.html` and runs sequentially:
 1. **Full-Screen Multi-Scene 5K Cinema Opener**: Five London day and night
    scenarios (`city-office`, `canary-wharf-night`, `hampstead-garden`,
    `mayfair-evening`, and `harley-street-clinic`) encoded from 5K
-   neural-upscaled PNG masters into dual desktop `16:9` and portrait mobile
-   `9:16` MP4 cuts plus Frame-0 WebP posters (`scripts/build_hero_demo.py`,
-   `scripts/hero_scenes.py`). Each scenario features a distinct unbranded
-   generic mini-PC or studio workstation (silver, white, or black) that
-   glows warmly in amber-gold before zooming into the monitor and stopping
-   cleanly zoomed in on the completed answer (no loop or pull-back). A
-   pre-paint script picks a scene randomly while avoiding back-to-back
-   repeats (`sessionStorage`) and supports `?scene=<id>`. Two dramatic
-   shared headline beats (*"Private AI on your desk."* / *"Nothing leaves
-   your office."*) cycle across the opening shot and fade before zoom.
-   When a film ends, `#cinema-live-screen` hands off seamlessly inside the
-   monitor bezel with pixel-aligned Warm Paper HyperText Markup Language
-   (HTML) and Cascading Style Sheets (CSS) summary content, a pulsing
-   `LIVE DEMO` indicator, three interactive follow-up buttons that answer
-   directly inside the monitor (`BRIDGE_SCENES`), and the explore cue
-   switching to *"Continue this conversation"*. A
+   neural-upscaled PNG masters into `2560x1440` Quad High Definition (QHD)
+   desktop `16:9` MP4 cuts (with `2x` super-sampled vector UI) and
+   portrait mobile `9:16` MP4 cuts plus Frame-0 WebP posters
+   (`scripts/build_hero_demo.py`, `scripts/hero_scenes.py`). Each scenario
+   features a distinct unbranded generic mini-PC or studio workstation
+   (silver, white, or black) that glows warmly in amber-gold before zooming
+   into the monitor and stopping cleanly zoomed in on the completed answer
+   (no loop or pull-back). A pre-paint script picks a scene randomly while
+   avoiding back-to-back repeats (`sessionStorage`) and supports
+   `?scene=<id>`. Two dramatic shared headline beats (*"Private AI on your
+   desk."* / *"Nothing leaves your office."*) cycle across the opening shot
+   and fade before zoom. When a film ends, `#cinema-live-screen` hands off
+   seamlessly inside the monitor bezel with pixel-aligned Warm Paper
+   HyperText Markup Language (HTML) and Cascading Style Sheets (CSS)
+   summary content, a pulsing `LIVE DEMO` indicator, three interactive
+   follow-up buttons that answer directly inside the monitor
+   (`BRIDGE_SCENES`), and the explore cue switching to *"Continue this
+   conversation"*. A
    manual-only bottom selector on desktop and landscape tablets uses
    practice labels (`Accounts & FX`, `Payment Fraud`, `Lease Archive`,
    `8am Briefing`, `Harley St Clinic`); mobile and portrait video
