@@ -82,6 +82,7 @@ def check_required_files() -> List[str]:
         "js/app.js",
         "package.json",
         "docs/ARCHITECTURE.md",
+        "docs/HERO_VIDEO_PIPELINE.md",
         "README.md",
         "robots.txt",
         "sitemap.xml",
@@ -113,6 +114,8 @@ def check_required_files() -> List[str]:
         "tools/tools.css",
         "tools/local-ai-cost-calculator/index.html",
         "tools/local-ai-cost-calculator/calculator.js",
+        "tools/hardware-matcher/index.html",
+        "tools/hardware-matcher/matcher.js",
         "tools/uk-ai-privacy-check/index.html",
         "tools/uk-ai-privacy-check/privacy-check.js",
         "tools/uk-practice-ai-glossary/index.html",
@@ -128,6 +131,31 @@ def check_required_files() -> List[str]:
         "locations/temple-lincolns-inn-wc2/index.html",
         "insights/uk-gdpr-dpia-local-ai-guide/index.html",
         "img/hero-workstation.webp",
+        "img/hero-office-desktop.mp4",
+        "img/hero-office-mobile.mp4",
+        "img/hero-office-poster-desktop.webp",
+        "img/hero-office-poster-mobile.webp",
+        "img/hero-canary-wharf-desktop.mp4",
+        "img/hero-canary-wharf-mobile.mp4",
+        "img/hero-canary-wharf-poster-desktop.webp",
+        "img/hero-canary-wharf-poster-mobile.webp",
+        "img/hero-hampstead-garden-desktop.mp4",
+        "img/hero-hampstead-garden-mobile.mp4",
+        "img/hero-hampstead-garden-poster-desktop.webp",
+        "img/hero-hampstead-garden-poster-mobile.webp",
+        "img/hero-mayfair-evening-desktop.mp4",
+        "img/hero-mayfair-evening-mobile.mp4",
+        "img/hero-mayfair-evening-poster-desktop.webp",
+        "img/hero-mayfair-evening-poster-mobile.webp",
+        "img/hero-harley-street-desktop.mp4",
+        "img/hero-harley-street-mobile.mp4",
+        "img/hero-harley-street-poster-desktop.webp",
+        "img/hero-harley-street-poster-mobile.webp",
+        "demo/demos-data.js",
+        "demo/demos-suite.css",
+        "demo/demos-suite.js",
+        "scripts/build_hero_demo.py",
+        "scripts/hero_scenes.py",
         "img/og-card.png",
         "feed.xml",
         ".well-known/security.txt",
@@ -303,6 +331,7 @@ def check_discoverability() -> List[str]:
         "insights/harvey-ai-alternatives-small-uk-chambers/index.html",
         "tools/index.html",
         "tools/local-ai-cost-calculator/index.html",
+        "tools/hardware-matcher/index.html",
         "tools/uk-ai-privacy-check/index.html",
         "tools/uk-practice-ai-glossary/index.html",
         "locations/index.html",
@@ -470,6 +499,7 @@ def check_british_english() -> List[str]:
         "insights/harvey-ai-alternatives-small-uk-chambers/index.html",
         "tools/index.html",
         "tools/local-ai-cost-calculator/index.html",
+        "tools/hardware-matcher/index.html",
         "tools/uk-ai-privacy-check/index.html",
         "tools/uk-practice-ai-glossary/index.html",
         "locations/index.html",
@@ -542,7 +572,7 @@ def check_line_lengths() -> List[str]:
     errors: List[str] = []
 
     # 1. Check Markdown documentation files crafted for this project.
-    md_files = ["docs/ARCHITECTURE.md", "README.md"]
+    md_files = ["docs/ARCHITECTURE.md", "docs/HERO_VIDEO_PIPELINE.md", "README.md"]
     if (REPO_ROOT / "STATUS.md").is_file():
         md_files.append("STATUS.md")
     if (REPO_ROOT / "docs/OFFSITE_VISIBILITY_PLAYBOOK.md").is_file():
@@ -569,6 +599,7 @@ def check_line_lengths() -> List[str]:
         "features/features.js",
         "tools/tools.css",
         "tools/local-ai-cost-calculator/calculator.js",
+        "tools/hardware-matcher/matcher.js",
         "tools/uk-ai-privacy-check/privacy-check.js",
         "tools/uk-practice-ai-glossary/glossary.js",
         "scripts/build_glossary_page.py",
@@ -578,6 +609,11 @@ def check_line_lengths() -> List[str]:
         "scripts/verify_site.py",
         "scripts/verify_responsive.py",
         "scripts/verify_legal_compliance.py",
+        "demo/demos-data.js",
+        "demo/demos-suite.css",
+        "demo/demos-suite.js",
+        "scripts/build_hero_demo.py",
+        "scripts/hero_scenes.py",
     ]
     for rel_path in code_files:
         lines = (REPO_ROOT / rel_path).read_text(encoding="utf-8").splitlines()

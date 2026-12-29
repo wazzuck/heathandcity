@@ -1,45 +1,52 @@
-# Hampstead & North West London Private Technology Showcase
+# Heath & City Technology Hampstead Showcase
 
-Single-page static website describing private, simple systems for small
-practices across Hampstead and North West (NW) London (`NW3`, `NW6`, `NW8`,
-`NW11`, `N6`). It has no animated graphics and no build step.
+Static multi-page website for Heath & City Technology Hampstead, describing
+private, on-premises local AI office systems for boutique practices across
+Hampstead, North West (NW) London (`NW3`, `NW6`, `NW8`, `NW11`, `N6`),
+Harley Street, and The City. Built with zero bundlers or server frameworks.
+
+Includes the full-screen four-scene 5K Cinema Opener on `/`, the
+eight-workflow interactive demo suite (`/demo/`), the features catalogue
+(`/features/`), and local buyer tools (`/tools/`, including the Office
+Hardware Matcher).
 
 ---
 
 ## 1. Quick Start (Step by Step)
 
-1. Start a local static Hypertext Transfer Protocol (HTTP) server from the
-   repository root:
+1. Start the local preview server from the repository root:
    ```bash
-   python3 -m http.server 8080
+   python3 scripts/serve_local.py
    ```
-2. Open `http://localhost:8080` in any modern web browser.
-3. Run the automated verification and guard suite before committing:
+2. Open `http://127.0.0.1:8080/` or `http://127.0.0.1:8080/demo/`.
+3. Run the verification and privacy guards before committing:
    ```bash
    python3 scripts/verify_site.py
+   python3 scripts/verify_no_private_data.py
    ```
 
 ---
 
-## 2. Changing the Provisional Brand Name (Step by Step)
+## 2. Rebuilding Hero Cinema Assets
 
-The brand name is currently set to a provisional placeholder (`Heath & City
-Technology`) while the final name is To Be Confirmed (TBC).
+Desktop (`16:9`) and portrait mobile (`9:16`) hero MP4s and Frame-0 WebP
+posters are encoded from external 5K PNG masters via Pillow and bundled
+`imageio-ffmpeg`:
 
-1. Open `js/config.js` in your editor.
-2. Locate the `SITE_CONFIG` object at step 1 of the file.
-3. Update `brandName`, `brandMonogram`, `contactEmail`, and
-   `contactPhoneDisplay` to your chosen identity.
-4. Refresh the page; `js/app.js` binds those tokens into every `[data-brand-*]`
-   element across `index.html` automatically.
+```bash
+python3 scripts/build_hero_demo.py --scene all
+```
+
+See `docs/HERO_VIDEO_PIPELINE.md` for the full image-generation, 5K neural
+upscaling, UI compositing, encoding, and website integration guide.
 
 ---
 
-## 3. Hosting on GitHub Pages or Cloudflare Pages
+## 3. Brand Configuration & Hosting
 
-1. Push the `main` branch to GitHub.
-2. Open **Settings -> Pages** in the GitHub repository interface.
-3. Select **Deploy from a branch**, choose `main` and `/ (root)`, and save.
-4. No custom HTTP headers, `SharedArrayBuffer`, Cross-Origin Opener Policy
+1. Brand strings and contact details live in `js/config.js` (`SITE_CONFIG`)
+   and bind automatically to `[data-brand-*]` nodes via `js/app.js`.
+2. Push `main` to GitHub for GitHub Pages (`.` root, `.nojekyll` present).
+3. No custom HTTP headers, `SharedArrayBuffer`, Cross-Origin Opener Policy
    (COOP), or Cross-Origin Embedder Policy (COEP) settings are required.
-5. The site can be migrated to Cloudflare Pages at any time without code edits.
+4. The site can be deployed to Cloudflare Pages with zero code changes.

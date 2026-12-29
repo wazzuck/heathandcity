@@ -1,0 +1,1606 @@
+#!/usr/bin/env python3
+"""
+==============================================================================
+FILE: scripts/build_hero_demo.py
+==============================================================================
+
+PURPOSE:
+Generates dual art-directed H.264 MP4 hero openers and Frame-0 WebP posters
+for heathandcity.com:
+- Desktop 16:9 HD (1440x810): sunlit London executive office zooming smoothly
+  into the monitor, typing a realistic revenue query for a fictional oil
+  exploration company, revealing a multi-currency GBP table and total, and
+  displaying suggested follow-up prompts.
+- Mobile 9:16 portrait (540x960): vertical London office zooming smoothly into
+  a mobile-native portrait assistant interface with stacked currency cards,
+  highlighted GBP total, and stacked follow-up prompt chips.
+
+OUTPUTS:
+- img/hero-office-desktop.mp4
+- img/hero-office-poster-desktop.webp
+- img/hero-office-mobile.mp4
+- img/hero-office-poster-mobile.webp
+
+INVARIANTS:
+1. Requires Pillow, NumPy, and imageio-ffmpeg (bundled static ffmpeg binary).
+2. Streams 24 fps RGB frames directly into ffmpeg stdin for low RAM usage.
+3. Strips audio (-an) and writes faststart MP4s (+faststart) for instant play.
+4. Every comment wraps at or below 80 columns in British English.
+==============================================================================
+"""
+
+import argparse
+import math
+from pathlib import Path
+import subprocess
+from typing import List, Tuple
+
+import imageio_ffmpeg
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from hero_scenes import (
+    NEW_SCENES,
+    render_scene_desktop_ui,
+    render_scene_mobile_ui,
+)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+IMG_DIR = REPO_ROOT / "img"
+ARTIFACT_DIR = Path(
+    "/home/neville/.gemini/antigravity-cli/brain/"
+    "6e55b934-641e-4b20-88fd-48dd2265f2ca"
+)
+SCRATCH_DIR = ARTIFACT_DIR / "scratch"
+
+DESK_BASE_PATH = ARTIFACT_DIR / "upscaled_4x" / "city_office_desktop_4x.png"
+MOB_BASE_PATH = ARTIFACT_DIR / "upscaled_4x" / "city_office_mobile_4x.png"
+ORIG_DESK_W, ORIG_DESK_H = 1344.0, 756.0
+ORIG_MOB_W, ORIG_MOB_H = 756.0, 1344.0
+
+# Output video dimensions (exact 16:9 desktop, exact 9:16 mobile).
+FPS = 24
+DESK_W, DESK_H = 1440, 810
+MOB_W, MOB_H = 540, 960
+
+# Measured inner monitor screen rectangles and AI box LED coordinates.
+DESK_SCR = (429, 222, 915, 494)
+DESK_LED = (1024.0, 586.0)
+MOB_SCR = (83, 532, 672, 869)
+MOB_LED = (615.0, 967.0)
+
+# Warm Paper & British executive UI colour palette.
+C_BG = (250, 249, 246)
+C_SIDEBAR = (241, 239, 234)
+C_WHITE = (255, 255, 255)
+C_INK = (15, 23, 42)
+C_BEZEL = (20, 18, 16)
+C_TEXT = (51, 65, 85)
+C_MUTED = (100, 116, 139)
+C_BORDER = (224, 220, 212)
+C_GOLD = (138, 93, 18)
+C_GOLD_BG = (249, 244, 234)
+C_TEAL = (17, 94, 89)
+C_TEAL_BG = (232, 244, 242)
+C_USER_BUBBLE = (240, 236, 227)
+C_ROW_ALT = (248, 247, 243)
+
+FONT_REG = "/usr/share/fonts/chromeos/roboto/Roboto-Regular.ttf"
+FONT_MED = "/usr/share/fonts/chromeos/roboto/Roboto-Medium.ttf"
+FONT_BOLD = "/usr/share/fonts/chromeos/roboto/Roboto-Bold.ttf"
+FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+FONT_MONO_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+
+QUERY_TEXT = (
+    "What was our revenue from Caledonian North Sea Exploration Ltd?"
+)
+
+# Illustrative multi-currency revenue breakdown (exact GBP sums to £2,478,660).
+REVENUE_ROWS = [
+    ("USD ($)", "$1,420,000", "0.7880", "\u00a31,118,960"),
+    ("EUR (\u20ac)", "\u20ac685,000", "0.8520", "\u00a3583,620"),
+    ("NOK (kr)", "kr 4,900,000", "0.0742", "\u00a3363,580"),
+    ("GBP (\u00a3)", "\u00a3412,500", "1.0000", "\u00a3412,500"),
+]
+
+FOLLOW_UPS = [
+    ("Want me to help you reduce currency exposure?", True),
+    ("Compare margin by currency vs. last year", False),
+    ("Draft a board summary for renewal", False),
+]
+
+
+def load_desktop_fonts() -> dict:
+    """Load TrueType fonts scaled 1.5x for native 1440x810 desktop UI."""
+    return {
+        "xs": ImageFont.truetype(FONT_MED, 16),
+        "sm": ImageFont.truetype(FONT_REG, 20),
+        "sm_med": ImageFont.truetype(FONT_MED, 20),
+        "sm_bold": ImageFont.truetype(FONT_BOLD, 20),
+        "base": ImageFont.truetype(FONT_REG, 22),
+        "base_med": ImageFont.truetype(FONT_MED, 22),
+        "base_bold": ImageFont.truetype(FONT_BOLD, 22),
+        "title": ImageFont.truetype(FONT_BOLD, 24),
+        "mono": ImageFont.truetype(FONT_MONO, 19),
+        "mono_bold": ImageFont.truetype(FONT_MONO_BOLD, 21),
+        "mono_total": ImageFont.truetype(FONT_MONO_BOLD, 23),
+        "mono_xs": ImageFont.truetype(FONT_MONO_BOLD, 16),
+    }
+
+
+def load_mobile_fonts() -> dict:
+    """Load larger high-legibility fonts for 540x960 portrait mobile UI."""
+    return {
+        "xs": ImageFont.truetype(FONT_MED, 14),
+        "sm": ImageFont.truetype(FONT_REG, 16),
+        "sm_med": ImageFont.truetype(FONT_MED, 16),
+        "sm_bold": ImageFont.truetype(FONT_BOLD, 16),
+        "base": ImageFont.truetype(FONT_REG, 18),
+        "base_med": ImageFont.truetype(FONT_MED, 18),
+        "base_bold": ImageFont.truetype(FONT_BOLD, 18),
+        "title": ImageFont.truetype(FONT_BOLD, 21),
+        "mono": ImageFont.truetype(FONT_MONO, 15),
+        "mono_bold": ImageFont.truetype(FONT_MONO_BOLD, 18),
+        "mono_total": ImageFont.truetype(FONT_MONO_BOLD, 22),
+        "mono_xs": ImageFont.truetype(FONT_MONO_BOLD, 13),
+    }
+
+
+def ease_in_out_cubic(t: float) -> float:
+    """Smooth cubic ease-in-out curve for cinematic camera zoom."""
+    if t < 0.5:
+        return 4.0 * t * t * t
+    return 1.0 - ((-2.0 * t + 2.0) ** 3) / 2.0
+
+
+def _draw_sparkle(
+    draw: ImageDraw.ImageDraw,
+    cx: float,
+    cy: float,
+    r: float,
+    fill: Tuple[int, int, int],
+) -> None:
+    """Draw a crisp four-point vector sparkle icon."""
+    ri = r * 0.34
+    pts = [
+        (cx, cy - r),
+        (cx + ri, cy - ri),
+        (cx + r, cy),
+        (cx + ri, cy + ri),
+        (cx, cy + r),
+        (cx - ri, cy + ri),
+        (cx - r, cy),
+        (cx - ri, cy - ri),
+    ]
+    draw.polygon(pts, fill=fill)
+
+
+def _draw_arrow_right(
+    draw: ImageDraw.ImageDraw,
+    x0: float,
+    cy: float,
+    length: float,
+    fill: Tuple[int, int, int],
+    width: int = 2,
+) -> None:
+    """Draw a crisp right-pointing vector arrow icon."""
+    x1 = x0 + length
+    head = max(4.0, length * 0.42)
+    draw.line([(x0, cy), (x1, cy)], fill=fill, width=width)
+    draw.line([(x1 - head, cy - head), (x1, cy)], fill=fill, width=width)
+    draw.line([(x1 - head, cy + head), (x1, cy)], fill=fill, width=width)
+
+
+def _draw_right(
+    draw: ImageDraw.ImageDraw,
+    right_x: float,
+    y: float,
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    fill: Tuple[int, int, int],
+) -> None:
+    """Draw right-aligned text anchored at right_x."""
+    w = draw.textlength(text, font=font)
+    draw.text((right_x - w, y), text, font=font, fill=fill)
+
+
+def _wrap_text(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    max_width: float,
+) -> List[str]:
+    """Wrap text into multiple lines fitting within max_width pixels."""
+    words = text.split(" ")
+    lines: List[str] = []
+    cur = ""
+    for word in words:
+        cand = f"{cur} {word}".strip()
+        if not cur or draw.textlength(cand, font=font) <= max_width:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def render_desktop_ui(
+    fonts: dict,
+    typed_chars: int = 0,
+    cursor_on: bool = False,
+    submitted: bool = False,
+    thinking_step: int = -1,
+    rows_shown: int = 0,
+    show_total: bool = False,
+    followups_alpha: float = 0.0,
+) -> Image.Image:
+    """Render the crisp 1440x810 private ChatGPT-style desktop UI."""
+    img = Image.new("RGBA", (DESK_W, DESK_H), C_BG + (255,))
+    draw = ImageDraw.Draw(img)
+
+    # 1. Left navigation sidebar (scaled 1.5x from 960x540 layout).
+    sb_w = 306
+    draw.rectangle([0, 0, sb_w, DESK_H], fill=C_SIDEBAR)
+    draw.line([sb_w, 0, sb_w, DESK_H], fill=C_BORDER, width=2)
+
+    draw.rounded_rectangle([24, 24, 60, 60], radius=9, fill=C_INK)
+    draw.text((34, 31), "H", font=fonts["sm_bold"], fill=(245, 217, 143))
+    draw.text((72, 24), "Office AI", font=fonts["base_bold"], fill=C_INK)
+    draw.text((72, 50), "Local Workstation", font=fonts["xs"], fill=C_MUTED)
+
+    draw.rounded_rectangle(
+        [24, 84, sb_w - 24, 129],
+        radius=12,
+        fill=C_WHITE,
+        outline=C_BORDER,
+        width=2,
+    )
+    draw.text(
+        (42, 96), "+  New private chat", font=fonts["sm_med"], fill=C_INK
+    )
+
+    draw.text((27, 159), "RECENT", font=fonts["mono_xs"], fill=C_MUTED)
+    recents = [
+        ("Caledonian North Sea", True),
+        ("Q4 Currency Exposure", False),
+        ("2025/26 Invoice Ledger", False),
+        ("Renewal Fee Summary", False),
+        ("Audit Pack Citations", False),
+    ]
+    ry = 192
+    for label, active in recents:
+        if active:
+            draw.rounded_rectangle(
+                [18, ry - 7, sb_w - 18, ry + 34],
+                radius=10,
+                fill=(229, 224, 214),
+            )
+            draw.text((33, ry + 2), label, font=fonts["sm_bold"], fill=C_INK)
+        else:
+            draw.text((33, ry + 2), label, font=fonts["sm"], fill=C_TEXT)
+        ry += 51
+
+    draw.rounded_rectangle(
+        [21, DESK_H - 81, sb_w - 21, DESK_H - 24],
+        radius=12,
+        fill=C_TEAL_BG,
+        outline=(180, 215, 210),
+        width=2,
+    )
+    draw.ellipse([36, DESK_H - 59, 48, DESK_H - 47], fill=C_TEAL)
+    draw.text(
+        (60, DESK_H - 63),
+        "100% On-Site \u00b7 Private",
+        font=fonts["xs"],
+        fill=C_TEAL,
+    )
+
+    # 2. Main pane top header bar.
+    main_x0 = sb_w + 2
+    draw.rectangle([main_x0, 0, DESK_W, 69], fill=C_BG)
+    draw.line([main_x0, 69, DESK_W, 69], fill=C_BORDER, width=2)
+    draw.text(
+        (main_x0 + 36, 22),
+        "Private Practice Assistant",
+        font=fonts["base_bold"],
+        fill=C_INK,
+    )
+    pill_x0 = DESK_W - 279
+    draw.rounded_rectangle(
+        [pill_x0, 18, DESK_W - 33, 51],
+        radius=16,
+        fill=C_TEAL_BG,
+        outline=(180, 215, 210),
+        width=2,
+    )
+    draw.ellipse([pill_x0 + 15, 29, pill_x0 + 25, 39], fill=C_TEAL)
+    draw.text(
+        (pill_x0 + 35, 24),
+        "Local Ledger Connected",
+        font=fonts["xs"],
+        fill=C_TEAL,
+    )
+
+    content_x0 = main_x0 + 42
+    content_x1 = DESK_W - 42
+    content_w = content_x1 - content_x0
+
+    # 3. Idle state greeting before submission.
+    if not submitted:
+        cy = 282
+        cx_mid = content_x0 + content_w // 2
+        draw.rounded_rectangle(
+            [cx_mid - 33, cy - 78, cx_mid + 33, cy - 12],
+            radius=18,
+            fill=C_INK,
+        )
+        draw.text(
+            (cx_mid - 9, cy - 59),
+            "H",
+            font=fonts["title"],
+            fill=(245, 217, 143),
+        )
+        greeting = "Good morning. Ask anything across your office records."
+        gw = draw.textlength(greeting, font=fonts["title"])
+        draw.text(
+            (content_x0 + (content_w - gw) / 2, cy + 12),
+            greeting,
+            font=fonts["title"],
+            fill=C_INK,
+        )
+        sub = (
+            "Invoices, shared emails, statements and archives indexed locally."
+        )
+        sw = draw.textlength(sub, font=fonts["sm"])
+        draw.text(
+            (content_x0 + (content_w - sw) / 2, cy + 51),
+            sub,
+            font=fonts["sm"],
+            fill=C_MUTED,
+        )
+
+    # 4. Submitted conversation thread.
+    if submitted:
+        qw = draw.textlength(QUERY_TEXT, font=fonts["base_med"])
+        bw = min(content_w - 30, int(qw) + 52)
+        bx0 = content_x1 - bw
+        by0, by1 = 93, 147
+        draw.rounded_rectangle(
+            [bx0, by0, content_x1, by1],
+            radius=21,
+            fill=C_USER_BUBBLE,
+            outline=C_BORDER,
+            width=2,
+        )
+        draw.text(
+            (bx0 + 26, by0 + 15),
+            QUERY_TEXT,
+            font=fonts["base_med"],
+            fill=C_INK,
+        )
+
+        ay0 = 174
+        draw.ellipse([content_x0, ay0, content_x0 + 39, ay0 + 39], fill=C_TEAL)
+        draw.text(
+            (content_x0 + 11, ay0 + 10), "AI", font=fonts["xs"], fill=C_WHITE
+        )
+
+        ax0 = content_x0 + 57
+        if thinking_step >= 0 and rows_shown == 0:
+            dots = "." * ((thinking_step % 3) + 1)
+            draw.text(
+                (ax0, ay0 + 8),
+                f"Searching local invoices & FX ledger{dots}",
+                font=fonts["sm_med"],
+                fill=C_MUTED,
+            )
+        elif rows_shown > 0:
+            draw.text(
+                (ax0, ay0 + 6),
+                "Revenue from Caledonian North Sea Exploration Ltd "
+                "(FY 2025/26 \u00b7 14 invoices):",
+                font=fonts["sm_bold"],
+                fill=C_INK,
+            )
+
+            tx0, tx1, ty0 = ax0, content_x1, ay0 + 45
+            header_h, row_h = 45, 47
+            total_h = 60 if show_total else 0
+            table_h = header_h + rows_shown * row_h + total_h
+
+            draw.rounded_rectangle(
+                [tx0, ty0, tx1, ty0 + table_h],
+                radius=15,
+                fill=C_WHITE,
+                outline=C_BORDER,
+                width=2,
+            )
+            draw.rounded_rectangle(
+                [tx0 + 2, ty0 + 2, tx1 - 2, ty0 + header_h],
+                radius=13,
+                fill=C_SIDEBAR,
+            )
+            draw.rectangle(
+                [tx0 + 2, ty0 + header_h - 12, tx1 - 2, ty0 + header_h],
+                fill=C_SIDEBAR,
+            )
+            col_c = tx0 + 24
+            col_nat = tx0 + 435
+            col_fx = tx0 + 645
+            col_gbp = tx1 - 27
+
+            draw.text(
+                (col_c, ty0 + 13),
+                "CURRENCY",
+                font=fonts["mono_xs"],
+                fill=C_MUTED,
+            )
+            _draw_right(
+                draw,
+                col_nat,
+                ty0 + 13,
+                "BILLED AMOUNT",
+                fonts["mono_xs"],
+                C_MUTED,
+            )
+            _draw_right(
+                draw, col_fx, ty0 + 13, "FX RATE", fonts["mono_xs"], C_MUTED
+            )
+            _draw_right(
+                draw,
+                col_gbp,
+                ty0 + 13,
+                "GBP EQUIVALENT",
+                fonts["mono_xs"],
+                C_MUTED,
+            )
+
+            for idx in range(rows_shown):
+                cur, native, fx, gbp = REVENUE_ROWS[idx]
+                ry0 = ty0 + header_h + idx * row_h
+                if idx % 2 == 1:
+                    draw.rectangle(
+                        [tx0 + 2, ry0, tx1 - 2, ry0 + row_h], fill=C_ROW_ALT
+                    )
+                draw.line([tx0 + 2, ry0, tx1 - 2, ry0], fill=C_BORDER, width=1)
+                draw.text(
+                    (col_c, ry0 + 12), cur, font=fonts["sm_bold"], fill=C_INK
+                )
+                _draw_right(
+                    draw, col_nat, ry0 + 13, native, fonts["mono"], C_TEXT
+                )
+                _draw_right(draw, col_fx, ry0 + 13, fx, fonts["mono"], C_MUTED)
+                _draw_right(
+                    draw, col_gbp, ry0 + 12, gbp, fonts["mono_bold"], C_INK
+                )
+
+            if show_total:
+                tot_y0 = ty0 + header_h + rows_shown * row_h
+                draw.rounded_rectangle(
+                    [tx0 + 2, tot_y0, tx1 - 2, tot_y0 + total_h - 2],
+                    radius=13,
+                    fill=C_GOLD_BG,
+                )
+                draw.rectangle(
+                    [tx0 + 2, tot_y0, tx1 - 2, tot_y0 + 15], fill=C_GOLD_BG
+                )
+                draw.line(
+                    [tx0 + 2, tot_y0, tx1 - 2, tot_y0], fill=C_GOLD, width=3
+                )
+                draw.text(
+                    (col_c, tot_y0 + 17),
+                    "Total Revenue (converted to GBP)",
+                    font=fonts["base_bold"],
+                    fill=C_INK,
+                )
+                _draw_right(
+                    draw,
+                    col_gbp,
+                    tot_y0 + 17,
+                    "\u00a32,478,660",
+                    fonts["mono_total"],
+                    C_GOLD,
+                )
+
+            if followups_alpha > 0.01:
+                chip_layer = Image.new(
+                    "RGBA", (DESK_W, DESK_H), (0, 0, 0, 0)
+                )
+                cdraw = ImageDraw.Draw(chip_layer)
+                fy = ty0 + table_h + 24
+                cdraw.text(
+                    (tx0, fy),
+                    "SUGGESTED FOLLOW-UPS",
+                    font=fonts["mono_xs"],
+                    fill=C_MUTED,
+                )
+                fy += 30
+
+                primary_label = FOLLOW_UPS[0][0]
+                pw = int(
+                    cdraw.textlength(primary_label, font=fonts["sm_bold"])
+                )
+                cdraw.rounded_rectangle(
+                    [tx0, fy, tx0 + pw + 66, fy + 48],
+                    radius=24,
+                    fill=C_TEAL_BG,
+                    outline=C_TEAL,
+                    width=2,
+                )
+                _draw_sparkle(cdraw, tx0 + 27, fy + 24, 9.0, C_TEAL)
+                cdraw.text(
+                    (tx0 + 46, fy + 12),
+                    primary_label,
+                    font=fonts["sm_bold"],
+                    fill=C_TEAL,
+                )
+
+                fy2 = fy + 60
+                cx = tx0
+                for label, _ in FOLLOW_UPS[1:]:
+                    lw = int(cdraw.textlength(label, font=fonts["sm_med"]))
+                    cdraw.rounded_rectangle(
+                        [cx, fy2, cx + lw + 62, fy2 + 45],
+                        radius=22,
+                        fill=C_WHITE,
+                        outline=C_BORDER,
+                        width=2,
+                    )
+                    _draw_arrow_right(
+                        cdraw, cx + 18, fy2 + 23, 14, C_MUTED, width=2
+                    )
+                    cdraw.text(
+                        (cx + 42, fy2 + 11),
+                        label,
+                        font=fonts["sm_med"],
+                        fill=C_TEXT,
+                    )
+                    cx += lw + 78
+
+                if followups_alpha < 0.99:
+                    alpha = chip_layer.getchannel("A").point(
+                        lambda p: int(p * followups_alpha)
+                    )
+                    chip_layer.putalpha(alpha)
+                img = Image.alpha_composite(img, chip_layer)
+                draw = ImageDraw.Draw(img)
+
+    # 5. Bottom prompt composer bar.
+    comp_y0, comp_y1 = DESK_H - 87, DESK_H - 21
+    draw.rounded_rectangle(
+        [content_x0, comp_y0, content_x1, comp_y1],
+        radius=33,
+        fill=C_WHITE,
+        outline=C_GOLD if (typed_chars > 0 and not submitted) else C_BORDER,
+        width=3 if (typed_chars > 0 and not submitted) else 2,
+    )
+    if typed_chars > 0 and not submitted:
+        shown = QUERY_TEXT[:typed_chars]
+        draw.text(
+            (content_x0 + 27, comp_y0 + 20),
+            shown,
+            font=fonts["base_med"],
+            fill=C_INK,
+        )
+        if cursor_on:
+            tw = draw.textlength(shown, font=fonts["base_med"])
+            cx = content_x0 + 27 + tw + 3
+            draw.line(
+                [cx, comp_y0 + 16, cx, comp_y1 - 16], fill=C_GOLD, width=3
+            )
+    else:
+        placeholder = (
+            "Ask a follow-up about currency exposure or invoices..."
+            if submitted
+            else "Message your private office assistant..."
+        )
+        draw.text(
+            (content_x0 + 27, comp_y0 + 20),
+            placeholder,
+            font=fonts["sm"],
+            fill=C_MUTED,
+        )
+
+    btn_r = 22
+    btn_cx = content_x1 - 36
+    btn_cy = (comp_y0 + comp_y1) // 2
+    btn_col = (
+        C_GOLD if (typed_chars > 0 and not submitted) else (203, 213, 225)
+    )
+    draw.ellipse(
+        [btn_cx - btn_r, btn_cy - btn_r, btn_cx + btn_r, btn_cy + btn_r],
+        fill=btn_col,
+    )
+    draw.line(
+        [btn_cx, btn_cy + 9, btn_cx, btn_cy - 9], fill=C_WHITE, width=3
+    )
+    draw.line(
+        [btn_cx - 7, btn_cy - 2, btn_cx, btn_cy - 9], fill=C_WHITE, width=3
+    )
+    draw.line(
+        [btn_cx + 7, btn_cy - 2, btn_cx, btn_cy - 9], fill=C_WHITE, width=3
+    )
+
+    return img
+
+
+def render_mobile_ui(
+    fonts: dict,
+    typed_chars: int = 0,
+    cursor_on: bool = False,
+    submitted: bool = False,
+    thinking_step: int = -1,
+    rows_shown: int = 0,
+    show_total: bool = False,
+    followups_alpha: float = 0.0,
+) -> Image.Image:
+    """Render the crisp 540x960 mobile-native portrait assistant UI."""
+    # Generous top/bottom safe margins so short phones never clip top/bottom.
+    outer = Image.new("RGBA", (MOB_W, MOB_H), C_BEZEL + (255,))
+    pad_x, pad_top, pad_bot = 12, 82, 92
+    uw, uh = MOB_W - 2 * pad_x, MOB_H - pad_top - pad_bot
+    img = Image.new("RGBA", (uw, uh), C_BG + (255,))
+    draw = ImageDraw.Draw(img)
+
+    # 1. Compact mobile top bar (no sidebar so text stays large & crisp).
+    draw.rectangle([0, 0, uw, 56], fill=C_SIDEBAR)
+    draw.line([0, 56, uw, 56], fill=C_BORDER, width=2)
+    draw.rounded_rectangle([16, 12, 46, 42], radius=7, fill=C_INK)
+    draw.text((25, 17), "H", font=fonts["base_bold"], fill=(245, 217, 143))
+    draw.text((58, 10), "Office AI", font=fonts["base_bold"], fill=C_INK)
+    draw.text((58, 30), "Local Workstation", font=fonts["xs"], fill=C_MUTED)
+
+    pill_x0 = uw - 162
+    draw.rounded_rectangle(
+        [pill_x0, 15, uw - 16, 41],
+        radius=13,
+        fill=C_TEAL_BG,
+        outline=(180, 215, 210),
+        width=1,
+    )
+    draw.ellipse([pill_x0 + 10, 24, pill_x0 + 18, 32], fill=C_TEAL)
+    draw.text(
+        (pill_x0 + 25, 20),
+        "On-Site \u00b7 Private",
+        font=fonts["xs"],
+        fill=C_TEAL,
+    )
+
+    mx0, mx1 = 20, uw - 20
+    mw = mx1 - mx0
+
+    # 2. Idle greeting.
+    if not submitted:
+        cy = uh // 2 - 40
+        cx_mid = uw // 2
+        draw.rounded_rectangle(
+            [cx_mid - 26, cy - 66, cx_mid + 26, cy - 14],
+            radius=13,
+            fill=C_INK,
+        )
+        draw.text(
+            (cx_mid - 7, cy - 52),
+            "H",
+            font=fonts["title"],
+            fill=(245, 217, 143),
+        )
+        g_lines = _wrap_text(
+            draw,
+            "Good morning. Ask anything across your office records.",
+            fonts["title"],
+            mw - 20,
+        )
+        gy = cy + 6
+        for ln in g_lines:
+            lw = draw.textlength(ln, font=fonts["title"])
+            draw.text(
+                ((uw - lw) / 2, gy), ln, font=fonts["title"], fill=C_INK
+            )
+            gy += 27
+        sub_lines = _wrap_text(
+            draw,
+            "Invoices, emails and archives indexed locally.",
+            fonts["sm"],
+            mw - 20,
+        )
+        gy += 8
+        for ln in sub_lines:
+            lw = draw.textlength(ln, font=fonts["sm"])
+            draw.text(
+                ((uw - lw) / 2, gy), ln, font=fonts["sm"], fill=C_MUTED
+            )
+            gy += 21
+
+    # 3. Submitted thread with stacked mobile currency cards.
+    if submitted:
+        q_lines = _wrap_text(draw, QUERY_TEXT, fonts["base_med"], mw - 56)
+        bh = 18 + len(q_lines) * 22
+        bx0 = mx0 + 26
+        by0 = 66
+        draw.rounded_rectangle(
+            [bx0, by0, mx1, by0 + bh],
+            radius=14,
+            fill=C_USER_BUBBLE,
+            outline=C_BORDER,
+            width=1,
+        )
+        qy = by0 + 9
+        for ln in q_lines:
+            draw.text((bx0 + 16, qy), ln, font=fonts["base_med"], fill=C_INK)
+            qy += 22
+
+        ay = by0 + bh + 14
+        draw.ellipse([mx0, ay, mx0 + 28, ay + 28], fill=C_TEAL)
+        draw.text((mx0 + 7, ay + 6), "AI", font=fonts["xs"], fill=C_WHITE)
+
+        if thinking_step >= 0 and rows_shown == 0:
+            dots = "." * ((thinking_step % 3) + 1)
+            draw.text(
+                (mx0 + 40, ay + 5),
+                f"Searching local invoices & FX ledger{dots}",
+                font=fonts["sm_med"],
+                fill=C_MUTED,
+            )
+        elif rows_shown > 0:
+            draw.text(
+                (mx0 + 40, ay + 5),
+                "FY 2025/26 Revenue \u00b7 14 local invoices",
+                font=fonts["sm_bold"],
+                fill=C_INK,
+            )
+
+            cy = ay + 40
+            card_h = 54
+            for idx in range(rows_shown):
+                cur, native, fx, gbp = REVENUE_ROWS[idx]
+                draw.rounded_rectangle(
+                    [mx0, cy, mx1, cy + card_h],
+                    radius=11,
+                    fill=C_WHITE,
+                    outline=C_BORDER,
+                    width=1,
+                )
+                draw.text(
+                    (mx0 + 15, cy + 8), cur, font=fonts["base_bold"], fill=C_INK
+                )
+                draw.text(
+                    (mx0 + 15, cy + 31),
+                    f"{native}  \u00b7  FX {fx}",
+                    font=fonts["mono"],
+                    fill=C_MUTED,
+                )
+                _draw_right(
+                    draw,
+                    mx1 - 15,
+                    cy + 16,
+                    gbp,
+                    fonts["mono_bold"],
+                    C_INK,
+                )
+                cy += card_h + 8
+
+            if show_total:
+                tot_h = 62
+                draw.rounded_rectangle(
+                    [mx0, cy + 2, mx1, cy + 2 + tot_h],
+                    radius=12,
+                    fill=C_GOLD_BG,
+                    outline=C_GOLD,
+                    width=2,
+                )
+                draw.text(
+                    (mx0 + 16, cy + 11),
+                    "TOTAL REVENUE (GBP)",
+                    font=fonts["mono_xs"],
+                    fill=C_GOLD,
+                )
+                draw.text(
+                    (mx0 + 16, cy + 31),
+                    "All currencies converted",
+                    font=fonts["sm"],
+                    fill=C_TEXT,
+                )
+                _draw_right(
+                    draw,
+                    mx1 - 16,
+                    cy + 20,
+                    "\u00a32,478,660",
+                    fonts["mono_total"],
+                    C_GOLD,
+                )
+                cy += tot_h + 14
+
+            if followups_alpha > 0.01:
+                cl = Image.new("RGBA", (uw, uh), (0, 0, 0, 0))
+                cd = ImageDraw.Draw(cl)
+                cd.text(
+                    (mx0, cy),
+                    "SUGGESTED FOLLOW-UPS",
+                    font=fonts["mono_xs"],
+                    fill=C_MUTED,
+                )
+                cy += 20
+                for label, is_primary in FOLLOW_UPS:
+                    ch = 40 if is_primary else 36
+                    fill_c = C_TEAL_BG if is_primary else C_WHITE
+                    out_c = C_TEAL if is_primary else C_BORDER
+                    txt_c = C_TEAL if is_primary else C_TEXT
+                    fnt = fonts["sm_bold"] if is_primary else fonts["sm_med"]
+                    cd.rounded_rectangle(
+                        [mx0, cy, mx1, cy + ch],
+                        radius=12,
+                        fill=fill_c,
+                        outline=out_c,
+                        width=2 if is_primary else 1,
+                    )
+                    if is_primary:
+                        _draw_sparkle(cd, mx0 + 19, cy + ch / 2, 6.5, C_TEAL)
+                    else:
+                        _draw_arrow_right(
+                            cd, mx0 + 14, cy + ch / 2, 10, C_MUTED, width=2
+                        )
+                    cd.text(
+                        (mx0 + 34, cy + (ch - 18) // 2),
+                        label,
+                        font=fnt,
+                        fill=txt_c,
+                    )
+                    cy += ch + 7
+
+                if followups_alpha < 0.99:
+                    alpha = cl.getchannel("A").point(
+                        lambda p: int(p * followups_alpha)
+                    )
+                    cl.putalpha(alpha)
+                img = Image.alpha_composite(img, cl)
+                draw = ImageDraw.Draw(img)
+
+    # 4. Bottom mobile composer pill (supports 2-line typing cleanly).
+    comp_h = 60
+    comp_y1 = uh - 12
+    comp_y0 = comp_y1 - comp_h
+    draw.rounded_rectangle(
+        [mx0, comp_y0, mx1, comp_y1],
+        radius=18,
+        fill=C_WHITE,
+        outline=C_GOLD if (typed_chars > 0 and not submitted) else C_BORDER,
+        width=2 if (typed_chars > 0 and not submitted) else 1,
+    )
+    if typed_chars > 0 and not submitted:
+        shown = QUERY_TEXT[:typed_chars]
+        lines = _wrap_text(draw, shown, fonts["sm_med"], mw - 72)
+        ty = comp_y0 + (9 if len(lines) > 1 else 20)
+        for li, ln in enumerate(lines[:2]):
+            draw.text((mx0 + 15, ty), ln, font=fonts["sm_med"], fill=C_INK)
+            if li == len(lines[:2]) - 1 and cursor_on:
+                tw = draw.textlength(ln, font=fonts["sm_med"])
+                cx = mx0 + 15 + tw + 2
+                draw.line([cx, ty + 1, cx, ty + 18], fill=C_GOLD, width=2)
+            ty += 20
+    else:
+        ph = (
+            "Ask a follow-up..."
+            if submitted
+            else "Ask your office assistant..."
+        )
+        draw.text((mx0 + 15, comp_y0 + 20), ph, font=fonts["sm"], fill=C_MUTED)
+
+    btn_r = 16
+    btn_cx, btn_cy = mx1 - 26, (comp_y0 + comp_y1) // 2
+    btn_col = (
+        C_GOLD if (typed_chars > 0 and not submitted) else (203, 213, 225)
+    )
+    draw.ellipse(
+        [btn_cx - btn_r, btn_cy - btn_r, btn_cx + btn_r, btn_cy + btn_r],
+        fill=btn_col,
+    )
+    draw.line(
+        [btn_cx, btn_cy + 6, btn_cx, btn_cy - 6], fill=C_WHITE, width=2
+    )
+    draw.line(
+        [btn_cx - 5, btn_cy - 1, btn_cx, btn_cy - 6], fill=C_WHITE, width=2
+    )
+    draw.line(
+        [btn_cx + 5, btn_cy - 1, btn_cx, btn_cy - 6], fill=C_WHITE, width=2
+    )
+
+    # Round inner screen corners inside the dark monitor bezel frame.
+    mask = Image.new("L", (uw, uh), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [0, 0, uw - 1, uh - 1], radius=14, fill=255
+    )
+    outer.paste(img, (pad_x, pad_top), mask)
+    return outer
+
+
+def _open_ffmpeg_writer(
+    out_path: Path, width: int, height: int
+) -> subprocess.Popen:
+    """Spawn ffmpeg reading raw 24-bit RGB frames from stdin."""
+    exe = imageio_ffmpeg.get_ffmpeg_exe()
+    cmd = [
+        exe,
+        "-y",
+        "-f",
+        "rawvideo",
+        "-vcodec",
+        "rawvideo",
+        "-s",
+        f"{width}x{height}",
+        "-pix_fmt",
+        "rgb24",
+        "-r",
+        str(FPS),
+        "-i",
+        "-",
+        "-an",
+        "-c:v",
+        "libx264",
+        "-profile:v",
+        "high",
+        "-pix_fmt",
+        "yuv420p",
+        "-crf",
+        "20",
+        "-preset",
+        "medium",
+        "-movflags",
+        "+faststart",
+        str(out_path),
+    ]
+    return subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+    )
+
+
+def _write_frames(
+    proc: subprocess.Popen, frame: Image.Image, count: int
+) -> None:
+    """Write count identical RGB frame bytes into ffmpeg stdin."""
+    raw = frame.convert("RGB").tobytes()
+    assert proc.stdin is not None
+    for _ in range(count):
+        proc.stdin.write(raw)
+
+
+def _finish_ffmpeg(proc: subprocess.Popen, label: str) -> None:
+    """Close stdin and fail loudly if ffmpeg returns non-zero."""
+    assert proc.stdin is not None
+    proc.stdin.close()
+    err = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
+    code = proc.wait()
+    if code != 0:
+        raise RuntimeError(f"ffmpeg failed for {label} (exit {code}): {err}")
+
+
+def compose_desktop_frame(
+    office_img: Image.Image,
+    ui_img: Image.Image,
+    zoom: float,
+    led_glow: float = 0.0,
+) -> Image.Image:
+    """Composite crisp 1440x810 UI onto 5K desktop master with safe bezel."""
+    bw, bh = office_img.size
+    sx = bw / ORIG_DESK_W
+    sy = bh / ORIG_DESK_H
+    sx0_b = DESK_SCR[0] * sx
+    sy0_b = DESK_SCR[1] * sy
+    sx1_b = DESK_SCR[2] * sx
+    sy1_b = DESK_SCR[3] * sy
+
+    # Generous 130px safe margin (17.6% top/bottom) so non-fullscreen windows
+    # never crop the monitor top bar or bottom composer under object-fit:cover.
+    pad_x = 130.0 * sx
+    target_w = (sx1_b - sx0_b) + 2.0 * pad_x
+    target_h = target_w * (DESK_H / DESK_W)
+    scr_cx = (sx0_b + sx1_b) / 2.0
+    scr_cy = (sy0_b + sy1_b) / 2.0
+
+    cur_w = bw + (target_w - bw) * zoom
+    cur_h = bh + (target_h - bh) * zoom
+    cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
+    cur_cy = (bh / 2.0) + (scr_cy - bh / 2.0) * zoom
+
+    vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+    vx1, vy1 = cur_cx + cur_w / 2.0, cur_cy + cur_h / 2.0
+
+    crop = (
+        office_img.crop((vx0, vy0, vx1, vy1))
+        .resize((DESK_W, DESK_H), Image.Resampling.LANCZOS)
+        .convert("RGBA")
+    )
+
+    dx0 = int(round((sx0_b - vx0) / cur_w * DESK_W))
+    dy0 = int(round((sy0_b - vy0) / cur_h * DESK_H))
+    dx1 = int(round((sx1_b - vx0) / cur_w * DESK_W))
+    dy1 = int(round((sy1_b - vy0) / cur_h * DESK_H))
+    ui_scaled = ui_img.resize(
+        (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
+    )
+
+    if zoom < 0.85:
+        sheen_alpha = int(18 * (1.0 - zoom / 0.85))
+        sheen = Image.new("RGBA", ui_scaled.size, (0, 0, 0, 0))
+        sw, sh = ui_scaled.size
+        ImageDraw.Draw(sheen).polygon(
+            [(0, 0), (int(sw * 0.56), 0), (int(sw * 0.26), sh), (0, sh)],
+            fill=(255, 255, 255, sheen_alpha),
+        )
+        ui_scaled = Image.alpha_composite(ui_scaled, sheen)
+
+    crop.paste(ui_scaled, (dx0, dy0), ui_scaled)
+
+    if led_glow > 0.05 and zoom < 0.35:
+        lx = (DESK_LED[0] * sx - vx0) / cur_w * DESK_W
+        ly = (DESK_LED[1] * sy - vy0) / cur_h * DESK_H
+        if 0 <= lx < DESK_W and 0 <= ly < DESK_H:
+            gl = Image.new("RGBA", (DESK_W, DESK_H), (0, 0, 0, 0))
+            alpha = int(155 * led_glow * (1.0 - zoom / 0.35))
+            ImageDraw.Draw(gl).ellipse(
+                [lx - 9, ly - 9, lx + 9, ly + 9],
+                fill=(251, 191, 36, alpha),
+            )
+            gl = gl.filter(ImageFilter.GaussianBlur(radius=4))
+            crop = Image.alpha_composite(crop, gl)
+
+    return crop.convert("RGB")
+
+
+def compose_mobile_wide(
+    office_img: Image.Image,
+    desk_idle_ui: Image.Image,
+    zoom: float,
+    led_glow: float = 0.0,
+) -> Image.Image:
+    """Render portrait office zoom from 5K master before UI morph."""
+    bw, bh = office_img.size
+    sx = bw / ORIG_MOB_W
+    sy = bh / ORIG_MOB_H
+    sx0_b = MOB_SCR[0] * sx
+    sy0_b = MOB_SCR[1] * sy
+    sx1_b = MOB_SCR[2] * sx
+    sy1_b = MOB_SCR[3] * sy
+
+    target_w = (sx1_b - sx0_b) + 28.0 * sx
+    target_h = target_w * (MOB_H / MOB_W)
+    scr_cx = (sx0_b + sx1_b) / 2.0
+    scr_cy = (sy0_b + sy1_b) / 2.0
+
+    cur_w = bw + (target_w - bw) * zoom
+    cur_h = bh + (target_h - bh) * zoom
+    cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
+    cur_cy = (bh / 2.0) + (scr_cy - bh / 2.0) * zoom
+
+    vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+    vx1, vy1 = cur_cx + cur_w / 2.0, cur_cy + cur_h / 2.0
+
+    crop = (
+        office_img.crop((vx0, vy0, vx1, vy1))
+        .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+        .convert("RGBA")
+    )
+
+    dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
+    dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
+    dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
+    dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
+    ui_scaled = desk_idle_ui.resize(
+        (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
+    )
+    crop.paste(ui_scaled, (dx0, dy0), ui_scaled)
+
+    if led_glow > 0.05 and zoom < 0.4:
+        lx = (MOB_LED[0] * sx - vx0) / cur_w * MOB_W
+        ly = (MOB_LED[1] * sy - vy0) / cur_h * MOB_H
+        if 0 <= lx < MOB_W and 0 <= ly < MOB_H:
+            gl = Image.new("RGBA", (MOB_W, MOB_H), (0, 0, 0, 0))
+            alpha = int(170 * led_glow * (1.0 - zoom / 0.4))
+            ImageDraw.Draw(gl).ellipse(
+                [lx - 8, ly - 8, lx + 8, ly + 8],
+                fill=(251, 191, 36, alpha),
+            )
+            gl = gl.filter(ImageFilter.GaussianBlur(radius=3))
+            crop = Image.alpha_composite(crop, gl)
+
+    return crop.convert("RGB")
+
+
+def build_desktop_video() -> None:
+    """Encode 1440x810 desktop MP4 opener and Frame-0 WebP poster."""
+    office_img = Image.open(DESK_BASE_PATH).convert("RGB")
+    fonts = load_desktop_fonts()
+    idle_ui = render_desktop_ui(fonts, typed_chars=0, submitted=False)
+
+    out_mp4 = IMG_DIR / "hero-office-desktop.mp4"
+    poster_path = IMG_DIR / "hero-office-poster-desktop.webp"
+    proc = _open_ffmpeg_writer(out_mp4, DESK_W, DESK_H)
+
+    # Save Frame-0 poster + wide inspection PNG.
+    frame0 = compose_desktop_frame(office_img, idle_ui, zoom=0.0, led_glow=0.5)
+    frame0.save(poster_path, format="WEBP", quality=86, method=6)
+    frame0.save(SCRATCH_DIR / "desk_wide.png")
+
+    # 1. Establishing wide London office (~1.7s, gentle amber LED pulse).
+    for i in range(40):
+        glow = 0.5 + 0.5 * math.sin(i * 2.0 * math.pi / 40.0)
+        _write_frames(
+            proc,
+            compose_desktop_frame(office_img, idle_ui, zoom=0.0, led_glow=glow),
+            1,
+        )
+
+    # 2. Smooth 1.5s camera zoom into the monitor.
+    for i in range(1, 37):
+        z = ease_in_out_cubic(i / 36.0)
+        _write_frames(
+            proc,
+            compose_desktop_frame(office_img, idle_ui, zoom=z, led_glow=0.6),
+            1,
+        )
+
+    # 3. Cursor blink pause before typing.
+    for cursor in (True, False, True):
+        ui = render_desktop_ui(fonts, typed_chars=0, cursor_on=cursor)
+        _write_frames(
+            proc, compose_desktop_frame(office_img, ui, zoom=1.0), 4
+        )
+
+    # 4. Type query cleanly (2 chars per 2 frames -> crisp cadence).
+    ui = idle_ui
+    idx = 0
+    while idx < len(QUERY_TEXT):
+        idx = min(len(QUERY_TEXT), idx + 2)
+        ui = render_desktop_ui(fonts, typed_chars=idx, cursor_on=True)
+        _write_frames(
+            proc, compose_desktop_frame(office_img, ui, zoom=1.0), 1
+        )
+    _write_frames(proc, compose_desktop_frame(office_img, ui, zoom=1.0), 8)
+
+    # 5. Submitted search pulse (~0.9s).
+    for step in range(6):
+        ui = render_desktop_ui(
+            fonts, submitted=True, thinking_step=step, rows_shown=0
+        )
+        _write_frames(
+            proc, compose_desktop_frame(office_img, ui, zoom=1.0), 4
+        )
+
+    # 6. Multi-currency rows + GBP total reveal.
+    for rows in range(1, len(REVENUE_ROWS) + 1):
+        ui = render_desktop_ui(
+            fonts, submitted=True, rows_shown=rows, show_total=False
+        )
+        _write_frames(
+            proc, compose_desktop_frame(office_img, ui, zoom=1.0), 6
+        )
+
+    ui_tot = render_desktop_ui(
+        fonts, submitted=True, rows_shown=len(REVENUE_ROWS), show_total=True
+    )
+    _write_frames(
+        proc, compose_desktop_frame(office_img, ui_tot, zoom=1.0), 10
+    )
+
+    # 7. Fade in follow-up suggested chips + 4.0s reading hold.
+    ui_fu = ui_tot
+    for a in (0.25, 0.55, 0.82, 1.0):
+        ui_fu = render_desktop_ui(
+            fonts,
+            submitted=True,
+            rows_shown=len(REVENUE_ROWS),
+            show_total=True,
+            followups_alpha=a,
+        )
+        hold = 96 if a == 1.0 else 2
+        _write_frames(
+            proc, compose_desktop_frame(office_img, ui_fu, zoom=1.0), hold
+        )
+
+    compose_desktop_frame(office_img, ui_fu, zoom=1.0).save(
+        SCRATCH_DIR / "desk_result.png"
+    )
+
+    # 8. Smooth pull back out to wide office showing completed screen.
+    for i in range(1, 31):
+        z = 1.0 - ease_in_out_cubic(i / 30.0)
+        _write_frames(
+            proc,
+            compose_desktop_frame(office_img, ui_fu, zoom=z, led_glow=0.5),
+            1,
+        )
+    _write_frames(
+        proc,
+        compose_desktop_frame(office_img, ui_fu, zoom=0.0, led_glow=0.4),
+        22,
+    )
+
+    _finish_ffmpeg(proc, "desktop")
+    print(
+        f"Desktop MP4: {out_mp4.stat().st_size / 1024:.1f} KB | "
+        f"Poster: {poster_path.stat().st_size / 1024:.1f} KB"
+    )
+
+
+def build_mobile_video() -> None:
+    """Encode 540x960 portrait mobile MP4 opener and Frame-0 WebP poster."""
+    office_img = Image.open(MOB_BASE_PATH).convert("RGB")
+    desk_fonts = load_desktop_fonts()
+    mob_fonts = load_mobile_fonts()
+    desk_idle = render_desktop_ui(desk_fonts, typed_chars=0, submitted=False)
+    mob_idle = render_mobile_ui(mob_fonts, typed_chars=0, submitted=False)
+    mob_idle_rgb = mob_idle.convert("RGB")
+
+    out_mp4 = IMG_DIR / "hero-office-mobile.mp4"
+    poster_path = IMG_DIR / "hero-office-poster-mobile.webp"
+    proc = _open_ffmpeg_writer(out_mp4, MOB_W, MOB_H)
+
+    frame0 = compose_mobile_wide(office_img, desk_idle, zoom=0.0, led_glow=0.5)
+    frame0.save(poster_path, format="WEBP", quality=86, method=6)
+    frame0.save(SCRATCH_DIR / "mob_wide.png")
+
+    # 1. Establishing portrait London office (~1.5s, amber LED pulse).
+    for i in range(36):
+        glow = 0.5 + 0.5 * math.sin(i * 2.0 * math.pi / 36.0)
+        _write_frames(
+            proc,
+            compose_mobile_wide(office_img, desk_idle, zoom=0.0, led_glow=glow),
+            1,
+        )
+
+    # 2. Smooth 1.4s zoom into monitor morphing to portrait mobile UI.
+    for i in range(1, 35):
+        t = i / 34.0
+        z = ease_in_out_cubic(t)
+        base = compose_mobile_wide(office_img, desk_idle, zoom=z, led_glow=0.5)
+        if t > 0.45:
+            blend = min(1.0, (t - 0.45) / 0.5)
+            base = Image.blend(base, mob_idle_rgb, ease_in_out_cubic(blend))
+        _write_frames(proc, base, 1)
+
+    # 3. Blinking cursor + typing query onto 2 wrapped lines.
+    for cursor in (True, False, True):
+        ui = render_mobile_ui(mob_fonts, typed_chars=0, cursor_on=cursor)
+        _write_frames(proc, ui, 4)
+
+    ui = mob_idle
+    idx = 0
+    while idx < len(QUERY_TEXT):
+        idx = min(len(QUERY_TEXT), idx + 2)
+        ui = render_mobile_ui(mob_fonts, typed_chars=idx, cursor_on=True)
+        _write_frames(proc, ui, 1)
+    _write_frames(proc, ui, 8)
+
+    # 4. Searching local invoices pulse.
+    for step in range(6):
+        ui = render_mobile_ui(
+            mob_fonts, submitted=True, thinking_step=step, rows_shown=0
+        )
+        _write_frames(proc, ui, 4)
+
+    # 5. Reveal stacked currency cards + GBP total banner.
+    for rows in range(1, len(REVENUE_ROWS) + 1):
+        ui = render_mobile_ui(
+            mob_fonts, submitted=True, rows_shown=rows, show_total=False
+        )
+        _write_frames(proc, ui, 6)
+
+    ui_tot = render_mobile_ui(
+        mob_fonts, submitted=True, rows_shown=len(REVENUE_ROWS), show_total=True
+    )
+    _write_frames(proc, ui_tot, 10)
+
+    # 6. Fade in stacked follow-up chips + 3.8s reading hold.
+    ui_fu = ui_tot
+    for a in (0.25, 0.55, 0.82, 1.0):
+        ui_fu = render_mobile_ui(
+            mob_fonts,
+            submitted=True,
+            rows_shown=len(REVENUE_ROWS),
+            show_total=True,
+            followups_alpha=a,
+        )
+        hold = 92 if a == 1.0 else 2
+        _write_frames(proc, ui_fu, hold)
+
+    ui_fu.convert("RGB").save(SCRATCH_DIR / "mob_result.png")
+
+    # 7. Cross-fade and pull smoothly back to portrait wide office.
+    ui_fu_rgb = ui_fu.convert("RGB")
+    for i in range(1, 29):
+        t = i / 28.0
+        z = 1.0 - ease_in_out_cubic(t)
+        base = compose_mobile_wide(office_img, desk_idle, zoom=z, led_glow=0.5)
+        if t < 0.55:
+            blend = max(0.0, 1.0 - (t / 0.55))
+            base = Image.blend(base, ui_fu_rgb, ease_in_out_cubic(blend))
+        _write_frames(proc, base, 1)
+
+    _write_frames(proc, frame0, 18)
+    _finish_ffmpeg(proc, "mobile")
+    print(
+        f"Mobile MP4: {out_mp4.stat().st_size / 1024:.1f} KB | "
+        f"Poster: {poster_path.stat().st_size / 1024:.1f} KB"
+    )
+
+
+def build_new_scene_videos(scene_id: str) -> None:
+    """Encode desktop 16:9 and mobile 9:16 MP4s + posters for a new scene."""
+    cfg = NEW_SCENES[scene_id]
+    prefix = cfg["out_prefix"]
+    desk_fonts = load_desktop_fonts()
+    mob_fonts = load_mobile_fonts()
+    query = cfg["query"]
+    n_rows = len(cfg["rows"])
+
+    # Local helper using this scene's scaled screen rectangle and LED.
+    def comp_desk(office, ui, zoom, led_glow=0.0):
+        bw, bh = office.size
+        ow, oh = cfg.get("orig_desk_size", (ORIG_DESK_W, ORIG_DESK_H))
+        sx, sy = bw / float(ow), bh / float(oh)
+        sx0_b = cfg["desk_scr"][0] * sx
+        sy0_b = cfg["desk_scr"][1] * sy
+        sx1_b = cfg["desk_scr"][2] * sx
+        sy1_b = cfg["desk_scr"][3] * sy
+        pad_x = cfg["desk_pad_x"] * sx
+        target_w = (sx1_b - sx0_b) + 2.0 * pad_x
+        target_h = target_w * (DESK_H / DESK_W)
+        scr_cx, scr_cy = (sx0_b + sx1_b) / 2.0, (sy0_b + sy1_b) / 2.0
+        cur_w = bw + (target_w - bw) * zoom
+        cur_h = bh + (target_h - bh) * zoom
+        cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
+        cur_cy = (bh / 2.0) + (scr_cy - bh / 2.0) * zoom
+        vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+        vx1, vy1 = cur_cx + cur_w / 2.0, cur_cy + cur_h / 2.0
+        crop = (
+            office.crop((vx0, vy0, vx1, vy1))
+            .resize((DESK_W, DESK_H), Image.Resampling.LANCZOS)
+            .convert("RGBA")
+        )
+        dx0 = int(round((sx0_b - vx0) / cur_w * DESK_W))
+        dy0 = int(round((sy0_b - vy0) / cur_h * DESK_H))
+        dx1 = int(round((sx1_b - vx0) / cur_w * DESK_W))
+        dy1 = int(round((sy1_b - vy0) / cur_h * DESK_H))
+        ui_s = ui.resize(
+            (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
+        )
+        if zoom < 0.85:
+            sa = int(16 * (1.0 - zoom / 0.85))
+            shn = Image.new("RGBA", ui_s.size, (0, 0, 0, 0))
+            sw, sh = ui_s.size
+            ImageDraw.Draw(shn).polygon(
+                [(0, 0), (int(sw * 0.56), 0), (int(sw * 0.26), sh), (0, sh)],
+                fill=(255, 255, 255, sa),
+            )
+            ui_s = Image.alpha_composite(ui_s, shn)
+        crop.paste(ui_s, (dx0, dy0), ui_s)
+        if led_glow > 0.05 and zoom < 0.35:
+            lx = (cfg["desk_led"][0] * sx - vx0) / cur_w * DESK_W
+            ly = (cfg["desk_led"][1] * sy - vy0) / cur_h * DESK_H
+            if 0 <= lx < DESK_W and 0 <= ly < DESK_H:
+                gl = Image.new("RGBA", (DESK_W, DESK_H), (0, 0, 0, 0))
+                alpha = int(155 * led_glow * (1.0 - zoom / 0.35))
+                ImageDraw.Draw(gl).ellipse(
+                    [lx - 8, ly - 8, lx + 8, ly + 8],
+                    fill=(251, 191, 36, alpha),
+                )
+                gl = gl.filter(ImageFilter.GaussianBlur(radius=4))
+                crop = Image.alpha_composite(crop, gl)
+        return crop.convert("RGB")
+
+    def comp_mob_wide(office, desk_ui, zoom, led_glow=0.0):
+        bw, bh = office.size
+        ow, oh = cfg.get("orig_mob_size", (ORIG_MOB_W, ORIG_MOB_H))
+        sx, sy = bw / float(ow), bh / float(oh)
+        sx0_b = cfg["mob_scr"][0] * sx
+        sy0_b = cfg["mob_scr"][1] * sy
+        sx1_b = cfg["mob_scr"][2] * sx
+        sy1_b = cfg["mob_scr"][3] * sy
+        target_w = (sx1_b - sx0_b) + cfg["mob_pad_w"] * sx
+        target_h = target_w * (MOB_H / MOB_W)
+        scr_cx, scr_cy = (sx0_b + sx1_b) / 2.0, (sy0_b + sy1_b) / 2.0
+        cur_w = bw + (target_w - bw) * zoom
+        cur_h = bh + (target_h - bh) * zoom
+        cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
+        cur_cy = (bh / 2.0) + (scr_cy - bh / 2.0) * zoom
+        vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+        vx1, vy1 = cur_cx + cur_w / 2.0, cur_cy + cur_h / 2.0
+        crop = (
+            office.crop((vx0, vy0, vx1, vy1))
+            .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+            .convert("RGBA")
+        )
+        dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
+        dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
+        dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
+        dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
+        ui_s = desk_ui.resize(
+            (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
+        )
+        crop.paste(ui_s, (dx0, dy0), ui_s)
+        if led_glow > 0.05 and zoom < 0.4:
+            lx = (cfg["mob_led"][0] * sx - vx0) / cur_w * MOB_W
+            ly = (cfg["mob_led"][1] * sy - vy0) / cur_h * MOB_H
+            if 0 <= lx < MOB_W and 0 <= ly < MOB_H:
+                gl = Image.new("RGBA", (MOB_W, MOB_H), (0, 0, 0, 0))
+                alpha = int(165 * led_glow * (1.0 - zoom / 0.4))
+                ImageDraw.Draw(gl).ellipse(
+                    [lx - 7, ly - 7, lx + 7, ly + 7],
+                    fill=(251, 191, 36, alpha),
+                )
+                gl = gl.filter(ImageFilter.GaussianBlur(radius=3))
+                crop = Image.alpha_composite(crop, gl)
+        return crop.convert("RGB")
+
+    # --- Desktop 16:9 ---
+    desk_img = Image.open(cfg["desk_base"]).convert("RGB")
+    desk_idle = render_scene_desktop_ui(cfg, desk_fonts)
+    d_mp4 = IMG_DIR / f"{prefix}-desktop.mp4"
+    d_poster = IMG_DIR / f"{prefix}-poster-desktop.webp"
+    proc = _open_ffmpeg_writer(d_mp4, DESK_W, DESK_H)
+    f0 = comp_desk(desk_img, desk_idle, 0.0, 0.5)
+    f0.save(d_poster, format="WEBP", quality=84, method=6)
+    f0.save(SCRATCH_DIR / f"{cfg['slug']}_desk_wide.png")
+
+    for i in range(40):
+        glow = 0.5 + 0.5 * math.sin(i * 2.0 * math.pi / 40.0)
+        _write_frames(proc, comp_desk(desk_img, desk_idle, 0.0, glow), 1)
+    for i in range(1, 37):
+        z = ease_in_out_cubic(i / 36.0)
+        _write_frames(proc, comp_desk(desk_img, desk_idle, z, 0.6), 1)
+    for cursor in (True, False, True):
+        ui = render_scene_desktop_ui(cfg, desk_fonts, cursor_on=cursor)
+        _write_frames(proc, comp_desk(desk_img, ui, 1.0), 4)
+    idx = 0
+    ui = desk_idle
+    while idx < len(query):
+        idx = min(len(query), idx + 2)
+        ui = render_scene_desktop_ui(
+            cfg, desk_fonts, typed_chars=idx, cursor_on=True
+        )
+        _write_frames(proc, comp_desk(desk_img, ui, 1.0), 1)
+    _write_frames(proc, comp_desk(desk_img, ui, 1.0), 8)
+    for step in range(6):
+        ui = render_scene_desktop_ui(
+            cfg, desk_fonts, submitted=True, thinking_step=step
+        )
+        _write_frames(proc, comp_desk(desk_img, ui, 1.0), 4)
+    for r in range(1, n_rows + 1):
+        ui = render_scene_desktop_ui(
+            cfg, desk_fonts, submitted=True, rows_shown=r
+        )
+        _write_frames(proc, comp_desk(desk_img, ui, 1.0), 6)
+    ui_sum = render_scene_desktop_ui(
+        cfg, desk_fonts, submitted=True, rows_shown=n_rows, show_summary=True
+    )
+    _write_frames(proc, comp_desk(desk_img, ui_sum, 1.0), 10)
+    ui_fu = ui_sum
+    for a in (0.25, 0.55, 0.82, 1.0):
+        ui_fu = render_scene_desktop_ui(
+            cfg,
+            desk_fonts,
+            submitted=True,
+            rows_shown=n_rows,
+            show_summary=True,
+            followups_alpha=a,
+        )
+        _write_frames(
+            proc, comp_desk(desk_img, ui_fu, 1.0), 96 if a == 1.0 else 2
+        )
+    comp_desk(desk_img, ui_fu, 1.0).save(
+        SCRATCH_DIR / f"{cfg['slug']}_desk_result.png"
+    )
+    for i in range(1, 31):
+        z = 1.0 - ease_in_out_cubic(i / 30.0)
+        _write_frames(proc, comp_desk(desk_img, ui_fu, z, 0.5), 1)
+    _write_frames(proc, comp_desk(desk_img, ui_fu, 0.0, 0.4), 20)
+    _finish_ffmpeg(proc, f"{scene_id}-desktop")
+    print(
+        f"{scene_id} Desktop MP4: {d_mp4.stat().st_size / 1024:.1f} KB | "
+        f"Poster: {d_poster.stat().st_size / 1024:.1f} KB"
+    )
+
+    # --- Mobile 9:16 ---
+    mob_img = Image.open(cfg["mob_base"]).convert("RGB")
+    mob_idle = render_scene_mobile_ui(cfg, mob_fonts)
+    mob_idle_rgb = mob_idle.convert("RGB")
+    m_mp4 = IMG_DIR / f"{prefix}-mobile.mp4"
+    m_poster = IMG_DIR / f"{prefix}-poster-mobile.webp"
+    proc = _open_ffmpeg_writer(m_mp4, MOB_W, MOB_H)
+    mf0 = comp_mob_wide(mob_img, desk_idle, 0.0, 0.5)
+    mf0.save(m_poster, format="WEBP", quality=84, method=6)
+    mf0.save(SCRATCH_DIR / f"{cfg['slug']}_mob_wide.png")
+
+    for i in range(36):
+        glow = 0.5 + 0.5 * math.sin(i * 2.0 * math.pi / 36.0)
+        _write_frames(proc, comp_mob_wide(mob_img, desk_idle, 0.0, glow), 1)
+    for i in range(1, 35):
+        t = i / 34.0
+        z = ease_in_out_cubic(t)
+        base = comp_mob_wide(mob_img, desk_idle, z, 0.5)
+        if t > 0.45:
+            blend = min(1.0, (t - 0.45) / 0.5)
+            base = Image.blend(base, mob_idle_rgb, ease_in_out_cubic(blend))
+        _write_frames(proc, base, 1)
+    for cursor in (True, False, True):
+        ui = render_scene_mobile_ui(cfg, mob_fonts, cursor_on=cursor)
+        _write_frames(proc, ui, 4)
+    idx = 0
+    ui = mob_idle
+    while idx < len(query):
+        idx = min(len(query), idx + 2)
+        ui = render_scene_mobile_ui(
+            cfg, mob_fonts, typed_chars=idx, cursor_on=True
+        )
+        _write_frames(proc, ui, 1)
+    _write_frames(proc, ui, 8)
+    for step in range(6):
+        ui = render_scene_mobile_ui(
+            cfg, mob_fonts, submitted=True, thinking_step=step
+        )
+        _write_frames(proc, ui, 4)
+    for r in range(1, n_rows + 1):
+        ui = render_scene_mobile_ui(
+            cfg, mob_fonts, submitted=True, rows_shown=r
+        )
+        _write_frames(proc, ui, 6)
+    ui_sum = render_scene_mobile_ui(
+        cfg, mob_fonts, submitted=True, rows_shown=n_rows, show_summary=True
+    )
+    _write_frames(proc, ui_sum, 10)
+    ui_fu = ui_sum
+    for a in (0.25, 0.55, 0.82, 1.0):
+        ui_fu = render_scene_mobile_ui(
+            cfg,
+            mob_fonts,
+            submitted=True,
+            rows_shown=n_rows,
+            show_summary=True,
+            followups_alpha=a,
+        )
+        _write_frames(proc, ui_fu, 92 if a == 1.0 else 2)
+    ui_fu.convert("RGB").save(SCRATCH_DIR / f"{cfg['slug']}_mob_result.png")
+    ui_fu_rgb = ui_fu.convert("RGB")
+    for i in range(1, 29):
+        t = i / 28.0
+        z = 1.0 - ease_in_out_cubic(t)
+        base = comp_mob_wide(mob_img, desk_idle, z, 0.5)
+        if t < 0.55:
+            blend = max(0.0, 1.0 - (t / 0.55))
+            base = Image.blend(base, ui_fu_rgb, ease_in_out_cubic(blend))
+        _write_frames(proc, base, 1)
+    _write_frames(proc, mf0, 18)
+    _finish_ffmpeg(proc, f"{scene_id}-mobile")
+    print(
+        f"{scene_id} Mobile MP4:  {m_mp4.stat().st_size / 1024:.1f} KB | "
+        f"Poster: {m_poster.stat().st_size / 1024:.1f} KB"
+    )
+
+
+def main() -> None:
+    """Build requested desktop 16:9 and mobile 9:16 hero MP4 openers."""
+    parser = argparse.ArgumentParser(description="Build hero MP4 openers")
+    parser.add_argument(
+        "--scene",
+        default="new",
+        choices=["all", "new", "city-office"] + list(NEW_SCENES.keys()),
+        help="Which scene(s) to encode (default: new)",
+    )
+    args = parser.parse_args()
+    IMG_DIR.mkdir(parents=True, exist_ok=True)
+    SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    if args.scene in ("all", "city-office"):
+        build_desktop_video()
+        build_mobile_video()
+    if args.scene in ("all", "new"):
+        for sid in NEW_SCENES:
+            build_new_scene_videos(sid)
+    elif args.scene in NEW_SCENES:
+        build_new_scene_videos(args.scene)
+
+
+if __name__ == "__main__":
+    main()

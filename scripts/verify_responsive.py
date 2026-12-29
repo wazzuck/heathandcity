@@ -34,6 +34,7 @@ import socket
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from typing import List, Optional, Tuple
@@ -256,12 +257,14 @@ def _check_chrome_overflow(base_url: str) -> Tuple[List[str], Optional[str]]:
         return [], "Skipped Chrome overflow check (no Chrome binary found)."
 
     debug_port = _find_free_port()
+    tmp_profile = tempfile.TemporaryDirectory(prefix="hc-chrome-")
     proc = subprocess.Popen(
         [
             chrome,
             "--headless=new",
             "--disable-gpu",
             "--no-sandbox",
+            f"--user-data-dir={tmp_profile.name}",
             f"--remote-debugging-port={debug_port}",
             "about:blank",
         ],
@@ -383,6 +386,7 @@ def _check_chrome_overflow(base_url: str) -> Tuple[List[str], Optional[str]]:
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             proc.kill()
+        tmp_profile.cleanup()
 
     return errors, None
 

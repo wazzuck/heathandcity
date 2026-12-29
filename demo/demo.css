@@ -22,20 +22,20 @@
  * Step 1: Hero band and public-model privacy warning banner.
  * -------------------------------------------------------------------------- */
 .demo-hero {
-  padding: 3rem 0 2.5rem 0;
+  padding: 2rem 0 1.45rem 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .demo-hero__title {
-  font-size: clamp(1.9rem, 3.2vw, 3rem);
-  margin-bottom: 0.9rem;
+  font-size: clamp(1.75rem, 3vw, 2.65rem);
+  margin-bottom: 0.6rem;
 }
 
 .demo-hero__lead {
-  font-size: clamp(1.08rem, 1.45vw, 1.25rem);
+  font-size: clamp(1rem, 1.3vw, 1.14rem);
   color: var(--text-secondary);
-  max-width: 72ch;
-  margin: 0 0 1.5rem 0;
+  max-width: 68ch;
+  margin: 0;
 }
 
 .demo-notice {
@@ -103,7 +103,7 @@
 
 .demo-step-card {
   background: var(--bg-card);
-  border: 1px solid #000000;
+  border: 1px solid rgba(15, 23, 42, 0.15);
   border-radius: var(--radius-md);
   padding: 1.35rem 1.5rem;
   box-shadow: var(--shadow-card);
@@ -153,7 +153,7 @@
 
 .demo-dict-card {
   background: var(--bg-card);
-  border: 1px solid #000000;
+  border: 1px solid rgba(15, 23, 42, 0.15);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   padding: 1.25rem;
@@ -313,7 +313,7 @@
   position: relative;
   overflow: hidden;
   background: var(--bg-card);
-  border: 1px solid #000000;
+  border: 1px solid rgba(15, 23, 42, 0.15);
   border-radius: var(--radius-md);
   padding: 1.35rem;
   box-shadow: var(--shadow-card);
@@ -861,7 +861,7 @@
 
 .demo-cta-box {
   background: var(--bg-card);
-  border: 1px solid #000000;
+  border: 1px solid rgba(15, 23, 42, 0.15);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
   padding: 2rem;
@@ -960,6 +960,14 @@
 }
 
 @media (max-width: 720px) {
+  .demo-hero {
+    padding: 1.1rem 0 0.95rem 0;
+  }
+
+  .demo-hero__lead {
+    font-size: 0.95rem;
+  }
+
   .demo-dict-toolbar,
   .demo-meta-row,
   .demo-details-grid {

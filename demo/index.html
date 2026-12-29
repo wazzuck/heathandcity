@@ -28,12 +28,10 @@ INVARIANTS:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>
-    Try It Out: Local AI Email Triage Demo London | Heath &amp; City
-  </title>
+  <title>Interactive Office AI Demos London (8 Workflows) | Heath &amp; City</title>
   <meta
     name="description"
-    content="Try our interactive London private AI email triage demo: 10 pre-classified UK office emails, 250 practice terms, and a fictional-text test sandbox."
+    content="Explore 8 interactive UK office AI demos: email triage, zero-touch CRM, cited archive Q&amp;A, fraud guardrails, FX accounts, threads, voice, and forms."
   />
   <link rel="canonical" href="https://heathandcity.com/demo/" />
   <link
@@ -44,10 +42,10 @@ INVARIANTS:
   />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Heath &amp; City Technology Hampstead" />
-  <meta property="og:title" content="Try It Out: Local AI Email Triage Demo London | Heath &amp; City" />
+  <meta property="og:title" content="Interactive Office AI Demos London (8 Workflows) | Heath &amp; City" />
   <meta
     property="og:description"
-    content="Explore 10 pre-classified UK office emails, 250 specialist terms, and a live fictional-text triage sandbox."
+    content="Test 8 interactive UK office AI workflows: email triage, zero-touch CRM, cited archive search, fraud guardrails, FX accounts, threads, voice, and forms."
   />
   <meta property="og:url" content="https://heathandcity.com/demo/" />
   <meta property="og:image" content="https://heathandcity.com/img/og-card.png" />
@@ -62,15 +60,16 @@ INVARIANTS:
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="../css/styles.css?v=20" />
-  <link rel="stylesheet" href="demo.css?v=4" />
+  <link rel="stylesheet" href="../css/styles.css?v=27" />
+  <link rel="stylesheet" href="demo.css?v=5" />
+  <link rel="stylesheet" href="demos-suite.css?v=3" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebPage",
-        "name": "Live Email Triage Demo",
+        "name": "Interactive Office AI Demos",
         "url": "https://heathandcity.com/demo/",
         "publisher": {
           "@id": "https://heathandcity.com/#business"
@@ -88,7 +87,7 @@ INVARIANTS:
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "Live Email Triage Demo",
+            "name": "Interactive Office AI Demos",
             "item": "https://heathandcity.com/demo/"
           }
         ]
@@ -97,7 +96,7 @@ INVARIANTS:
   }
   </script>
 </head>
-<body>
+<body class="page-demo">
   <!-- Sticky header matching the main page masthead and brand lockup. -->
   <header class="site-header" role="banner">
     <div class="container site-header__inner">
@@ -152,71 +151,74 @@ INVARIANTS:
     <section class="demo-hero" aria-labelledby="demo-heading">
       <div class="container">
         <h1 id="demo-heading" class="hero-title demo-hero__title">
-          Interactive Email Triage Demo
-          <em>Try it live across all 10 practice types.</em>
+          Interactive Office AI Demos
+          <em>Try 8 real workflows built for small London practices.</em>
         </h1>
         <p class="demo-hero__lead">
-          See how incoming office correspondence is automatically sorted,
-          prioritised, cross-checked against 250 specialist UK practice terms,
-          and turned into a crisp executive briefing with a draft reply ready
-          for review.
+          Fictional UK practice datasets running locally inside your browser.
+          Select any workflow below to inspect how the appliance handles daily
+          office admin.
         </p>
-
-        <div class="demo-notice" role="note" aria-label="Sandbox notice">
-          <strong class="demo-notice__title">
-            Public Sandbox Notice — Sample or Non-Confidential Text Only
-          </strong>
-          <p class="demo-notice__text">
-            This interactive demonstration lets you test the workflow
-            instantly from any browser. <strong>Please use the built-in
-            examples or fictional test text only—never paste real client,
-            patient, or privileged records on a public web page.</strong>
-            Installed client systems run 100% on-site behind an air-gapped
-            barrier on dedicated office hardware.
-          </p>
-        </div>
       </div>
     </section>
 
-    <!-- 3-step plain-English guide for non-technical principals. -->
-    <section class="section section--alt demo-section-tight" aria-labelledby="guide-heading">
+    <!-- 8-Workflow Interactive Workspace -->
+    <section id="ws-section" class="section section--alt ws-section" aria-label="Interactive workflow switcher">
       <div class="container">
-        <h2 id="guide-heading" class="demo-subheading">How this demonstration works</h2>
-        <div class="demo-steps-grid">
-          <article class="demo-step-card">
-            <span class="demo-step-pill">Step 1</span>
-            <h3>Browse or teach your dictionary</h3>
-            <p>
-              Search 250 pre-loaded terms spanning all 10 practice types on
-              our main page—or add your own office acronym below. Fast
-              pre-filtering keeps lookups instant regardless of dictionary size.
-            </p>
-          </article>
-          <article class="demo-step-card">
-            <span class="demo-step-pill">Step 2</span>
-            <h3>Explore 10 pre-classified examples</h3>
-            <p>
-              Click any office type below to inspect a read-only sample email
-              alongside its pre-classified queue, priority, deadlines, flags,
-              recognised terms, and suggested reply.
-            </p>
-          </article>
-          <article class="demo-step-card">
-            <span class="demo-step-pill">Step 3</span>
-            <h3>Test your own email live</h3>
-            <p>
-              Scroll down to <strong>Try Your Own Email</strong> to paste a
-              fictional or non-confidential message and click
-              <strong>Analyse Email</strong> for a live triage briefing.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
+        <div
+          id="ws-rail"
+          class="ws-rail"
+          role="tablist"
+          aria-label="Choose an office AI workflow"
+        ></div>
 
-    <!-- Practice terminology & acronyms dictionary section. -->
-    <section class="section demo-section-tight" aria-labelledby="dict-heading">
-      <div class="container">
+        <div class="ws-mobile-bar">
+          <label for="ws-mobile-select" class="ws-mobile-label">
+            Choose workflow (8 interactive demos)
+          </label>
+          <select id="ws-mobile-select" class="demo-select"></select>
+          <div class="ws-mobile-nav">
+            <button type="button" id="ws-prev-btn" class="suite-btn">&larr; Prev</button>
+            <span id="ws-mobile-count" class="ws-mobile-count">1 of 8</span>
+            <button type="button" id="ws-next-btn" class="suite-btn">Next &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Stage 1: Existing Email Triage + Dictionary (sub-tabbed for compactness) -->
+        <div id="stage-triage" class="ws-stage" role="tabpanel">
+          <div class="triage-subtabs" role="tablist" aria-label="Email triage views">
+            <button
+              type="button"
+              role="tab"
+              class="triage-subtab is-active"
+              data-triage-pane="examples"
+              aria-selected="true"
+            >
+              10 Pre-Classified Examples
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="triage-subtab"
+              data-triage-pane="custom"
+              aria-selected="false"
+            >
+              Try Your Own Email (Live)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="triage-subtab"
+              data-triage-pane="dict"
+              aria-selected="false"
+            >
+              Practice Dictionary (250 Terms)
+            </button>
+          </div>
+
+          <!-- Sub-pane: Practice terminology & acronyms dictionary -->
+          <div id="triage-pane-dict" class="triage-pane" hidden>
+            <div class="demo-section-tight" style="padding-top: 0.5rem;" aria-labelledby="dict-heading">
         <div class="demo-section-head">
           <div>
             <h2 id="dict-heading" class="demo-subheading">
@@ -295,25 +297,22 @@ INVARIANTS:
             </div>
             <p id="custom-term-status" class="demo-inline-status" aria-live="polite"></p>
           </form>
-        </div>
-
-        <div class="demo-bridge" aria-hidden="true">
-          <span class="demo-bridge__line"></span>
-          <span id="bridge-pill" class="demo-bridge__pill">
+          <p id="bridge-pill" class="suite-seal" style="margin-top: 0.75rem;">
             Active dictionary synchronised: 250 terms indexed across 10 practice types
-          </span>
-          <span class="demo-bridge__line"></span>
+          </p>
         </div>
       </div>
-    </section>
+    </div>
 
     <!-- Section A: Read-only pre-classified examples (no action buttons). -->
-    <section
+    <div id="triage-pane-examples" class="triage-pane">
+    <div
       id="workbench"
-      class="section section--alt demo-section-tight"
+      class="demo-section-tight"
+      style="padding-top: 0.5rem;"
       aria-labelledby="workbench-heading"
     >
-      <div class="container">
+      <div>
         <div class="demo-section-head">
           <div>
             <h2 id="workbench-heading" class="demo-subheading">
@@ -324,9 +323,6 @@ INVARIANTS:
               its completed triage briefing instantly.
             </p>
           </div>
-          <a href="#custom-triage" class="btn btn--secondary demo-add-btn">
-            Try your own email ↓
-          </a>
         </div>
 
         <div class="demo-workbench">
@@ -339,7 +335,7 @@ INVARIANTS:
               </span>
             </div>
 
-            <div class="demo-field">
+            <div class="demo-field triage-preset-field">
               <label for="preset-select" class="demo-label">
                 Select a pre-classified UK practice scenario (10 office types):
               </label>
@@ -506,15 +502,18 @@ INVARIANTS:
           </div>
         </div>
       </div>
-    </section>
+    </div>
+    </div>
 
     <!-- Section B: Dedicated live classification form for custom test emails. -->
-    <section
+    <div id="triage-pane-custom" class="triage-pane" hidden>
+    <div
       id="custom-triage"
-      class="section demo-section-tight"
+      class="demo-section-tight"
+      style="padding-top: 0.5rem;"
       aria-labelledby="custom-triage-heading"
     >
-      <div class="container">
+      <div>
         <div class="demo-section-head">
           <div>
             <h2 id="custom-triage-heading" class="demo-subheading">
@@ -523,9 +522,20 @@ INVARIANTS:
             <p class="demo-muted-copy">
               Paste or write a fictional, non-confidential email below to run a
               live classification against the active 250-term dictionary
-              (including any custom terms you added above).
+              (including any custom terms added in the Practice Dictionary tab).
             </p>
           </div>
+        </div>
+
+        <div class="demo-notice" role="note" aria-label="Sandbox notice" style="margin-bottom: 1.1rem; max-width: none;">
+          <strong class="demo-notice__title">
+            Public Sandbox Notice &mdash; Fictional Text Only
+          </strong>
+          <p class="demo-notice__text">
+            <strong>Never paste real client, patient, or privileged records on
+            a public web page.</strong> Installed client systems run 100%
+            on-site behind an air-gapped barrier on dedicated office hardware.
+          </p>
         </div>
 
         <div class="demo-workbench">
@@ -725,6 +735,19 @@ INVARIANTS:
           </div>
         </div>
       </div>
+    </div>
+    </div>
+    </div>
+
+    <!-- Stages 2-8: Self-contained local interactive workflows -->
+    <div id="stage-crm" class="ws-stage" role="tabpanel" hidden></div>
+    <div id="stage-archive" class="ws-stage" role="tabpanel" hidden></div>
+    <div id="stage-guardrails" class="ws-stage" role="tabpanel" hidden></div>
+    <div id="stage-accounts" class="ws-stage" role="tabpanel" hidden></div>
+    <div id="stage-threads" class="ws-stage" role="tabpanel" hidden></div>
+    <div id="stage-voice" class="ws-stage" role="tabpanel" hidden></div>
+    <div id="stage-forms" class="ws-stage" role="tabpanel" hidden></div>
+      </div>
     </section>
 
     <!-- Conversion band bridging from the online sandbox to the on-site box. -->
@@ -784,5 +807,7 @@ INVARIANTS:
 
   <script src="data.js?v=3" defer></script>
   <script src="app.js?v=6" defer></script>
+  <script src="demos-data.js?v=2" defer></script>
+  <script src="demos-suite.js?v=2" defer></script>
 </body>
 </html>

@@ -61,38 +61,40 @@
 
 ## 3. System A: Public Website Architecture & Page Flow
 
-The single-page static interface (`index.html`) runs sequentially:
+The public static site centres on `index.html` and runs sequentially:
 
-1. **Header & Navigation**: Brand emblem, contact details, Deep Oxford Navy
-   "Try it out" pill linking to `/demo/`, and direct telephone hotline.
-2. **Hero Narrative**: Two-column layout pairing the private on-desk AI
-   headline and air-gapped description with the compact office workstation
-   photograph and hardware caption.
-3. **Core Promises**: No Disruption, Sovereign Privacy, Practice Continuity.
-4. **Behind Heath & City**: Founder background (Neville Bryce, BSc Hons),
-   optimised WebP/JPEG portrait, financial systems credentials, and
-   LinkedIn verification.
-5. **The Morning Screen Demo**: Interactive simulation across ten practice
-   verticals (Barristers & KCs, Family Offices, Surgeons & Consultants,
-   Estate Agents, Insurance Brokers, Stockbrokers & Wealth, Accountants &
-   Tax, IT & Software Support, Authors/Composers & Talent, and Art
-   Galleries & Fine Art).
-6. **Practice Automation Ledger**: Focused case studies (email organisation,
-   private document classification, financial accounts preparation).
-7. **Pricing**: Fixed fees across two-week trial, office set-up, and
-   ongoing local care (the earlier ROI estimator section was removed).
-8. **Questions & Answers**: Structured `FAQPage` answers for human readers
-   and crawlers.
-9. **Contractual Safeguards**: Data Processing Agreement (DPA),
-   Non-Disclosure Agreement (NDA), Technical and Organisational Measures
-   (TOMs).
-10. **Direct Contact Card & Footer**: Corringham Road postal address and
-    legal disclaimers.
-11. **Public Triage Demo (`/demo/`)**: Separate Warm Paper page with a
-    250-term UK practice dictionary, 10 read-only pre-classified office
-    examples, and a live "Try Your Own Email" form backed by
-    `POST /api/demo/triage` (Cloudflare Worker in production, local proxy
-    in development).
+1. **Full-Screen Multi-Scene 5K Cinema Opener**: Five London day and night
+   scenarios (`city-office`, `canary-wharf-night`, `hampstead-garden`,
+   `mayfair-evening`, and `harley-street-clinic`) encoded from 5K
+   neural-upscaled PNG masters into dual desktop `16:9` and portrait mobile
+   `9:16` MP4 cuts plus Frame-0 WebP posters (`scripts/build_hero_demo.py`,
+   `scripts/hero_scenes.py`). A pre-paint script picks a scene randomly
+   while avoiding back-to-back repeats (`sessionStorage`), supports
+   `?scene=<id>`, switches the pause button cleanly to a right-pointing
+   play arrow when paused, pauses decoding once covered by the rising
+   sheet, and honours `prefers-reduced-motion`. Full production steps are
+   documented in `docs/HERO_VIDEO_PIPELINE.md`.
+2. **Bottom-Docked Sticky Header & Rising Warm Paper Sheet**: Compact two-row
+   mobile header shared by `.page-home` and `.page-demo`, pairing the core
+   headline and actions with the **Synchronised Follow-Up Bridge**
+   (`js/app.js` `BRIDGE_SCENES`), which adapts to the active hero film and
+   deep-links into the matching `/demo/#<workflow>` tab.
+3. **Streamlined Seven-Section Homepage & Footer Directory**: Practice
+   outcomes and three core promises, Behind Heath & City (Neville Bryce),
+   ten-practice Morning Screen preview, consultancy pricing
+   (GBP 5,000-10,000 plus separate client-owned hardware), collapsible
+   `FAQPage` accordion and contractual safeguards strip, zero-cloud contact
+   builder, and a four-column crawlable footer directory.
+4. **Eight-Workflow Interactive Demo Suite (`/demo/`)**: Desktop 4x2 rail
+   and mobile selector (`demo/demos-data.js`, `demo/demos-suite.css`,
+   `demo/demos-suite.js`) wrapping the original Email Triage sandbox
+   (`demo/data.js`, `demo/app.js` with 250 UK terms and live fictional test
+   form) alongside seven self-contained client-side workflows: Zero-Touch
+   CRM, Ask Your Archive, Fraud Guardrails, FX Accounts, Thread Brief &
+   Missing Details, Voice Memo to Letter & Diary, and Form Auto-Fill.
+5. **Tools Hub (`/tools/`)**: Three-year cost calculator, Office Hardware
+   Matcher (`/tools/hardware-matcher/`), UK AI Privacy Check, and 250-term
+   UK practice AI glossary.
 
 ---
 

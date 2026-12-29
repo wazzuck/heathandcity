@@ -94,6 +94,7 @@ rollout discussions held in person in North West London and The City.
 - [Harvey AI Alternatives for Small UK Chambers](https://heathandcity.com/insights/harvey-ai-alternatives-small-uk-chambers/)
 - [Free UK Local AI Calculators & Tools](https://heathandcity.com/tools/)
 - [3-Year Local vs. Cloud AI Cost Calculator](https://heathandcity.com/tools/local-ai-cost-calculator/)
+- [Office Hardware Matcher](https://heathandcity.com/tools/hardware-matcher/)
 - [60-Second UK AI Privacy Self-Check](https://heathandcity.com/tools/uk-ai-privacy-check/)
 - [250-Term UK Practice AI Glossary](https://heathandcity.com/tools/uk-practice-ai-glossary/)
 - [12-Question UK Board AI Checklist](https://heathandcity.com/insights/ai-data-processing-checklist-uk-boards/)
@@ -106,7 +107,7 @@ rollout discussions held in person in North West London and The City.
 - [Temple & Lincoln's Inn (WC2) Local AI](https://heathandcity.com/locations/temple-lincolns-inn-wc2/)
 - [RSS Briefings Feed](https://heathandcity.com/feed.xml)
 - [Features Catalogue](https://heathandcity.com/features/)
-- [Interactive Email Triage Demo](https://heathandcity.com/demo/)
+- [Interactive Office AI Demos (8 Workflows)](https://heathandcity.com/demo/)
 - [Privacy Notice](https://heathandcity.com/privacy-policy/)
 - [Full Technical and AI Reference](https://heathandcity.com/llms-full.txt)
 

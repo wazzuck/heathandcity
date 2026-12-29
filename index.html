@@ -180,7 +180,7 @@ INVARIANTS:
             "name": "What does it cost?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You are hiring an experienced principal consultant who meets you in person to design and roll out a custom private system for your office. As a guide, a typical email classification and daily triage system costs £5,000 to £10,000 in consultancy fees, plus hardware. Hardware is separate and purchased directly by your practice so you own the machine outright. This initial build is usually the first step before unlocking an unlimited number of local AI-automated features."
+              "text": "You are hiring an experienced principal consultant who meets you in person to design and roll out a custom private system for your office. As a guide, a typical email classification and daily triage system costs £5,000 to £10,000 in consultancy fees, plus client-owned hardware purchased separately by your practice. This initial build is usually the first step before adding further local AI automations."
             }
           },
           {
@@ -188,7 +188,7 @@ INVARIANTS:
             "name": "Is my data sent to public AI tools?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Client, patient and fund records are never uploaded to public AI tools. The system is installed on a machine in your office, or in a private UK data vault."
+              "text": "No. Client, patient and fund records are never uploaded to public AI tools or external cloud servers. Everything runs on dedicated hardware installed inside your own office behind an air-gapped barrier."
             }
           },
           {
@@ -196,15 +196,7 @@ INVARIANTS:
             "name": "Who do you work with?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Small private practices in Hampstead, North West London and the City: barristers and King's Counsel, family offices, surgeons, estate agents, insurance brokers, stockbrokers, accountants, IT support engineers, authors, composers, actors, art galleries and creative estates."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Where are you based?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Hampstead, London NW3. Visits to chambers, clinics, studios and offices in NW3, NW6, NW8, NW11, N6 and the City are by appointment."
+              "text": "Boutique practices in Hampstead, North West London and the City: barristers and King's Counsel, family offices, surgeons, estate agents, insurance brokers, stockbrokers, accountants, IT support engineers, authors, composers, art galleries and creative estates."
             }
           },
           {
@@ -212,7 +204,7 @@ INVARIANTS:
             "name": "Will my team have to learn new software?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Your team keeps using whatever tools they're currently using such as Outlook, Excel or Word. The system works quietly in the background, so there is nothing to train anyone on."
+              "text": "No. Your team keeps using Outlook, Excel and Word as normal. The system works quietly in the background, so there is nothing new to train anyone on."
             }
           },
           {
@@ -220,7 +212,7 @@ INVARIANTS:
             "name": "How much of my day does it take?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "About ten minutes. You review one daily summary of what needs you. Nothing is sent to your clients, counterparties or colleagues without your approval."
+              "text": "About ten minutes. You review one clear morning summary of what needs your attention, and nothing is sent to clients, counterparties or colleagues without your approval."
             }
           },
           {
@@ -228,15 +220,7 @@ INVARIANTS:
             "name": "Do you give legal, medical, investment or insurance advice?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. We provide technology and administrative services only."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I start?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Telephone 020 4520 9114, email contactus@heathandcity.com, or use the form below to arrange a 20-minute coffee with no obligation."
+              "text": "No. We provide technology and administrative automation services only."
             }
           }
         ]
@@ -290,11 +274,181 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=20" />
+  <link rel="stylesheet" href="css/styles.css?v=28" />
 </head>
-<body>
+<body class="page-home">
   <!-- =======================================================================
-       Step 3: Sticky header with brand lockup and direct telephone line.
+       Step 2a: Pinned full-screen Cinema Opener (desktop 16:9 HD and portrait
+       mobile 9:16 MP4 cuts) sitting beneath the rising Warm Paper header.
+       ======================================================================= -->
+  <section
+    id="cinema-top"
+    class="cinema-opener"
+    aria-label="London office local AI demonstration"
+  >
+    <div class="cinema-opener__stage">
+      <picture class="cinema-opener__poster">
+        <source
+          media="(max-width: 720px), (max-aspect-ratio: 3/4)"
+          srcset="img/hero-office-poster-mobile.webp?v=2"
+          type="image/webp"
+        />
+        <img
+          src="img/hero-office-poster-desktop.webp?v=2"
+          alt="Sunlit London executive office with a centred monitor and compact local AI workstation beside it"
+          fetchpriority="high"
+          decoding="sync"
+          width="1440"
+          height="810"
+        />
+      </picture>
+
+      <video
+        id="hero-cinema-video"
+        class="cinema-opener__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        aria-hidden="true"
+      >
+        <source
+          src="img/hero-office-mobile.mp4?v=2"
+          type='video/mp4; codecs="avc1.640028"'
+          media="(prefers-reduced-motion: no-preference) and (max-width: 720px), (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 3/4)"
+        />
+        <source
+          src="img/hero-office-desktop.mp4?v=2"
+          type='video/mp4; codecs="avc1.640028"'
+          media="(prefers-reduced-motion: no-preference)"
+        />
+      </video>
+      <script>
+        (function () {
+          var SCENES = [
+            {
+              id: "city-office",
+              desktopPoster: "img/hero-office-poster-desktop.webp?v=2",
+              mobilePoster: "img/hero-office-poster-mobile.webp?v=2",
+              desktopVideo: "img/hero-office-desktop.mp4?v=2",
+              mobileVideo: "img/hero-office-mobile.mp4?v=2",
+              alt: "Sunlit London executive office with a centred monitor and compact local AI workstation beside it"
+            },
+            {
+              id: "canary-wharf-night",
+              desktopPoster: "img/hero-canary-wharf-poster-desktop.webp?v=2",
+              mobilePoster: "img/hero-canary-wharf-poster-mobile.webp?v=2",
+              desktopVideo: "img/hero-canary-wharf-desktop.mp4?v=2",
+              mobileVideo: "img/hero-canary-wharf-mobile.mp4?v=2",
+              alt: "Canary Wharf high-floor glass corner office at night overlooking illuminated towers and the Thames, with a compact local AI workstation beside the monitor"
+            },
+            {
+              id: "hampstead-garden",
+              desktopPoster: "img/hero-hampstead-garden-poster-desktop.webp?v=2",
+              mobilePoster: "img/hero-hampstead-garden-poster-mobile.webp?v=2",
+              desktopVideo: "img/hero-hampstead-garden-desktop.mp4?v=2",
+              mobileVideo: "img/hero-hampstead-garden-mobile.mp4?v=2",
+              alt: "Sunlit Hampstead oak-and-glass garden home office opening onto a walled English garden, with a compact local AI workstation beside the monitor"
+            },
+            {
+              id: "mayfair-evening",
+              desktopPoster: "img/hero-mayfair-evening-poster-desktop.webp?v=2",
+              mobilePoster: "img/hero-mayfair-evening-poster-mobile.webp?v=2",
+              desktopVideo: "img/hero-mayfair-evening-desktop.mp4?v=2",
+              mobileVideo: "img/hero-mayfair-evening-mobile.mp4?v=2",
+              alt: "Central London Georgian drawing-room study at twilight overlooking a lit garden square, with a compact local AI workstation beside the monitor"
+            },
+            {
+              id: "harley-street-clinic",
+              desktopPoster: "img/hero-harley-street-poster-desktop.webp?v=1",
+              mobilePoster: "img/hero-harley-street-poster-mobile.webp?v=1",
+              desktopVideo: "img/hero-harley-street-desktop.mp4?v=1",
+              mobileVideo: "img/hero-harley-street-mobile.mp4?v=1",
+              alt: "Harley Street private doctor's consulting lounge in soft morning daylight with Georgian panelling, a boucle armchair, and a compact local AI workstation beside the monitor"
+            }
+          ];
+          var chosen = null;
+          try {
+            var q = new URLSearchParams(window.location.search).get("scene");
+            if (q !== null) {
+              var idx = parseInt(q, 10);
+              if (!isNaN(idx) && SCENES[idx]) {
+                chosen = SCENES[idx];
+              } else {
+                for (var i = 0; i < SCENES.length; i++) {
+                  if (SCENES[i].id === q) { chosen = SCENES[i]; break; }
+                }
+              }
+            }
+          } catch (_e) {}
+          if (!chosen) {
+            var lastId = "";
+            try { lastId = sessionStorage.getItem("hc_last_hero_scene") || ""; } catch (_e) {}
+            var pool = SCENES.filter(function (s) { return s.id !== lastId; });
+            if (!pool.length) pool = SCENES;
+            chosen = pool[Math.floor(Math.random() * pool.length)];
+          }
+          try { sessionStorage.setItem("hc_last_hero_scene", chosen.id); } catch (_e) {}
+          window.__HC_HERO_SCENE = chosen;
+          var pSrc = document.querySelector("#cinema-top .cinema-opener__poster source");
+          var pImg = document.querySelector("#cinema-top .cinema-opener__poster img");
+          var vid = document.getElementById("hero-cinema-video");
+          if (pSrc) pSrc.setAttribute("srcset", chosen.mobilePoster);
+          if (pImg) {
+            pImg.setAttribute("src", chosen.desktopPoster);
+            pImg.setAttribute("alt", chosen.alt);
+          }
+          if (vid) {
+            var vSrcs = vid.querySelectorAll("source");
+            if (vSrcs[0]) vSrcs[0].setAttribute("src", chosen.mobileVideo);
+            if (vSrcs[1]) vSrcs[1].setAttribute("src", chosen.desktopVideo);
+            vid.load();
+          }
+        })();
+      </script>
+    </div>
+
+    <a href="#top" class="cinema-explore-cue">
+      Explore Heath &amp; City <span aria-hidden="true">&darr;</span>
+    </a>
+
+    <button
+      type="button"
+      id="cinema-pause-btn"
+      class="cinema-pause-btn"
+      aria-label="Pause office film"
+      aria-pressed="false"
+      title="Pause office film"
+    >
+      <svg
+        class="cinema-icon-pause"
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <rect x="3" y="2.5" width="3.5" height="11" rx="1"></rect>
+        <rect x="9.5" y="2.5" width="3.5" height="11" rx="1"></rect>
+      </svg>
+      <svg
+        class="cinema-icon-play"
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="currentColor"
+        aria-hidden="true"
+        hidden
+      >
+        <path d="M4.5 2.2L13.6 8 4.5 13.8V2.2Z"></path>
+      </svg>
+    </button>
+  </section>
+
+  <!-- =======================================================================
+       Step 3: Bottom-docked sticky header that rides up on scroll and locks
+       permanently at the top of the rising Warm Paper website sheet.
        ======================================================================= -->
   <header class="site-header" role="banner">
     <div class="container site-header__inner">
@@ -349,164 +503,186 @@ INVARIANTS:
     </div>
   </header>
 
-  <main id="top">
+  <main id="top" class="warm-paper-sheet">
     <!-- =====================================================================
-         Step 4: Hero. The headline and the three quick facts answer "what is
-         this, and why should I care?" in under ten seconds.
+         Step 4: Rising Warm Paper hero pairing the headline and actions with
+         the interactive follow-up bridge continuing directly from the film.
          ===================================================================== -->
-    <section class="hero-section" aria-labelledby="hero-heading">
-      <div class="container hero-grid">
+    <section class="hero-section hero-section--sheet" aria-labelledby="hero-heading">
+      <div class="container hero-sheet-grid">
         <div class="hero-copy">
           <h1 id="hero-heading" class="hero-title">
-            <span class="hero-title__line">Private AI automation, on your own desk.</span>
-            <em>Your time back</em>
+            <span class="hero-title__line">Serious intelligence.</span>
+            <span class="hero-title__line">Owned completely by you.</span>
+            <em>No monthly fees, no subscriptions.</em>
           </h1>
           <p class="hero-subtitle">
-            We install a quiet, self-contained computer system inside your own
-            office. We then work with you in person to understand and automate
-            what makes sense for your business, giving you instant access to all
-            your records in an incredibly easy-to-use modern system. Your data
-            stays 100% on-site behind a complete air-gapped barrier to prevent
-            any leaks, with all AI processing happening locally on this device.
+            A clever little machine for your office, tailored in person to your
+            team. Built to lighten the admin for the whole company, it sorts
+            shared inboxes, pulls complex answers from years of invoices, and
+            prepares morning briefings&mdash;without any private data leaving
+            the room. Explore our
+            <a href="features/">full list of example features</a> to see what
+            else your office system can automate.
           </p>
+          <div class="hero-actions">
+            <a href="#contact" class="btn btn--primary">
+              Book a 20-minute coffee
+            </a>
+            <a href="demo/" class="btn btn--secondary">
+              Try all 8 live demos <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+          <a href="#cinema-top" class="hero-replay-link">
+            Replay office film <span aria-hidden="true">&uarr;</span>
+          </a>
         </div>
 
-        <figure class="hero-hardware">
-          <picture>
-            <source srcset="img/hero-workstation.webp" type="image/webp" />
-            <img
-              src="img/HP_Z2_Mini_G1a_1_a6d77de7d7.jpg"
-              alt="Compact local private AI workstation sitting on an office desk"
-              class="hero-hardware__image"
-              width="2260"
-              height="1600"
-              decoding="async"
-              fetchpriority="high"
-            />
-          </picture>
-          <figcaption class="hero-hardware__caption">
-            What a typical modern local AI host looks like—installed on a
-            high-quality, reliable device that sits neatly in your office.
-          </figcaption>
-        </figure>
+        <aside
+          class="followup-bridge"
+          aria-label="Interactive continuation of the office demonstration"
+        >
+          <span class="followup-bridge__eyebrow">
+            CONTINUE THE OFFICE DEMO &middot; ON-SITE
+          </span>
+          <h2 id="followup-bridge-heading" class="followup-bridge__title">
+            Caledonian North Sea Exploration Ltd &middot; &pound;2,478,660
+          </h2>
+          <p class="followup-bridge__lead">
+            Try a follow-up prompt from the film (runs locally in your browser):
+          </p>
+
+          <div class="bridge-chips" role="group" aria-label="Suggested follow-up prompts">
+            <button
+              type="button"
+              class="bridge-chip is-active"
+              data-followup="fx"
+              aria-pressed="true"
+            >
+              Want me to help you reduce currency exposure?
+            </button>
+            <button
+              type="button"
+              class="bridge-chip"
+              data-followup="margin"
+              aria-pressed="false"
+            >
+              Compare margin by currency vs. last year
+            </button>
+            <button
+              type="button"
+              class="bridge-chip"
+              data-followup="board"
+              aria-pressed="false"
+            >
+              Draft a board summary for renewal
+            </button>
+          </div>
+
+          <div
+            id="followup-bridge-output"
+            class="bridge-output"
+            aria-live="polite"
+          >
+            <h3 id="followup-bridge-title" class="bridge-output__title">
+              Currency exposure breakdown (FY 2025/26)
+            </h3>
+            <p id="followup-bridge-body" class="bridge-output__body">
+              83.4% of revenue (&pound;2,066,160) was billed outside Sterling
+              &mdash; led by USD (45.1%), EUR (23.5%), and NOK (14.7%). Moving
+              renewal invoices to quarterly GBP collars or matching EUR supplier
+              outgoings cuts unhedged FX swings by roughly &pound;1.4m.
+            </p>
+            <div class="bridge-source-row">
+              <span id="followup-bridge-source" class="bridge-source">
+                Derived from 14 local invoices &middot; Illustrative example
+              </span>
+              <a id="followup-bridge-demo-link" href="demo/#accounts" class="bridge-demo-link">
+                Inspect full FX ledger demo <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 
     <!-- =====================================================================
-         Step 4a: High-impact practice automations. Showcases tangible,
-         high-value automations tailored for boutique practices: shared
-         inbox matter classification and private offline AI.
+         Step 5: Concrete practice outcomes paired with the three core promises
+         senior principals ask about first (zero retraining, on-site privacy,
+         and practice continuity).
          ===================================================================== -->
     <section
-      id="practice-use-cases"
+      id="senior-principals"
       class="section section--alt"
-      aria-labelledby="use-cases-heading"
+      aria-labelledby="why-heading"
     >
       <div class="container">
-        <h2 id="use-cases-heading" class="section-title">
-          If you have the data, we can build it.
+        <h2 id="why-heading" class="section-title">
+          Built around how your office already works
         </h2>
         <p class="section-lead">
-          With modern computing, virtually anything is possible. You are
-          limited only by the data that you can gather.
-        </p>
-        <p class="use-cases-intro-label">
-          <strong>A few examples of what's possible with modern tools:</strong>
+          Most small practices run on Outlook, scanned PDFs and spreadsheets.
+          We automate the heavy lifting in the background <strong>without
+          adding another software package to learn</strong>.
         </p>
 
         <div class="use-case-stack">
           <article class="use-case-card">
-            <h3>Private document management</h3>
+            <span class="use-case-card__tag">ARCHIVE &amp; BUNDLE SEARCH</span>
+            <h3>Private document search &amp; drafting</h3>
             <p>
-              Impossibly dense documents can be analysed, edited and prepared
-              for viewing by other parties. Intelligently search, summarise,
-              and write complex documents using custom dictionaries
-              tailored to your own nuanced terminology, ensuring confidential
-              information never leaves your own office.
+              Search years of dense PDFs, opinions, medical bundles and
+              contracts in plain English, returning exact page and paragraph
+              references without a single file leaving your room.
             </p>
           </article>
 
           <article class="use-case-card">
-            <h3>Email organisation and task tracking</h3>
+            <span class="use-case-card__tag">SHARED INBOXES</span>
+            <h3>Email triage &amp; deadline tracking</h3>
             <p>
-              Automatically sort large volumes of email across the whole
-              team, pull out the key details — like how urgent something is,
-              what payments are involved, and if there are pressing deadlines
-              — and extract important tasks and details into one organised
-              system designed specifically for shuffling busy workloads
-              without losing anything ever again.
+              Sort high-volume team email automatically, surface urgent client
+              matters, renewals and payment requests, and review one calm
+              ten-minute briefing each morning.
             </p>
           </article>
 
           <article class="use-case-card">
-            <h3>Preparation of financial accounts</h3>
+            <span class="use-case-card__tag">STATEMENTS &amp; LEDGERS</span>
+            <h3>Invoice, statement &amp; ledger checks</h3>
             <p>
-              Ensure all outstanding bills are tracked and paid on time,
-              with instant reports detailing total amounts owed, cashflow
-              statistics, and any emerging financial problems. Silently
-              aggregate bank accounts, remittance statements, and ledger
-              records ready for the seamless preparation of HMRC-compliant
-              statutory accounts.
+              Cross-check insurer remittances, royalty or custodian statements,
+              and supplier invoices against your own records so discrepancies
+              and overdue items stand out immediately.
             </p>
           </article>
         </div>
-
-        <p class="use-cases-footer-note">
-          Have a specific workflow, old system, or complex paper trail in
-          mind? If it exists on a computer, we can engineer a system
-          around it.
-        </p>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         Step 5: Three promises. These answer the three worries senior
-         principals raise first: disruption, privacy and dependence on a
-         single assistant.
-         ===================================================================== -->
-    <section
-      id="senior-principals"
-      class="section"
-      aria-labelledby="why-heading"
-    >
-      <div class="container">
-        <h2 id="why-heading" class="principal-title">
-          Built around how you already work.
-        </h2>
-        <p class="principal-lead">
-          Most small practices run on Outlook, scanned PDFs and a few
-          spreadsheets.<br />
-          We tidy that up <strong>without adding another system
-          to learn</strong>.
-        </p>
 
         <div class="clerk-promises">
           <article class="promise-card">
             <h3>Nothing new to learn</h3>
             <p>
-              Your team keeps using whatever tools they're currently using such
-              as Outlook, Excel or Word. The system works quietly in the
-              background, so there is
-              <strong>nothing to train anyone on</strong>.
+              Your team keeps using Outlook, Excel and Word as normal. The
+              system runs quietly alongside them with <strong>zero staff
+              retraining</strong>.
             </p>
           </article>
 
           <article class="promise-card promise-card--security">
-            <h3>Confidential files stay with you</h3>
+            <h3>Confidential files stay on-site</h3>
             <p>
-              Client, patient and fund records are never uploaded to public AI
-              tools. We install the system in your office, or in a
-              <strong>private UK data vault</strong>.
+              Client, patient and fund records never touch public AI tools—all
+              processing stays on your <strong>private on-site office
+              system</strong>.
             </p>
           </article>
 
           <article class="promise-card promise-card--continuity">
             <h3>No single point of failure</h3>
             <p>
-              Knowledge of your clients should never sit in one person's
-              inbox. We can design a <strong>shared record</strong> of every
-              matter, so work carries on smoothly during holidays or illness,
-              and you can see where everything stands in ten minutes a day.
+              Matter history no longer sits in one person's inbox, giving
+              partners a <strong>shared daily picture</strong> through holidays
+              or illness.
             </p>
           </article>
         </div>
@@ -515,10 +691,10 @@ INVARIANTS:
 
 
     <!-- =====================================================================
-         Step 5a: About the founder. Background, experience in institutional
-         financial engineering and machine learning, and verifiable credentials.
+         Step 5a: About the founder. Plain-English institutional financial
+         engineering pedigree and verifiable credentials.
          ===================================================================== -->
-    <section id="about" class="section section--alt" aria-labelledby="about-heading">
+    <section id="about" class="section" aria-labelledby="about-heading">
       <div class="container about-grid">
         <div class="about-image-wrap">
           <picture>
@@ -532,7 +708,6 @@ INVARIANTS:
               class="about-photo"
               width="1020"
               height="689"
-              loading="lazy"
               decoding="async"
             />
           </picture>
@@ -541,41 +716,36 @@ INVARIANTS:
           <h2 id="about-heading" class="section-title">Behind Heath &amp; City</h2>
           <p class="about-role">Neville Bryce</p>
           <p class="about-bio">
-            With over 17 years of experience engineering mission-critical
-            financial data infrastructure for institutions including Bank of
-            America Merrill Lynch, Nomura, and Exegy, Neville brings
-            institutional rigour, deterministic accuracy, and deep technical
-            diligence to local practices.
-          </p>
-          <p class="about-bio">
-            He builds quiet, self-contained systems that run inside your
-            own office, ensuring confidential client and patient files
-            remain entirely within your own walls — fast to search,
-            completely private, and simple to manage.
+            After more than 17 years engineering critical financial data
+            systems in the City of London—including Bank of America Merrill
+            Lynch, Nomura, Citigroup, Instinet and Exegy—Neville builds quiet,
+            dependable on-premises AI systems for local London practices. You
+            deal directly with him in person from first coffee through to live
+            office handover.
           </p>
           <ul class="credibility-pillars">
             <li class="pillar-chip">
               <span class="pillar-chip__value">17+ Years</span>
               <span class="pillar-chip__label">
-                Algorithmic Trading &amp; High Performance Computing
+                Financial Systems &amp; High-Reliability Engineering
               </span>
             </li>
             <li class="pillar-chip">
-              <span class="pillar-chip__value">City of London Career</span>
+              <span class="pillar-chip__value">City of London</span>
               <span class="pillar-chip__label">
-                BofA, Nomura, Instinet, Citi Group and Exegy
+                BofA Merrill Lynch, Nomura, Citigroup, Instinet &amp; Exegy
               </span>
             </li>
             <li class="pillar-chip">
-              <span class="pillar-chip__value">SOTA Computing</span>
+              <span class="pillar-chip__value">Applied Private AI</span>
               <span class="pillar-chip__label">
-                Machine Learning Institute &amp; Sovereign Models
+                Machine Learning Institute &amp; On-Premises Language Models
               </span>
             </li>
             <li class="pillar-chip">
               <span class="pillar-chip__value">BSc (Hons)</span>
               <span class="pillar-chip__label">
-                Bachelor's in Software Engineering
+                Honours Degree in Software Engineering
               </span>
             </li>
           </ul>
@@ -587,12 +757,12 @@ INVARIANTS:
               href="https://www.linkedin.com/in/nevillebryce/"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn btn--linkedin"
+              class="about-linkedin-link"
               aria-label="View Neville Bryce on LinkedIn"
             >
               <svg
-                width="18"
-                height="18"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="currentColor"
                 aria-hidden="true"
@@ -601,7 +771,7 @@ INVARIANTS:
                   d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.2a1.67 1.67 0 0 0-1.67 1.67c0 .92.75 1.67 1.67 1.67a1.67 1.67 0 0 0 1.67-1.67c0-.92-.75-1.67-1.67-1.67Z"
                 />
               </svg>
-              <span>View LinkedIn Profile</span>
+              <span>LinkedIn profile &nearr;</span>
             </a>
           </div>
         </div>
@@ -609,12 +779,12 @@ INVARIANTS:
     </section>
 
     <!-- =====================================================================
-         Step 6: Interactive "A typical morning" demo. The visitor picks their
-         practice type, and the page shows a sample daily summary.
+         Step 6: Interactive "A typical morning" demo. Compact pill selector on
+         desktop and a clean single dropdown on mobile screens.
          ===================================================================== -->
     <section
       id="daily-screen"
-      class="section"
+      class="section section--alt"
       aria-labelledby="simulator-heading"
     >
       <div class="container">
@@ -622,9 +792,27 @@ INVARIANTS:
           A typical morning, on one screen
         </h2>
         <p class="section-lead">
-          Choose your practice to see a sample daily summary. The names and
-          figures are invented for illustration.
+          Choose your practice to preview an illustrative morning briefing
+          (all names and figures are fictional).
         </p>
+
+        <div class="vertical-select-wrap">
+          <label for="daily-screen-select" class="vertical-select-label">
+            Select practice type
+          </label>
+          <select id="daily-screen-select" class="vertical-select">
+            <option value="legal" selected>Barristers &amp; KCs</option>
+            <option value="family-office">Family Offices</option>
+            <option value="medical">Surgeons &amp; Consultants</option>
+            <option value="estate">Estate Agents</option>
+            <option value="insurance">Insurance Brokers</option>
+            <option value="stockbrokers">Stockbrokers &amp; Wealth</option>
+            <option value="accountants">Accountants &amp; Tax</option>
+            <option value="it-support">IT &amp; Software Support</option>
+            <option value="talent">Authors, Composers &amp; Talent</option>
+            <option value="galleries">Art Galleries &amp; Fine Art</option>
+          </select>
+        </div>
 
         <div
           class="vertical-tabs"
@@ -762,7 +950,7 @@ INVARIANTS:
             <div class="queue-row">
               <div class="queue-row__meta">
                 <span class="queue-row__priority">FIND A PRECEDENT</span>
-                <span class="queue-row__timer">Found in 14 milliseconds</span>
+                <span class="queue-row__timer">Found in under a second</span>
               </div>
               <div class="queue-row__main">
                 <h4 class="queue-row__client">Your archive of opinions and skeleton arguments</h4>
@@ -787,35 +975,26 @@ INVARIANTS:
                 <code class="queue-row__ref">Disclosure_Bundle_Example.pdf · Page 77</code>
               </div>
             </div>
-            <div class="queue-row">
-              <div class="queue-row__meta">
-                <span class="queue-row__priority">CLIENT ID CHASER</span>
-                <span class="queue-row__timer">Reminder waiting for your approval</span>
-              </div>
-              <div class="queue-row__main">
-                <h4 class="queue-row__client">New instruction: trust and source-of-wealth documents</h4>
-                <p class="queue-row__matter">Passport and trust deed checks</p>
-              </div>
-              <div class="queue-row__footer">
-                <span class="queue-row__status">One document still outstanding; a reminder is ready</span>
-                <code class="queue-row__ref">Client_Checklist_Example.xlsx</code>
-              </div>
-            </div>
           </div>
-          <p id="demo-screen-guarantee" class="daily-screen__guarantee">
-            Nothing is sent to a client, solicitor or court without your say-so. The system finds and prepares; you decide.
-          </p>
+          <div class="daily-screen__guarantee">
+            <p id="demo-screen-guarantee" class="daily-screen__guarantee-text">
+              Nothing is sent to a client, solicitor or court without your say-so. The system finds and prepares; you decide.
+            </p>
+            <a href="demo/" class="daily-screen__demo-link">
+              Try all 8 interactive demos <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================================
-         Step 9: Three fixed-fee steps, then an interactive estimate of time
-         and money returned.
+         Step 9: Consultancy-led pricing with clear starting guide and primary
+         consultation Call to Action (CTA).
          ===================================================================== -->
     <section
       id="pricing"
-      class="section section--alt"
+      class="section"
       aria-labelledby="pricing-heading"
     >
       <div class="container">
@@ -823,11 +1002,10 @@ INVARIANTS:
           Personal consultancy. Built around your practice.
         </h2>
         <p class="section-lead">
-          You are not buying an off-the-shelf software subscription or dealing
-          with a remote support desk. You are hiring an experienced principal
-          consultant who takes your privacy seriously, handles genuinely complex
-          problems all the way through to rollout, and does not give up until
-          the system works reliably in your office.
+          You are not buying another software subscription or dealing with a
+          remote helpdesk. You work directly in person with an experienced
+          principal consultant who designs, installs and sees your custom
+          system through to reliable daily use.
         </p>
 
         <div class="consultancy-pricing">
@@ -840,36 +1018,29 @@ INVARIANTS:
             </h3>
             <ul class="consultancy-value-list">
               <li>
-                <strong>Experienced business and technology professional</strong>
-                Over 17 years engineering critical financial and operational
-                systems&mdash;now designing and building a custom private
-                Artificial Intelligence (AI) solution around how your office
-                actually works.
+                <strong>17+ years of business &amp; systems experience</strong>
+                Institutional financial engineering discipline applied to your
+                office's real files and workflows.
               </li>
               <li>
                 <strong>Someone you physically meet in person</strong>
-                Most of our discovery, design, and rollout discussions happen in
-                person at your office or over coffee in North West London and
-                the City&mdash;never handed off to anonymous offshore teams or
-                ticket queues.
+                Discovery, design and handover happen face to face at your
+                London office—never passed to offshore queues.
               </li>
               <li>
-                <strong>Complex requirements, spoken in plain English</strong>
-                Experienced at untangling genuinely difficult workflows, legacy
-                files, edge cases, and compliance boundaries while explaining
-                every decision in clear, plain English.
+                <strong>Complex requirements, plain English</strong>
+                Difficult workflows, legacy archives and compliance rules
+                untangled without technical jargon.
               </li>
               <li>
                 <strong>Your privacy taken seriously</strong>
-                Every architecture choice keeps confidential client, patient,
-                and commercial records strictly inside your own walls behind an
-                air-gapped barrier.
+                Confidential client, patient and commercial data stays behind
+                an air-gapped barrier inside your walls.
               </li>
               <li>
                 <strong>Seen through to live rollout without giving up</strong>
-                End-to-end persistence from first conversation through
-                installation, testing, and team handover until the system runs
-                quietly and reliably every day.
+                Hands-on persistence from first conversation through testing
+                and team handover until everything runs smoothly.
               </li>
             </ul>
           </article>
@@ -885,38 +1056,35 @@ INVARIANTS:
               <div class="consultancy-investment__block">
                 <h4>A clear first project</h4>
                 <p>
-                  As a practical guide, a typical private email classification
-                  and daily triage system costs &pound;5,000 to &pound;10,000 in
-                  consultancy fees, plus hardware.
+                  A typical private email classification and morning triage
+                  system costs &pound;5,000 to &pound;10,000 in consultancy
+                  fees, plus hardware.
                 </p>
               </div>
               <div class="consultancy-investment__block">
                 <h4>Hardware is separate and owned by you</h4>
                 <p>
-                  The office hardware (such as a compact mini workstation)
-                  is separate&mdash;purchased directly by your practice in your
-                  own company's name from a United Kingdom supplier, so you own
+                  Your practice buys the compact mini workstation directly in
+                  its own name from a United Kingdom (UK) supplier, so you own
                   the physical machine outright from day one.
                 </p>
               </div>
               <div class="consultancy-investment__block">
                 <h4>The first step to unlimited local automation</h4>
                 <p>
-                  For most offices, this initial system is simply the first
-                  step. Once your private workstation is running inside your
-                  office, it becomes a sovereign foundation that unlocks an
-                  unlimited number of local AI-automated features&mdash;with
-                  more capabilities to come as your needs grow.
+                  Once running in your office, that workstation becomes a
+                  private foundation ready to host further local AI features
+                  as your needs grow.
                 </p>
               </div>
             </div>
 
             <div class="consultancy-investment__actions">
-              <a href="features/" class="btn btn--primary">
-                Explore all features <span aria-hidden="true">&rarr;</span>
+              <a href="#contact" class="btn btn--primary">
+                Book a 20-minute coffee
               </a>
-              <a href="#contact" class="btn btn--secondary">
-                Arrange a 20-minute chat
+              <a href="features/" class="btn btn--secondary">
+                Explore all features <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
           </aside>
@@ -925,203 +1093,86 @@ INVARIANTS:
     </section>
 
     <!-- =====================================================================
-         Step 9a: Plain questions with short, self-contained answers. The same
-         text is repeated in the FAQPage structured data in the head. Change
-         both together; scripts/verify_site.py checks that they match.
+         Step 9a: Collapsible questions with short, self-contained answers
+         matched verbatim to FAQPage JSON-LD, followed by a compact contractual
+         safeguards strip and expandable small-print drawer.
          ===================================================================== -->
-    <section id="faq" class="section" aria-labelledby="faq-heading">
+    <section id="faq" class="section section--alt" aria-labelledby="faq-heading">
       <div class="container">
         <h2 id="faq-heading" class="section-title">
-          Straight answers, before you call
+          Straight answers &amp; safeguards
         </h2>
-        <div class="faq-list">
-          <div class="faq-item">
-            <h3>What does it cost?</h3>
-            <p>You are hiring an experienced principal consultant who meets you in person to design and roll out a custom private system for your office. As a guide, a typical email classification and daily triage system costs £5,000 to £10,000 in consultancy fees, plus hardware. Hardware is separate and purchased directly by your practice so you own the machine outright. This initial build is usually the first step before unlocking an unlimited number of local AI-automated features.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Is my data sent to public AI tools?</h3>
-            <p>No. Client, patient and fund records are never uploaded to public AI tools. The system is installed on a machine in your office, or in a private UK data vault.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Who do you work with?</h3>
-            <p>Small private practices in Hampstead, North West London and the City: barristers and King's Counsel, family offices, surgeons, estate agents, insurance brokers, stockbrokers, accountants, IT support engineers, authors, composers, actors, art galleries and creative estates.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Where are you based?</h3>
-            <p>Hampstead, London NW3. Visits to chambers, clinics, studios and offices in NW3, NW6, NW8, NW11, N6 and the City are by appointment.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Will my team have to learn new software?</h3>
-            <p>No. Your team keeps using whatever tools they're currently using such as Outlook, Excel or Word. The system works quietly in the background, so there is nothing to train anyone on.</p>
-          </div>
-          <div class="faq-item">
-            <h3>How much of my day does it take?</h3>
-            <p>About ten minutes. You review one daily summary of what needs you. Nothing is sent to your clients, counterparties or colleagues without your approval.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Do you give legal, medical, investment or insurance advice?</h3>
-            <p>No. We provide technology and administrative services only.</p>
-          </div>
-          <div class="faq-item">
-            <h3>How do I start?</h3>
-            <p>Telephone 020 4520 9114, email contactus@heathandcity.com, or use the form below to arrange a 20-minute coffee with no obligation.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         Step 9b: Information governance, compliance, and small print.
-         Provides enforceable contractual safeguards for regulated practices:
-         Data Processing Agreements (DPAs), Non-Disclosure Agreements (NDAs),
-         Technical and Organisational Measures (TOMs), and audit rights.
-         ===================================================================== -->
-    <section
-      id="governance"
-      class="section section--alt"
-      aria-labelledby="governance-heading"
-    >
-      <div class="container">
-        <h2 id="governance-heading" class="section-title">
-          Contractual safeguards &amp; the small print
-        </h2>
-        <p class="section-lead">
-          Every engagement is underpinned by institutional contracts tailored
-          for regulated practices. Your data is protected by enforceable legal
-          instruments before a single line of configuration is written.
-        </p>
-
-        <div class="governance-grid">
-          <article class="governance-card">
-            <span class="governance-card__tag">DATA PROTECTION</span>
-            <h3>Data Processing Agreement (DPA)</h3>
-            <p>
-              Fully compliant with the UK General Data Protection Regulation
-              (UK GDPR) and the Data Protection Act 2018. Formally establishes
-              your practice as the Data Controller and Heath &amp; City
-              Technology Hampstead as the Data Processor, with strict statutory
-              terms prohibiting any sub-processors or public cloud transfer
-              without prior written instruction.
-            </p>
-          </article>
-
-          <article class="governance-card">
-            <span class="governance-card__tag">CONFIDENTIALITY</span>
-            <h3>Mutual Non-Disclosure Agreement (NDA)</h3>
-            <p>
-              Executed in advance of any preliminary review, sample document
-              inspection, or workflow audit. Explicitly drafted to safeguard
-              legal professional privilege, clinical confidentiality, and
-              sensitive financial data, ensuring discussions remain strictly
-              protected.
-            </p>
-          </article>
-
-          <article class="governance-card">
-            <span class="governance-card__tag">SECURITY CONTROLS</span>
-            <h3>Technical &amp; Organisational Measures (TOMs)</h3>
-            <p>
-              A formal schedule defining local operational boundaries: local
-              air-gapped processing, Advanced Encryption Standard (AES-256)
-              encryption for data at rest, and memory-isolated models.
-              Guarantees confidential records never leave your designated
-              office hardware.
-            </p>
-          </article>
-
-          <article class="governance-card">
-            <span class="governance-card__tag">AUDITABILITY</span>
-            <h3>Right to Independent Scrutiny</h3>
-            <p>
-              We operate with complete technical transparency. Your practice's
-              appointed Information Technology (IT) consultant, cyber
-              insurance underwriter, or compliance auditor has the full
-              contractual right to inspect local deployment scripts, pipeline
-              architectures, and data flow boundaries.
-            </p>
-          </article>
+        <div class="faq-list faq-list--accordion">
+          <details class="faq-item">
+            <summary><h3>What does it cost?</h3></summary>
+            <p>You are hiring an experienced principal consultant who meets you in person to design and roll out a custom private system for your office. As a guide, a typical email classification and daily triage system costs £5,000 to £10,000 in consultancy fees, plus client-owned hardware purchased separately by your practice. This initial build is usually the first step before adding further local AI automations.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>Is my data sent to public AI tools?</h3></summary>
+            <p>No. Client, patient and fund records are never uploaded to public AI tools or external cloud servers. Everything runs on dedicated hardware installed inside your own office behind an air-gapped barrier.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>Who do you work with?</h3></summary>
+            <p>Boutique practices in Hampstead, North West London and the City: barristers and King's Counsel, family offices, surgeons, estate agents, insurance brokers, stockbrokers, accountants, IT support engineers, authors, composers, art galleries and creative estates.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>Will my team have to learn new software?</h3></summary>
+            <p>No. Your team keeps using Outlook, Excel and Word as normal. The system works quietly in the background, so there is nothing new to train anyone on.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>How much of my day does it take?</h3></summary>
+            <p>About ten minutes. You review one clear morning summary of what needs your attention, and nothing is sent to clients, counterparties or colleagues without your approval.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>Do you give legal, medical, investment or insurance advice?</h3></summary>
+            <p>No. We provide technology and administrative automation services only.</p>
+          </details>
         </div>
 
-        <p class="governance-footnote">
-          Standard execution drafts of our Data Processing Agreement and
-          Confidentiality Undertaking are provided for your legal review ahead
-          of any engagement.
-        </p>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         Step 9c: Dedicated London guides and vertical landing pages for
-         partners, principals, and search/AI discoverability.
-         ===================================================================== -->
-    <section id="guides" class="section" aria-labelledby="guides-heading">
-      <div class="container">
-        <h2 id="guides-heading" class="section-title">
-          London guides &amp; specialist practice pages
-        </h2>
-        <p class="section-lead">
-          Read our plain-English United Kingdom (UK) cost guide or jump straight
-          to the page written for your profession in London.
-        </p>
-        <div class="guides-grid">
-          <a href="local-ai-london-guide/" class="guide-link-card guide-link-card--primary">
-            <span class="guide-link-card__tag">2026 BUYER'S GUIDE</span>
-            <h3>Local AI London: Cost &amp; Buyer's Guide</h3>
-            <p>
-              Compare £5,000–£10,000 personal consultancy + client-owned
-              hardware against enterprise appliances and public cloud AI.
-            </p>
-          </a>
-          <a href="barristers-chambers-london/" class="guide-link-card">
-            <span class="guide-link-card__tag">TEMPLE &middot; NW3</span>
-            <h3>Barristers &amp; Chambers</h3>
-            <p>
-              Preserve Legal Professional Privilege with air-gapped precedent
-              search, disclosure checks, and chambers email triage.
-            </p>
-          </a>
-          <a href="insurance-brokers-city-london/" class="guide-link-card">
-            <span class="guide-link-card__tag">CITY OF LONDON &middot; EC3</span>
-            <h3>Insurance Brokers</h3>
-            <p>
-              Classify quotes, endorsements, renewals, and claims locally with
-              bank-change fraud quarantine and full audit trails.
-            </p>
-          </a>
-          <a href="medical-consultants-harley-street/" class="guide-link-card">
-            <span class="guide-link-card__tag">HARLEY STREET &middot; W1</span>
-            <h3>Surgeons &amp; Consultants</h3>
-            <p>
-              NHS Caldicott-aligned medico-legal chronologies and insurer
-              remittance checks on encrypted office hardware.
-            </p>
-          </a>
-          <a href="family-offices-london/" class="guide-link-card">
-            <span class="guide-link-card__tag">NW3 &middot; NW8 &middot; MAYFAIR</span>
-            <h3>Family Offices &amp; Trustees</h3>
-            <p>
-              Track capital calls, reconcile custodian statements, and protect
-              family privacy with zero third-party cloud storage.
-            </p>
-          </a>
-        </div>
-
-        <div class="guides-more" aria-label="Additional London practice pages and briefings">
-          <a href="accountants-tax-advisers-london/" class="guide-pill-link">Accountants &amp; Tax</a>
-          <a href="estate-agents-prime-london/" class="guide-pill-link">Prime Estate Agents</a>
-          <a href="stockbrokers-wealth-managers-london/" class="guide-pill-link">Stockbrokers &amp; Wealth</a>
-          <a href="it-support-msp-london/" class="guide-pill-link">IT Support &amp; MSPs</a>
-          <a href="authors-composers-creative-london/" class="guide-pill-link">Authors &amp; Composers</a>
-          <a href="art-galleries-dealers-london/" class="guide-pill-link">Art Galleries &amp; Dealers</a>
-          <a href="tools/local-ai-cost-calculator/" class="guide-pill-link">3-Year Cost Calculator</a>
-          <a href="tools/uk-ai-privacy-check/" class="guide-pill-link">UK AI Privacy Check</a>
-          <a href="tools/uk-practice-ai-glossary/" class="guide-pill-link">250-Term UK Glossary</a>
-          <a href="locations/" class="guide-pill-link">London Locations</a>
-          <a href="insights/uk-local-ai-hardware-benchmarks-2026/" class="guide-pill-link">2026 Hardware Benchmarks</a>
-          <a href="insights/local-ai-vs-azure-openai-aws-bedrock-uk/" class="guide-pill-link">Local AI vs. Azure &amp; AWS</a>
-          <a href="insights/uk-gdpr-dpia-local-ai-guide/" class="guide-pill-link">UK GDPR &amp; DPIA Guide</a>
-          <a href="insights/" class="guide-pill-link guide-pill-link--accent">All London Insights &rarr;</a>
+        <div id="governance" class="governance-compact" aria-label="Contractual safeguards">
+          <div class="governance-strip">
+            <span class="governance-badge">UK GDPR Data Processing Agreement (DPA)</span>
+            <span class="governance-badge">Mutual Non-Disclosure Agreement (NDA)</span>
+            <span class="governance-badge">Air-Gapped AES-256 Controls</span>
+            <span class="governance-badge">Independent IT Audit Right</span>
+          </div>
+          <details class="governance-details">
+            <summary>View contractual safeguards &amp; small print</summary>
+            <div class="governance-details__grid">
+              <div>
+                <strong>Data Processing Agreement (DPA)</strong>
+                <p>
+                  Compliant with the UK General Data Protection Regulation (UK
+                  GDPR) and Data Protection Act 2018: your practice remains
+                  Data Controller, with zero sub-processors or cloud transfers.
+                </p>
+              </div>
+              <div>
+                <strong>Mutual Non-Disclosure Agreement (NDA)</strong>
+                <p>
+                  Signed before any preliminary review or workflow discussion
+                  to protect legal professional privilege, clinical
+                  confidentiality and commercial records.
+                </p>
+              </div>
+              <div>
+                <strong>Technical &amp; Organisational Measures (TOMs)</strong>
+                <p>
+                  Formal schedule specifying air-gapped local processing,
+                  Advanced Encryption Standard (AES-256) disk encryption and
+                  memory-isolated models on your office hardware.
+                </p>
+              </div>
+              <div>
+                <strong>Right to Independent Scrutiny</strong>
+                <p>
+                  Your appointed Information Technology (IT) adviser, cyber
+                  insurer or compliance auditor may inspect local deployment
+                  scripts and data-flow boundaries at any time.
+                </p>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -1130,29 +1181,24 @@ INVARIANTS:
          Step 10: Contact. A short, plain form that opens the reader's own
          email app, with no data sent to a web server.
          ===================================================================== -->
-    <section id="contact" class="section section--alt" aria-labelledby="contact-heading">
+    <section id="contact" class="section" aria-labelledby="contact-heading">
       <div class="container contact-grid">
         <div>
           <h2 id="contact-heading" class="section-title">
             Arrange a short, discreet coffee
           </h2>
           <p class="section-lead">
-            I work from Hampstead and visit chambers, clinics, studios and
-            offices across North West London by appointment. Bring your
+            Based in Hampstead, visiting chambers, clinics, studios and offices
+            across North West London and the City by appointment. Bring your
             question; leave with a clear answer.
           </p>
 
-          <div id="neighbourhood-pills" class="postcode-pills">
-            <span class="postcode-pill">Hampstead (NW3)</span>
-            <span class="postcode-pill">Belsize Park (NW3)</span>
-            <span class="postcode-pill">St John's Wood (NW8)</span>
-            <span class="postcode-pill">West Hampstead (NW6)</span>
-            <span class="postcode-pill">Swiss Cottage (NW3)</span>
-            <span class="postcode-pill">Highgate (N6)</span>
-            <span class="postcode-pill">Hampstead Garden Suburb (NW11)</span>
-            <span class="postcode-pill">Golders Green (NW11)</span>
-            <span class="postcode-pill">The City of London</span>
-          </div>
+          <p class="coverage-inline">
+            <strong>Areas visited:</strong> Hampstead (NW3), Belsize Park (NW3),
+            St John's Wood (NW8), West Hampstead (NW6), Swiss Cottage (NW3),
+            Highgate (N6), Hampstead Garden Suburb (NW11), Golders Green (NW11),
+            Harley Street (W1), Inns of Court (WC2) and The City of London.
+          </p>
 
           <div class="contact-card">
             <h3>Direct contact</h3>
@@ -1174,29 +1220,17 @@ INVARIANTS:
                 <span data-brand-phone>020 4520 9114</span>
               </a>
             </p>
-            <p class="contact-card__support">
-              Frozen Outlook, Wi-Fi or a hardware fault today? Our sister local
-              support service is at
-              <a
-                href="https://itoldyouso.tech"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-brand-support-link
-              >
-                <span data-brand-support-label>itoldyouso.tech</span>
-              </a>.
-            </p>
           </div>
         </div>
 
         <!-- Zero-cloud enquiry form -->
         <form id="audit-enquiry-form" class="enquiry-form">
           <h3 class="enquiry-form__title">
-            Request a 20-minute chat or a demo
+            Request a 20-minute chat or demo
           </h3>
           <p class="enquiry-form__intro">
-            This form runs entirely in your browser. Nothing is sent to a
-            server. It opens your own email app, or copies the note for you.
+            Runs locally in your browser—nothing is sent to a web server. Opens
+            your own email app or copies the note to your clipboard.
           </p>
 
           <div class="form-group">
@@ -1248,41 +1282,20 @@ INVARIANTS:
           <div class="form-group">
             <label for="enquiry-bottleneck">What would you like to discuss?</label>
             <select id="enquiry-bottleneck" class="form-input">
-              <option value="20-minute coffee in Hampstead (no obligation)">
-                A 20-minute coffee in Hampstead (no obligation)
+              <option value="20-minute coffee in Hampstead or the City (no obligation)">
+                A 20-minute coffee in Hampstead or the City (no obligation)
               </option>
               <option value="Initial email classification system (£5,000–£10,000 consultancy + hardware)">
-                Initial email classification system (£5,000–£10,000 consultancy + hardware)
+                Email triage &amp; daily briefing (£5,000–£10,000 + hardware)
               </option>
-              <option value="Barristers: find old opinions and check disclosure">
-                Finding old opinions and checking disclosure
+              <option value="Private archive, bundle or contract search on-site">
+                Private archive, bundle or contract search on-site
               </option>
-              <option value="Family offices: trust accounting, capital calls and disbursements">
-                Family offices: trust accounting, capital calls and disbursements
+              <option value="Statement, invoice, royalty or ledger reconciliation">
+                Statement, invoice, royalty or ledger reconciliation
               </option>
-              <option value="Accountants: tax returns, statutory filings and voucher chasing">
-                Accountants: tax returns, statutory filings and voucher chasing
-              </option>
-              <option value="IT support: ticket triage, incident summaries and licence renewals">
-                IT support: ticket triage, incident summaries and licence renewals
-              </option>
-              <option value="Estate agents: sales progression, AML and compliance">
-                Sales progression, AML and compliance
-              </option>
-              <option value="Insurance brokers: renewals, claims and endorsements">
-                Renewals, claims and endorsements
-              </option>
-              <option value="Stockbrokers: contract notes, corporate actions and cash">
-                Contract notes, corporate actions and cash
-              </option>
-              <option value="Authors, composers & talent: royalties, residuals and publisher accounting">
-                Authors, composers & talent: royalties, residuals and publisher accounting
-              </option>
-              <option value="Art galleries & fine art: consignments, provenance and artist splits">
-                Art galleries & fine art: consignments, provenance and artist splits
-              </option>
-              <option value="Surgeons: medico-legal bundles and insurer recovery">
-                Medico-legal bundles and insurer recovery
+              <option value="Custom local AI workflow for our practice">
+                A bespoke local AI workflow for our practice
               </option>
             </select>
           </div>
@@ -1311,40 +1324,96 @@ INVARIANTS:
   </main>
 
   <!-- =======================================================================
-       Step 11: Footer with the professional-services disclaimer. The site
-       provides technology and administrative services only.
+       Step 11: Structured footer directory preserving crawlable links to all
+       London guides, specialist verticals, tools, and briefings, followed by
+       the professional-services disclaimer.
        ======================================================================= -->
   <footer class="site-footer" role="contentinfo">
-    <div class="container site-footer__inner">
-      <div>
-        <strong data-brand-name>Heath &amp; City Technology Hampstead</strong>
-        <div class="site-footer__tagline" data-brand-tagline>
-          Quiet, private systems for small London practices
+    <div class="container">
+      <nav
+        class="footer-directory"
+        aria-label="London guides, specialist practices and tools"
+      >
+        <div class="footer-directory__col">
+          <h2 class="footer-directory__heading">Guides &amp; Tools</h2>
+          <ul>
+            <li><a href="local-ai-london-guide/">Local AI London Buyer's Guide</a></li>
+            <li><a href="features/">System Capabilities &amp; Features</a></li>
+            <li><a href="demo/">Interactive Office AI Demos (8 Workflows)</a></li>
+            <li><a href="tools/local-ai-cost-calculator/">3-Year Local vs. Cloud Calculator</a></li>
+            <li><a href="tools/hardware-matcher/">Office Hardware Matcher</a></li>
+            <li><a href="tools/uk-ai-privacy-check/">UK Practice AI Privacy Check</a></li>
+            <li><a href="tools/uk-practice-ai-glossary/">250-Term UK Practice AI Glossary</a></li>
+            <li><a href="tools/">All Practice Tools</a></li>
+          </ul>
         </div>
-        <div class="site-footer__meta">
-          <span data-brand-address
-            >Corringham Court, Corringham Road, London NW11 7BY</span
-          >
-          · Serving <span data-brand-postcodes>NW3 · NW6 · NW8 · NW11 · N6 · The City</span>
-          · Sister support service:
-          <a
-            href="https://itoldyouso.tech"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-brand-support-link
-          >
-            <span data-brand-support-label>itoldyouso.tech</span>
-          </a>
+
+        <div class="footer-directory__col">
+          <h2 class="footer-directory__heading">Legal, Finance &amp; Broking</h2>
+          <ul>
+            <li><a href="barristers-chambers-london/">Barristers &amp; Chambers</a></li>
+            <li><a href="family-offices-london/">Family Offices &amp; Trustees</a></li>
+            <li><a href="insurance-brokers-city-london/">City Insurance Brokers</a></li>
+            <li><a href="stockbrokers-wealth-managers-london/">Stockbrokers &amp; Wealth</a></li>
+            <li><a href="accountants-tax-advisers-london/">Accountants &amp; Tax Advisers</a></li>
+          </ul>
         </div>
+
+        <div class="footer-directory__col">
+          <h2 class="footer-directory__heading">Medical, Property &amp; Creative</h2>
+          <ul>
+            <li><a href="medical-consultants-harley-street/">Surgeons &amp; Harley Street</a></li>
+            <li><a href="estate-agents-prime-london/">Prime London Estate Agents</a></li>
+            <li><a href="it-support-msp-london/">IT Support &amp; MSPs</a></li>
+            <li><a href="authors-composers-creative-london/">Authors, Composers &amp; Talent</a></li>
+            <li><a href="art-galleries-dealers-london/">Art Galleries &amp; Dealers</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-directory__col">
+          <h2 class="footer-directory__heading">London Areas &amp; Briefings</h2>
+          <ul>
+            <li><a href="locations/">London Locations Served</a></li>
+            <li><a href="insights/uk-local-ai-hardware-benchmarks-2026/">2026 Office Hardware Benchmarks</a></li>
+            <li><a href="insights/local-ai-vs-azure-openai-aws-bedrock-uk/">Local AI vs. Azure &amp; AWS (UK)</a></li>
+            <li><a href="insights/uk-gdpr-dpia-local-ai-guide/">UK GDPR &amp; DPIA Local AI Guide</a></li>
+            <li><a href="insights/">All London Briefings &amp; Insights</a></li>
+            <li><a href="privacy-policy/">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="site-footer__inner">
+        <div>
+          <strong data-brand-name>Heath &amp; City Technology Hampstead</strong>
+          <div class="site-footer__tagline" data-brand-tagline>
+            Quiet, private systems for small London practices
+          </div>
+          <div class="site-footer__meta">
+            <span data-brand-address
+              >Corringham Court, Corringham Road, London NW11 7BY</span
+            >
+            · Serving <span data-brand-postcodes>NW3 · NW6 · NW8 · NW11 · N6 · The City</span>
+            · Sister local IT support:
+            <a
+              href="https://itoldyouso.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-brand-support-link
+            >
+              <span data-brand-support-label>itoldyouso.tech</span>
+            </a>
+          </div>
+        </div>
+        <p class="site-footer__disclaimer">
+          We provide technology and administrative services only. We do not give
+          legal, medical, investment or insurance advice. Private by design.
+        </p>
       </div>
-      <p class="site-footer__disclaimer">
-        We provide technology and administrative services only. We do not give
-        legal, medical, investment or insurance advice. Private by design.
-      </p>
     </div>
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261223a"></script>
+  <script type="module" src="js/app.js?v=20261226g"></script>
 </body>
 </html>

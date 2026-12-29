@@ -103,7 +103,7 @@ export const VERTICAL_DEMOS = Object.freeze({
         client: "Your archive of opinions and skeleton arguments",
         matter: "Search: 'trust variation, offshore jurisdiction'",
         status: "Six matching opinions found, with paragraph references",
-        timer: "Found in 14 milliseconds",
+        timer: "Found in under a second",
         sourceRef: "Opinion_2014_Example.docx · Para 34"
       },
       {
@@ -113,14 +113,6 @@ export const VERTICAL_DEMOS = Object.freeze({
         status: "A statement period is missing and one transfer is unexplained",
         timer: "Flagged for review today",
         sourceRef: "Disclosure_Bundle_Example.pdf · Page 77"
-      },
-      {
-        priority: "CLIENT ID CHASER",
-        client: "New instruction: trust and source-of-wealth documents",
-        matter: "Passport and trust deed checks",
-        status: "One document still outstanding; a reminder is ready",
-        timer: "Reminder waiting for your approval",
-        sourceRef: "Client_Checklist_Example.xlsx"
       }
     ],
     guarantee:
@@ -139,9 +131,9 @@ export const VERTICAL_DEMOS = Object.freeze({
     stats: [
       { label: "Entities Monitored", value: "14 Trusts & SPVs", tone: "gold" },
       { label: "Capital Calls Pending", value: "£1.2m Due Soon", tone: "amber" },
-      { label: "Data Outside Private Vault", value: "Zero", tone: "emerald" }
+      { label: "Data Outside Your Office", value: "Zero", tone: "emerald" }
     ],
-    digestTime: "08:30 daily executive digest · Private vault",
+    digestTime: "08:30 daily executive digest · On-site system",
     queueItems: [
       {
         priority: "CAPITAL CALL · 5 DAYS",
@@ -158,14 +150,6 @@ export const VERTICAL_DEMOS = Object.freeze({
         status: "Trustee resolution drafted for approval; bank transfer pre-staged",
         timer: "Awaiting trustee sign-off",
         sourceRef: "Trustee_Resolution_Draft.docx"
-      },
-      {
-        priority: "ESTATE DISBURSEMENTS",
-        client: "Residential property & staff payroll (illustrative)",
-        matter: "Monthly contractor invoices and private aircraft maintenance",
-        status: "All 22 supplier invoices cross-checked against approved budgets",
-        timer: "Reviewed 08:20 today",
-        sourceRef: "Estate_Disbursements_Summary.xlsx"
       }
     ],
     guarantee:
@@ -186,7 +170,7 @@ export const VERTICAL_DEMOS = Object.freeze({
       { label: "AML & Source of Funds Gaps", value: "3 Incomplete", tone: "amber" },
       { label: "Tenancy Safety Certificates", value: "100% In Order", tone: "emerald" }
     ],
-    digestTime: "08:15 daily pipeline update · On-premises vault",
+    digestTime: "08:15 daily pipeline update · On-premises system",
     queueItems: [
       {
         priority: "SALES PROGRESSION CHASER",
@@ -203,14 +187,6 @@ export const VERTICAL_DEMOS = Object.freeze({
         status: "Bank statement received; overseas trust deed still outstanding",
         timer: "Deposit ready, awaiting deed",
         sourceRef: "Client_AML_Checklist.xlsx"
-      },
-      {
-        priority: "TENANCY STATUTORY COMPLIANCE",
-        client: "Belsize Park portfolio (18 managed units, illustrative)",
-        matter: "Annual Gas Safety (CP12) and Electrical Installation (EICR) renewals",
-        status: "Two certificates expiring in 30 days; contractor booking emails drafted",
-        timer: "Expiring in 28 days",
-        sourceRef: "Tenancy_Compliance_Register.xlsx"
       }
     ],
     guarantee:
@@ -249,14 +225,6 @@ export const VERTICAL_DEMOS = Object.freeze({
         status: "Polite chaser drafted for your approval to send to client PA",
         timer: "Waiting 4 days",
         sourceRef: "Attachment: Valuation_Schedule.pdf"
-      },
-      {
-        priority: "CLAIMS CORRESPONDENCE",
-        client: "Water ingress claim, Hampstead residential block (illustrative)",
-        matter: "Loss adjuster report cross-checked against original policy excess",
-        status: "Coverage confirmed; £250 excess verified against policy terms",
-        timer: "Reviewed 08:14 today",
-        sourceRef: "Loss_Adjuster_Report_Final.pdf · Page 4"
       }
     ],
     guarantee:
@@ -295,14 +263,6 @@ export const VERTICAL_DEMOS = Object.freeze({
         status: "Summary memo prepared showing election options and client cash balances",
         timer: "Election deadline in 2 days",
         sourceRef: "Corporate_Action_Circular.pdf · Page 2"
-      },
-      {
-        priority: "SUITABILITY FILE CHECK",
-        client: "Mandate renewal: offshore trust account (illustrative)",
-        matter: "Annual risk profile and wealth verification review",
-        status: "All documentation complete; compliance sign-off pack drafted",
-        timer: "Waiting for partner review",
-        sourceRef: "Mandate_Annual_Review.docx"
       }
     ],
     guarantee:
@@ -341,14 +301,6 @@ export const VERTICAL_DEMOS = Object.freeze({
         status: "Two overseas dividend vouchers missing; polite chaser email drafted",
         timer: "Waiting 6 days",
         sourceRef: "Self_Assessment_Checklist.xlsx"
-      },
-      {
-        priority: "HMRC COMPLIANCE NOTICE",
-        client: "Property management company (illustrative)",
-        matter: "Quarterly VAT returns reconciliation against HMRC gateway",
-        status: "Quarterly VAT ledgers matched against HMRC gateway submission",
-        timer: "Verified 07:50 today",
-        sourceRef: "HMRC_Gateway_Receipt_Q3.pdf"
       }
     ],
     guarantee:
@@ -387,14 +339,6 @@ export const VERTICAL_DEMOS = Object.freeze({
         status: "Renewal quote requested; three unused seats flagged",
         timer: "Renewal in 21 days",
         sourceRef: "Licence_Register_2026.xlsx"
-      },
-      {
-        priority: "ROOT CAUSE REVIEW",
-        client: "Backup and recovery service (illustrative)",
-        matter: "Nightly backup failing on two servers",
-        status: "Error code quoted; recovery point objective at risk",
-        timer: "RCA due before Friday",
-        sourceRef: "Backup_Job_Log_2026-11-12.csv"
       }
     ],
     guarantee:
@@ -433,14 +377,6 @@ talent: {
         status: "UK terrestrial repeat verified; foreign syndication fee pending",
         timer: "Residual check complete",
         sourceRef: "Talent_Agency_Remittance.pdf · Section B"
-      },
-      {
-        priority: "PUBLISHER ROYALTY & DEADLINE",
-        client: "Literary estate & manuscript delivery (illustrative)",
-        matter: "Publisher semi-annual statement and translation rights schedule",
-        status: "Domestic sales matched; manuscript delivery window flagged",
-        timer: "Delivery due in 14 days",
-        sourceRef: "Publishing_Contract_Schedule.docx"
       }
     ],
     guarantee:
@@ -479,14 +415,6 @@ talent: {
         status: "Provenance gaps resolved; 1982 gallery receipt matched to cast mark",
         timer: "Sale agreed, awaiting export licence",
         sourceRef: "Provenance_Dossier_Cast_IV.pdf · Page 2"
-      },
-      {
-        priority: "ARTIST'S RESALE RIGHT (ARR)",
-        client: "DACS collection society remittance (illustrative)",
-        matter: "Secondary auction sales report checked against royalty threshold",
-        status: "Three UK auction sales verified; statutory royalty calculated",
-        timer: "Remittance statement reviewed today",
-        sourceRef: "DACS_Royalty_Statement_Q3.pdf"
       }
     ],
     guarantee:
@@ -525,14 +453,6 @@ talent: {
         status: "A code mismatch between invoice and remittance is flagged",
         timer: "£1,920 claim draft ready",
         sourceRef: "Remittance_Example.pdf vs Theatre_List_Example.xlsx"
-      },
-      {
-        priority: "VOICE NOTE",
-        client: "Post-clinic dictation (four patients, illustrative)",
-        matter: "Referral letters and insurer requests",
-        status: "Four draft letters prepared in your usual format",
-        timer: "Waiting for your sign-off",
-        sourceRef: "Dictation_Example.wav → draft Word files"
       }
     ],
     guarantee:
@@ -553,53 +473,45 @@ export const CONSULTANCY_PRICING = Object.freeze({
   price: "£5,000 – £10,000",
   subtitle: "Consultancy + separate hardware",
   summary:
-    "As a practical guide, a typical private email classification and daily " +
-    "triage system costs £5,000 to £10,000 in consultancy fees, plus hardware.",
+    "A typical private email classification and morning triage system costs " +
+    "£5,000 to £10,000 in consultancy fees, plus hardware.",
   hardwareNote:
-    "The office hardware (such as a compact mini workstation) is " +
-    "separate—purchased directly by your practice in your own company's name " +
-    "from a United Kingdom supplier, so you own the physical machine outright " +
-    "from day one.",
+    "Your practice buys the compact mini workstation directly in its own " +
+    "name from a United Kingdom (UK) supplier, so you own the physical " +
+    "machine outright from day one.",
   expansionNote:
-    "For most offices, this initial system is simply the first step. Once " +
-    "your private workstation is running inside your office, it becomes a " +
-    "sovereign foundation that unlocks an unlimited number of local " +
-    "AI-automated features—with more capabilities to come as your needs grow.",
+    "Once running in your office, that workstation becomes a private " +
+    "foundation ready to host further local AI features as your needs grow.",
   highlights: [
     {
-      heading: "Experienced business and technology professional",
+      heading: "17+ years of business & systems experience",
       detail:
-        "Over 17 years engineering critical financial and operational " +
-        "systems—now designing and building a custom private Artificial " +
-        "Intelligence (AI) solution around how your office actually works."
+        "Institutional financial engineering discipline applied to your " +
+        "office's real files and workflows."
     },
     {
       heading: "Someone you physically meet in person",
       detail:
-        "Most of our discovery, design, and rollout discussions happen in " +
-        "person at your office or over coffee in North West London and the " +
-        "City—never handed off to anonymous offshore teams or ticket queues."
+        "Discovery, design and handover happen face to face at your London " +
+        "office—never passed to offshore queues."
     },
     {
-      heading: "Complex requirements, spoken in plain English",
+      heading: "Complex requirements, plain English",
       detail:
-        "Experienced at untangling genuinely difficult workflows, legacy " +
-        "files, edge cases, and compliance boundaries while explaining every " +
-        "decision in clear, plain English."
+        "Difficult workflows, legacy archives and compliance rules " +
+        "untangled without technical jargon."
     },
     {
       heading: "Your privacy taken seriously",
       detail:
-        "Every architecture choice keeps confidential client, patient, and " +
-        "commercial records strictly inside your own walls behind an " +
-        "air-gapped barrier."
+        "Confidential client, patient and commercial data stays behind an " +
+        "air-gapped barrier inside your walls."
     },
     {
       heading: "Seen through to live rollout without giving up",
       detail:
-        "End-to-end persistence from first conversation through " +
-        "installation, testing, and team handover until the system runs " +
-        "quietly and reliably every day."
+        "Hands-on persistence from first conversation through testing and " +
+        "team handover until everything runs smoothly."
     }
   ]
 });

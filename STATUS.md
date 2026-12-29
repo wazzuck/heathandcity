@@ -1036,6 +1036,39 @@
       `https://github.com/wazzuck/uk-local-ai-office-benchmarks`
       (`a70fda7`, MIT Licence, 10 topics, canonical homepage link).
 
+77. **Homepage simplification, 8-workflow demo suite, 4-scene 5K cinema
+    opener, and polish pass (24-26 December 2026, localhost only):**
+    - Streamlined `index.html` to 7 sections plus a 4-column footer
+      directory and added the static Office Hardware Matcher tool at
+      `/tools/hardware-matcher/` (added to `sitemap.xml`, `llms.txt`, and
+      `llms-full.txt`).
+    - Built the 8-workflow interactive `/demo/` workspace
+      (`demo/demos-data.js`, `demo/demos-suite.css`, `demo/demos-suite.js`)
+      wrapping untouched `demo/data.js` and `demo/app.js` with Zero-Touch
+      CRM, Ask Your Archive, Fraud Guardrails, FX Accounts, Thread Brief &
+      Missing Details, Voice Memo, and Guided Form Auto-Fill, plus 12
+      deep-links from `/features/`.
+    - Built 5 full-screen London Cinema Opener scenarios (`city-office`,
+      `canary-wharf-night`, `hampstead-garden`, `mayfair-evening`, and
+      `harley-street-clinic` private doctor's consulting lounge) encoded
+      from 5K neural-upscaled PNG masters into dual `16:9` desktop and
+      `9:16` portrait mobile MP4s with WebP posters, random non-repeating
+      selection, Pause-to-right-arrow button toggling, scroll auto-pause,
+      and a synchronised Follow-Up Bridge (`BRIDGE_SCENES`).
+    - Completed a 3-agent design/UX/code audit polish pass fixing
+      guardrails data-leak call-outs, live Form Field 10 gate pills,
+      CRM strike-throughs, Archive full-text fallback, Voice timer cleanup,
+      Warm Paper hairline borders, and pruning dead CSS/JS plus 13.3 MB of
+      unreferenced legacy hero assets (`hero-office-demo.gif/.webp` and
+      `hero-office-static.webp`).
+    - Synchronised `docs/ARCHITECTURE.md`, `README.md`, `sitemap.xml`,
+      `llms.txt`, `llms-full.txt`, and `scripts/verify_site.py` checks.
+    - Added `docs/HERO_VIDEO_PIPELINE.md` documenting the full 5-scene 5K
+      hero video creation pipeline, website integration steps, and handover
+      specification for the next video pass (prominent opening AI-box glow,
+      stay zoomed in on completion, and 5 distinct unbranded generic
+      mini-PC and studio-sized boxes).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
