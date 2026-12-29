@@ -159,13 +159,20 @@ Files wired for the hero opener and companion demo suite:
    - Non-looping `<video id="hero-cinema-video">` (no `loop` attribute) so
      every scenario stops cleanly zoomed in on the completed answer screen.
    - Pre-paint inline `<script>` inside `#cinema-top` defines `SCENES`,
-     honours `?scene=<id|index>`, avoids consecutive repeats via
-     `sessionStorage.hc_last_hero_scene`, updates `<picture>` and `<video>`
-     sources (preserving `prefers-reduced-motion` media guards), calls
-     `vid.load()`, and exposes `window.__HC_HERO_SCENE`.
+     exposes `window.__HC_HERO_SCENES`, honours `?scene=<id|index>`, avoids
+     consecutive repeats via `sessionStorage.hc_last_hero_scene`, updates
+     `<picture>` and `<video>` sources (preserving `prefers-reduced-motion`
+     media guards), calls `vid.load()`, and exposes
+     `window.__HC_HERO_SCENE`.
+   - Bottom `<nav class="cinema-scene-selector">` holds five manual-only
+     pill buttons (`City`, `Canary Wharf`, `Hampstead`, `Mayfair`,
+     `Harley St`, with compact phone labels `City`, `Wharf`, `NW3`,
+     `Mayfair`, `Harley`). Videos never auto-advance or change unless a
+     visitor clicks one of those buttons.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated MP4/WebP (`?v=3`), CSS, and JS URLs.
+   - Bump `?v=` query strings on updated MP4/WebP (`?v=4`), CSS (`?v=29`),
+     and JS (`?v=20261229b`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -175,10 +182,13 @@ Files wired for the hero opener and companion demo suite:
    - `@media (prefers-reduced-motion: reduce)` hides the opener and replay
      link so static Warm Paper copy renders immediately.
 3. **`js/app.js`:**
-   - `initCinemaOpener()`: syncs `#cinema-pause-btn` on `play`, `playing`,
-     `pause`, `ended`, and click (switching to `"Replay office film"` on
-     end and restarting from `currentTime = 0` on click or via
-     `.hero-replay-link`); guards initial `video.play()` promise with
+   - `initCinemaOpener()`: wires manual-only `selectScene()` on the five
+     bottom selector pills (updates poster, `<video>` sources, playback,
+     `sessionStorage`, and Follow-Up Bridge via `updateFollowupBridge()`;
+     never auto-switches on `ended` or scroll); syncs `#cinema-pause-btn` on
+     `play`, `playing`, `pause`, `ended`, and click (switching to `"Replay
+     office film"` on end and restarting from `currentTime = 0` on click or
+     via `.hero-replay-link`); guards initial `video.play()` promise with
      `if (userPaused) video.pause()`; pauses decoding via passive scroll
      check when `.warm-paper-sheet` covers the docked header and never
      auto-restarts a finished video on scroll.
@@ -224,3 +234,9 @@ All 5 hero scenarios were regenerated and re-encoded with:
    `imageio-ffmpeg` fallback, ChromeOS/Debian Roboto font resolution, and
    external `--assets-dir` / `--scratch-dir` options (5K masters kept out
    of Git under `~/.cache/heathandcity-hero-assets/upscaled_4x`).
+5. **Complete desk peripherals & manual selector:** All 10 desktop and
+   mobile shots now include matching unbranded matte-black wireless
+   keyboards and mice (`hampstead-garden` desktop regenerated; four mobile
+   shots composited 5K-to-5K with soft contact shadows from each scene's
+   own desktop master). Added a manual-only bottom video selector synced
+   with the Follow-Up Bridge (`?v=4`).

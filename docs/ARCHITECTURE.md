@@ -73,9 +73,12 @@ The public static site centres on `index.html` and runs sequentially:
    glows warmly in amber-gold before zooming into the monitor and stopping
    cleanly zoomed in on the completed answer (no loop or pull-back). A
    pre-paint script picks a scene randomly while avoiding back-to-back
-   repeats (`sessionStorage`), supports `?scene=<id>`, switches the pause
-   button to a play/replay arrow when paused or ended, pauses decoding once
-   covered by the rising sheet, and honours `prefers-reduced-motion`. Full
+   repeats (`sessionStorage`), supports `?scene=<id>`, and pairs with a
+   manual-only bottom five-scene selector synced to the Follow-Up Bridge
+   (never auto-advancing on `ended` or scroll). Every desk shot includes a
+   matching wireless keyboard and mouse. The pause button switches to a
+   play/replay arrow when paused or ended, decoding pauses once covered by
+   the rising sheet, and `prefers-reduced-motion` is honoured. Full
    production steps are documented in `docs/HERO_VIDEO_PIPELINE.md`.
 2. **Bottom-Docked Sticky Header & Rising Warm Paper Sheet**: Compact two-row
    mobile header shared by `.page-home` and `.page-demo`, pairing the core

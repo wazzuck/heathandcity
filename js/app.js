@@ -287,11 +287,32 @@ function initCinemaOpener() {
     : null;
   let userPaused = false;
 
-  const scene = window.__HC_HERO_SCENE || {
+  const fallbackScene = {
     id: "city-office",
-    desktopVideo: "img/hero-office-desktop.mp4?v=3",
-    mobileVideo: "img/hero-office-mobile.mp4?v=3"
+    desktopPoster: "img/hero-office-poster-desktop.webp?v=4",
+    mobilePoster: "img/hero-office-poster-mobile.webp?v=4",
+    desktopVideo: "img/hero-office-desktop.mp4?v=4",
+    mobileVideo: "img/hero-office-mobile.mp4?v=4",
+    alt:
+      "Sunlit London executive office with a centred monitor and compact " +
+      "brushed-silver local AI mini-PC beside it"
   };
+  const scene = window.__HC_HERO_SCENE || fallbackScene;
+  const allScenes =
+    Array.isArray(window.__HC_HERO_SCENES) && window.__HC_HERO_SCENES.length
+      ? window.__HC_HERO_SCENES
+      : [scene];
+  let currentScene = scene;
+  const sceneBtns = document.querySelectorAll("[data-scene-select]");
+
+  // Synchronise active styling and aria-pressed state on selector buttons.
+  function syncSceneButtons(activeId) {
+    sceneBtns.forEach((btn) => {
+      const isActive = btn.getAttribute("data-scene-select") === activeId;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+  }
 
   function syncButtonUI() {
     if (!pauseBtn) return;
@@ -398,8 +419,8 @@ function initCinemaOpener() {
   let activeSrc = "";
   function updateSourceForViewport() {
     const nextSrc = portraitMq.matches
-      ? scene.mobileVideo
-      : scene.desktopVideo;
+      ? currentScene.mobileVideo
+      : currentScene.desktopVideo;
     if (activeSrc && activeSrc !== nextSrc) {
       const wasEnded = Boolean(video.ended);
       video.src = nextSrc;
@@ -410,10 +431,82 @@ function initCinemaOpener() {
     }
     activeSrc = nextSrc;
   }
-  activeSrc = portraitMq.matches ? scene.mobileVideo : scene.desktopVideo;
+  activeSrc = portraitMq.matches
+    ? currentScene.mobileVideo
+    : currentScene.desktopVideo;
   if (typeof portraitMq.addEventListener === "function") {
     portraitMq.addEventListener("change", updateSourceForViewport);
   }
+
+  // Switch scenes solely on explicit user click; never auto-advance.
+  function selectScene(sceneId) {
+    if (sceneId === currentScene.id) {
+      if (video.ended) {
+        video.currentTime = 0;
+        userPaused = false;
+        video.play().catch(fallbackToPoster);
+        syncButtonUI();
+      }
+      return;
+    }
+
+    const next = allScenes.find((item) => item.id === sceneId);
+    if (!next) return;
+
+    currentScene = next;
+    window.__HC_HERO_SCENE = next;
+    try {
+      sessionStorage.setItem("hc_last_hero_scene", next.id);
+    } catch (_e) {}
+
+    // 1. Update fallback poster image for the selected scene.
+    const posterSrc = opener.querySelector(".cinema-opener__poster source");
+    const posterImg = opener.querySelector(".cinema-opener__poster img");
+    if (posterSrc && next.mobilePoster) {
+      posterSrc.setAttribute("srcset", next.mobilePoster);
+    }
+    if (posterImg) {
+      if (next.desktopPoster) posterImg.setAttribute("src", next.desktopPoster);
+      if (next.alt) posterImg.setAttribute("alt", next.alt);
+    }
+
+    // 2. Update both <source> elements and load the active viewport cut.
+    const videoSources = video.querySelectorAll("source");
+    if (videoSources[0]) videoSources[0].setAttribute("src", next.mobileVideo);
+    if (videoSources[1]) videoSources[1].setAttribute("src", next.desktopVideo);
+    const nextSrc = portraitMq.matches ? next.mobileVideo : next.desktopVideo;
+    video.src = nextSrc;
+    activeSrc = nextSrc;
+    video.classList.remove("is-ready");
+    userPaused = false;
+    video.style.display = "";
+    if (pauseBtn) pauseBtn.hidden = false;
+    video.load();
+
+    const nextPlay = video.play();
+    if (nextPlay && typeof nextPlay.catch === "function") {
+      nextPlay
+        .then(() => {
+          if (userPaused) video.pause();
+          syncButtonUI();
+        })
+        .catch(fallbackToPoster);
+    }
+
+    // 3. Synchronise selector pills, playback button, and follow-up bridge.
+    syncSceneButtons(next.id);
+    syncButtonUI();
+    updateFollowupBridge(next.id);
+  }
+
+  sceneBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-scene-select");
+      if (targetId) selectScene(targetId);
+    });
+  });
+
+  syncSceneButtons(currentScene.id);
   syncButtonUI();
 }
 
@@ -609,6 +702,53 @@ const BRIDGE_SCENES = Object.freeze({
   }
 });
 
+let bridgeRefs = null;
+let activeBridgePrompts = [];
+
+/**
+ * Display one follow-up answer card and mark its chip as active.
+ * @param {number} index Zero-based index into activeBridgePrompts.
+ */
+function showBridgePrompt(index) {
+  if (!bridgeRefs || !activeBridgePrompts.length) return;
+  const prompt = activeBridgePrompts[index] || activeBridgePrompts[0];
+  bridgeRefs.chips.forEach((chip, i) => {
+    const active = i === index;
+    chip.classList.toggle("is-active", active);
+    chip.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  bridgeRefs.titleEl.textContent = prompt.title;
+  bridgeRefs.bodyEl.textContent = prompt.body;
+  bridgeRefs.sourceEl.textContent = prompt.source;
+}
+
+/**
+ * Synchronise the follow-up bridge copy, chips, and demo link to a scene.
+ * @param {string} sceneId One of the keys in BRIDGE_SCENES.
+ */
+function updateFollowupBridge(sceneId) {
+  if (!bridgeRefs) return;
+  const cfg = BRIDGE_SCENES[sceneId] || BRIDGE_SCENES["city-office"];
+  activeBridgePrompts = cfg.prompts;
+
+  if (bridgeRefs.headingEl) {
+    bridgeRefs.headingEl.textContent = cfg.heading;
+  }
+  if (bridgeRefs.demoLinkEl) {
+    bridgeRefs.demoLinkEl.setAttribute("href", cfg.demoHref);
+    bridgeRefs.demoLinkEl.textContent = cfg.demoLabel;
+  }
+  bridgeRefs.chips.forEach((chip, idx) => {
+    if (cfg.prompts[idx]) {
+      chip.textContent = cfg.prompts[idx].label;
+    }
+  });
+  showBridgePrompt(0);
+}
+
+/**
+ * Bind follow-up chip listeners once and populate the initial scene copy.
+ */
 function initFollowupBridge() {
   const chips = document.querySelectorAll("[data-followup]");
   const headingEl = document.getElementById("followup-bridge-heading");
@@ -621,36 +761,14 @@ function initFollowupBridge() {
     return;
   }
 
-  const sceneId =
-    (window.__HC_HERO_SCENE && window.__HC_HERO_SCENE.id) || "city-office";
-  const cfg = BRIDGE_SCENES[sceneId] || BRIDGE_SCENES["city-office"];
-
-  if (headingEl) headingEl.textContent = cfg.heading;
-  if (demoLinkEl) {
-    demoLinkEl.setAttribute("href", cfg.demoHref);
-    demoLinkEl.textContent = cfg.demoLabel;
-  }
-
-  function showPrompt(index) {
-    const p = cfg.prompts[index] || cfg.prompts[0];
-    chips.forEach((chip, i) => {
-      const active = i === index;
-      chip.classList.toggle("is-active", active);
-      chip.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-    titleEl.textContent = p.title;
-    bodyEl.textContent = p.body;
-    sourceEl.textContent = p.source;
-  }
-
+  bridgeRefs = { chips, headingEl, titleEl, bodyEl, sourceEl, demoLinkEl };
   chips.forEach((chip, idx) => {
-    if (cfg.prompts[idx]) {
-      chip.textContent = cfg.prompts[idx].label;
-    }
-    chip.addEventListener("click", () => showPrompt(idx));
+    chip.addEventListener("click", () => showBridgePrompt(idx));
   });
 
-  showPrompt(0);
+  const sceneId =
+    (window.__HC_HERO_SCENE && window.__HC_HERO_SCENE.id) || "city-office";
+  updateFollowupBridge(sceneId);
 }
 
 /**

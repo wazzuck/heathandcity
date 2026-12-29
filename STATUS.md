@@ -1095,6 +1095,28 @@
     - Synchronised `docs/HERO_VIDEO_PIPELINE.md`, `docs/ARCHITECTURE.md`,
       and `README.md` (corrected "four-scene" to "five-scene").
 
+79. **Complete desk peripherals and manual-only bottom hero video selector
+    (29 December 2026):**
+    - Added matching unbranded matte-black wireless keyboards and mice to
+      the five hero shots previously missing them: regenerated
+      `hampstead-garden` desktop (`1344x756`, 4x-upscaled to 5K) and
+      composited 5K-to-5K with largest-component wood-keyed extraction and
+      soft contact shadows onto `hampstead-garden` mobile,
+      `canary-wharf-night` mobile, `harley-street-clinic` mobile, and
+      `city-office` mobile (mouse only beside existing keyboard).
+    - Re-encoded the four affected scenes (`city-office`,
+      `canary-wharf-night`, `hampstead-garden`, and `harley-street-clinic`)
+      and bumped all hero asset URLs to `?v=4`.
+    - Added a responsive dark-glass manual video selector
+      (`<nav class="cinema-scene-selector">`) at the bottom of
+      `#cinema-top` (`index.html`, `css/styles.css?v=29`,
+      `js/app.js?v=20261229b`) with full desktop labels and compact phone
+      labels (`City`, `Wharf`, `NW3`, `Mayfair`, `Harley`). Random initial
+      selection is preserved; scenes never auto-advance or change unless a
+      visitor clicks a selector pill, which also syncs the Follow-Up
+      Bridge via `updateFollowupBridge()`.
+    - Updated `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

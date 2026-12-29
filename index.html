@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=28" />
+  <link rel="stylesheet" href="css/styles.css?v=29" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -290,11 +290,11 @@ INVARIANTS:
       <picture class="cinema-opener__poster">
         <source
           media="(max-width: 720px), (max-aspect-ratio: 3/4)"
-          srcset="img/hero-office-poster-mobile.webp?v=3"
+          srcset="img/hero-office-poster-mobile.webp?v=4"
           type="image/webp"
         />
         <img
-          src="img/hero-office-poster-desktop.webp?v=3"
+          src="img/hero-office-poster-desktop.webp?v=4"
           alt="Sunlit London executive office with a centred monitor and compact local AI workstation beside it"
           fetchpriority="high"
           decoding="sync"
@@ -313,12 +313,12 @@ INVARIANTS:
         aria-hidden="true"
       >
         <source
-          src="img/hero-office-mobile.mp4?v=3"
+          src="img/hero-office-mobile.mp4?v=4"
           type='video/mp4; codecs="avc1.640028"'
           media="(prefers-reduced-motion: no-preference) and (max-width: 720px), (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 3/4)"
         />
         <source
-          src="img/hero-office-desktop.mp4?v=3"
+          src="img/hero-office-desktop.mp4?v=4"
           type='video/mp4; codecs="avc1.640028"'
           media="(prefers-reduced-motion: no-preference)"
         />
@@ -328,42 +328,42 @@ INVARIANTS:
           var SCENES = [
             {
               id: "city-office",
-              desktopPoster: "img/hero-office-poster-desktop.webp?v=3",
-              mobilePoster: "img/hero-office-poster-mobile.webp?v=3",
-              desktopVideo: "img/hero-office-desktop.mp4?v=3",
-              mobileVideo: "img/hero-office-mobile.mp4?v=3",
+              desktopPoster: "img/hero-office-poster-desktop.webp?v=4",
+              mobilePoster: "img/hero-office-poster-mobile.webp?v=4",
+              desktopVideo: "img/hero-office-desktop.mp4?v=4",
+              mobileVideo: "img/hero-office-mobile.mp4?v=4",
               alt: "Sunlit London executive office with a centred monitor and compact brushed-silver local AI mini-PC beside it"
             },
             {
               id: "canary-wharf-night",
-              desktopPoster: "img/hero-canary-wharf-poster-desktop.webp?v=3",
-              mobilePoster: "img/hero-canary-wharf-poster-mobile.webp?v=3",
-              desktopVideo: "img/hero-canary-wharf-desktop.mp4?v=3",
-              mobileVideo: "img/hero-canary-wharf-mobile.mp4?v=3",
+              desktopPoster: "img/hero-canary-wharf-poster-desktop.webp?v=4",
+              mobilePoster: "img/hero-canary-wharf-poster-mobile.webp?v=4",
+              desktopVideo: "img/hero-canary-wharf-desktop.mp4?v=4",
+              mobileVideo: "img/hero-canary-wharf-mobile.mp4?v=4",
               alt: "Canary Wharf high-floor glass corner office at night overlooking illuminated towers and the Thames, with a matte-black local AI workstation beside the monitor"
             },
             {
               id: "hampstead-garden",
-              desktopPoster: "img/hero-hampstead-garden-poster-desktop.webp?v=3",
-              mobilePoster: "img/hero-hampstead-garden-poster-mobile.webp?v=3",
-              desktopVideo: "img/hero-hampstead-garden-desktop.mp4?v=3",
-              mobileVideo: "img/hero-hampstead-garden-mobile.mp4?v=3",
+              desktopPoster: "img/hero-hampstead-garden-poster-desktop.webp?v=4",
+              mobilePoster: "img/hero-hampstead-garden-poster-mobile.webp?v=4",
+              desktopVideo: "img/hero-hampstead-garden-desktop.mp4?v=4",
+              mobileVideo: "img/hero-hampstead-garden-mobile.mp4?v=4",
               alt: "Sunlit Hampstead oak-and-glass garden home office opening onto a walled English garden, with a slim matte-white local AI mini-PC beside the monitor"
             },
             {
               id: "mayfair-evening",
-              desktopPoster: "img/hero-mayfair-evening-poster-desktop.webp?v=3",
-              mobilePoster: "img/hero-mayfair-evening-poster-mobile.webp?v=3",
-              desktopVideo: "img/hero-mayfair-evening-desktop.mp4?v=3",
-              mobileVideo: "img/hero-mayfair-evening-mobile.mp4?v=3",
+              desktopPoster: "img/hero-mayfair-evening-poster-desktop.webp?v=4",
+              mobilePoster: "img/hero-mayfair-evening-poster-mobile.webp?v=4",
+              desktopVideo: "img/hero-mayfair-evening-desktop.mp4?v=4",
+              mobileVideo: "img/hero-mayfair-evening-mobile.mp4?v=4",
               alt: "Central London Georgian drawing-room study at twilight overlooking a lit garden square, with a two-tone silver and black local AI workstation beside the monitor"
             },
             {
               id: "harley-street-clinic",
-              desktopPoster: "img/hero-harley-street-poster-desktop.webp?v=3",
-              mobilePoster: "img/hero-harley-street-poster-mobile.webp?v=3",
-              desktopVideo: "img/hero-harley-street-desktop.mp4?v=3",
-              mobileVideo: "img/hero-harley-street-mobile.mp4?v=3",
+              desktopPoster: "img/hero-harley-street-poster-desktop.webp?v=4",
+              mobilePoster: "img/hero-harley-street-poster-mobile.webp?v=4",
+              desktopVideo: "img/hero-harley-street-desktop.mp4?v=4",
+              mobileVideo: "img/hero-harley-street-mobile.mp4?v=4",
               alt: "Harley Street private doctor's consulting lounge in soft morning daylight with Georgian panelling, a boucle armchair, and a compact white and silver local AI workstation tower beside the monitor"
             }
           ];
@@ -389,6 +389,7 @@ INVARIANTS:
             chosen = pool[Math.floor(Math.random() * pool.length)];
           }
           try { sessionStorage.setItem("hc_last_hero_scene", chosen.id); } catch (_e) {}
+          window.__HC_HERO_SCENES = SCENES;
           window.__HC_HERO_SCENE = chosen;
           var pSrc = document.querySelector("#cinema-top .cinema-opener__poster source");
           var pImg = document.querySelector("#cinema-top .cinema-opener__poster img");
@@ -411,6 +412,66 @@ INVARIANTS:
     <a href="#top" class="cinema-explore-cue">
       Explore Heath &amp; City <span aria-hidden="true">&darr;</span>
     </a>
+
+    <nav class="cinema-scene-selector" aria-label="Choose office film">
+      <button
+        type="button"
+        class="cinema-scene-btn"
+        data-scene-select="city-office"
+        aria-pressed="false"
+      >
+        <span class="cinema-scene-btn__full">City</span>
+        <span class="cinema-scene-btn__short">City</span>
+      </button>
+      <button
+        type="button"
+        class="cinema-scene-btn"
+        data-scene-select="canary-wharf-night"
+        aria-pressed="false"
+      >
+        <span class="cinema-scene-btn__full">Canary Wharf</span>
+        <span class="cinema-scene-btn__short">Wharf</span>
+      </button>
+      <button
+        type="button"
+        class="cinema-scene-btn"
+        data-scene-select="hampstead-garden"
+        aria-pressed="false"
+      >
+        <span class="cinema-scene-btn__full">Hampstead</span>
+        <span class="cinema-scene-btn__short">NW3</span>
+      </button>
+      <button
+        type="button"
+        class="cinema-scene-btn"
+        data-scene-select="mayfair-evening"
+        aria-pressed="false"
+      >
+        <span class="cinema-scene-btn__full">Mayfair</span>
+        <span class="cinema-scene-btn__short">Mayfair</span>
+      </button>
+      <button
+        type="button"
+        class="cinema-scene-btn"
+        data-scene-select="harley-street-clinic"
+        aria-pressed="false"
+      >
+        <span class="cinema-scene-btn__full">Harley St</span>
+        <span class="cinema-scene-btn__short">Harley</span>
+      </button>
+    </nav>
+    <script>
+      (function () {
+        var scene = window.__HC_HERO_SCENE;
+        if (!scene) return;
+        var btns = document.querySelectorAll("[data-scene-select]");
+        for (var i = 0; i < btns.length; i++) {
+          var active = btns[i].getAttribute("data-scene-select") === scene.id;
+          btns[i].classList.toggle("is-active", active);
+          btns[i].setAttribute("aria-pressed", active ? "true" : "false");
+        }
+      })();
+    </script>
 
     <button
       type="button"
@@ -1413,6 +1474,6 @@ INVARIANTS:
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261229a"></script>
+  <script type="module" src="js/app.js?v=20261229b"></script>
 </body>
 </html>

@@ -1855,6 +1855,60 @@ details.faq-item p {
   color: #ffffff;
 }
 
+.page-home .cinema-scene-selector {
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  max-width: calc(100% - 2rem);
+}
+
+.page-home .cinema-scene-btn {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.page-home .cinema-scene-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.page-home .cinema-scene-btn.is-active {
+  background: var(--accent-gold);
+  color: #ffffff;
+}
+
+.page-home .cinema-scene-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.cinema-scene-btn__short {
+  display: none;
+}
+
 .page-home .cinema-pause-btn {
   position: absolute;
   right: 1.15rem;
@@ -2059,6 +2113,10 @@ details.faq-item p {
     grid-template-columns: 1fr;
     gap: 1.75rem;
   }
+
+  .page-home .cinema-scene-selector {
+    bottom: 4.1rem;
+  }
 }
 
 /* Compact 2-row header on mobile for home cinema and demo workspace. */
@@ -2174,6 +2232,28 @@ details.faq-item p {
 
   .hero-section--sheet {
     padding: 2rem 0 2.5rem 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .page-home .cinema-scene-btn__full {
+    display: none;
+  }
+
+  .page-home .cinema-scene-btn__short {
+    display: inline;
+  }
+
+  .page-home .cinema-scene-selector {
+    gap: 0.12rem;
+    padding: 0.2rem;
+    bottom: 4rem;
+  }
+
+  .page-home .cinema-scene-btn {
+    min-height: 36px;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.74rem;
   }
 }
 
