@@ -1369,6 +1369,20 @@
       `index.html`.
     - Updated `docs/ARCHITECTURE.md` and `docs/HERO_VIDEO_PIPELINE.md`.
 
+99. **Add sleeping monitor wake-up and subtle LOCAL AI device cue
+    (29 December 2026):**
+    - Added `_render_sleeping_screen()`, `_apply_device_cue()`, and
+      `_opening_wake_and_cue()` to `scripts/build_hero_demo.py` so all
+      five desktop and mobile openers start with the monitor screen
+      asleep (matte charcoal glass) while the glowing Mini-PC draws
+      focus with two slow concentric gold LED ripples and a minimalist
+      `LOCAL AI` hairline callout.
+    - Faded the cue out smoothly as the screen wakes to Warm Paper right
+      before the single zoom glide; re-encoded all 10 MP4s and Frame-0
+      WebP posters (`?v=8` desktop, `?v=7` mobile,
+      `js/app.js?v=20261229s`).
+    - Updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

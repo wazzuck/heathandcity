@@ -1078,6 +1078,171 @@ def _apply_box_glow(
     return out
 
 
+def _render_sleeping_screen(size: Tuple[int, int]) -> Image.Image:
+    """Render a matte-charcoal sleeping monitor glass surface."""
+    sw, sh = max(1, size[0]), max(1, size[1])
+    img = Image.new("RGBA", (sw, sh), (20, 23, 28, 255))
+    draw = ImageDraw.Draw(img)
+    # Faint diagonal ambient reflection across powered-off glass.
+    draw.polygon(
+        [(0, 0), (int(sw * 0.62), 0), (int(sw * 0.24), sh), (0, sh)],
+        fill=(255, 255, 255, 11),
+    )
+    # Subtle darker edge vignette so bezel merges realistically.
+    edge = max(2, int(round(min(sw, sh) * 0.04)))
+    draw.rectangle(
+        [0, 0, sw - 1, sh - 1],
+        outline=(10, 12, 16, 170),
+        width=edge,
+    )
+    return img
+
+
+def _apply_device_cue(
+    crop: Image.Image,
+    box_px: Tuple[float, float, float, float],
+    led_px: Tuple[float, float],
+    scr_px: Tuple[float, float, float, float],
+    cue_alpha: float,
+    pulse_t: float,
+    is_mobile: bool = False,
+) -> Image.Image:
+    """Composite a subtle gold LED ripple and LOCAL AI hairline callout."""
+    if cue_alpha <= 0.02:
+        return crop
+    w, h = crop.size
+    bx0, by0, bx1, by1 = box_px
+    lx, ly = led_px
+    sx1 = scr_px[2]
+    gs = (w / 1440.0) if not is_mobile else 1.0
+
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+
+    # 1. Two slow expanding warm-gold concentric ripples at the front LED.
+    ripple_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(ripple_layer)
+    max_r = (36.0 if not is_mobile else 26.0) * gs
+    min_r = (6.0 if not is_mobile else 4.0) * gs
+    ring_w = max(1, int(round((1.4 if not is_mobile else 1.2) * gs)))
+    if 0 <= lx < w and 0 <= ly < h:
+        for phase_off in (0.0, 0.5):
+            pt = (pulse_t + phase_off) % 1.0
+            rad = min_r + (max_r - min_r) * pt
+            alpha_r = int(round(165 * (1.0 - pt) * (1.0 - pt)))
+            if alpha_r > 4:
+                rd.ellipse(
+                    [lx - rad, ly - rad, lx + rad, ly + rad],
+                    outline=(243, 210, 133, alpha_r),
+                    width=ring_w,
+                )
+        ripple_layer = ripple_layer.filter(
+            ImageFilter.GaussianBlur(radius=0.8 * gs)
+        )
+        overlay = Image.alpha_composite(overlay, ripple_layer)
+        od = ImageDraw.Draw(overlay)
+
+    # 2. Hairline architectural leader + compact slate/gold LOCAL AI tag.
+    label = "LOCAL AI"
+    font_sz = int(round((15 if not is_mobile else 11) * gs))
+    fnt = ImageFont.truetype(FONT_MONO_BOLD, max(9, font_sz))
+    tw = od.textlength(label, font=fnt)
+    dot_r = (3.4 if not is_mobile else 2.5) * gs
+    pad_x = (13 if not is_mobile else 9) * gs
+    tag_h = (32 if not is_mobile else 24) * gs
+    gap_dt = (9 if not is_mobile else 6) * gs
+    tag_w = pad_x * 2 + dot_r * 2 + gap_dt + tw
+
+    bcx = (bx0 + bx1) / 2.0
+    line_col = (243, 210, 133, 218)
+    line_w = max(1, int(round((1.4 if not is_mobile else 1.2) * gs)))
+    anchor_r = (3.8 if not is_mobile else 2.8) * gs
+
+    if not is_mobile:
+        if bcx > sx1 + 95.0 * gs:
+            # Plenty of clear room directly above Mini-PC (city-office).
+            ax, ay = bcx, by0 - 8.0 * gs
+            ex, ey = ax, ay - 46.0 * gs
+            tx0 = ax - tag_w / 2.0
+            ty0 = ey - tag_h
+            od.line([ax, ay, ex, ey], fill=line_col, width=line_w)
+        else:
+            # Angle cleanly up-right to keep well clear of monitor bezel.
+            ax = min(bx1 - 18.0 * gs, max(bcx + 12.0 * gs, sx1 + 12.0 * gs))
+            ay = by0 - 6.0 * gs
+            kx, ky = ax + 44.0 * gs, ay - 44.0 * gs
+            ex, ey = kx + 26.0 * gs, ky
+            tx0 = ex
+            ty0 = ey - tag_h / 2.0
+            od.line([ax, ay, kx, ky], fill=line_col, width=line_w)
+            od.line([kx, ky, ex, ey], fill=line_col, width=line_w)
+    else:
+        # Mobile: drop cleanly below keyboard/mouse onto empty wooden desk.
+        ax, ay = bcx, by1 + 5.0 * gs
+        ey = min(822.0, by1 + 56.0)
+        ex = ax
+        tx0 = max(16.0, min(w - 16.0 - tag_w, ax - tag_w / 2.0))
+        ty0 = ey
+        od.line([ax, ay, ex, ey], fill=line_col, width=line_w)
+
+    tx0 = max(16.0 * gs, min(w - 16.0 * gs - tag_w, tx0))
+    ty0 = max(16.0 * gs, min(h - 16.0 * gs - tag_h, ty0))
+
+    # Crisp anchor dot at device edge.
+    od.ellipse(
+        [ax - anchor_r, ay - anchor_r, ax + anchor_r, ay + anchor_r],
+        fill=(243, 210, 133, 245),
+    )
+
+    # Compact dark-slate tag with subtle burnished-gold hairline rim.
+    rad_tag = (7 if not is_mobile else 6) * gs
+    od.rounded_rectangle(
+        [tx0, ty0, tx0 + tag_w, ty0 + tag_h],
+        radius=rad_tag,
+        fill=(15, 23, 42, 212),
+        outline=(243, 210, 133, 185),
+        width=max(1, int(round(1.0 * gs))),
+    )
+    d_cx = tx0 + pad_x + dot_r
+    d_cy = ty0 + tag_h / 2.0
+    od.ellipse(
+        [d_cx - dot_r, d_cy - dot_r, d_cx + dot_r, d_cy + dot_r],
+        fill=(243, 210, 133, 255),
+    )
+    text_x = d_cx + dot_r + gap_dt
+    text_y = ty0 + (tag_h - font_sz) / 2.0 - 1.0 * gs
+    od.text((text_x, text_y), label, font=fnt, fill=(248, 247, 243, 255))
+
+    if cue_alpha < 0.995:
+        scaled_a = overlay.getchannel("A").point(
+            lambda p: int(round(p * cue_alpha))
+        )
+        overlay.putalpha(scaled_a)
+
+    return Image.alpha_composite(crop, overlay)
+
+
+def _opening_wake_and_cue(
+    frame_idx: int, total_frames: int
+) -> Tuple[float, float, float]:
+    """Return (screen_wake, cue_alpha, pulse_t) for opening frame."""
+    wake_start = total_frames - (14 if total_frames >= 50 else 12)
+    fade_start = total_frames - (18 if total_frames >= 50 else 16)
+    fade_end = total_frames - 6
+    if frame_idx < wake_start:
+        wake = 0.0
+    else:
+        wake = min(1.0, (frame_idx - wake_start + 1) / (total_frames - wake_start))
+    if frame_idx < fade_start:
+        cue_a = 1.0
+    elif frame_idx < fade_end:
+        cue_a = 1.0 - (frame_idx - fade_start) / max(1, fade_end - fade_start)
+    else:
+        cue_a = 0.0
+    pulse_t = frame_idx / max(1, total_frames - 10)
+    return wake, max(0.0, min(1.0, cue_a)), pulse_t
+
+
 def _open_ffmpeg_writer(
     out_path: Path, width: int, height: int, crf: int = 20
 ) -> subprocess.Popen:
@@ -1149,6 +1314,9 @@ def compose_desktop_frame(
     ui_img: Image.Image,
     zoom: float,
     led_glow: float = 0.0,
+    screen_wake: float = 1.0,
+    cue_alpha: float = 0.0,
+    pulse_t: float = 0.0,
 ) -> Image.Image:
     """Composite super-sampled UI onto 5K master at crisp 2560x1440."""
     bw, bh = office_img.size
@@ -1186,11 +1354,15 @@ def compose_desktop_frame(
     dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
     dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
     dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
-    ui_scaled = ui_img.resize(
-        (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
-    )
+    ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+    ui_scaled = ui_img.resize(ui_sz, Image.Resampling.LANCZOS)
 
-    if zoom < 0.85:
+    if screen_wake < 0.999:
+        sleep_img = _render_sleeping_screen(ui_sz)
+        ui_scaled = Image.blend(
+            sleep_img, ui_scaled, ease_in_out_cubic(max(0.0, screen_wake))
+        )
+    elif zoom < 0.85:
         sheen_alpha = int(18 * (1.0 - zoom / 0.85))
         sheen = Image.new("RGBA", ui_scaled.size, (0, 0, 0, 0))
         sw, sh = ui_scaled.size
@@ -1202,17 +1374,28 @@ def compose_desktop_frame(
 
     crop.paste(ui_scaled, (dx0, dy0), ui_scaled)
 
+    box_px = (
+        (DESK_BOX[0] * sx - vx0) / cur_w * OUT_DESK_W,
+        (DESK_BOX[1] * sy - vy0) / cur_h * OUT_DESK_H,
+        (DESK_BOX[2] * sx - vx0) / cur_w * OUT_DESK_W,
+        (DESK_BOX[3] * sy - vy0) / cur_h * OUT_DESK_H,
+    )
+    lx = (DESK_LED[0] * sx - vx0) / cur_w * OUT_DESK_W
+    ly = (DESK_LED[1] * sy - vy0) / cur_h * OUT_DESK_H
+
     if led_glow > 0.02 and zoom < 0.45:
         eff = led_glow * (1.0 - zoom / 0.45)
-        box_px = (
-            (DESK_BOX[0] * sx - vx0) / cur_w * OUT_DESK_W,
-            (DESK_BOX[1] * sy - vy0) / cur_h * OUT_DESK_H,
-            (DESK_BOX[2] * sx - vx0) / cur_w * OUT_DESK_W,
-            (DESK_BOX[3] * sy - vy0) / cur_h * OUT_DESK_H,
-        )
-        lx = (DESK_LED[0] * sx - vx0) / cur_w * OUT_DESK_W
-        ly = (DESK_LED[1] * sy - vy0) / cur_h * OUT_DESK_H
         crop = _apply_box_glow(crop, box_px, (lx, ly), eff, is_mobile=False)
+    if cue_alpha > 0.02 and zoom < 0.15:
+        crop = _apply_device_cue(
+            crop,
+            box_px,
+            (lx, ly),
+            (dx0, dy0, dx1, dy1),
+            cue_alpha,
+            pulse_t,
+            is_mobile=False,
+        )
 
     return crop.convert("RGB")
 
@@ -1222,6 +1405,9 @@ def compose_mobile_wide(
     desk_idle_ui: Image.Image,
     zoom: float,
     led_glow: float = 0.0,
+    screen_wake: float = 1.0,
+    cue_alpha: float = 0.0,
+    pulse_t: float = 0.0,
 ) -> Image.Image:
     """Render portrait office zoom from 5K master before UI morph."""
     bw, bh = office_img.size
@@ -1255,22 +1441,37 @@ def compose_mobile_wide(
     dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
     dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
     dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
-    ui_scaled = desk_idle_ui.resize(
-        (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
-    )
+    ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+    ui_scaled = desk_idle_ui.resize(ui_sz, Image.Resampling.LANCZOS)
+    if screen_wake < 0.999:
+        sleep_img = _render_sleeping_screen(ui_sz)
+        ui_scaled = Image.blend(
+            sleep_img, ui_scaled, ease_in_out_cubic(max(0.0, screen_wake))
+        )
     crop.paste(ui_scaled, (dx0, dy0), ui_scaled)
+
+    box_px = (
+        (MOB_BOX[0] * sx - vx0) / cur_w * MOB_W,
+        (MOB_BOX[1] * sy - vy0) / cur_h * MOB_H,
+        (MOB_BOX[2] * sx - vx0) / cur_w * MOB_W,
+        (MOB_BOX[3] * sy - vy0) / cur_h * MOB_H,
+    )
+    lx = (MOB_LED[0] * sx - vx0) / cur_w * MOB_W
+    ly = (MOB_LED[1] * sy - vy0) / cur_h * MOB_H
 
     if led_glow > 0.02 and zoom < 0.45:
         eff = led_glow * (1.0 - zoom / 0.45)
-        box_px = (
-            (MOB_BOX[0] * sx - vx0) / cur_w * MOB_W,
-            (MOB_BOX[1] * sy - vy0) / cur_h * MOB_H,
-            (MOB_BOX[2] * sx - vx0) / cur_w * MOB_W,
-            (MOB_BOX[3] * sy - vy0) / cur_h * MOB_H,
-        )
-        lx = (MOB_LED[0] * sx - vx0) / cur_w * MOB_W
-        ly = (MOB_LED[1] * sy - vy0) / cur_h * MOB_H
         crop = _apply_box_glow(crop, box_px, (lx, ly), eff, is_mobile=True)
+    if cue_alpha > 0.02 and zoom < 0.15:
+        crop = _apply_device_cue(
+            crop,
+            box_px,
+            (lx, ly),
+            (dx0, dy0, dx1, dy1),
+            cue_alpha,
+            pulse_t,
+            is_mobile=True,
+        )
 
     return crop.convert("RGB")
 
@@ -1286,19 +1487,42 @@ def build_desktop_video() -> None:
     proc = _open_ffmpeg_writer(out_mp4, OUT_DESK_W, OUT_DESK_H, crf=20)
 
     # Save Frame-0 poster + wide/peak inspection PNGs.
-    frame0 = compose_desktop_frame(office_img, idle_ui, zoom=0.0, led_glow=0.5)
+    frame0 = compose_desktop_frame(
+        office_img,
+        idle_ui,
+        zoom=0.0,
+        led_glow=0.68,
+        screen_wake=0.0,
+        cue_alpha=1.0,
+        pulse_t=0.18,
+    )
     frame0.save(poster_path, format="WEBP", quality=85, method=6)
     frame0.save(SCRATCH_DIR / "city_desk_wide.png")
-    compose_desktop_frame(office_img, idle_ui, zoom=0.0, led_glow=1.0).save(
-        SCRATCH_DIR / "city_desk_glow_peak.png"
-    )
+    compose_desktop_frame(
+        office_img,
+        idle_ui,
+        zoom=0.0,
+        led_glow=1.0,
+        screen_wake=0.0,
+        cue_alpha=1.0,
+        pulse_t=0.35,
+    ).save(SCRATCH_DIR / "city_desk_glow_peak.png")
 
-    # 1. Establishing wide London office (~2.25s, prominent box glow).
+    # 1. Establishing wide shot: sleeping screen, glowing Mini-PC + cue.
     for i in range(54):
         glow = _opening_glow(i, 54)
+        wake, cue_a, pulse_t = _opening_wake_and_cue(i, 54)
         _write_frames(
             proc,
-            compose_desktop_frame(office_img, idle_ui, zoom=0.0, led_glow=glow),
+            compose_desktop_frame(
+                office_img,
+                idle_ui,
+                zoom=0.0,
+                led_glow=glow,
+                screen_wake=wake,
+                cue_alpha=cue_a,
+                pulse_t=pulse_t,
+            ),
             1,
         )
 
@@ -1393,19 +1617,42 @@ def build_mobile_video() -> None:
     poster_path = IMG_DIR / "hero-office-poster-mobile.webp"
     proc = _open_ffmpeg_writer(out_mp4, MOB_W, MOB_H)
 
-    frame0 = compose_mobile_wide(office_img, desk_idle, zoom=0.0, led_glow=0.5)
+    frame0 = compose_mobile_wide(
+        office_img,
+        desk_idle,
+        zoom=0.0,
+        led_glow=0.68,
+        screen_wake=0.0,
+        cue_alpha=1.0,
+        pulse_t=0.18,
+    )
     frame0.save(poster_path, format="WEBP", quality=86, method=6)
     frame0.save(SCRATCH_DIR / "city_mob_wide.png")
-    compose_mobile_wide(office_img, desk_idle, zoom=0.0, led_glow=1.0).save(
-        SCRATCH_DIR / "city_mob_glow_peak.png"
-    )
+    compose_mobile_wide(
+        office_img,
+        desk_idle,
+        zoom=0.0,
+        led_glow=1.0,
+        screen_wake=0.0,
+        cue_alpha=1.0,
+        pulse_t=0.35,
+    ).save(SCRATCH_DIR / "city_mob_glow_peak.png")
 
-    # 1. Establishing portrait London office (~2.0s, prominent box glow).
+    # 1. Establishing portrait shot: sleeping screen, glowing Mini-PC + cue.
     for i in range(48):
         glow = _opening_glow(i, 48)
+        wake, cue_a, pulse_t = _opening_wake_and_cue(i, 48)
         _write_frames(
             proc,
-            compose_mobile_wide(office_img, desk_idle, zoom=0.0, led_glow=glow),
+            compose_mobile_wide(
+                office_img,
+                desk_idle,
+                zoom=0.0,
+                led_glow=glow,
+                screen_wake=wake,
+                cue_alpha=cue_a,
+                pulse_t=pulse_t,
+            ),
             1,
         )
 
@@ -1486,7 +1733,15 @@ def build_new_scene_videos(
     n_rows = len(cfg["rows"])
 
     # Local helper using this scene's scaled screen rectangle and LED.
-    def comp_desk(office, ui, zoom, led_glow=0.0):
+    def comp_desk(
+        office,
+        ui,
+        zoom,
+        led_glow=0.0,
+        screen_wake=1.0,
+        cue_alpha=0.0,
+        pulse_t=0.0,
+    ):
         bw, bh = office.size
         ow, oh = cfg.get("orig_desk_size", (ORIG_DESK_W, ORIG_DESK_H))
         sx, sy = bw / float(ow), bh / float(oh)
@@ -1519,10 +1774,14 @@ def build_new_scene_videos(
         dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
         dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
         dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
-        ui_s = ui.resize(
-            (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
-        )
-        if zoom < 0.85:
+        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+        ui_s = ui.resize(ui_sz, Image.Resampling.LANCZOS)
+        if screen_wake < 0.999:
+            sleep_img = _render_sleeping_screen(ui_sz)
+            ui_s = Image.blend(
+                sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+            )
+        elif zoom < 0.85:
             sa = int(16 * (1.0 - zoom / 0.85))
             shn = Image.new("RGBA", ui_s.size, (0, 0, 0, 0))
             sw, sh = ui_s.size
@@ -1532,21 +1791,39 @@ def build_new_scene_videos(
             )
             ui_s = Image.alpha_composite(ui_s, shn)
         crop.paste(ui_s, (dx0, dy0), ui_s)
+        dbox = cfg["desk_box"]
+        box_px = (
+            (dbox[0] * sx - vx0) / cur_w * OUT_DESK_W,
+            (dbox[1] * sy - vy0) / cur_h * OUT_DESK_H,
+            (dbox[2] * sx - vx0) / cur_w * OUT_DESK_W,
+            (dbox[3] * sy - vy0) / cur_h * OUT_DESK_H,
+        )
+        lx = (cfg["desk_led"][0] * sx - vx0) / cur_w * OUT_DESK_W
+        ly = (cfg["desk_led"][1] * sy - vy0) / cur_h * OUT_DESK_H
         if led_glow > 0.02 and zoom < 0.45:
             eff = led_glow * (1.0 - zoom / 0.45)
-            dbox = cfg["desk_box"]
-            box_px = (
-                (dbox[0] * sx - vx0) / cur_w * OUT_DESK_W,
-                (dbox[1] * sy - vy0) / cur_h * OUT_DESK_H,
-                (dbox[2] * sx - vx0) / cur_w * OUT_DESK_W,
-                (dbox[3] * sy - vy0) / cur_h * OUT_DESK_H,
-            )
-            lx = (cfg["desk_led"][0] * sx - vx0) / cur_w * OUT_DESK_W
-            ly = (cfg["desk_led"][1] * sy - vy0) / cur_h * OUT_DESK_H
             crop = _apply_box_glow(crop, box_px, (lx, ly), eff, is_mobile=False)
+        if cue_alpha > 0.02 and zoom < 0.15:
+            crop = _apply_device_cue(
+                crop,
+                box_px,
+                (lx, ly),
+                (dx0, dy0, dx1, dy1),
+                cue_alpha,
+                pulse_t,
+                is_mobile=False,
+            )
         return crop.convert("RGB")
 
-    def comp_mob_wide(office, desk_ui, zoom, led_glow=0.0):
+    def comp_mob_wide(
+        office,
+        desk_ui,
+        zoom,
+        led_glow=0.0,
+        screen_wake=1.0,
+        cue_alpha=0.0,
+        pulse_t=0.0,
+    ):
         bw, bh = office.size
         ow, oh = cfg.get("orig_mob_size", (ORIG_MOB_W, ORIG_MOB_H))
         sx, sy = bw / float(ow), bh / float(oh)
@@ -1572,22 +1849,36 @@ def build_new_scene_videos(
         dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
         dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
         dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
-        ui_s = desk_ui.resize(
-            (max(1, dx1 - dx0), max(1, dy1 - dy0)), Image.Resampling.LANCZOS
-        )
+        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+        ui_s = desk_ui.resize(ui_sz, Image.Resampling.LANCZOS)
+        if screen_wake < 0.999:
+            sleep_img = _render_sleeping_screen(ui_sz)
+            ui_s = Image.blend(
+                sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+            )
         crop.paste(ui_s, (dx0, dy0), ui_s)
+        mbox = cfg["mob_box"]
+        box_px = (
+            (mbox[0] * sx - vx0) / cur_w * MOB_W,
+            (mbox[1] * sy - vy0) / cur_h * MOB_H,
+            (mbox[2] * sx - vx0) / cur_w * MOB_W,
+            (mbox[3] * sy - vy0) / cur_h * MOB_H,
+        )
+        lx = (cfg["mob_led"][0] * sx - vx0) / cur_w * MOB_W
+        ly = (cfg["mob_led"][1] * sy - vy0) / cur_h * MOB_H
         if led_glow > 0.02 and zoom < 0.45:
             eff = led_glow * (1.0 - zoom / 0.45)
-            mbox = cfg["mob_box"]
-            box_px = (
-                (mbox[0] * sx - vx0) / cur_w * MOB_W,
-                (mbox[1] * sy - vy0) / cur_h * MOB_H,
-                (mbox[2] * sx - vx0) / cur_w * MOB_W,
-                (mbox[3] * sy - vy0) / cur_h * MOB_H,
-            )
-            lx = (cfg["mob_led"][0] * sx - vx0) / cur_w * MOB_W
-            ly = (cfg["mob_led"][1] * sy - vy0) / cur_h * MOB_H
             crop = _apply_box_glow(crop, box_px, (lx, ly), eff, is_mobile=True)
+        if cue_alpha > 0.02 and zoom < 0.15:
+            crop = _apply_device_cue(
+                crop,
+                box_px,
+                (lx, ly),
+                (dx0, dy0, dx1, dy1),
+                cue_alpha,
+                pulse_t,
+                is_mobile=True,
+            )
         return crop.convert("RGB")
 
     # --- Desktop 16:9 (2560x1440 QHD) ---
@@ -1598,16 +1889,25 @@ def build_new_scene_videos(
         d_poster = IMG_DIR / f"{prefix}-poster-desktop.webp"
         desk_crf = 21 if scene_id == "hampstead-garden" else 20
         proc = _open_ffmpeg_writer(d_mp4, OUT_DESK_W, OUT_DESK_H, crf=desk_crf)
-        f0 = comp_desk(desk_img, desk_idle, 0.0, 0.5)
+        f0 = comp_desk(
+            desk_img, desk_idle, 0.0, 0.68, 0.0, 1.0, 0.18
+        )
         f0.save(d_poster, format="WEBP", quality=85, method=6)
         f0.save(SCRATCH_DIR / f"{cfg['slug']}_desk_wide.png")
-        comp_desk(desk_img, desk_idle, 0.0, 1.0).save(
+        comp_desk(desk_img, desk_idle, 0.0, 1.0, 0.0, 1.0, 0.35).save(
             SCRATCH_DIR / f"{cfg['slug']}_desk_glow_peak.png"
         )
 
         for i in range(54):
             glow = _opening_glow(i, 54)
-            _write_frames(proc, comp_desk(desk_img, desk_idle, 0.0, glow), 1)
+            wake, cue_a, pulse_t = _opening_wake_and_cue(i, 54)
+            _write_frames(
+                proc,
+                comp_desk(
+                    desk_img, desk_idle, 0.0, glow, wake, cue_a, pulse_t
+                ),
+                1,
+            )
         for i in range(1, 37):
             z = ease_in_out_cubic(i / 36.0)
             _write_frames(proc, comp_desk(desk_img, desk_idle, z, 0.62), 1)
@@ -1669,16 +1969,21 @@ def build_new_scene_videos(
     m_mp4 = IMG_DIR / f"{prefix}-mobile.mp4"
     m_poster = IMG_DIR / f"{prefix}-poster-mobile.webp"
     proc = _open_ffmpeg_writer(m_mp4, MOB_W, MOB_H)
-    mf0 = comp_mob_wide(mob_img, desk_idle, 0.0, 0.5)
+    mf0 = comp_mob_wide(mob_img, desk_idle, 0.0, 0.68, 0.0, 1.0, 0.18)
     mf0.save(m_poster, format="WEBP", quality=84, method=6)
     mf0.save(SCRATCH_DIR / f"{cfg['slug']}_mob_wide.png")
-    comp_mob_wide(mob_img, desk_idle, 0.0, 1.0).save(
+    comp_mob_wide(mob_img, desk_idle, 0.0, 1.0, 0.0, 1.0, 0.35).save(
         SCRATCH_DIR / f"{cfg['slug']}_mob_glow_peak.png"
     )
 
     for i in range(48):
         glow = _opening_glow(i, 48)
-        _write_frames(proc, comp_mob_wide(mob_img, desk_idle, 0.0, glow), 1)
+        wake, cue_a, pulse_t = _opening_wake_and_cue(i, 48)
+        _write_frames(
+            proc,
+            comp_mob_wide(mob_img, desk_idle, 0.0, glow, wake, cue_a, pulse_t),
+            1,
+        )
     for i in range(1, 35):
         t = i / 34.0
         z = ease_in_out_cubic(t)
