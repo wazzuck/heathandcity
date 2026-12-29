@@ -1322,6 +1322,18 @@
     - Bumped `js/app.js?v=20261229m` and updated
       `docs/HERO_VIDEO_PIPELINE.md`.
 
+93. **Add shared local private AI opening line to all intro videos
+    (29 December 2026):**
+    - Updated `SCENES` and `#cinema-headline` in `index.html` so every
+      one of the five videos opens on `"Local private AI on your desk."`
+      (`0.0–2.7s`) before its two unique selling-point lines (`2.7–5.8s`
+      and `>= 5.8s` / ended), adding `"Instant ledger answers."` as the
+      middle beat for `city-office`.
+    - Updated `applySceneHeadlines()`, `syncHeadline()`, and
+      `startPosterHeadlineCycle()` in `js/app.js?v=20261229n` (keeping
+      `.is-zoomed` at `3.8s` for the short-phone fade guard), and
+      updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

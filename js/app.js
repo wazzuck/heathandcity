@@ -302,7 +302,11 @@ function initCinemaOpener() {
     alt:
       "Sunlit London executive office with a centred monitor and compact " +
       "brushed-silver local AI mini-PC beside it",
-    headlines: ["Private AI on your desk.", "Nothing leaves your office."]
+    headlines: [
+      "Local private AI on your desk.",
+      "Instant ledger answers.",
+      "Nothing leaves your office."
+    ]
   };
   const scene = window.__HC_HERO_SCENE || fallbackScene;
   const allScenes =
@@ -338,18 +342,18 @@ function initCinemaOpener() {
     if (playIcon) playIcon.hidden = !isPaused;
   }
 
-  // Show two unique single-line selling points tailored to each video.
+  // Open every video on local private AI, then two unique selling points.
   function applySceneHeadlines(targetScene) {
-    const pair =
+    const lines =
       targetScene &&
       Array.isArray(targetScene.headlines) &&
-      targetScene.headlines.length >= 2
+      targetScene.headlines.length >= 3
         ? targetScene.headlines
         : fallbackScene.headlines;
     headlineBeats.forEach((beat, idx) => {
       const textEl = beat.querySelector(".cinema-headline__text");
-      if (textEl && pair[idx]) {
-        textEl.textContent = pair[idx];
+      if (textEl && lines[idx]) {
+        textEl.textContent = lines[idx];
       }
     });
   }
@@ -363,11 +367,15 @@ function initCinemaOpener() {
   function syncHeadline(currentTime, isEnded) {
     if (!headlineEl || !headlineBeats.length) return;
     headlineEl.classList.remove("is-hidden");
-    // Switch right after the zoom settles (desktop 3.75s, mobile 3.42s).
-    const isSecond = isEnded || currentTime >= 3.8;
-    setActiveBeat(isSecond ? 1 : 0);
-    // Shift line cleanly into the top margin above the bezel when zoomed.
-    headlineEl.classList.toggle("is-zoomed", isSecond);
+    let beatIndex = 0;
+    if (isEnded || currentTime >= 5.8) {
+      beatIndex = 2;
+    } else if (currentTime >= 2.7) {
+      beatIndex = 1;
+    }
+    setActiveBeat(beatIndex);
+    // Keep short-phone fade guard aligned with zoom completion (~3.8s).
+    headlineEl.classList.toggle("is-zoomed", isEnded || currentTime >= 3.8);
   }
 
   function stopPosterHeadlineCycle() {
@@ -385,9 +393,9 @@ function initCinemaOpener() {
     headlineEl.classList.remove("is-zoomed");
     setActiveBeat(step);
     posterCycleTimer = window.setInterval(() => {
-      step = (step + 1) % 2;
+      step = (step + 1) % headlineBeats.length;
       setActiveBeat(step);
-    }, 3200);
+    }, 2800);
   }
 
   // Once finished, the entire animation acts as the "Find out more" control.

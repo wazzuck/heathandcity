@@ -167,10 +167,10 @@ Files wired for the hero opener and companion demo suite:
      media guards), calls `vid.load()`, and exposes
      `window.__HC_HERO_SCENE`.
    - Single-line headline (`#cinema-headline`) with no small eyebrow
-     line, showing strictly two unique selling-point lines per video at
-     the exact same font size across both wide and zoomed frames (Line 1:
-     `0.0–3.8s`; Line 2: `>= 3.8s` and ended, `.is-zoomed` top margin):
-     - `city-office`: `"Private AI on your desk."` ->
+     line, opening every video with `"Local private AI on your desk."`
+     (`0.0–2.7s`) before two unique selling-point lines (`2.7–5.8s` and
+     `>= 5.8s` / ended), all at identical font size and vertical position:
+     - `city-office`: `"Instant ledger answers."` ->
        `"Nothing leaves your office."`
      - `canary-wharf-night`: `"On-premises. Zero cloud."` ->
        `"Client-owned hardware."`
@@ -199,7 +199,7 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=7`),
-     mobile MP4/WebP (`?v=6`), CSS (`?v=42`), and JS (`?v=20261229m`)
+     mobile MP4/WebP (`?v=6`), CSS (`?v=42`), and JS (`?v=20261229n`)
      URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -210,13 +210,14 @@ Files wired for the hero opener and companion demo suite:
    - `@media (prefers-reduced-motion: reduce)` hides the opener and replay
      link so static Warm Paper copy renders immediately.
 3. **`js/app.js`:**
-   - `initCinemaOpener()`: loads each video's unique two-line selling-
-     point pair (`applySceneHeadlines()`), handing off at `3.8s` with
-     identical font size on both lines and `.is-zoomed` top-margin
-     framing (with poster fallback alternating the two lines every
-     `3.2s` when autoplay is blocked and a short-phone fade guard below
-     `700px` viewport height); switches `#cinema-explore-cue` to
-     `"Find out more"` and
+   - `initCinemaOpener()`: loads each video's three-line sequence
+     (`applySceneHeadlines()` — shared `"Local private AI on your desk."`
+     opener followed by two unique selling points), switching at `2.7s`
+     and `5.8s` with identical font size and vertical alignment (poster
+     fallback cycles all three lines every `2.8s` when autoplay is
+     blocked; `.is-zoomed` triggers at `3.8s` for the short-phone fade
+     guard below `700px` viewport height); switches `#cinema-explore-cue`
+     to `"Find out more"` and
      marks `.cinema-opener__stage` as `.is-ended` (`cursor: pointer`) on
      `ended` so clicking anywhere on the finished animation triggers the
      same scroll to `#top` (no onscreen monitor interactivity); wires
@@ -372,3 +373,8 @@ All 5 hero scenarios were regenerated and re-encoded with:
     zoom slightly from `54%` to `60%` (`23.0%` top headroom, `17.0%`
     bottom margin) and re-encoded all five desktop QHD MP4s (`?v=7`,
     `css/styles.css?v=42`, `js/app.js?v=20261229m`).
+17. **Shared local private AI opening line (29 December 2026):**
+    Added `"Local private AI on your desk."` as the universal first line
+    across all five intro videos ahead of each scene's two unique selling
+    points (`0.0–2.7s`, `2.7–5.8s`, `>= 5.8s` / ended), with pre-paint
+    sync and 3-beat poster fallback cycling (`js/app.js?v=20261229n`).
