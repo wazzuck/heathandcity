@@ -1283,6 +1283,13 @@
       `js/app.js?v=20261229k`, and updated
       `docs/HERO_VIDEO_PIPELINE.md`.
 
+90. **Align headline Line 1 and Line 2 vertically (29 December 2026):**
+    - Removed the `.is-zoomed` padding shift in `css/styles.css` so
+      Line 1 and Line 2 sit at the exact same `top` and `bottom` pixel
+      coordinates on both desktop and mobile with zero vertical jump.
+    - Bumped `css/styles.css?v=40` and updated
+      `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

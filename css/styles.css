@@ -1832,7 +1832,7 @@ details.faq-item p {
   right: 0;
   z-index: 4;
   pointer-events: none;
-  padding: clamp(1.4rem, 4vh, 3rem) 1.5rem clamp(2rem, 5.5vh, 3.8rem);
+  padding: clamp(0.85rem, 2.4vh, 2.1rem) 1.5rem clamp(1.5rem, 4vh, 2.8rem);
   text-align: center;
   background: linear-gradient(
     to bottom,
@@ -1840,17 +1840,7 @@ details.faq-item p {
     rgba(11, 17, 29, 0.36) 62%,
     rgba(11, 17, 29, 0) 100%
   );
-  transition: opacity 0.6s ease, transform 0.6s ease, padding 0.35s ease;
-}
-
-.page-home .cinema-headline.is-zoomed {
-  padding: clamp(0.75rem, 2.2vh, 2rem) 1.5rem clamp(1.25rem, 3.5vh, 2.5rem);
-  background: linear-gradient(
-    to bottom,
-    rgba(11, 17, 29, 0.72) 0%,
-    rgba(11, 17, 29, 0.32) 68%,
-    rgba(11, 17, 29, 0) 100%
-  );
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 .page-home .cinema-headline.is-hidden {
@@ -2336,7 +2326,7 @@ details.faq-item p {
   }
 
   .page-home .cinema-headline {
-    padding: 1.25rem 0.75rem 2.2rem;
+    padding: 0.95rem 0.75rem 1.4rem;
   }
 
   .cinema-headline__text {
@@ -2344,7 +2334,6 @@ details.faq-item p {
   }
 
   .page-home .cinema-headline.is-zoomed {
-    padding: 0.95rem 0.75rem 0.85rem;
     background: linear-gradient(
       to bottom,
       rgba(20, 18, 16, 0.82) 0%,

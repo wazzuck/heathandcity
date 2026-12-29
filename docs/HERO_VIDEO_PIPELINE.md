@@ -198,7 +198,7 @@ Files wired for the hero opener and companion demo suite:
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=5`),
      mobile MP4/WebP (`?v=4`, or `?v=5` for the three `16:9` corrected
-     scenes), CSS (`?v=39`), and JS (`?v=20261229k`) URLs.
+     scenes), CSS (`?v=40`), and JS (`?v=20261229k`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -343,5 +343,10 @@ All 5 hero scenarios were regenerated and re-encoded with:
     render at the exact same size on desktop and mobile. Replaced the
     two-pair rotation with five unique two-line selling-point pairs
     defined per scene in `SCENES`, synced pre-paint in `index.html` and
-    on scene switches via `applySceneHeadlines()` (`css/styles.css?v=39`,
+    on scene switches via `applySceneHeadlines()` (`css/styles.css?v=40`,
     `js/app.js?v=20261229k`).
+14. **Exact vertical alignment between Line 1 and Line 2
+    (29 December 2026):**
+    Removed the `.is-zoomed` padding shift so Line 1 and Line 2 share
+    the exact same vertical position on desktop and mobile with zero
+    jump (`css/styles.css?v=40`).
