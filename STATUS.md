@@ -1354,6 +1354,13 @@
       and bumped `js/app.js?v=20261229r`.
     - Updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+97. **Rename 8am Briefing label to Morning Briefing
+    (29 December 2026):**
+    - Renamed `"8am Briefing"` to `"Morning Briefing"` in the desktop
+      selector button and mobile `#bridge-scene-select` option in
+      `index.html`.
+    - Updated `docs/ARCHITECTURE.md` and `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
