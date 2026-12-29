@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=30" />
+  <link rel="stylesheet" href="css/styles.css?v=32" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -409,19 +409,106 @@ INVARIANTS:
       </script>
     </div>
 
-    <a href="#top" class="cinema-explore-cue">
-      Explore Heath &amp; City <span aria-hidden="true">&darr;</span>
+    <div id="cinema-headline" class="cinema-headline" aria-hidden="true">
+      <div class="cinema-headline__stack">
+        <div
+          class="cinema-headline__beat is-active"
+          data-headline-beat="0"
+        >
+          <span class="cinema-headline__eyebrow">
+            ON-PREMISES &middot; ZERO CLOUD
+          </span>
+          <p class="cinema-headline__text">Private AI on your desk.</p>
+        </div>
+        <div class="cinema-headline__beat" data-headline-beat="1">
+          <span class="cinema-headline__eyebrow">
+            CLIENT-OWNED HARDWARE
+          </span>
+          <p class="cinema-headline__text">Nothing leaves your office.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="cinema-end-overlay" class="cinema-end-overlay" hidden>
+      <div class="cinema-end-overlay__header">
+        <span class="cinema-end-overlay__eyebrow">
+          ASK A FOLLOW-UP &middot; RUNS LOCALLY
+        </span>
+        <button
+          type="button"
+          id="cinema-end-close"
+          class="cinema-end-overlay__close"
+          aria-label="Hide follow-up prompts"
+        >&times;</button>
+      </div>
+      <div
+        class="cinema-end-overlay__chips"
+        role="group"
+        aria-label="Try a follow-up question"
+      >
+        <button
+          type="button"
+          class="cinema-end-overlay__chip"
+          data-cinema-followup="0"
+          aria-pressed="false"
+        ></button>
+        <button
+          type="button"
+          class="cinema-end-overlay__chip"
+          data-cinema-followup="1"
+          aria-pressed="false"
+        ></button>
+        <button
+          type="button"
+          class="cinema-end-overlay__chip"
+          data-cinema-followup="2"
+          aria-pressed="false"
+        ></button>
+      </div>
+      <div id="cinema-end-answer" class="cinema-end-overlay__answer" hidden>
+        <strong
+          id="cinema-end-answer-title"
+          class="cinema-end-overlay__answer-title"
+        ></strong>
+        <p
+          id="cinema-end-answer-body"
+          class="cinema-end-overlay__answer-body"
+        ></p>
+        <div class="cinema-end-overlay__answer-footer">
+          <span
+            id="cinema-end-answer-source"
+            class="cinema-end-overlay__answer-source"
+          ></span>
+          <div class="cinema-end-overlay__answer-links">
+            <a
+              id="cinema-end-answer-demo"
+              class="cinema-end-overlay__answer-link"
+              href="demo/#accounts"
+            >Inspect full demo &rarr;</a>
+            <a href="#top" class="cinema-end-overlay__answer-link">
+              Continue below &darr;
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a id="cinema-explore-cue" href="#top" class="cinema-explore-cue">
+      <span class="cinema-explore-cue__label">Explore Heath &amp; City</span>
+      <span aria-hidden="true">&darr;</span>
     </a>
 
-    <nav class="cinema-scene-selector" aria-label="Choose office film">
+    <nav class="cinema-scene-selector" aria-label="Choose an office example">
+      <span class="cinema-scene-selector__label" aria-hidden="true">
+        Example:
+      </span>
       <button
         type="button"
         class="cinema-scene-btn"
         data-scene-select="city-office"
         aria-pressed="false"
       >
-        <span class="cinema-scene-btn__full">City</span>
-        <span class="cinema-scene-btn__short">City</span>
+        Accounts &amp; FX
       </button>
       <button
         type="button"
@@ -429,8 +516,7 @@ INVARIANTS:
         data-scene-select="canary-wharf-night"
         aria-pressed="false"
       >
-        <span class="cinema-scene-btn__full">Canary Wharf</span>
-        <span class="cinema-scene-btn__short">Wharf</span>
+        Payment Fraud
       </button>
       <button
         type="button"
@@ -438,8 +524,7 @@ INVARIANTS:
         data-scene-select="hampstead-garden"
         aria-pressed="false"
       >
-        <span class="cinema-scene-btn__full">Hampstead</span>
-        <span class="cinema-scene-btn__short">NW3</span>
+        Lease Archive
       </button>
       <button
         type="button"
@@ -447,8 +532,7 @@ INVARIANTS:
         data-scene-select="mayfair-evening"
         aria-pressed="false"
       >
-        <span class="cinema-scene-btn__full">Mayfair</span>
-        <span class="cinema-scene-btn__short">Mayfair</span>
+        8am Briefing
       </button>
       <button
         type="button"
@@ -456,8 +540,7 @@ INVARIANTS:
         data-scene-select="harley-street-clinic"
         aria-pressed="false"
       >
-        <span class="cinema-scene-btn__full">Harley St</span>
-        <span class="cinema-scene-btn__short">Harley</span>
+        Harley St Clinic
       </button>
     </nav>
     <script>
@@ -605,6 +688,28 @@ INVARIANTS:
           <span class="followup-bridge__eyebrow">
             CONTINUE THE OFFICE DEMO &middot; ON-SITE
           </span>
+          <div class="bridge-scene-row">
+            <label for="bridge-scene-select" class="bridge-scene-label">
+              Practice example:
+            </label>
+            <select id="bridge-scene-select" class="bridge-scene-select">
+              <option value="city-office">
+                City &middot; Accounts &amp; FX
+              </option>
+              <option value="canary-wharf-night">
+                Brokers &middot; Payment Fraud
+              </option>
+              <option value="hampstead-garden">
+                Chambers &middot; Lease Archive
+              </option>
+              <option value="mayfair-evening">
+                Family Office &middot; 8am Briefing
+              </option>
+              <option value="harley-street-clinic">
+                Harley St &middot; Medical Clinic
+              </option>
+            </select>
+          </div>
           <h2 id="followup-bridge-heading" class="followup-bridge__title">
             Caledonian North Sea Exploration Ltd &middot; &pound;2,478,660
           </h2>
@@ -1474,6 +1579,6 @@ INVARIANTS:
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261229b"></script>
+  <script type="module" src="js/app.js?v=20261229c"></script>
 </body>
 </html>

@@ -244,6 +244,8 @@ function initConsultationBuilder() {
   }
 }
 
+let onExternalSceneSelect = null;
+
 /**
  * Step 4: Initialise the full-screen Cinema Opener video, including
  * smooth Frame-0 reveal, Pause/Play control, scroll-position pausing when
@@ -273,8 +275,13 @@ function initCinemaOpener() {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
       userPaused = false;
+      endOverlayDismissed = false;
+      video.style.display = "";
+      if (pauseBtn) pauseBtn.hidden = false;
       video.currentTime = 0;
       video.play().catch(fallbackToPoster);
+      syncHeadline(0, false);
+      syncEndState();
       syncButtonUI();
     });
   });
@@ -286,6 +293,27 @@ function initCinemaOpener() {
     ? pauseBtn.querySelector(".cinema-icon-play")
     : null;
   let userPaused = false;
+  let endOverlayDismissed = false;
+  let posterCycleTimer = null;
+
+  const headlineEl = document.getElementById("cinema-headline");
+  const headlineBeats = headlineEl
+    ? headlineEl.querySelectorAll("[data-headline-beat]")
+    : [];
+  const endOverlay = document.getElementById("cinema-end-overlay");
+  const endCloseBtn = document.getElementById("cinema-end-close");
+  const endChips = endOverlay
+    ? endOverlay.querySelectorAll("[data-cinema-followup]")
+    : [];
+  const endAnswer = document.getElementById("cinema-end-answer");
+  const endAnswerTitle = document.getElementById("cinema-end-answer-title");
+  const endAnswerBody = document.getElementById("cinema-end-answer-body");
+  const endAnswerSource = document.getElementById("cinema-end-answer-source");
+  const endAnswerDemo = document.getElementById("cinema-end-answer-demo");
+  const exploreCue = document.getElementById("cinema-explore-cue");
+  const exploreCueLabel = exploreCue
+    ? exploreCue.querySelector(".cinema-explore-cue__label")
+    : null;
 
   const fallbackScene = {
     id: "city-office",
@@ -331,26 +359,139 @@ function initCinemaOpener() {
     if (playIcon) playIcon.hidden = !isPaused;
   }
 
+  // Cycle two dramatic opening lines across the establishing shot and fade out.
+  function setActiveBeat(beatIndex) {
+    headlineBeats.forEach((beat, idx) => {
+      beat.classList.toggle("is-active", idx === beatIndex);
+    });
+  }
+
+  function syncHeadline(currentTime, isEnded) {
+    if (!headlineEl || !headlineBeats.length) return;
+    if (isEnded || currentTime >= 4.1) {
+      headlineEl.classList.add("is-hidden");
+      return;
+    }
+    headlineEl.classList.remove("is-hidden");
+    setActiveBeat(currentTime < 2.0 ? 0 : 1);
+  }
+
+  function stopPosterHeadlineCycle() {
+    if (posterCycleTimer !== null) {
+      window.clearInterval(posterCycleTimer);
+      posterCycleTimer = null;
+    }
+  }
+
+  function startPosterHeadlineCycle() {
+    if (!headlineEl || headlineBeats.length < 2) return;
+    stopPosterHeadlineCycle();
+    let idx = 0;
+    headlineEl.classList.remove("is-hidden");
+    setActiveBeat(idx);
+    posterCycleTimer = window.setInterval(() => {
+      idx = (idx + 1) % headlineBeats.length;
+      setActiveBeat(idx);
+    }, 3200);
+  }
+
+  // Populate end-of-film interactive follow-up chips for the active scene.
+  function populateEndOverlay(sceneId) {
+    const cfg = BRIDGE_SCENES[sceneId] || BRIDGE_SCENES["city-office"];
+    endChips.forEach((chip, idx) => {
+      if (cfg.prompts[idx]) {
+        chip.textContent = cfg.prompts[idx].label;
+      }
+      chip.classList.remove("is-active");
+      chip.setAttribute("aria-pressed", "false");
+    });
+    if (endAnswer) endAnswer.hidden = true;
+    if (endAnswerDemo) {
+      endAnswerDemo.setAttribute("href", cfg.demoHref);
+      endAnswerDemo.textContent = cfg.demoLabel;
+    }
+  }
+
+  function syncEndState() {
+    const isEnded = Boolean(video.ended);
+    if (exploreCue && exploreCueLabel) {
+      exploreCue.classList.toggle("is-continue", isEnded);
+      exploreCueLabel.textContent = isEnded
+        ? "Continue this conversation"
+        : "Explore Heath & City";
+    }
+    if (endOverlay) {
+      endOverlay.hidden = !isEnded || endOverlayDismissed;
+    }
+    if (!isEnded) {
+      endOverlayDismissed = false;
+    }
+  }
+
+  endChips.forEach((chip, idx) => {
+    chip.addEventListener("click", () => {
+      const cfg =
+        BRIDGE_SCENES[currentScene.id] || BRIDGE_SCENES["city-office"];
+      const prompt = cfg.prompts[idx] || cfg.prompts[0];
+      if (!prompt || !endAnswer) return;
+      endChips.forEach((item, i) => {
+        const active = i === idx;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      if (endAnswerTitle) endAnswerTitle.textContent = prompt.title;
+      if (endAnswerBody) endAnswerBody.textContent = prompt.body;
+      if (endAnswerSource) endAnswerSource.textContent = prompt.source;
+      endAnswer.hidden = false;
+      showBridgePrompt(idx);
+    });
+  });
+
+  if (endCloseBtn) {
+    endCloseBtn.addEventListener("click", () => {
+      endOverlayDismissed = true;
+      if (endOverlay) endOverlay.hidden = true;
+    });
+  }
+
   function revealVideo() {
+    stopPosterHeadlineCycle();
     video.classList.add("is-ready");
   }
 
   function fallbackToPoster() {
     video.style.display = "none";
     if (pauseBtn) pauseBtn.hidden = true;
+    startPosterHeadlineCycle();
   }
 
-  video.addEventListener("play", syncButtonUI);
+  video.addEventListener("play", () => {
+    stopPosterHeadlineCycle();
+    syncHeadline(video.currentTime, false);
+    syncEndState();
+    syncButtonUI();
+  });
   video.addEventListener("playing", () => {
     revealVideo();
+    syncHeadline(video.currentTime, Boolean(video.ended));
+    syncEndState();
     syncButtonUI();
   });
   video.addEventListener("pause", syncButtonUI);
-  video.addEventListener("ended", syncButtonUI);
+  video.addEventListener("seeked", () => {
+    syncHeadline(video.currentTime, Boolean(video.ended));
+    syncEndState();
+  });
+  video.addEventListener("ended", () => {
+    syncHeadline(video.currentTime, true);
+    syncEndState();
+    syncButtonUI();
+  });
   video.addEventListener("timeupdate", () => {
     if (video.currentTime > 0) {
       revealVideo();
     }
+    syncHeadline(video.currentTime, Boolean(video.ended));
   });
 
   const playAttempt = video.play();
@@ -369,8 +510,11 @@ function initCinemaOpener() {
     pauseBtn.addEventListener("click", () => {
       if (video.ended) {
         userPaused = false;
+        endOverlayDismissed = false;
         video.currentTime = 0;
         video.play().catch(fallbackToPoster);
+        syncHeadline(0, false);
+        syncEndState();
       } else if (video.paused) {
         userPaused = false;
         video.play().catch(fallbackToPoster);
@@ -388,12 +532,15 @@ function initCinemaOpener() {
   const sheet = document.querySelector(".warm-paper-sheet");
   const header = document.querySelector(".site-header");
   let ticking = false;
+  function isOpenerCovered() {
+    if (!sheet) return false;
+    const headerH = header ? header.offsetHeight : 0;
+    return sheet.getBoundingClientRect().top <= headerH + 16;
+  }
   function updatePlaybackVisibility() {
     ticking = false;
     if (!sheet) return;
-    const headerH = header ? header.offsetHeight : 0;
-    const covered = sheet.getBoundingClientRect().top <= headerH + 16;
-    if (covered) {
+    if (isOpenerCovered()) {
       if (!video.paused) video.pause();
     } else if (!userPaused && !video.ended && video.paused) {
       video.play().catch(() => {});
@@ -439,12 +586,16 @@ function initCinemaOpener() {
   }
 
   // Switch scenes solely on explicit user click; never auto-advance.
-  function selectScene(sceneId) {
+  function selectScene(sceneId, opts = {}) {
+    const fromBridge = Boolean(opts.fromBridge);
     if (sceneId === currentScene.id) {
-      if (video.ended) {
+      if (!fromBridge && video.ended) {
+        endOverlayDismissed = false;
         video.currentTime = 0;
         userPaused = false;
         video.play().catch(fallbackToPoster);
+        syncHeadline(0, false);
+        syncEndState();
         syncButtonUI();
       }
       return;
@@ -455,6 +606,7 @@ function initCinemaOpener() {
 
     currentScene = next;
     window.__HC_HERO_SCENE = next;
+    endOverlayDismissed = false;
     try {
       sessionStorage.setItem("hc_last_hero_scene", next.id);
     } catch (_e) {}
@@ -483,21 +635,31 @@ function initCinemaOpener() {
     if (pauseBtn) pauseBtn.hidden = false;
     video.load();
 
-    const nextPlay = video.play();
-    if (nextPlay && typeof nextPlay.catch === "function") {
-      nextPlay
-        .then(() => {
-          if (userPaused) video.pause();
-          syncButtonUI();
-        })
-        .catch(fallbackToPoster);
+    // Only auto-play when the opener is visible (not hidden below header).
+    if (!fromBridge || !isOpenerCovered()) {
+      const nextPlay = video.play();
+      if (nextPlay && typeof nextPlay.catch === "function") {
+        nextPlay
+          .then(() => {
+            if (userPaused) video.pause();
+            syncButtonUI();
+          })
+          .catch(fallbackToPoster);
+      }
     }
 
-    // 3. Synchronise selector pills, playback button, and follow-up bridge.
+    // 3. Synchronise pills, headline, end dock, and follow-up bridge.
     syncSceneButtons(next.id);
+    populateEndOverlay(next.id);
+    syncHeadline(0, false);
+    syncEndState();
     syncButtonUI();
     updateFollowupBridge(next.id);
   }
+
+  onExternalSceneSelect = (sceneId) => {
+    selectScene(sceneId, { fromBridge: true });
+  };
 
   sceneBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -507,6 +669,9 @@ function initCinemaOpener() {
   });
 
   syncSceneButtons(currentScene.id);
+  populateEndOverlay(currentScene.id);
+  syncHeadline(0, false);
+  syncEndState();
   syncButtonUI();
 }
 
@@ -738,6 +903,11 @@ function updateFollowupBridge(sceneId) {
     bridgeRefs.demoLinkEl.setAttribute("href", cfg.demoHref);
     bridgeRefs.demoLinkEl.textContent = cfg.demoLabel;
   }
+  if (bridgeRefs.sceneSelect) {
+    bridgeRefs.sceneSelect.value = sceneId in BRIDGE_SCENES
+      ? sceneId
+      : "city-office";
+  }
   bridgeRefs.chips.forEach((chip, idx) => {
     if (cfg.prompts[idx]) {
       chip.textContent = cfg.prompts[idx].label;
@@ -756,15 +926,35 @@ function initFollowupBridge() {
   const bodyEl = document.getElementById("followup-bridge-body");
   const sourceEl = document.getElementById("followup-bridge-source");
   const demoLinkEl = document.getElementById("followup-bridge-demo-link");
+  const sceneSelect = document.getElementById("bridge-scene-select");
 
   if (!chips.length || !titleEl || !bodyEl || !sourceEl) {
     return;
   }
 
-  bridgeRefs = { chips, headingEl, titleEl, bodyEl, sourceEl, demoLinkEl };
+  bridgeRefs = {
+    chips,
+    headingEl,
+    titleEl,
+    bodyEl,
+    sourceEl,
+    demoLinkEl,
+    sceneSelect
+  };
   chips.forEach((chip, idx) => {
     chip.addEventListener("click", () => showBridgePrompt(idx));
   });
+
+  if (sceneSelect) {
+    sceneSelect.addEventListener("change", () => {
+      const nextId = sceneSelect.value;
+      if (typeof onExternalSceneSelect === "function") {
+        onExternalSceneSelect(nextId);
+      } else {
+        updateFollowupBridge(nextId);
+      }
+    });
+  }
 
   const sceneId =
     (window.__HC_HERO_SCENE && window.__HC_HERO_SCENE.id) || "city-office";

@@ -1124,6 +1124,26 @@
       `@media (max-width: 560px)` selector rules.
     - Updated `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
 
+81. **Hero communication polish: cycling headline, interactive end dock,
+    workflow labels, and bridge switcher (29 December 2026):**
+    - Added `#cinema-headline` (large, understated display typography,
+      never duplicating `<h1>`) cycling two shared beats across all five
+      opening shots (*"Private AI on your desk."* / *"Nothing leaves your
+      office."*) and fading smoothly as the zoom begins (`t >= 4.1s`),
+      with a poster-fallback interval when autoplay is blocked.
+    - Added `#cinema-end-overlay` when `video.ended` fires with three
+      clickable prompts backed by `BRIDGE_SCENES`, a Warm Paper inline
+      answer panel, dismiss button, and `#cinema-explore-cue` switching to
+      `"Continue this conversation"` on completion.
+    - Updated desktop selector labels to `Example:` plus workflow names
+      (`Accounts & FX`, `Payment Fraud`, `Lease Archive`, `8am Briefing`,
+      `Harley St Clinic`) while keeping the selector hidden on mobile and
+      portrait video viewports.
+    - Added `#bridge-scene-select` inside the Warm Paper Follow-Up Bridge
+      for bidirectional example switching on mobile and desktop.
+    - Bumped `css/styles.css?v=32` and `js/app.js?v=20261229c`; updated
+      `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

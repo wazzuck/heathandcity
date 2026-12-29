@@ -164,16 +164,28 @@ Files wired for the hero opener and companion demo suite:
      `<picture>` and `<video>` sources (preserving `prefers-reduced-motion`
      media guards), calls `vid.load()`, and exposes
      `window.__HC_HERO_SCENE`.
-   - Bottom `<nav class="cinema-scene-selector">` holds five manual-only
-     pill buttons (`City`, `Canary Wharf`, `Hampstead`, `Mayfair`,
-     `Harley St`) on desktop and landscape tablets; it is hidden on mobile
-     and portrait video viewports (`max-width: 720px` or
-     `max-aspect-ratio: 3/4`). Videos never auto-advance or change unless a
-     visitor clicks one of those buttons.
+   - Dramatic cycling opening headline (`#cinema-headline`) identical
+     across all five scenarios: `"Private AI on your desk."` then
+     `"Nothing leaves your office."`, fading cleanly as zoom starts
+     (`t >= 4.1s`) and never duplicating the single `<h1>`.
+   - End-of-film interactive Follow-Up dock (`#cinema-end-overlay`) shown
+     when `video.ended` fires with three clickable prompts backed by
+     `BRIDGE_SCENES` plus a Warm Paper inline answer panel and dismiss
+     control.
+   - Explore cue (`#cinema-explore-cue`) switches to `"Continue this
+     conversation"` on `ended`.
+   - Bottom `<nav class="cinema-scene-selector">` holds `Example:` plus
+     five practice/workflow labels (`Accounts & FX`, `Payment Fraud`,
+     `Lease Archive`, `8am Briefing`, `Harley St Clinic`) on desktop and
+     landscape tablets; it is hidden on mobile and portrait video
+     viewports (`max-width: 720px` or `max-aspect-ratio: 3/4`). Videos
+     never auto-advance or change unless a visitor clicks a selector.
+   - Warm Paper Follow-Up Bridge includes `#bridge-scene-select` so mobile
+     and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated MP4/WebP (`?v=4`), CSS (`?v=30`),
-     and JS (`?v=20261229b`) URLs.
+   - Bump `?v=` query strings on updated MP4/WebP (`?v=4`), CSS (`?v=32`),
+     and JS (`?v=20261229c`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -183,16 +195,18 @@ Files wired for the hero opener and companion demo suite:
    - `@media (prefers-reduced-motion: reduce)` hides the opener and replay
      link so static Warm Paper copy renders immediately.
 3. **`js/app.js`:**
-   - `initCinemaOpener()`: wires manual-only `selectScene()` on the five
-     bottom selector pills (updates poster, `<video>` sources, playback,
-     `sessionStorage`, and Follow-Up Bridge via `updateFollowupBridge()`;
-     never auto-switches on `ended` or scroll); syncs `#cinema-pause-btn` on
-     `play`, `playing`, `pause`, `ended`, and click (switching to `"Replay
-     office film"` on end and restarting from `currentTime = 0` on click or
-     via `.hero-replay-link`); guards initial `video.play()` promise with
-     `if (userPaused) video.pause()`; pauses decoding via passive scroll
-     check when `.warm-paper-sheet` covers the docked header and never
-     auto-restarts a finished video on scroll.
+   - `initCinemaOpener()`: cycles `#cinema-headline` across the opening
+     establishing shot (with poster fallback cycling when autoplay is
+     blocked); reveals `#cinema-end-overlay` and switches the explore cue
+     to `"Continue this conversation"` on `ended`; wires manual-only
+     `selectScene()` on the five desktop selector pills and bidirectional
+     `#bridge-scene-select` (never auto-switches on `ended` or scroll);
+     syncs `#cinema-pause-btn` on `play`, `playing`, `pause`, `ended`, and
+     click (`"Replay office film"` on end, restarting from `currentTime = 0`
+     on click or via `.hero-replay-link`); guards initial `video.play()`
+     promise with `if (userPaused) video.pause()`; pauses decoding via
+     passive scroll check when `.warm-paper-sheet` covers the docked header
+     and never auto-restarts a finished video on scroll.
    - `BRIDGE_SCENES`: synchronises the Follow-Up Bridge heading, 3 prompts,
      and `/demo/#<workflow>` deep-link with the active hero scene.
 4. **Companion pages:**

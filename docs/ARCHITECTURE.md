@@ -73,15 +73,20 @@ The public static site centres on `index.html` and runs sequentially:
    glows warmly in amber-gold before zooming into the monitor and stopping
    cleanly zoomed in on the completed answer (no loop or pull-back). A
    pre-paint script picks a scene randomly while avoiding back-to-back
-   repeats (`sessionStorage`), supports `?scene=<id>`, and pairs with a
-   manual-only bottom five-scene selector synced to the Follow-Up Bridge
-   on desktop and landscape tablets (hidden on mobile and portrait video
-   viewports; never auto-advancing on `ended` or scroll). Every desk
-   shot includes a matching wireless keyboard and mouse. The pause
-   button switches to a play/replay arrow when paused or ended, decoding
-   pauses once covered by the rising sheet, and `prefers-reduced-motion`
-   is honoured. Full production steps are documented in
-   `docs/HERO_VIDEO_PIPELINE.md`.
+   repeats (`sessionStorage`) and supports `?scene=<id>`. Two dramatic
+   shared headline beats (*"Private AI on your desk."* / *"Nothing leaves
+   your office."*) cycle across the opening shot and fade before zoom.
+   When a film ends, an interactive Follow-Up dock opens over the frame
+   and the explore cue switches to *"Continue this conversation"*. A
+   manual-only bottom selector on desktop and landscape tablets uses
+   practice labels (`Accounts & FX`, `Payment Fraud`, `Lease Archive`,
+   `8am Briefing`, `Harley St Clinic`); mobile and portrait video
+   viewports hide the bottom selector and use `#bridge-scene-select`
+   inside the Follow-Up Bridge instead. Every desk shot includes a
+   matching wireless keyboard and mouse. The pause button switches to a
+   play/replay arrow when paused or ended, decoding pauses once covered by
+   the rising sheet, and `prefers-reduced-motion` is honoured. Full
+   production steps are documented in `docs/HERO_VIDEO_PIPELINE.md`.
 2. **Bottom-Docked Sticky Header & Rising Warm Paper Sheet**: Compact two-row
    mobile header shared by `.page-home` and `.page-demo`, pairing the core
    headline and actions with the **Synchronised Follow-Up Bridge**
