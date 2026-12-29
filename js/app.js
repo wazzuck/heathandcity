@@ -368,14 +368,14 @@ function initCinemaOpener() {
     if (!headlineEl || !headlineBeats.length) return;
     headlineEl.classList.remove("is-hidden");
     let beatIndex = 0;
-    if (isEnded || currentTime >= 5.8) {
+    if (isEnded || currentTime >= 6.0) {
       beatIndex = 2;
-    } else if (currentTime >= 2.7) {
+    } else if (currentTime >= 2.6) {
       beatIndex = 1;
     }
     setActiveBeat(beatIndex);
-    // Keep short-phone fade guard aligned with zoom completion (~3.8s).
-    headlineEl.classList.toggle("is-zoomed", isEnded || currentTime >= 3.8);
+    // Keep short-phone fade guard aligned with zoom completion (~4.2s).
+    headlineEl.classList.toggle("is-zoomed", isEnded || currentTime >= 4.2);
   }
 
   function stopPosterHeadlineCycle() {
@@ -952,6 +952,85 @@ function initFollowupBridge() {
 }
 
 /**
+ * Step 9b: Self-paced interactive hardware tour ("Inside the Hardware").
+ * Synchronises image hotspots, feature cards, caption text, and step arrows.
+ */
+function initHardwareTour() {
+  const section = document.getElementById("hardware-tour");
+  if (!section) return;
+
+  const CAPTIONS = [
+    {
+      label: "01 · 100% Offline Local AI:",
+      text: " Runs directly on your desk with zero cloud accounts or external data transmission."
+    },
+    {
+      label: "02 · Always Up-to-Date Security:",
+      text: " Hardened, encrypted storage with curated security updates managed in person."
+    },
+    {
+      label: "03 · Reads Emails, Documents & Transcripts:",
+      text: " Plain-English answers across Outlook, PDFs, Word drafts, and call transcripts with exact citations."
+    },
+    {
+      label: "04 · Quiet, Client-Owned Hardware:",
+      text: " Installed in person in London and owned outright with zero monthly AI fees."
+    }
+  ];
+
+  const hotspots = Array.from(
+    section.querySelectorAll(".hw-hotspot[data-hw-step]")
+  );
+  const cards = Array.from(
+    section.querySelectorAll(".hw-step-card[data-hw-step]")
+  );
+  const captionEl = document.getElementById("hw-tour-caption");
+  const counterEl = document.getElementById("hw-tour-counter");
+  const prevBtn = document.getElementById("hw-tour-prev");
+  const nextBtn = document.getElementById("hw-tour-next");
+  if (!cards.length) return;
+
+  let activeIdx = 0;
+
+  function render(idx) {
+    activeIdx = ((idx % CAPTIONS.length) + CAPTIONS.length) % CAPTIONS.length;
+    hotspots.forEach((el) => {
+      const match = Number(el.getAttribute("data-hw-step")) === activeIdx;
+      el.classList.toggle("is-active", match);
+      el.setAttribute("aria-pressed", match ? "true" : "false");
+    });
+    cards.forEach((el) => {
+      const match = Number(el.getAttribute("data-hw-step")) === activeIdx;
+      el.classList.toggle("is-active", match);
+      el.setAttribute("aria-pressed", match ? "true" : "false");
+    });
+    if (captionEl && CAPTIONS[activeIdx]) {
+      captionEl.textContent = "";
+      const strong = document.createElement("strong");
+      strong.textContent = CAPTIONS[activeIdx].label;
+      captionEl.appendChild(strong);
+      captionEl.appendChild(document.createTextNode(CAPTIONS[activeIdx].text));
+    }
+    if (counterEl) {
+      counterEl.textContent = `${activeIdx + 1} of ${CAPTIONS.length}`;
+    }
+  }
+
+  hotspots.concat(cards).forEach((el) => {
+    el.addEventListener("click", () => {
+      render(Number(el.getAttribute("data-hw-step")));
+    });
+  });
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => render(activeIdx - 1));
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => render(activeIdx + 1));
+  }
+  render(0);
+}
+
+/**
  * Step 10: Bootstrap the application once the DOM is ready.
  */
 function bootstrapApp() {
@@ -975,9 +1054,10 @@ function bootstrapApp() {
   // 3. Show the default practice type.
   selectVerticalDemo("legal");
 
-  // 4. Initialise enquiry form, cinema opener, and bridge.
+  // 4. Initialise enquiry form, cinema opener, hardware tour, and bridge.
   initConsultationBuilder();
   initCinemaOpener();
+  initHardwareTour();
   initFollowupBridge();
 }
 

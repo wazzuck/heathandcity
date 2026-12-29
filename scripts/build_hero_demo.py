@@ -37,6 +37,7 @@ import shutil
 import subprocess
 from typing import List, Tuple
 
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from hero_scenes import (
@@ -91,6 +92,22 @@ CITY_PANO_DESK_ACT2_X = 568.0
 CITY_PANO_MOB_CAM = (425.0, 756.0, 0.0)
 CITY_PANO_MOB_ACT1_X = 187.0
 CITY_PANO_MOB_ACT2_X = 774.0
+
+# Optional dedicated sculptural Act-1 hardware hero plates for Two-Shot
+# Architectural Cinema (full-height hero -> whip-pan -> full room -> zoom).
+TWO_SHOT_SCENES = {
+    "mayfair-evening": {
+        "hw_base": "mayfair_evening_hw_hero_4x.png",
+        "orig_hw_size": (1344.0, 756.0),
+        "hw_box": (426.0, 412.0, 932.0, 628.0),
+        "hw_led": (882.0, 484.0),
+        "hw_label": "LOCAL AI \u00b7 OFFLINE",
+        # Mobile full-width sculptural crop (x0, x1) feathered into room.
+        "mob_hw_x": (300.0, 1058.0),
+        "desk_crf": 21,
+        "mob_crf": 20,
+    }
+}
 
 # Warm Paper & British executive UI colour palette.
 C_BG = (250, 249, 246)
@@ -1240,8 +1257,9 @@ def _apply_device_cue(
     line_p: float = 1.0,
     border_p: float = 1.0,
     fill_a: float = 1.0,
+    label: str = "LOCAL AI",
 ) -> Image.Image:
-    """Composite LED ripples and progressive LOCAL AI hairline callout."""
+    """Composite LED ripples and progressive hardware hairline callout."""
     if cue_alpha <= 0.02:
         return crop
     w, h = crop.size
@@ -1277,7 +1295,6 @@ def _apply_device_cue(
         od = ImageDraw.Draw(overlay)
 
     # 2. Compute leader polyline and tag geometry.
-    label = "LOCAL AI"
     font_sz = int(round((15 if not is_mobile else 11) * gs))
     fnt = ImageFont.truetype(FONT_MONO_BOLD, max(9, font_sz))
     tw = od.textlength(label, font=fnt)
@@ -1449,7 +1466,8 @@ def _opening_wake_and_cue(
 
 
 def _open_ffmpeg_writer(
-    out_path: Path, width: int, height: int, crf: int = 20
+    out_path: Path, width: int, height: int, crf: int = 20,
+    preset: str = "slow",
 ) -> subprocess.Popen:
     """Spawn ffmpeg reading raw 24-bit RGB frames from stdin."""
     exe = _resolve_ffmpeg()
@@ -1481,7 +1499,7 @@ def _open_ffmpeg_writer(
         "-crf",
         str(crf),
         "-preset",
-        "medium",
+        preset,
         "-movflags",
         "+faststart",
         str(out_path),
@@ -2436,6 +2454,512 @@ def _build_pano_mobile_video(pano_path: Path) -> None:
     )
 
 
+def _horizontal_motion_blur(img: Image.Image, radius: int) -> Image.Image:
+    """Apply fast 1D horizontal box motion blur via NumPy cumulative sum."""
+    r = max(0, int(radius))
+    if r <= 1:
+        return img
+    arr = np.asarray(img.convert("RGB"), dtype=np.float32)
+    h, w, _ = arr.shape
+    pad = np.pad(arr, ((0, 0), (r, r), (0, 0)), mode="edge")
+    cs = np.cumsum(pad, axis=1, dtype=np.float32)
+    k = 2 * r + 1
+    out = np.empty_like(arr)
+    out[:, 0, :] = cs[:, k - 1, :] / k
+    out[:, 1:, :] = (cs[:, k:, :] - cs[:, :-k, :]) / k
+    return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
+
+
+def _whip_pan_frame(
+    img_a: Image.Image, img_b: Image.Image, t: float, max_blur: int = 120
+) -> Image.Image:
+    """Render one frame of a directional whip-pan cut between two plates."""
+    w, h = img_a.size
+    e = ease_in_out_cubic(max(0.0, min(1.0, t)))
+    # Blur bell peaks sharply mid-swipe (t=0.5) for seamless match cut.
+    bell = math.sin(math.pi * max(0.0, min(1.0, t))) ** 1.35
+    rad = int(round(max_blur * bell))
+    shift = int(round(w * 0.24 * bell))
+
+    # Cross-fade cleanly inside peak blur window (t in 0.30..0.70).
+    if t < 0.30:
+        blend_w = 0.0
+    elif t > 0.70:
+        blend_w = 1.0
+    else:
+        blend_w = (t - 0.30) / 0.40
+
+    def _slide(im: Image.Image, dx: int) -> Image.Image:
+        if dx == 0:
+            return im
+        arr = np.asarray(im.convert("RGB"))
+        if dx > 0:
+            pad = np.pad(arr, ((0, 0), (dx, 0), (0, 0)), mode="edge")[:, :w, :]
+        else:
+            d = -dx
+            pad = np.pad(arr, ((0, 0), (0, d), (0, 0)), mode="edge")[:, d:, :]
+        return Image.fromarray(pad)
+
+    if blend_w <= 0.0:
+        frame = _slide(img_a, -int(round(shift * e)))
+    elif blend_w >= 1.0:
+        frame = _slide(img_b, int(round(shift * (1.0 - e))))
+    else:
+        sa = _slide(img_a, -int(round(shift * 0.5)))
+        sb = _slide(img_b, int(round(shift * 0.5)))
+        frame = Image.blend(sa, sb, ease_in_out_cubic(blend_w))
+    return _horizontal_motion_blur(frame, rad)
+
+
+def _make_blurred_room_backdrop(
+    mob_room: Image.Image, blur_r: float = 4.5, scrim_a: int = 86
+) -> Image.Image:
+    """Create softly blurred, dimmed full-height room backdrop for mobile."""
+    bg = (
+        mob_room.convert("RGB")
+        .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+        .filter(ImageFilter.GaussianBlur(radius=blur_r))
+        .convert("RGBA")
+    )
+    scrim = Image.new("RGBA", (MOB_W, MOB_H), (14, 15, 18, scrim_a))
+    return Image.alpha_composite(bg, scrim)
+
+
+def _build_two_shot_scene_videos(
+    scene_id: str,
+    cfg: dict,
+    hw_cfg: dict,
+    desk_fonts: dict,
+    mob_fonts: dict,
+    desktop_only: bool = False,
+    mobile_only: bool = False,
+) -> None:
+    """Encode Two-Shot Architectural Cinema MP4s (hero plate -> whip-pan)."""
+    prefix = cfg["out_prefix"]
+    query = cfg["query"]
+    n_rows = len(cfg["rows"])
+    label = hw_cfg.get("hw_label", "LOCAL AI")
+    hw_img = Image.open(ASSETS_DIR / hw_cfg["hw_base"]).convert("RGB")
+    desk_img = Image.open(ASSETS_DIR / cfg["desk_base"]).convert("RGB")
+    mob_img = Image.open(ASSETS_DIR / cfg["mob_base"]).convert("RGB")
+    desk_idle = render_scene_desktop_ui(cfg, desk_fonts)
+
+    # Helper: full-height sculptural Act-1 desktop frame with gentle breath.
+    def comp_hw_desk(
+        zoom: float,
+        led_glow: float,
+        cue_alpha: float = 0.0,
+        pulse_t: float = 0.0,
+        line_p: float = 1.0,
+        border_p: float = 1.0,
+        fill_a: float = 1.0,
+    ) -> Image.Image:
+        bw, bh = hw_img.size
+        ow, oh = hw_cfg["orig_hw_size"]
+        sx, sy = bw / ow, bh / oh
+        scale = 1.0 - 0.04 * zoom
+        cw, ch = bw * scale, bh * scale
+        cx, cy = bw / 2.0, bh * (0.50 + 0.015 * zoom)
+        vx0, vy0 = cx - cw / 2.0, cy - ch / 2.0
+        crop = (
+            hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
+            .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
+            .convert("RGBA")
+        )
+        hb = hw_cfg["hw_box"]
+        box_px = (
+            (hb[0] * sx - vx0) / cw * OUT_DESK_W,
+            (hb[1] * sy - vy0) / ch * OUT_DESK_H,
+            (hb[2] * sx - vx0) / cw * OUT_DESK_W,
+            (hb[3] * sy - vy0) / ch * OUT_DESK_H,
+        )
+        lx = (hw_cfg["hw_led"][0] * sx - vx0) / cw * OUT_DESK_W
+        ly = (hw_cfg["hw_led"][1] * sy - vy0) / ch * OUT_DESK_H
+        if led_glow > 0.02:
+            crop = _apply_box_glow(crop, box_px, (lx, ly), led_glow, False)
+        if cue_alpha > 0.02:
+            crop = _apply_device_cue(
+                crop,
+                box_px,
+                (lx, ly),
+                (OUT_DESK_W + 200, 0, OUT_DESK_W + 400, 100),
+                cue_alpha,
+                pulse_t,
+                is_mobile=False,
+                line_p=line_p,
+                border_p=border_p,
+                fill_a=fill_a,
+                label=label,
+            )
+        return crop.convert("RGB")
+
+    # Helper: Act-2/3 full room desktop frame with motion-gated sharpening.
+    def comp_room_desk(
+        ui: Image.Image,
+        zoom: float,
+        screen_wake: float = 1.0,
+        sharpen: bool = True,
+    ) -> Image.Image:
+        bw, bh = desk_img.size
+        ow, oh = cfg.get("orig_desk_size", (ORIG_DESK_W, ORIG_DESK_H))
+        sx, sy = bw / float(ow), bh / float(oh)
+        sx0_b, sy0_b = cfg["desk_scr"][0] * sx, cfg["desk_scr"][1] * sy
+        sx1_b, sy1_b = cfg["desk_scr"][2] * sx, cfg["desk_scr"][3] * sy
+        scr_h = sy1_b - sy0_b
+        target_h = scr_h / 0.60
+        target_w = target_h * (OUT_DESK_W / OUT_DESK_H)
+        scr_cx = (sx0_b + sx1_b) / 2.0
+        target_cy = sy0_b + 0.270 * target_h
+        cur_w = bw + (target_w - bw) * zoom
+        cur_h = bh + (target_h - bh) * zoom
+        cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
+        cur_cy = (bh / 2.0) + (target_cy - bh / 2.0) * zoom
+        vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+        crop = desk_img.crop((vx0, vy0, vx0 + cur_w, vy0 + cur_h)).resize(
+            (OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS
+        )
+        if sharpen:
+            crop = crop.filter(
+                ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2)
+            )
+        crop = crop.convert("RGBA")
+        dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
+        dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
+        dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
+        dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
+        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+        ui_s = ui.resize(ui_sz, Image.Resampling.LANCZOS)
+        if screen_wake < 0.999:
+            sleep_img = _render_sleeping_screen(ui_sz)
+            ui_s = Image.blend(
+                sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+            )
+        crop.paste(ui_s, (dx0, dy0), ui_s)
+        return crop.convert("RGB")
+
+    # Cue timing curve for sculptural Act-1 hold (desktop 48f / mobile 46f).
+    def _cue_curve(i: int, total: int):
+        is_d = total >= 48
+        l_s, l_e = (5, 14) if is_d else (4, 13)
+        b_s, b_e = (14, 22) if is_d else (13, 21)
+        f_s, f_e = (15, 23) if is_d else (14, 22)
+        fade_s, fade_e = (38, 46) if is_d else (36, 44)
+
+        def _r(idx: int, s: int, e: int) -> float:
+            if idx <= s:
+                return 0.0
+            if idx >= e:
+                return 1.0
+            return ease_in_out_cubic((idx - s) / float(e - s))
+
+        cue_a = (
+            1.0
+            if i < fade_s
+            else (
+                max(0.0, 1.0 - (i - fade_s) / float(fade_e - fade_s))
+                if i < fade_e
+                else 0.0
+            )
+        )
+        return (
+            cue_a,
+            i / max(1, total - 6),
+            _r(i, l_s, l_e),
+            _r(i, b_s, b_e),
+            _r(i, f_s, f_e),
+        )
+
+    # --- Desktop 16:9 (2560x1440 QHD) ---
+    if not mobile_only:
+        d_mp4 = IMG_DIR / f"{prefix}-desktop.mp4"
+        d_poster = IMG_DIR / f"{prefix}-poster-desktop.webp"
+        proc = _open_ffmpeg_writer(
+            d_mp4, OUT_DESK_W, OUT_DESK_H, crf=hw_cfg.get("desk_crf", 20)
+        )
+        f0 = comp_hw_desk(0.0, 0.68, 1.0, 0.12, 0.0, 0.0, 0.0)
+        f0.save(d_poster, format="WEBP", quality=85, method=6)
+        f0.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_0.png")
+        comp_hw_desk(0.5, 0.95, 1.0, 0.55, 1.0, 1.0, 1.0).save(
+            SCRATCH_DIR / f"{cfg['slug']}_ts_desk_cue.png"
+        )
+
+        # 1. Act 1 (48f, 0.00-2.00s): sculptural hardware + breath.
+        last_act1 = f0
+        for i in range(48):
+            glow = _opening_glow(i, 48)
+            ca, pt, lp, bp, fa = _cue_curve(i, 48)
+            last_act1 = comp_hw_desk(i / 47.0, glow, ca, pt, lp, bp, fa)
+            _write_frames(proc, last_act1, 1)
+
+        # 2. Directional 8-frame whip-pan (2.00-2.33s) into full room.
+        room_start = comp_room_desk(desk_idle, 0.0, 0.0, sharpen=False)
+        for i in range(1, 9):
+            wf = _whip_pan_frame(last_act1, room_start, i / 9.0, max_blur=130)
+            if i == 4:
+                wf.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_whip.png")
+            _write_frames(proc, wf, 1)
+
+        # 3. Act 2 (18f, 2.33-3.08s): full uncropped room + screen wake.
+        for i in range(1, 19):
+            t = i / 18.0
+            fr = comp_room_desk(desk_idle, 0.04 * t, t, sharpen=(i >= 14))
+            if i == 14:
+                fr.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_act2.png")
+            _write_frames(proc, fr, 1)
+
+        # 4. Act 3 (28f, 3.08-4.25s): single glide into 60% sweet-spot.
+        for i in range(1, 29):
+            z = 0.04 + 0.96 * ease_in_out_cubic(i / 28.0)
+            _write_frames(
+                proc, comp_room_desk(desk_idle, z, 1.0, sharpen=False), 1
+            )
+
+        # 5. Act 4 (synced to 2.6s / 6.0s headlines): answer arrives < 6.0s.
+        for cursor in (True, False):
+            ui = render_scene_desktop_ui(cfg, desk_fonts, cursor_on=cursor)
+            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 3)
+        idx = 0
+        ui = desk_idle
+        while idx < len(query):
+            idx = min(len(query), idx + 3)
+            ui = render_scene_desktop_ui(
+                cfg, desk_fonts, typed_chars=idx, cursor_on=True
+            )
+            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 1)
+        _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 4)
+        for step in range(4):
+            ui = render_scene_desktop_ui(
+                cfg, desk_fonts, submitted=True, thinking_step=step
+            )
+            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 3)
+        for r in range(1, n_rows + 1):
+            ui = render_scene_desktop_ui(
+                cfg, desk_fonts, submitted=True, rows_shown=r
+            )
+            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 5)
+        ui_sum = render_scene_desktop_ui(
+            cfg, desk_fonts, submitted=True, rows_shown=n_rows, show_summary=True
+        )
+        _write_frames(proc, comp_room_desk(ui_sum, 1.0, 1.0), 10)
+        ui_fu = ui_sum
+        for a in (0.25, 0.55, 0.82, 1.0):
+            ui_fu = render_scene_desktop_ui(
+                cfg,
+                desk_fonts,
+                submitted=True,
+                rows_shown=n_rows,
+                show_summary=True,
+                followups_alpha=a,
+            )
+            _write_frames(
+                proc, comp_room_desk(ui_fu, 1.0, 1.0), 24 if a == 1.0 else 2
+            )
+        comp_room_desk(ui_fu, 1.0, 1.0).save(
+            SCRATCH_DIR / f"{cfg['slug']}_ts_desk_final.png"
+        )
+        _finish_ffmpeg(proc, f"{scene_id}-twoshot-desktop")
+        print(
+            f"{scene_id} TwoShot Desktop MP4: "
+            f"{d_mp4.stat().st_size / 1024:.1f} KB | "
+            f"Poster: {d_poster.stat().st_size / 1024:.1f} KB"
+        )
+
+    if desktop_only:
+        return
+
+    # --- Mobile 9:16 (540x960) with live blurred Mayfair room backdrop ---
+    mob_bg = _make_blurred_room_backdrop(mob_img, blur_r=4.5, scrim_a=84)
+    mob_idle = render_scene_mobile_ui(cfg, mob_fonts, backdrop_bg=mob_bg)
+    mob_idle_rgb = mob_idle.convert("RGB")
+    m_mp4 = IMG_DIR / f"{prefix}-mobile.mp4"
+    m_poster = IMG_DIR / f"{prefix}-poster-mobile.webp"
+
+    # Build mobile Act-1 feathered sculptural band over blurred room.
+    def comp_hw_mob(
+        led_glow: float,
+        cue_alpha: float = 0.0,
+        pulse_t: float = 0.0,
+        line_p: float = 1.0,
+        border_p: float = 1.0,
+        fill_a: float = 1.0,
+    ) -> Image.Image:
+        bw, bh = hw_img.size
+        ow, oh = hw_cfg["orig_hw_size"]
+        sx, sy = bw / ow, bh / oh
+        mx0, mx1 = hw_cfg["mob_hw_x"]
+        band = hw_img.crop((mx0 * sx, 0, mx1 * sx, bh))
+        band_h = int(round(MOB_W * bh / ((mx1 - mx0) * sx)))
+        band = band.resize((MOB_W, band_h), Image.Resampling.LANCZOS).convert(
+            "RGBA"
+        )
+        top_y = (MOB_H - band_h) // 2 + 24
+        # Smooth top/bottom alpha feather into blurred Mayfair portrait room.
+        fade = 68
+        alpha_col = np.ones(band_h, dtype=np.float32) * 255.0
+        alpha_col[:fade] = np.linspace(0.0, 255.0, fade)
+        alpha_col[-fade:] = np.linspace(255.0, 0.0, fade)
+        mask_arr = np.repeat(alpha_col[:, None], MOB_W, axis=1).astype(np.uint8)
+        canvas = mob_bg.copy()
+        canvas.paste(band, (0, top_y), Image.fromarray(mask_arr, mode="L"))
+        hb = hw_cfg["hw_box"]
+        cw_raw = mx1 - mx0
+        box_px = (
+            (hb[0] - mx0) / cw_raw * MOB_W,
+            top_y + hb[1] / oh * band_h,
+            (hb[2] - mx0) / cw_raw * MOB_W,
+            top_y + hb[3] / oh * band_h,
+        )
+        lx = (hw_cfg["hw_led"][0] - mx0) / cw_raw * MOB_W
+        ly = top_y + hw_cfg["hw_led"][1] / oh * band_h
+        if led_glow > 0.02:
+            canvas = _apply_box_glow(canvas, box_px, (lx, ly), led_glow, True)
+        if cue_alpha > 0.02:
+            canvas = _apply_device_cue(
+                canvas,
+                box_px,
+                (lx, ly),
+                (MOB_W + 100, 0, MOB_W + 200, 100),
+                cue_alpha,
+                pulse_t,
+                is_mobile=True,
+                line_p=line_p,
+                border_p=border_p,
+                fill_a=fill_a,
+                label=label,
+            )
+        return canvas.convert("RGB")
+
+    def comp_room_mob(zoom: float, screen_wake: float = 1.0) -> Image.Image:
+        bw, bh = mob_img.size
+        ow, oh = cfg.get("orig_mob_size", (ORIG_MOB_W, ORIG_MOB_H))
+        sx, sy = bw / float(ow), bh / float(oh)
+        sx0_b, sy0_b = cfg["mob_scr"][0] * sx, cfg["mob_scr"][1] * sy
+        sx1_b, sy1_b = cfg["mob_scr"][2] * sx, cfg["mob_scr"][3] * sy
+        target_w = (sx1_b - sx0_b) + cfg["mob_pad_w"] * sx
+        target_h = target_w * (MOB_H / MOB_W)
+        scr_cx, scr_cy = (sx0_b + sx1_b) / 2.0, (sy0_b + sy1_b) / 2.0
+        cur_w = bw + (target_w - bw) * zoom
+        cur_h = bh + (target_h - bh) * zoom
+        cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
+        cur_cy = (bh / 2.0) + (scr_cy - bh / 2.0) * zoom
+        vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+        crop = (
+            mob_img.crop((vx0, vy0, vx0 + cur_w, vy0 + cur_h))
+            .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+            .convert("RGBA")
+        )
+        dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
+        dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
+        dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
+        dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
+        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+        ui_s = desk_idle.resize(ui_sz, Image.Resampling.LANCZOS)
+        if screen_wake < 0.999:
+            sleep_img = _render_sleeping_screen(ui_sz)
+            ui_s = Image.blend(
+                sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+            )
+        crop.paste(ui_s, (dx0, dy0), ui_s)
+        return crop.convert("RGB")
+
+    proc = _open_ffmpeg_writer(
+        m_mp4, MOB_W, MOB_H, crf=hw_cfg.get("mob_crf", 20)
+    )
+    mf0 = comp_hw_mob(0.68, 1.0, 0.12, 0.0, 0.0, 0.0)
+    mf0.save(m_poster, format="WEBP", quality=85, method=6)
+    mf0.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_0.png")
+    comp_hw_mob(0.95, 1.0, 0.55, 1.0, 1.0, 1.0).save(
+        SCRATCH_DIR / f"{cfg['slug']}_ts_mob_cue.png"
+    )
+
+    last_m1 = mf0
+    for i in range(46):
+        glow = _opening_glow(i, 46)
+        ca, pt, lp, bp, fa = _cue_curve(i, 46)
+        last_m1 = comp_hw_mob(glow, ca, pt, lp, bp, fa)
+        _write_frames(proc, last_m1, 1)
+
+    m_room_0 = comp_room_mob(0.0, 0.0)
+    for i in range(1, 9):
+        wf = _whip_pan_frame(last_m1, m_room_0, i / 9.0, max_blur=72)
+        if i == 4:
+            wf.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_whip.png")
+        _write_frames(proc, wf, 1)
+
+    for i in range(1, 17):
+        t = i / 16.0
+        fr = comp_room_mob(0.03 * t, t)
+        if i == 12:
+            fr.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_act2.png")
+        _write_frames(proc, fr, 1)
+
+    for i in range(1, 27):
+        t = i / 26.0
+        z = 0.03 + 0.97 * ease_in_out_cubic(t)
+        base = comp_room_mob(z, 1.0)
+        if t > 0.42:
+            blend = min(1.0, (t - 0.42) / 0.52)
+            base = Image.blend(base, mob_idle_rgb, ease_in_out_cubic(blend))
+        _write_frames(proc, base, 1)
+
+    for cursor in (True, False):
+        ui = render_scene_mobile_ui(
+            cfg, mob_fonts, cursor_on=cursor, backdrop_bg=mob_bg
+        )
+        _write_frames(proc, ui, 3)
+    idx = 0
+    ui = mob_idle
+    while idx < len(query):
+        idx = min(len(query), idx + 3)
+        ui = render_scene_mobile_ui(
+            cfg, mob_fonts, typed_chars=idx, cursor_on=True, backdrop_bg=mob_bg
+        )
+        _write_frames(proc, ui, 1)
+    _write_frames(proc, ui, 4)
+    for step in range(4):
+        ui = render_scene_mobile_ui(
+            cfg,
+            mob_fonts,
+            submitted=True,
+            thinking_step=step,
+            backdrop_bg=mob_bg,
+        )
+        _write_frames(proc, ui, 3)
+    for r in range(1, n_rows + 1):
+        ui = render_scene_mobile_ui(
+            cfg, mob_fonts, submitted=True, rows_shown=r, backdrop_bg=mob_bg
+        )
+        _write_frames(proc, ui, 5)
+    ui_sum = render_scene_mobile_ui(
+        cfg,
+        mob_fonts,
+        submitted=True,
+        rows_shown=n_rows,
+        show_summary=True,
+        backdrop_bg=mob_bg,
+    )
+    _write_frames(proc, ui_sum, 10)
+    ui_fu = ui_sum
+    for a in (0.25, 0.55, 0.82, 1.0):
+        ui_fu = render_scene_mobile_ui(
+            cfg,
+            mob_fonts,
+            submitted=True,
+            rows_shown=n_rows,
+            show_summary=True,
+            followups_alpha=a,
+            backdrop_bg=mob_bg,
+        )
+        _write_frames(proc, ui_fu, 24 if a == 1.0 else 2)
+    ui_fu.convert("RGB").save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_final.png")
+    _finish_ffmpeg(proc, f"{scene_id}-twoshot-mobile")
+    print(
+        f"{scene_id} TwoShot Mobile MP4:  "
+        f"{m_mp4.stat().st_size / 1024:.1f} KB | "
+        f"Poster: {m_poster.stat().st_size / 1024:.1f} KB"
+    )
+
+
 def build_new_scene_videos(
     scene_id: str,
     desktop_only: bool = False,
@@ -2446,6 +2970,18 @@ def build_new_scene_videos(
     prefix = cfg["out_prefix"]
     desk_fonts = load_desktop_fonts()
     mob_fonts = load_mobile_fonts()
+    hw_cfg = TWO_SHOT_SCENES.get(scene_id)
+    if hw_cfg and (ASSETS_DIR / hw_cfg["hw_base"]).is_file():
+        _build_two_shot_scene_videos(
+            scene_id,
+            cfg,
+            hw_cfg,
+            desk_fonts,
+            mob_fonts,
+            desktop_only=desktop_only,
+            mobile_only=mobile_only,
+        )
+        return
     query = cfg["query"]
     n_rows = len(cfg["rows"])
 

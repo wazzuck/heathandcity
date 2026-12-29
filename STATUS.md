@@ -1439,6 +1439,27 @@
        `js/app.js?v=20261229v`), and updated
        `docs/HERO_VIDEO_PIPELINE.md`.
 
+104. **Ship Mayfair Evening Two-Shot Architectural Cinema prototype &
+     interactive Hardware Tour (29 December 2026):**
+     - Generated and 4x-upscaled `mayfair_evening_hw_hero_4x.png`
+       (`5376x3024`, sculptural unbranded workstation alone on the
+       walnut desk with the full-height Georgian twilight study behind
+       it), and exported `img/hardware-appliance-tour.webp` (`1280x720`,
+       `76.3 KB`).
+     - Added `TWO_SHOT_SCENES`, directional 8-frame whip-pan blur
+       (`_horizontal_motion_blur()`, `_whip_pan_frame()`), motion-gated
+       sharpening, `-preset slow`, and a live blurred-room mobile UI
+       backdrop (`backdrop_bg` in `scripts/hero_scenes.py`) inside
+       `scripts/build_hero_demo.py`. Re-encoded `mayfair-evening`
+       desktop and mobile (`?v=11` / `?v=10`).
+     - Added the self-paced `#hardware-tour` section below the hero in
+       `index.html`, `css/styles.css?v=44`, and
+       `js/app.js?v=20261229w` (interactive hotspots, four cards, step
+       controls covering offline Artificial Intelligence (AI), security
+       updates, reading emails/documents/transcripts, and client-owned
+       hardware), synced headline cutoffs to `2.6s` / `6.0s`, and
+       updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

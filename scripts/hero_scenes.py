@@ -21,9 +21,9 @@ INVARIANTS:
 ==============================================================================
 """
 
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 # Shared colours extending the Warm Paper executive palette.
 C_BG = (250, 249, 246)
@@ -783,11 +783,15 @@ def render_scene_mobile_ui(
     rows_shown: int = 0,
     show_summary: bool = False,
     followups_alpha: float = 0.0,
+    backdrop_bg: Optional[Image.Image] = None,
 ) -> Image.Image:
     """Render a crisp 540x960 portrait mobile UI customised to cfg."""
-    outer = Image.new("RGBA", (MOB_W, MOB_H), C_BEZEL + (255,))
     pad_x, pad_top, pad_bot = 12, 108, 92
     uw, uh = MOB_W - 2 * pad_x, MOB_H - pad_top - pad_bot
+    if backdrop_bg is not None:
+        outer = backdrop_bg.convert("RGBA").resize((MOB_W, MOB_H))
+    else:
+        outer = Image.new("RGBA", (MOB_W, MOB_H), C_BEZEL + (255,))
     img = Image.new("RGBA", (uw, uh), C_BG + (255,))
     draw = ImageDraw.Draw(img)
 
@@ -1039,7 +1043,7 @@ def render_scene_mobile_ui(
                     )
                     cl.putalpha(alpha)
                 img = Image.alpha_composite(img, cl)
-                draw = ScaledDraw(img, UI_SCALE)
+                draw = ImageDraw.Draw(img)
 
     # 4. Bottom composer pill.
     comp_h = 58
@@ -1088,5 +1092,15 @@ def render_scene_mobile_ui(
     ImageDraw.Draw(mask).rounded_rectangle(
         [0, 0, uw - 1, uh - 1], radius=14, fill=255
     )
+    if backdrop_bg is not None:
+        # Soft elevation shadow so the Warm Paper card floats cleanly.
+        sh = Image.new("RGBA", (MOB_W, MOB_H), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle(
+            [pad_x, pad_top + 6, pad_x + uw - 1, pad_top + uh + 5],
+            radius=14,
+            fill=(10, 12, 16, 135),
+        )
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=10))
+        outer = Image.alpha_composite(outer, sh)
     outer.paste(img, (pad_x, pad_top), mask)
     return outer

@@ -202,9 +202,10 @@ Files wired for the hero opener and companion demo suite:
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=10`),
-     mobile MP4/WebP (`?v=9`), CSS (`?v=43`), and JS (`?v=20261229u`)
-     URLs.
+   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=10`,
+     `mayfair-evening` `?v=11`, `city-office` `?v=11`), mobile MP4/WebP
+     (`?v=9`, `mayfair-evening` `?v=10`, `city-office` `?v=10`), CSS
+     (`?v=44`), and JS (`?v=20261229w`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -220,8 +221,8 @@ Files wired for the hero opener and companion demo suite:
 3. **`js/app.js`:**
    - `initCinemaOpener()`: loads each video's three-line sequence
      (`applySceneHeadlines()` — shared `"Local private AI on your desk."`
-     opener followed by two unique selling points), switching at `2.7s`
-     and `5.8s` with identical font size and vertical alignment (poster
+     opener followed by two unique selling points), switching at `2.6s`
+     and `6.0s` with identical font size and vertical alignment (poster
      fallback cycles all three lines every `2.8s` when autoplay is
      blocked; `.is-zoomed` triggers at `3.8s` for the very-short-phone
      fade guard below `540px` viewport height); switches `#cinema-explore-cue`
@@ -437,3 +438,16 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `compose_pano_mobile_wide()`, and the panoramic Act-1 -> level
     lateral-pan -> Act-3 zoom pipeline for `city-office` (`?v=11`
     desktop, `?v=10` mobile, `js/app.js?v=20261229v`).
+23. **Two-Shot Architectural Cinema on mayfair-evening & interactive
+    Hardware Tour section (29 December 2026):**
+    Generated and 4x-upscaled `mayfair_evening_hw_hero_4x.png`
+    (`5376x3024`, unbranded sculptural workstation alone on the walnut
+    desk beneath the full-height twilight Georgian study). Added
+    `TWO_SHOT_SCENES`, `_horizontal_motion_blur()`, `_whip_pan_frame()`,
+    motion-gated `UnsharpMask`, `-preset slow`, `LOCAL AI · OFFLINE`
+    callout support, and a live blurred-room mobile UI backdrop
+    (`backdrop_bg` in `scripts/hero_scenes.py`) inside
+    `scripts/build_hero_demo.py`. Re-encoded `mayfair-evening` desktop
+    and mobile (`?v=11` / `?v=10`), synced headline cutoffs to `2.6s` /
+    `6.0s`, exported `img/hardware-appliance-tour.webp` (`1280x720`),
+    and added the self-paced `#hardware-tour` section below the hero.

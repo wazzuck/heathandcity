@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=43" />
+  <link rel="stylesheet" href="css/styles.css?v=44" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -355,10 +355,10 @@ INVARIANTS:
             },
             {
               id: "mayfair-evening",
-              desktopPoster: "img/hero-mayfair-evening-poster-desktop.webp?v=10",
-              mobilePoster: "img/hero-mayfair-evening-poster-mobile.webp?v=9",
-              desktopVideo: "img/hero-mayfair-evening-desktop.mp4?v=10",
-              mobileVideo: "img/hero-mayfair-evening-mobile.mp4?v=9",
+              desktopPoster: "img/hero-mayfair-evening-poster-desktop.webp?v=11",
+              mobilePoster: "img/hero-mayfair-evening-poster-mobile.webp?v=10",
+              desktopVideo: "img/hero-mayfair-evening-desktop.mp4?v=11",
+              mobileVideo: "img/hero-mayfair-evening-mobile.mp4?v=10",
               alt: "Central London Georgian drawing-room study at twilight overlooking a lit garden square, with a two-tone silver and black local AI workstation beside the monitor",
               headlines: ["Local private AI on your desk.", "Works while you sleep.", "Reports ready before breakfast."]
             },
@@ -627,9 +627,14 @@ INVARIANTS:
               Try all 8 live demos <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
-          <a href="#cinema-top" class="hero-replay-link">
-            Replay office film <span aria-hidden="true">&uarr;</span>
-          </a>
+          <div class="hero-sublinks">
+            <a href="#cinema-top" class="hero-replay-link">
+              Replay office film <span aria-hidden="true">&uarr;</span>
+            </a>
+            <a href="#hardware-tour" class="hero-tour-link">
+              Tour the hardware <span aria-hidden="true">&darr;</span>
+            </a>
+          </div>
         </div>
 
         <aside
@@ -719,6 +724,203 @@ INVARIANTS:
             </div>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         Step 4b: Self-paced interactive hardware tour ("Inside the Hardware")
+         covering offline AI, security updates, document reading and ownership.
+         ===================================================================== -->
+    <section
+      id="hardware-tour"
+      class="section hardware-tour"
+      aria-labelledby="hardware-tour-heading"
+    >
+      <div class="container">
+        <span class="hardware-tour__eyebrow">
+          ON YOUR DESK &middot; INSIDE THE HARDWARE
+        </span>
+        <h2 id="hardware-tour-heading" class="section-title">
+          Private hardware, built for a London practice
+        </h2>
+        <p class="section-lead">
+          Take a quiet look around the appliance itself. Select any point on
+          the unit or step through the cards to see how it stays offline,
+          secure, and entirely under your control.
+        </p>
+
+        <div class="hardware-tour__grid">
+          <div class="hardware-tour__stage">
+            <figure class="hardware-tour__media">
+              <img
+                src="img/hardware-appliance-tour.webp?v=1"
+                alt="Unbranded brushed-silver and matte-black local AI workstation sitting alone on a polished walnut desk inside a Georgian Mayfair study at twilight"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+              />
+              <button
+                type="button"
+                class="hw-hotspot is-active"
+                data-hw-step="0"
+                style="left: 44%; top: 73%;"
+                aria-pressed="true"
+                aria-label="Inspect 01: 100% Offline Local AI"
+              >
+                <span class="hw-hotspot__dot">01</span>
+              </button>
+              <button
+                type="button"
+                class="hw-hotspot"
+                data-hw-step="1"
+                style="left: 67%; top: 62%;"
+                aria-pressed="false"
+                aria-label="Inspect 02: Always Up-to-Date Security"
+              >
+                <span class="hw-hotspot__dot">02</span>
+              </button>
+              <button
+                type="button"
+                class="hw-hotspot"
+                data-hw-step="2"
+                style="left: 54%; top: 52%;"
+                aria-pressed="false"
+                aria-label="Inspect 03: Reads Emails, Documents and Transcripts"
+              >
+                <span class="hw-hotspot__dot">03</span>
+              </button>
+              <button
+                type="button"
+                class="hw-hotspot"
+                data-hw-step="3"
+                style="left: 29%; top: 61%;"
+                aria-pressed="false"
+                aria-label="Inspect 04: Quiet, Client-Owned Hardware"
+              >
+                <span class="hw-hotspot__dot">04</span>
+              </button>
+            </figure>
+
+            <div class="hardware-tour__bar">
+              <p
+                id="hw-tour-caption"
+                class="hardware-tour__caption"
+                aria-live="polite"
+              >
+                <strong>01 &middot; 100% Offline Local AI:</strong> Runs
+                directly on your desk with zero cloud accounts or external data
+                transmission.
+              </p>
+              <div class="hardware-tour__controls">
+                <span id="hw-tour-counter" class="hardware-tour__counter">
+                  1 of 4
+                </span>
+                <button
+                  type="button"
+                  id="hw-tour-prev"
+                  class="hw-nav-btn"
+                  aria-label="Previous hardware feature"
+                >
+                  &larr;
+                </button>
+                <button
+                  type="button"
+                  id="hw-tour-next"
+                  class="hw-nav-btn"
+                  aria-label="Next hardware feature"
+                >
+                  &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="hardware-tour__steps"
+            role="group"
+            aria-label="Hardware tour features"
+          >
+            <button
+              type="button"
+              class="hw-step-card is-active"
+              data-hw-step="0"
+              aria-pressed="true"
+            >
+              <span class="hw-step-card__num">01</span>
+              <span class="hw-step-card__content">
+                <span class="hw-step-card__title">
+                  100% Offline Local AI
+                </span>
+                <span class="hw-step-card__body">
+                  Runs modern language models directly on dedicated hardware on
+                  your desk. No cloud accounts, no third-party servers, and zero
+                  external data transmission &mdash; preserving Legal
+                  Professional Privilege and clinical confidentiality.
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="hw-step-card"
+              data-hw-step="1"
+              aria-pressed="false"
+            >
+              <span class="hw-step-card__num">02</span>
+              <span class="hw-step-card__content">
+                <span class="hw-step-card__title">
+                  Always Up-to-Date Security
+                </span>
+                <span class="hw-step-card__body">
+                  Hardened and isolated by design with encrypted local storage,
+                  zero unsolicited outbound connections, and curated security
+                  updates managed in person so your practice stays protected
+                  without cloud exposure.
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="hw-step-card"
+              data-hw-step="2"
+              aria-pressed="false"
+            >
+              <span class="hw-step-card__num">03</span>
+              <span class="hw-step-card__content">
+                <span class="hw-step-card__title">
+                  Reads Emails, Documents &amp; Transcripts
+                </span>
+                <span class="hw-step-card__body">
+                  Securely ingests Outlook and Exchange emails, scanned PDFs,
+                  Word drafts, spreadsheets, invoices, and dictation or meeting
+                  transcripts &mdash; returning plain-English answers with exact
+                  file citations.
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="hw-step-card"
+              data-hw-step="3"
+              aria-pressed="false"
+            >
+              <span class="hw-step-card__num">04</span>
+              <span class="hw-step-card__content">
+                <span class="hw-step-card__title">
+                  Quiet, Client-Owned Hardware
+                </span>
+                <span class="hw-step-card__body">
+                  Whisper-quiet desktop hardware purchased outright by your
+                  practice. Configured and installed in person in London, with
+                  zero monthly subscriptions or per-seat AI fees.
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1530,6 +1732,6 @@ INVARIANTS:
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261229v"></script>
+  <script type="module" src="js/app.js?v=20261229w"></script>
 </body>
 </html>
