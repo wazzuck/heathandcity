@@ -1348,6 +1348,12 @@
       `index.html`, bumping `js/app.js?v=20261229q`.
     - Updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+96. **Refine Canary Wharf Line 3 headline (29 December 2026):**
+    - Changed `canary-wharf-night` Line 3 in `index.html` from
+      `"Zero monthly fees."` to `"No monthly fees. Owned outright."`
+      and bumped `js/app.js?v=20261229r`.
+    - Updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
