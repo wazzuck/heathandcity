@@ -68,12 +68,15 @@ The public static site centres on `index.html` and runs sequentially:
    `mayfair-evening`, and `harley-street-clinic`) encoded from 5K
    neural-upscaled PNG masters into dual desktop `16:9` and portrait mobile
    `9:16` MP4 cuts plus Frame-0 WebP posters (`scripts/build_hero_demo.py`,
-   `scripts/hero_scenes.py`). A pre-paint script picks a scene randomly
-   while avoiding back-to-back repeats (`sessionStorage`), supports
-   `?scene=<id>`, switches the pause button cleanly to a right-pointing
-   play arrow when paused, pauses decoding once covered by the rising
-   sheet, and honours `prefers-reduced-motion`. Full production steps are
-   documented in `docs/HERO_VIDEO_PIPELINE.md`.
+   `scripts/hero_scenes.py`). Each scenario features a distinct unbranded
+   generic mini-PC or studio workstation (silver, white, or black) that
+   glows warmly in amber-gold before zooming into the monitor and stopping
+   cleanly zoomed in on the completed answer (no loop or pull-back). A
+   pre-paint script picks a scene randomly while avoiding back-to-back
+   repeats (`sessionStorage`), supports `?scene=<id>`, switches the pause
+   button to a play/replay arrow when paused or ended, pauses decoding once
+   covered by the rising sheet, and honours `prefers-reduced-motion`. Full
+   production steps are documented in `docs/HERO_VIDEO_PIPELINE.md`.
 2. **Bottom-Docked Sticky Header & Rising Warm Paper Sheet**: Compact two-row
    mobile header shared by `.page-home` and `.page-demo`, pairing the core
    headline and actions with the **Synchronised Follow-Up Bridge**

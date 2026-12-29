@@ -1036,7 +1036,7 @@
       `https://github.com/wazzuck/uk-local-ai-office-benchmarks`
       (`a70fda7`, MIT Licence, 10 topics, canonical homepage link).
 
-77. **Homepage simplification, 8-workflow demo suite, 4-scene 5K cinema
+77. **Homepage simplification, 8-workflow demo suite, 5-scene 5K cinema
     opener, and polish pass (24-26 December 2026, localhost only):**
     - Streamlined `index.html` to 7 sections plus a 4-column footer
       directory and added the static Office Hardware Matcher tool at
@@ -1068,6 +1068,32 @@
       specification for the next video pass (prominent opening AI-box glow,
       stay zoomed in on completion, and 5 distinct unbranded generic
       mini-PC and studio-sized boxes).
+
+78. **Unbranded generic hardware boxes, opening AI-box glow, and zoomed-in
+    non-looping hero finish (29 December 2026):**
+    - Regenerated all 10 hero base images across the five London scenes
+      (upscaled 4x to 5K outside Git under
+      `~/.cache/heathandcity-hero-assets/upscaled_4x/`) replacing all Apple
+      and Mac Studio silhouettes with five distinct unbranded generic
+      devices mixing mini-PCs and studio-sized boxes across silver, white,
+      and black: brushed-silver mini-PC (`city-office`), angular matte-black
+      cuboid (`canary-wharf-night`), slim matte-white mini-PC
+      (`hampstead-garden`), two-tone silver/black horizontal studio box
+      (`mayfair-evening`), and warm-white/silver upright studio tower
+      (`harley-street-clinic`).
+    - Upgraded `scripts/build_hero_demo.py` and `scripts/hero_scenes.py` to
+      resolve `ffmpeg`, Roboto fonts, and `--assets-dir` portably, composite
+      a photographic masked amber-gold opening glow (ambient backlight halo,
+      under-glow desk bounce, and three-ring Light-Emitting Diode (LED)
+      flare) across `54` desktop / `48` mobile opening frames, and end every
+      video cleanly zoomed in on the completed answer (no pull-back zoom).
+    - Removed `loop` from `<video id="hero-cinema-video">` in `index.html`
+      (`?v=3` assets, `js/app.js?v=20261229a`), updated `initCinemaOpener()`
+      to hold the zoomed-in final frame on `ended` without restarting on
+      scroll, and enabled clean replay via `#cinema-pause-btn` (`"Replay
+      office film"`) and `.hero-replay-link`.
+    - Synchronised `docs/HERO_VIDEO_PIPELINE.md`, `docs/ARCHITECTURE.md`,
+      and `README.md` (corrected "four-scene" to "five-scene").
 
 ## 2. Next
 

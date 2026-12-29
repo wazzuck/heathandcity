@@ -5,29 +5,25 @@ FILE: scripts/hero_scenes.py
 ==============================================================================
 
 PURPOSE:
-Scene manifests and desktop/mobile UI renderers for the 3 additional London
+Scene manifests and desktop/mobile UI renderers for the 4 additional London
 Cinema Opener videos on heathandcity.com:
-- canary-wharf-night: Payment Fraud & Compliance Guardrails
-- hampstead-garden:   Cited Private Lease Archive Search
-- mayfair-evening:    Family Office 8am Priority Briefing
+- canary-wharf-night:   Payment Fraud & Compliance Guardrails
+- hampstead-garden:     Cited Private Lease Archive Search
+- mayfair-evening:      Family Office 8am Priority Briefing
+- harley-street-clinic: Private Medical Clinic Bundle & Fee Summary
 
 INVARIANTS:
 1. All addresses use .example domains; all phone numbers use Ofcom drama
    ranges (020 7946 0xxx).
 2. Every comment wraps at or below 80 columns in British English.
 3. Reuses colours, fonts, and vector drawing helpers from build_hero_demo.py.
+4. Master filenames are relative to the assets directory passed to the CLI.
 ==============================================================================
 """
 
-from pathlib import Path
 from typing import Dict, List, Tuple
 
 from PIL import Image, ImageDraw
-
-ARTIFACT_DIR = Path(
-    "/home/neville/.gemini/antigravity-cli/brain/"
-    "6e55b934-641e-4b20-88fd-48dd2265f2ca"
-)
 
 # Shared colours extending the Warm Paper executive palette.
 C_BG = (250, 249, 246)
@@ -56,14 +52,16 @@ NEW_SCENES: Dict[str, dict] = {
     "canary-wharf-night": {
         "slug": "canary-wharf",
         "layout": "guardrails",
-        "desk_base": ARTIFACT_DIR / "upscaled_4x" / "canary_wharf_night_desktop_4x.png",
-        "mob_base": ARTIFACT_DIR / "upscaled_4x" / "canary_wharf_night_mobile_4x.png",
+        "desk_base": "canary_wharf_night_desktop_4x.png",
+        "mob_base": "canary_wharf_night_mobile_4x.png",
         "orig_desk_size": (1344, 756),
         "orig_mob_size": (756, 1344),
-        "desk_scr": (503, 358, 840, 550),
-        "desk_led": (965.0, 601.0),
-        "mob_scr": (133, 753, 622, 972),
-        "mob_led": (619.0, 1069.0),
+        "desk_scr": (503, 359, 839, 549),
+        "desk_box": (854, 530, 980, 610),
+        "desk_led": (964.0, 586.0),
+        "mob_scr": (134, 754, 620, 971),
+        "mob_box": (509, 988, 635, 1076),
+        "mob_led": (617.0, 1055.0),
         "desk_pad_x": 96.0,
         "mob_pad_w": 28.0,
         "out_prefix": "hero-canary-wharf",
@@ -100,14 +98,16 @@ NEW_SCENES: Dict[str, dict] = {
     "hampstead-garden": {
         "slug": "hampstead-garden",
         "layout": "archive",
-        "desk_base": ARTIFACT_DIR / "upscaled_4x" / "hampstead_garden_desktop_4x.png",
-        "mob_base": ARTIFACT_DIR / "upscaled_4x" / "hampstead_garden_mobile_4x.png",
+        "desk_base": "hampstead_garden_desktop_4x.png",
+        "mob_base": "hampstead_garden_mobile_4x.png",
         "orig_desk_size": (1344, 756),
         "orig_mob_size": (756, 1344),
-        "desk_scr": (501, 328, 842, 521),
-        "desk_led": (848.0, 603.0),
-        "mob_scr": (108, 763, 647, 983),
-        "mob_led": (586.0, 1065.0),
+        "desk_scr": (502, 328, 841, 520),
+        "desk_box": (754, 567, 864, 617),
+        "desk_led": (848.0, 602.0),
+        "mob_scr": (108, 765, 646, 982),
+        "mob_box": (475, 1008, 610, 1066),
+        "mob_led": (590.0, 1052.0),
         "desk_pad_x": 96.0,
         "mob_pad_w": 28.0,
         "out_prefix": "hero-hampstead-garden",
@@ -143,14 +143,16 @@ NEW_SCENES: Dict[str, dict] = {
     "mayfair-evening": {
         "slug": "mayfair-evening",
         "layout": "briefing",
-        "desk_base": ARTIFACT_DIR / "upscaled_4x" / "mayfair_evening_desktop_4x.png",
-        "mob_base": ARTIFACT_DIR / "upscaled_4x" / "mayfair_evening_mobile_4x.png",
+        "desk_base": "mayfair_evening_desktop_4x.png",
+        "mob_base": "mayfair_evening_mobile_4x.png",
         "orig_desk_size": (1344, 756),
         "orig_mob_size": (756, 1344),
-        "desk_scr": (492, 286, 851, 491),
-        "desk_led": (954.0, 567.0),
-        "mob_scr": (192, 840, 564, 1004),
-        "mob_led": (609.0, 1083.0),
+        "desk_scr": (493, 288, 849, 490),
+        "desk_box": (848, 514, 978, 577),
+        "desk_led": (960.0, 544.0),
+        "mob_scr": (192, 840, 563, 1004),
+        "mob_box": (517, 1025, 631, 1089),
+        "mob_led": (616.0, 1064.0),
         "desk_pad_x": 96.0,
         "mob_pad_w": 24.0,
         "out_prefix": "hero-mayfair-evening",
@@ -186,14 +188,16 @@ NEW_SCENES: Dict[str, dict] = {
     "harley-street-clinic": {
         "slug": "harley-street",
         "layout": "briefing",
-        "desk_base": ARTIFACT_DIR / "upscaled_4x" / "harley_street_clinic_desktop_4x.png",
-        "mob_base": ARTIFACT_DIR / "upscaled_4x" / "harley_street_clinic_mobile_4x.png",
+        "desk_base": "harley_street_clinic_desktop_4x.png",
+        "mob_base": "harley_street_clinic_mobile_4x.png",
         "orig_desk_size": (1344, 756),
         "orig_mob_size": (756, 1344),
-        "desk_scr": (470, 266, 873, 496),
-        "desk_led": (928.0, 589.0),
-        "mob_scr": (187, 724, 569, 941),
-        "mob_led": (553.0, 1031.0),
+        "desk_scr": (471, 267, 872, 495),
+        "desk_box": (877, 481, 956, 604),
+        "desk_led": (927.0, 589.0),
+        "mob_scr": (188, 724, 567, 942),
+        "mob_box": (506, 961, 571, 1080),
+        "mob_led": (544.0, 1064.0),
         "desk_pad_x": 112.0,
         "mob_pad_w": 24.0,
         "out_prefix": "hero-harley-street",

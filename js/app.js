@@ -272,6 +272,10 @@ function initCinemaOpener() {
     link.addEventListener("click", (event) => {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+      userPaused = false;
+      video.currentTime = 0;
+      video.play().catch(fallbackToPoster);
+      syncButtonUI();
     });
   });
 
@@ -285,14 +289,19 @@ function initCinemaOpener() {
 
   const scene = window.__HC_HERO_SCENE || {
     id: "city-office",
-    desktopVideo: "img/hero-office-desktop.mp4?v=2",
-    mobileVideo: "img/hero-office-mobile.mp4?v=2"
+    desktopVideo: "img/hero-office-desktop.mp4?v=3",
+    mobileVideo: "img/hero-office-mobile.mp4?v=3"
   };
 
   function syncButtonUI() {
     if (!pauseBtn) return;
-    const isPaused = video.paused;
-    const label = isPaused ? "Play office film" : "Pause office film";
+    const isEnded = Boolean(video.ended);
+    const isPaused = video.paused || isEnded;
+    const label = isEnded
+      ? "Replay office film"
+      : isPaused
+        ? "Play office film"
+        : "Pause office film";
     pauseBtn.classList.toggle("is-paused", isPaused);
     pauseBtn.setAttribute("aria-pressed", isPaused ? "true" : "false");
     pauseBtn.setAttribute("aria-label", label);
@@ -316,6 +325,7 @@ function initCinemaOpener() {
     syncButtonUI();
   });
   video.addEventListener("pause", syncButtonUI);
+  video.addEventListener("ended", syncButtonUI);
   video.addEventListener("timeupdate", () => {
     if (video.currentTime > 0) {
       revealVideo();
@@ -336,7 +346,11 @@ function initCinemaOpener() {
 
   if (pauseBtn) {
     pauseBtn.addEventListener("click", () => {
-      if (video.paused) {
+      if (video.ended) {
+        userPaused = false;
+        video.currentTime = 0;
+        video.play().catch(fallbackToPoster);
+      } else if (video.paused) {
         userPaused = false;
         video.play().catch(fallbackToPoster);
       } else {
@@ -360,7 +374,7 @@ function initCinemaOpener() {
     const covered = sheet.getBoundingClientRect().top <= headerH + 16;
     if (covered) {
       if (!video.paused) video.pause();
-    } else if (!userPaused && video.paused) {
+    } else if (!userPaused && !video.ended && video.paused) {
       video.play().catch(() => {});
     }
     syncButtonUI();
@@ -387,9 +401,10 @@ function initCinemaOpener() {
       ? scene.mobileVideo
       : scene.desktopVideo;
     if (activeSrc && activeSrc !== nextSrc) {
+      const wasEnded = Boolean(video.ended);
       video.src = nextSrc;
       video.load();
-      if (!userPaused) {
+      if (!userPaused && !wasEnded) {
         video.play().catch(() => {});
       }
     }

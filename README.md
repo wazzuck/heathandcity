@@ -5,7 +5,7 @@ private, on-premises local AI office systems for boutique practices across
 Hampstead, North West (NW) London (`NW3`, `NW6`, `NW8`, `NW11`, `N6`),
 Harley Street, and The City. Built with zero bundlers or server frameworks.
 
-Includes the full-screen four-scene 5K Cinema Opener on `/`, the
+Includes the full-screen five-scene 5K Cinema Opener on `/`, the
 eight-workflow interactive demo suite (`/demo/`), the features catalogue
 (`/features/`), and local buyer tools (`/tools/`, including the Office
 Hardware Matcher).

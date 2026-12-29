@@ -13,22 +13,27 @@ Each scenario pairs a `16:9` desktop MP4 (`1440x810`) and a `9:16` portrait
 mobile MP4 (`540x960`) with matching Frame-0 WebP posters:
 
 1. **`city-office`** — Sunlit City executive office (Day)
+   - Device: small brushed-silver unbranded generic mini-PC
    - Assets: `img/hero-office-{desktop,mobile}.mp4` and matching posters
    - On-screen workflow: FX Revenue Ledger (`GBP 2,478,660`)
    - Follow-Up Bridge link: `demo/#accounts`
 2. **`canary-wharf-night`** — Canary Wharf glass corner office (Night)
+   - Device: larger angular matte-black unbranded workstation cuboid
    - Assets: `img/hero-canary-wharf-{desktop,mobile}.mp4` and posters
    - On-screen workflow: Fraud Guardrails (`94/100` hold)
    - Follow-Up Bridge link: `demo/#guardrails`
 3. **`hampstead-garden`** — Hampstead garden studio home office (Day)
+   - Device: small slim matte-white unbranded generic mini-PC
    - Assets: `img/hero-hampstead-garden-{desktop,mobile}.mp4` and posters
    - On-screen workflow: Cited Lease Archive (3 PDFs)
    - Follow-Up Bridge link: `demo/#archive`
 4. **`mayfair-evening`** — Georgian drawing-room study (Twilight)
+   - Device: larger two-tone silver & black horizontal studio workstation
    - Assets: `img/hero-mayfair-evening-{desktop,mobile}.mp4` and posters
    - On-screen workflow: 08:00 Morning Briefing (`P0`/`P1`)
    - Follow-Up Bridge link: `demo/#threads`
 5. **`harley-street-clinic`** — Harley Street doctor's lounge (Day)
+   - Device: larger warm-white & silver upright studio tower
    - Assets: `img/hero-harley-street-{desktop,mobile}.mp4` and posters
    - On-screen workflow: Part 35 & Fee Check
    - Follow-Up Bridge link: `demo/#voice`
@@ -102,34 +107,46 @@ keep zoomed backgrounds razor-sharp:
 
 Primary scripts in the repository:
 
-- `scripts/build_hero_demo.py`: CLI encoder (`--scene all|new|<scene-id>`),
-  Pillow vector UI engine (`Roboto` + `DejaVuSansMono`), 5K coordinate
-  scaling, and bundled `imageio-ffmpeg` pipe.
+- `scripts/build_hero_demo.py`: portable Command-Line Interface (CLI) encoder
+  (`--scene all|new|<scene-id>`, `--assets-dir`, `--scratch-dir`), Pillow
+  vector User Interface (UI) engine (`Roboto` + `DejaVuSansMono` resolved
+  across ChromeOS and Debian paths), 5K coordinate scaling, multi-layer
+  amber-gold opening box glow (`_apply_box_glow`), and system `ffmpeg`
+  piping (with `imageio-ffmpeg` fallback).
 - `scripts/hero_scenes.py`: structured configs and UI renderers for the four
   additional scenarios (`canary-wharf-night`, `hampstead-garden`,
-  `mayfair-evening`, `harley-street-clinic`) with dynamic badge pill widths.
+  `mayfair-evening`, `harley-street-clinic`) with measured screen, box, and
+  Light-Emitting Diode (LED) coordinates plus dynamic badge pill widths.
 
 Key invariants:
 
 1. **Coordinate scaling:** Store original `1344x756` / `756x1344` coordinates
    and scale automatically by `bw / orig_w` and `bh / orig_h`.
-2. **Zoom safe margins:** Desktop uses generous `pad_x` (`96–130 px` at base
+2. **Opening attention glow:** Double-swell warm amber-gold glow across the
+   device silhouette (`54 frames` desktop / `48 frames` mobile) combining a
+   masked elliptical backlight halo, under-glow desk bounce, and radiant
+   three-ring LED flare, fading smoothly as zoom advances (`zoom < 0.45`).
+3. **Zoomed-in finish (no pull-back, no loop):** Once zoomed in and the
+   interaction and follow-up chips finish, hold `18 frames` (`0.75s`) on the
+   sharp completed answer screen and end the MP4 cleanly there.
+4. **Zoom safe margins:** Desktop uses generous `pad_x` (`96–130 px` at base
    scale, ~17% top/bottom headroom) so non-fullscreen browser windows never
    crop the UI top bar or composer. Mobile uses `pad_top=82, pad_bot=92`.
-3. **Encoding flags (`24 fps`, audio stripped, fast start):**
+5. **Encoding flags (`24 fps`, audio stripped, fast start):**
    - `libx264 -profile:v high -pix_fmt yuv420p -crf 20 -preset medium`
    - `-movflags +faststart -an`
    - Use `-crf 21` or `22` with `-preset slow` if dense foliage/architecture
      pushes desktop MP4 size over `2.5 MB` or mobile over `1.3 MB`.
-4. **Frame-0 WebP posters:** Exported from the wide establishing shot at
+6. **Frame-0 WebP posters:** Exported from the wide establishing shot at
    `quality=84..86, method=6` for instant paint before video buffering.
-5. **Synthetic data only:** `.example` domains, Ofcom drama phone numbers
+7. **Synthetic data only:** `.example` domains, Ofcom drama phone numbers
    (`020 7946 0xxx` / `07700 900xxx`), fictional names, zero GMC/NHS numbers.
 
 Example command:
 
 ```bash
-python3 scripts/build_hero_demo.py --scene all
+python3 scripts/build_hero_demo.py --scene all \
+  --assets-dir ~/.cache/heathandcity-hero-assets/upscaled_4x
 ```
 
 ---
@@ -139,6 +156,8 @@ python3 scripts/build_hero_demo.py --scene all
 Files wired for the hero opener and companion demo suite:
 
 1. **`index.html`:**
+   - Non-looping `<video id="hero-cinema-video">` (no `loop` attribute) so
+     every scenario stops cleanly zoomed in on the completed answer screen.
    - Pre-paint inline `<script>` inside `#cinema-top` defines `SCENES`,
      honours `?scene=<id|index>`, avoids consecutive repeats via
      `sessionStorage.hc_last_hero_scene`, updates `<picture>` and `<video>`
@@ -146,7 +165,7 @@ Files wired for the hero opener and companion demo suite:
      `vid.load()`, and exposes `window.__HC_HERO_SCENE`.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated MP4/WebP, CSS, and JS URLs.
+   - Bump `?v=` query strings on updated MP4/WebP (`?v=3`), CSS, and JS URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -157,10 +176,12 @@ Files wired for the hero opener and companion demo suite:
      link so static Warm Paper copy renders immediately.
 3. **`js/app.js`:**
    - `initCinemaOpener()`: syncs `#cinema-pause-btn` on `play`, `playing`,
-     `pause`, and click; guards initial `video.play()` promise with
+     `pause`, `ended`, and click (switching to `"Replay office film"` on
+     end and restarting from `currentTime = 0` on click or via
+     `.hero-replay-link`); guards initial `video.play()` promise with
      `if (userPaused) video.pause()`; pauses decoding via passive scroll
-     check when `.warm-paper-sheet` covers the docked header (never rely on
-     `IntersectionObserver` on `position: sticky`).
+     check when `.warm-paper-sheet` covers the docked header and never
+     auto-restarts a finished video on scroll.
    - `BRIDGE_SCENES`: synchronises the Follow-Up Bridge heading, 3 prompts,
      and `/demo/#<workflow>` deep-link with the active hero scene.
 4. **Companion pages:**
@@ -179,26 +200,27 @@ Files wired for the hero opener and companion demo suite:
 
 ---
 
-## 7. Planned Next Video Iteration (Handover Spec)
+## 7. Completed Video Iteration (29 December 2026)
 
-The next pass requested by the operator applies to **all 5 hero scenarios**:
+All 5 hero scenarios were regenerated and re-encoded with:
 
-1. **Prominent opening AI-box glow:** During the initial wide establishing
-   shot (before zooming into the monitor), illuminate the AI hardware box
-   with a clear, tasteful warm amber/gold glow pulse (halo + subtle rim or
-   soft breathing aura around the box silhouette, not only a tiny dot) to
-   draw the viewer's eye immediately to the on-site device.
-2. **Remain zoomed in at the end:** Remove the final pull-back-out zoom
-   segment in both `build_desktop_video()`, `build_mobile_video()`, and
-   `build_new_scene_videos()` so once the screen zooms in and the workflow
-   interaction completes, the video holds cleanly on the sharp completed
-   screen (or fades smoothly / loops cleanly as decided).
-3. **Distinct, unbranded generic hardware boxes:** Replace any Mac Studio
-   or Apple-silhouette boxes across all 5 base scenes with **5 different,
-   100% unbranded generic housings** — a deliberate mixture of compact
-   mini-PCs and larger studio-sized desktop boxes, with zero logos, zero
-   emblems, and zero recognisable vendor branding.
-4. Re-measure `SCR` and `LED`/box coordinates for any regenerated scenes,
-   upscale modified bases to 5K lossless PNGs, re-encode with
-   `build_hero_demo.py --scene all`, bump `?v=` cache-busters in
-   `index.html` and `js/app.js`, and re-run all verification gates.
+1. **Prominent opening AI-box glow:** Multi-layer double-swell amber-gold
+   glow (masked elliptical backlight halo, under-glow desk bounce, and
+   radiant three-ring LED flare) across `54 frames` (`2.25s`) desktop and
+   `48 frames` (`2.0s`) mobile before zooming smoothly into the monitor.
+2. **Zoomed-in finish (no pull-back, no loop):** Removed the final pull-back
+   zoom across all 5 desktop and 5 mobile MP4s and removed `loop` from
+   `<video>`. Each video holds cleanly on the completed answer screen until
+   the visitor replays via `#cinema-pause-btn` or `.hero-replay-link`.
+3. **Five distinct unbranded generic hardware boxes:** Replaced all Apple /
+   Mac Studio silhouettes with five distinct unbranded housings mixing
+   small mini-PCs and larger studio-sized boxes across silver, white, and
+   black: brushed-silver mini-PC (`city-office`), angular matte-black
+   cuboid (`canary-wharf-night`), slim matte-white mini-PC
+   (`hampstead-garden`), two-tone silver/black horizontal studio box
+   (`mayfair-evening`), and warm-white/silver upright studio tower
+   (`harley-street-clinic`).
+4. **Portable build pipeline:** System `ffmpeg` preferred with
+   `imageio-ffmpeg` fallback, ChromeOS/Debian Roboto font resolution, and
+   external `--assets-dir` / `--scratch-dir` options (5K masters kept out
+   of Git under `~/.cache/heathandcity-hero-assets/upscaled_4x`).
