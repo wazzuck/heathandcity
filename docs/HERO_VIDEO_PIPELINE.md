@@ -190,8 +190,8 @@ Files wired for the hero opener and companion demo suite:
      `ended`.
    - Bottom `<nav class="cinema-scene-selector">` holds `Example:` plus
      five practice/workflow labels (`Accounts & FX`, `Payment Fraud`,
-     `Lease Archive`, `Morning Briefing`, `Harley St Clinic`) on desktop and
-     landscape tablets; it is hidden on mobile and portrait video
+     `Lease Archive`, `Morning Briefing`, `Medical Reporting`) on desktop
+     and landscape tablets; it is hidden on mobile and portrait video
      viewports (`max-width: 720px` or `max-aspect-ratio: 3/4`). Videos
      never auto-advance or change unless a visitor clicks a selector.
    - Warm Paper Follow-Up Bridge includes `#bridge-scene-select` so mobile

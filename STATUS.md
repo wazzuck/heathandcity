@@ -1361,6 +1361,14 @@
       `index.html`.
     - Updated `docs/ARCHITECTURE.md` and `docs/HERO_VIDEO_PIPELINE.md`.
 
+98. **Rename Harley St Clinic label to Medical Reporting
+    (29 December 2026):**
+    - Renamed `"Harley St Clinic"` to `"Medical Reporting"` in the
+      desktop selector button and `"Harley Street · Private Clinic"` to
+      `"Harley Street · Medical Reporting"` in `#bridge-scene-select` in
+      `index.html`.
+    - Updated `docs/ARCHITECTURE.md` and `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

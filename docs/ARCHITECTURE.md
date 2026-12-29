@@ -83,7 +83,7 @@ The public static site centres on `index.html` and runs sequentially:
    performs the same smooth scroll to `#top`. A
    manual-only bottom selector on desktop and landscape tablets uses
    practice labels (`Accounts & FX`, `Payment Fraud`, `Lease Archive`,
-   `Morning Briefing`, `Harley St Clinic`); mobile and portrait video
+   `Morning Briefing`, `Medical Reporting`); mobile and portrait video
    viewports hide the bottom selector and use `#bridge-scene-select`
    inside the Follow-Up Bridge instead. Every desk shot includes a
    matching wireless keyboard and mouse. The pause button switches to a
