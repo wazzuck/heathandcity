@@ -78,6 +78,20 @@ MOB_SCR = (85, 535, 669, 867)
 MOB_BOX = (472, 911, 614, 986)
 MOB_LED = (510.0, 967.0)
 
+# Optional panoramic Wes Anderson lateral-pan master for city-office.
+CITY_PANO_NAME = "city_office_pano_4x.png"
+CITY_PANO_ORIG = (1344.0, 756.0)
+CITY_PANO_BOX = (312.0, 505.0, 488.0, 593.0)
+CITY_PANO_LED = (342.0, 571.0)
+CITY_PANO_SCR = (799.0, 300.0, 1182.0, 520.0)
+# (cam_w, cam_h, vy0) keeps Act 1 and Act 2 strictly level during the pan.
+CITY_PANO_DESK_CAM = (776.0, 436.0, 238.0)
+CITY_PANO_DESK_ACT1_X = 8.0
+CITY_PANO_DESK_ACT2_X = 568.0
+CITY_PANO_MOB_CAM = (425.0, 756.0, 0.0)
+CITY_PANO_MOB_ACT1_X = 187.0
+CITY_PANO_MOB_ACT2_X = 774.0
+
 # Warm Paper & British executive UI colour palette.
 C_BG = (250, 249, 246)
 C_SIDEBAR = (241, 239, 234)
@@ -186,6 +200,13 @@ def ease_in_out_cubic(t: float) -> float:
     if t < 0.5:
         return 4.0 * t * t * t
     return 1.0 - ((-2.0 * t + 2.0) ** 3) / 2.0
+
+
+def ease_in_out_quint(t: float) -> float:
+    """Crisp quintic ease-in-out for Wes Anderson lateral tracking pans."""
+    if t < 0.5:
+        return 16.0 * t * t * t * t * t
+    return 1.0 - ((-2.0 * t + 2.0) ** 5) / 2.0
 
 
 def _draw_sparkle(
@@ -1079,21 +1100,15 @@ def _apply_box_glow(
 
 
 def _render_sleeping_screen(size: Tuple[int, int]) -> Image.Image:
-    """Render a matte-charcoal sleeping monitor glass surface."""
+    """Render a clean, flat matte-charcoal sleeping monitor surface."""
     sw, sh = max(1, size[0]), max(1, size[1])
     img = Image.new("RGBA", (sw, sh), (20, 23, 28, 255))
     draw = ImageDraw.Draw(img)
-    # Faint diagonal ambient reflection across powered-off glass.
-    draw.polygon(
-        [(0, 0), (int(sw * 0.62), 0), (int(sw * 0.24), sh), (0, sh)],
-        fill=(255, 255, 255, 11),
-    )
-    # Subtle darker edge vignette so bezel merges realistically.
-    edge = max(2, int(round(min(sw, sh) * 0.04)))
+    # Subtle dark inner bezel edge without distracting diagonal glare.
     draw.rectangle(
         [0, 0, sw - 1, sh - 1],
-        outline=(10, 12, 16, 170),
-        width=edge,
+        outline=(12, 14, 18, 140),
+        width=2,
     )
     return img
 
@@ -1277,7 +1292,17 @@ def _apply_device_cue(
     line_w = max(1, int(round((1.4 if not is_mobile else 1.2) * gs)))
     anchor_r = (3.8 if not is_mobile else 2.8) * gs
 
-    if not is_mobile:
+    sx0, sx1 = scr_px[0], scr_px[2]
+    screen_off = sx0 >= w - 10 or sx1 <= 10
+    if screen_off:
+        # Lone Mini-PC opening shot: float LOCAL AI pill centred above box.
+        ax, ay = bcx, by0 - 8.0 * gs
+        ex, ey = ax, ay - (46.0 if not is_mobile else 34.0) * gs
+        tx0 = ax - tag_w / 2.0
+        ty0 = ey - tag_h
+        leader_pts = [(ax, ay), (ex, ey)]
+        entry_side = "bottom"
+    elif not is_mobile:
         if bcx > sx1 + 95.0 * gs:
             # Clear headroom straight above Mini-PC (city-office).
             ax, ay = bcx, by0 - 8.0 * gs
@@ -1668,8 +1693,234 @@ def compose_mobile_wide(
     return crop.convert("RGB")
 
 
+def _opening_pano_cue(
+    frame_idx: int, total_frames: int
+) -> Tuple[float, float, float, float, float]:
+    """Return (cue_a, pulse_t, line_p, border_p, fill_a) for Act 1 alone."""
+    is_desk = total_frames >= 44
+    if is_desk:
+        l_s, l_e = 4, 12
+        b_s, b_e = 12, 20
+        f_s, f_e = 13, 21
+        fade_s, fade_e = 34, 42
+    else:
+        l_s, l_e = 4, 11
+        b_s, b_e = 11, 19
+        f_s, f_e = 12, 20
+        fade_s, fade_e = 32, 40
+
+    def _ramp(idx: int, s: int, e: int) -> float:
+        if idx <= s:
+            return 0.0
+        if idx >= e:
+            return 1.0
+        return ease_in_out_cubic((idx - s) / float(e - s))
+
+    lp = _ramp(frame_idx, l_s, l_e)
+    bp = _ramp(frame_idx, b_s, b_e)
+    fa = _ramp(frame_idx, f_s, f_e)
+    if frame_idx < fade_s:
+        cue_a = 1.0
+    elif frame_idx < fade_e:
+        cue_a = 1.0 - (frame_idx - fade_s) / float(fade_e - fade_s)
+    else:
+        cue_a = 0.0
+    pulse_t = frame_idx / max(1, total_frames - 6)
+    return max(0.0, min(1.0, cue_a)), pulse_t, lp, bp, fa
+
+
+def compose_pano_desktop_frame(
+    pano_img: Image.Image,
+    ui_img: Image.Image,
+    pan: float,
+    zoom: float,
+    led_glow: float = 0.0,
+    screen_wake: float = 1.0,
+    cue_alpha: float = 0.0,
+    pulse_t: float = 0.0,
+    line_p: float = 1.0,
+    border_p: float = 1.0,
+    fill_a: float = 1.0,
+) -> Image.Image:
+    """Composite QHD desktop frame along the Wes Anderson lateral pan."""
+    bw, bh = pano_img.size
+    sx = bw / CITY_PANO_ORIG[0]
+    sy = bh / CITY_PANO_ORIG[1]
+    sx0_b = CITY_PANO_SCR[0] * sx
+    sy0_b = CITY_PANO_SCR[1] * sy
+    sx1_b = CITY_PANO_SCR[2] * sx
+    sy1_b = CITY_PANO_SCR[3] * sy
+
+    # Level Act-1 -> Act-2 tracking camera window (fixed height and vy0).
+    cam_w0 = CITY_PANO_DESK_CAM[0] * sx
+    cam_h0 = CITY_PANO_DESK_CAM[1] * sy
+    vy0_base = CITY_PANO_DESK_CAM[2] * sy
+    act1_x0 = CITY_PANO_DESK_ACT1_X * sx
+    act2_x0 = CITY_PANO_DESK_ACT2_X * sx
+    pan_x0 = act1_x0 + (act2_x0 - act1_x0) * pan
+    base_cx = pan_x0 + cam_w0 / 2.0
+    base_cy = vy0_base + cam_h0 / 2.0
+
+    # Act-3 sweet-spot zoom: 60% screen height, 23% top headroom.
+    scr_h = sy1_b - sy0_b
+    target_h = scr_h / 0.60
+    target_w = target_h * (OUT_DESK_W / OUT_DESK_H)
+    scr_cx = (sx0_b + sx1_b) / 2.0
+    target_cy = sy0_b + 0.270 * target_h
+
+    cur_w = cam_w0 + (target_w - cam_w0) * zoom
+    cur_h = cam_h0 + (target_h - cam_h0) * zoom
+    cur_cx = base_cx + (scr_cx - base_cx) * zoom
+    cur_cy = base_cy + (target_cy - base_cy) * zoom
+    vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+    vx1, vy1 = cur_cx + cur_w / 2.0, cur_cy + cur_h / 2.0
+
+    crop = (
+        pano_img.crop((vx0, vy0, vx1, vy1))
+        .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
+        .filter(ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2))
+        .convert("RGBA")
+    )
+
+    dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
+    dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
+    dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
+    dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
+    if dx1 > 0 and dx0 < OUT_DESK_W and dy1 > 0 and dy0 < OUT_DESK_H:
+        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+        ui_scaled = ui_img.resize(ui_sz, Image.Resampling.LANCZOS)
+        if screen_wake < 0.999:
+            sleep_img = _render_sleeping_screen(ui_sz)
+            ui_scaled = Image.blend(
+                sleep_img, ui_scaled, ease_in_out_cubic(max(0.0, screen_wake))
+            )
+        crop.paste(ui_scaled, (dx0, dy0), ui_scaled)
+
+    box_px = (
+        (CITY_PANO_BOX[0] * sx - vx0) / cur_w * OUT_DESK_W,
+        (CITY_PANO_BOX[1] * sy - vy0) / cur_h * OUT_DESK_H,
+        (CITY_PANO_BOX[2] * sx - vx0) / cur_w * OUT_DESK_W,
+        (CITY_PANO_BOX[3] * sy - vy0) / cur_h * OUT_DESK_H,
+    )
+    lx = (CITY_PANO_LED[0] * sx - vx0) / cur_w * OUT_DESK_W
+    ly = (CITY_PANO_LED[1] * sy - vy0) / cur_h * OUT_DESK_H
+
+    if led_glow > 0.02 and box_px[2] > -60 and box_px[0] < OUT_DESK_W + 60:
+        crop = _apply_box_glow(crop, box_px, (lx, ly), led_glow, is_mobile=False)
+    if cue_alpha > 0.02 and pan < 0.05 and zoom < 0.05:
+        crop = _apply_device_cue(
+            crop,
+            box_px,
+            (lx, ly),
+            (dx0, dy0, dx1, dy1),
+            cue_alpha,
+            pulse_t,
+            is_mobile=False,
+            line_p=line_p,
+            border_p=border_p,
+            fill_a=fill_a,
+        )
+
+    return crop.convert("RGB")
+
+
+def compose_pano_mobile_wide(
+    pano_img: Image.Image,
+    desk_idle_ui: Image.Image,
+    pan: float,
+    zoom: float,
+    led_glow: float = 0.0,
+    screen_wake: float = 1.0,
+    cue_alpha: float = 0.0,
+    pulse_t: float = 0.0,
+    line_p: float = 1.0,
+    border_p: float = 1.0,
+    fill_a: float = 1.0,
+) -> Image.Image:
+    """Composite 540x960 portrait mobile frame along the lateral pan."""
+    bw, bh = pano_img.size
+    sx = bw / CITY_PANO_ORIG[0]
+    sy = bh / CITY_PANO_ORIG[1]
+    sx0_b = CITY_PANO_SCR[0] * sx
+    sy0_b = CITY_PANO_SCR[1] * sy
+    sx1_b = CITY_PANO_SCR[2] * sx
+    sy1_b = CITY_PANO_SCR[3] * sy
+
+    cam_w0 = CITY_PANO_MOB_CAM[0] * sx
+    cam_h0 = CITY_PANO_MOB_CAM[1] * sy
+    vy0_base = CITY_PANO_MOB_CAM[2] * sy
+    act1_x0 = CITY_PANO_MOB_ACT1_X * sx
+    act2_x0 = CITY_PANO_MOB_ACT2_X * sx
+    pan_x0 = act1_x0 + (act2_x0 - act1_x0) * pan
+    base_cx = pan_x0 + cam_w0 / 2.0
+    base_cy = vy0_base + cam_h0 / 2.0
+
+    target_w = (sx1_b - sx0_b) + 28.0 * sx
+    target_h = target_w * (MOB_H / MOB_W)
+    scr_cx = (sx0_b + sx1_b) / 2.0
+    scr_cy = (sy0_b + sy1_b) / 2.0
+
+    cur_w = cam_w0 + (target_w - cam_w0) * zoom
+    cur_h = cam_h0 + (target_h - cam_h0) * zoom
+    cur_cx = base_cx + (scr_cx - base_cx) * zoom
+    cur_cy = base_cy + (scr_cy - base_cy) * zoom
+    vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+    vx1, vy1 = cur_cx + cur_w / 2.0, cur_cy + cur_h / 2.0
+
+    crop = (
+        pano_img.crop((vx0, vy0, vx1, vy1))
+        .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+        .convert("RGBA")
+    )
+
+    dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
+    dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
+    dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
+    dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
+    if dx1 > 0 and dx0 < MOB_W and dy1 > 0 and dy0 < MOB_H:
+        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+        ui_scaled = desk_idle_ui.resize(ui_sz, Image.Resampling.LANCZOS)
+        if screen_wake < 0.999:
+            sleep_img = _render_sleeping_screen(ui_sz)
+            ui_scaled = Image.blend(
+                sleep_img, ui_scaled, ease_in_out_cubic(max(0.0, screen_wake))
+            )
+        crop.paste(ui_scaled, (dx0, dy0), ui_scaled)
+
+    box_px = (
+        (CITY_PANO_BOX[0] * sx - vx0) / cur_w * MOB_W,
+        (CITY_PANO_BOX[1] * sy - vy0) / cur_h * MOB_H,
+        (CITY_PANO_BOX[2] * sx - vx0) / cur_w * MOB_W,
+        (CITY_PANO_BOX[3] * sy - vy0) / cur_h * MOB_H,
+    )
+    lx = (CITY_PANO_LED[0] * sx - vx0) / cur_w * MOB_W
+    ly = (CITY_PANO_LED[1] * sy - vy0) / cur_h * MOB_H
+
+    if led_glow > 0.02 and box_px[2] > -40 and box_px[0] < MOB_W + 40:
+        crop = _apply_box_glow(crop, box_px, (lx, ly), led_glow, is_mobile=True)
+    if cue_alpha > 0.02 and pan < 0.05 and zoom < 0.05:
+        crop = _apply_device_cue(
+            crop,
+            box_px,
+            (lx, ly),
+            (dx0, dy0, dx1, dy1),
+            cue_alpha,
+            pulse_t,
+            is_mobile=True,
+            line_p=line_p,
+            border_p=border_p,
+            fill_a=fill_a,
+        )
+
+    return crop.convert("RGB")
+
+
 def build_desktop_video() -> None:
     """Encode 2560x1440 QHD desktop MP4 opener and Frame-0 WebP poster."""
+    pano_path = ASSETS_DIR / CITY_PANO_NAME
+    if pano_path.is_file():
+        _build_pano_desktop_video(pano_path)
+        return
     office_img = Image.open(ASSETS_DIR / DESK_BASE_NAME).convert("RGB")
     fonts = load_desktop_fonts()
     idle_ui = render_desktop_ui(fonts, typed_chars=0, submitted=False)
@@ -1804,6 +2055,10 @@ def build_desktop_video() -> None:
 
 def build_mobile_video() -> None:
     """Encode 540x960 portrait mobile MP4 opener and Frame-0 WebP poster."""
+    pano_path = ASSETS_DIR / CITY_PANO_NAME
+    if pano_path.is_file():
+        _build_pano_mobile_video(pano_path)
+        return
     office_img = Image.open(ASSETS_DIR / MOB_BASE_NAME).convert("RGB")
     desk_fonts = load_desktop_fonts()
     mob_fonts = load_mobile_fonts()
@@ -1913,6 +2168,270 @@ def build_mobile_video() -> None:
     _finish_ffmpeg(proc, "mobile")
     print(
         f"Mobile MP4: {out_mp4.stat().st_size / 1024:.1f} KB | "
+        f"Poster: {poster_path.stat().st_size / 1024:.1f} KB"
+    )
+
+
+def _build_pano_desktop_video(pano_path: Path) -> None:
+    """Encode city-office Wes Anderson lateral-pan QHD desktop MP4."""
+    pano_img = Image.open(pano_path).convert("RGB")
+    fonts = load_desktop_fonts()
+    idle_ui = render_desktop_ui(fonts, typed_chars=0, submitted=False)
+
+    out_mp4 = IMG_DIR / "hero-office-desktop.mp4"
+    poster_path = IMG_DIR / "hero-office-poster-desktop.webp"
+    proc = _open_ffmpeg_writer(out_mp4, OUT_DESK_W, OUT_DESK_H, crf=20)
+
+    # Frame-0 poster: lone brushed-silver Mini-PC dead-centre.
+    frame0 = compose_pano_desktop_frame(
+        pano_img, idle_ui, 0.0, 0.0, 0.68, 0.0, 1.0, 0.12, 0.0, 0.0, 0.0
+    )
+    frame0.save(poster_path, format="WEBP", quality=85, method=6)
+    frame0.save(SCRATCH_DIR / "city_pano_desk_0.png")
+    compose_pano_desktop_frame(
+        pano_img, idle_ui, 0.0, 0.0, 1.0, 0.0, 1.0, 0.55, 1.0, 1.0, 1.0
+    ).save(SCRATCH_DIR / "city_pano_desk_cue.png")
+    compose_pano_desktop_frame(
+        pano_img, idle_ui, 0.5, 0.0, 0.0, 0.0, 0.0
+    ).save(SCRATCH_DIR / "city_pano_desk_pan_mid.png")
+    compose_pano_desktop_frame(
+        pano_img, idle_ui, 1.0, 0.0, 0.0, 1.0, 0.0
+    ).save(SCRATCH_DIR / "city_pano_desk_act2.png")
+
+    # 1. Act 1 (44 frames): lone Mini-PC + progressive LOCAL AI pill.
+    for i in range(44):
+        glow = _opening_glow(i, 44)
+        cue_a, pulse_t, lp, bp, fa = _opening_pano_cue(i, 44)
+        _write_frames(
+            proc,
+            compose_pano_desktop_frame(
+                pano_img, idle_ui, 0.0, 0.0, glow, 0.0, cue_a, pulse_t,
+                lp, bp, fa,
+            ),
+            1,
+        )
+
+    # 2. Act 2 (20 frames): dead-level Wes Anderson lateral tracking pan.
+    for i in range(1, 21):
+        p = ease_in_out_quint(i / 20.0)
+        wake = max(0.0, (i - 14) / 12.0)
+        _write_frames(
+            proc,
+            compose_pano_desktop_frame(pano_img, idle_ui, p, 0.0, 0.0, wake),
+            1,
+        )
+    # Symmetrical lock & screen finish waking (6 frames).
+    for i in range(1, 7):
+        wake = (6 + i) / 12.0
+        _write_frames(
+            proc,
+            compose_pano_desktop_frame(pano_img, idle_ui, 1.0, 0.0, 0.0, wake),
+            1,
+        )
+
+    # 3. Act 3 (32 frames): smooth zoom into 60% sweet-spot monitor frame.
+    for i in range(1, 33):
+        z = ease_in_out_cubic(i / 32.0)
+        _write_frames(
+            proc,
+            compose_pano_desktop_frame(pano_img, idle_ui, 1.0, z, 0.0, 1.0),
+            1,
+        )
+
+    # 4. Cursor blink, query typing, thinking pulse, answer & hold.
+    for cursor in (True, False, True):
+        ui = render_desktop_ui(fonts, typed_chars=0, cursor_on=cursor)
+        _write_frames(
+            proc,
+            compose_pano_desktop_frame(pano_img, ui, 1.0, 1.0, 0.0, 1.0),
+            4,
+        )
+
+    ui = idle_ui
+    idx = 0
+    while idx < len(QUERY_TEXT):
+        idx = min(len(QUERY_TEXT), idx + 2)
+        ui = render_desktop_ui(fonts, typed_chars=idx, cursor_on=True)
+        _write_frames(
+            proc,
+            compose_pano_desktop_frame(pano_img, ui, 1.0, 1.0, 0.0, 1.0),
+            1,
+        )
+    _write_frames(
+        proc, compose_pano_desktop_frame(pano_img, ui, 1.0, 1.0, 0.0, 1.0), 8
+    )
+
+    for step in range(6):
+        ui = render_desktop_ui(
+            fonts, submitted=True, thinking_step=step, rows_shown=0
+        )
+        _write_frames(
+            proc,
+            compose_pano_desktop_frame(pano_img, ui, 1.0, 1.0, 0.0, 1.0),
+            4,
+        )
+
+    for rows in range(1, len(REVENUE_ROWS) + 1):
+        ui = render_desktop_ui(
+            fonts, submitted=True, rows_shown=rows, show_total=False
+        )
+        _write_frames(
+            proc,
+            compose_pano_desktop_frame(pano_img, ui, 1.0, 1.0, 0.0, 1.0),
+            6,
+        )
+
+    ui_tot = render_desktop_ui(
+        fonts, submitted=True, rows_shown=len(REVENUE_ROWS), show_total=True
+    )
+    _write_frames(
+        proc,
+        compose_pano_desktop_frame(pano_img, ui_tot, 1.0, 1.0, 0.0, 1.0),
+        10,
+    )
+
+    ui_fu = ui_tot
+    for a in (0.25, 0.55, 0.82, 1.0):
+        ui_fu = render_desktop_ui(
+            fonts,
+            submitted=True,
+            rows_shown=len(REVENUE_ROWS),
+            show_total=True,
+            followups_alpha=a,
+        )
+        hold = 18 if a == 1.0 else 2
+        _write_frames(
+            proc,
+            compose_pano_desktop_frame(pano_img, ui_fu, 1.0, 1.0, 0.0, 1.0),
+            hold,
+        )
+
+    compose_pano_desktop_frame(pano_img, ui_fu, 1.0, 1.0, 0.0, 1.0).save(
+        SCRATCH_DIR / "city_pano_desk_final.png"
+    )
+    _finish_ffmpeg(proc, "desktop-pano")
+    print(
+        f"Desktop Pano MP4: {out_mp4.stat().st_size / 1024:.1f} KB | "
+        f"Poster: {poster_path.stat().st_size / 1024:.1f} KB"
+    )
+
+
+def _build_pano_mobile_video(pano_path: Path) -> None:
+    """Encode city-office Wes Anderson lateral-pan portrait mobile MP4."""
+    pano_img = Image.open(pano_path).convert("RGB")
+    desk_fonts = load_desktop_fonts()
+    mob_fonts = load_mobile_fonts()
+    desk_idle = render_desktop_ui(desk_fonts, typed_chars=0, submitted=False)
+    mob_idle = render_mobile_ui(mob_fonts, typed_chars=0, submitted=False)
+    mob_idle_rgb = mob_idle.convert("RGB")
+
+    out_mp4 = IMG_DIR / "hero-office-mobile.mp4"
+    poster_path = IMG_DIR / "hero-office-poster-mobile.webp"
+    proc = _open_ffmpeg_writer(out_mp4, MOB_W, MOB_H)
+
+    frame0 = compose_pano_mobile_wide(
+        pano_img, desk_idle, 0.0, 0.0, 0.68, 0.0, 1.0, 0.12, 0.0, 0.0, 0.0
+    )
+    frame0.save(poster_path, format="WEBP", quality=86, method=6)
+    frame0.save(SCRATCH_DIR / "city_pano_mob_0.png")
+    compose_pano_mobile_wide(
+        pano_img, desk_idle, 0.0, 0.0, 1.0, 0.0, 1.0, 0.55, 1.0, 1.0, 1.0
+    ).save(SCRATCH_DIR / "city_pano_mob_cue.png")
+    compose_pano_mobile_wide(
+        pano_img, desk_idle, 0.5, 0.0, 0.0, 0.0, 0.0
+    ).save(SCRATCH_DIR / "city_pano_mob_pan_mid.png")
+    compose_pano_mobile_wide(
+        pano_img, desk_idle, 1.0, 0.0, 0.0, 1.0, 0.0
+    ).save(SCRATCH_DIR / "city_pano_mob_act2.png")
+
+    # 1. Act 1 (42 frames): lone Mini-PC + progressive LOCAL AI pill.
+    for i in range(42):
+        glow = _opening_glow(i, 42)
+        cue_a, pulse_t, lp, bp, fa = _opening_pano_cue(i, 42)
+        _write_frames(
+            proc,
+            compose_pano_mobile_wide(
+                pano_img, desk_idle, 0.0, 0.0, glow, 0.0, cue_a, pulse_t,
+                lp, bp, fa,
+            ),
+            1,
+        )
+
+    # 2. Act 2 (20 frames): dead-level Wes Anderson lateral pan.
+    for i in range(1, 21):
+        p = ease_in_out_quint(i / 20.0)
+        wake = max(0.0, (i - 14) / 12.0)
+        _write_frames(
+            proc,
+            compose_pano_mobile_wide(pano_img, desk_idle, p, 0.0, 0.0, wake),
+            1,
+        )
+    for i in range(1, 7):
+        wake = (6 + i) / 12.0
+        _write_frames(
+            proc,
+            compose_pano_mobile_wide(pano_img, desk_idle, 1.0, 0.0, 0.0, wake),
+            1,
+        )
+
+    # 3. Act 3 (30 frames): zoom into monitor morphing to mobile UI.
+    for i in range(1, 31):
+        t = i / 30.0
+        z = ease_in_out_cubic(t)
+        base = compose_pano_mobile_wide(
+            pano_img, desk_idle, 1.0, z, 0.0, 1.0
+        )
+        if t > 0.45:
+            blend = min(1.0, (t - 0.45) / 0.5)
+            base = Image.blend(base, mob_idle_rgb, ease_in_out_cubic(blend))
+        _write_frames(proc, base, 1)
+
+    # 4. Cursor blink, typing, thinking pulse, answer & hold.
+    for cursor in (True, False, True):
+        ui = render_mobile_ui(mob_fonts, typed_chars=0, cursor_on=cursor)
+        _write_frames(proc, ui, 4)
+
+    ui = mob_idle
+    idx = 0
+    while idx < len(QUERY_TEXT):
+        idx = min(len(QUERY_TEXT), idx + 2)
+        ui = render_mobile_ui(mob_fonts, typed_chars=idx, cursor_on=True)
+        _write_frames(proc, ui, 1)
+    _write_frames(proc, ui, 8)
+
+    for step in range(6):
+        ui = render_mobile_ui(
+            mob_fonts, submitted=True, thinking_step=step, rows_shown=0
+        )
+        _write_frames(proc, ui, 4)
+
+    for rows in range(1, len(REVENUE_ROWS) + 1):
+        ui = render_mobile_ui(
+            mob_fonts, submitted=True, rows_shown=rows, show_total=False
+        )
+        _write_frames(proc, ui, 6)
+
+    ui_tot = render_mobile_ui(
+        mob_fonts, submitted=True, rows_shown=len(REVENUE_ROWS), show_total=True
+    )
+    _write_frames(proc, ui_tot, 10)
+
+    ui_fu = ui_tot
+    for a in (0.25, 0.55, 0.82, 1.0):
+        ui_fu = render_mobile_ui(
+            mob_fonts,
+            submitted=True,
+            rows_shown=len(REVENUE_ROWS),
+            show_total=True,
+            followups_alpha=a,
+        )
+        hold = 18 if a == 1.0 else 2
+        _write_frames(proc, ui_fu, hold)
+
+    ui_fu.convert("RGB").save(SCRATCH_DIR / "city_pano_mob_final.png")
+    _finish_ffmpeg(proc, "mobile-pano")
+    print(
+        f"Mobile Pano MP4: {out_mp4.stat().st_size / 1024:.1f} KB | "
         f"Poster: {poster_path.stat().st_size / 1024:.1f} KB"
     )
 

@@ -1423,6 +1423,22 @@
        `max-height: 540px`, bumped `css/styles.css?v=43` in `index.html`,
        and updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+103. **Prototype Wes Anderson lateral pan on city-office & remove
+     sleeping-screen glare (29 December 2026):**
+     - Removed the diagonal reflection polygon from
+       `_render_sleeping_screen()` in `scripts/build_hero_demo.py` so
+       powered-off monitors render as calm flat matte charcoal.
+     - Generated and 4x-upscaled `city_office_pano_4x.png` (`5376x3024`)
+       with the lone unbranded Mini-PC isolated in the left bay and the
+       flat matte monitor, keyboard, and mouse in the right bay across a
+       continuous level oak desk.
+     - Added `ease_in_out_quint()` and the panoramic Act-1 -> dead-level
+       lateral-pan -> zoom pipeline in `scripts/build_hero_demo.py`,
+       re-encoded `city-office` desktop and mobile MP4s plus Frame-0 WebP
+       posters (`?v=11` desktop, `?v=10` mobile,
+       `js/app.js?v=20261229v`), and updated
+       `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

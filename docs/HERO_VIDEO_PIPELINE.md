@@ -425,3 +425,15 @@ All 5 hero scenarios were regenerated and re-encoded with:
     with browser address bars, the typing prompt bar and `Office AI`
     header now remain completely uncropped and clear of `"Find out
     more"` and the pause/replay button.
+22. **Wes Anderson lateral-pan prototype on city-office & flat matte
+    sleeping screen (29 December 2026):**
+    Removed the diagonal reflection polygon from
+    `_render_sleeping_screen()` in `scripts/build_hero_demo.py` so
+    powered-off monitors show clean flat matte charcoal. Generated and
+    4x-upscaled `city_office_pano_4x.png` (`5376x3024`, wide continuous
+    oak desk separating the lone unbranded brushed-silver Mini-PC on the
+    left from the monitor, keyboard, and mouse on the right). Added
+    `ease_in_out_quint()`, `compose_pano_desktop_frame()`,
+    `compose_pano_mobile_wide()`, and the panoramic Act-1 -> level
+    lateral-pan -> Act-3 zoom pipeline for `city-office` (`?v=11`
+    desktop, `?v=10` mobile, `js/app.js?v=20261229v`).
