@@ -1254,6 +1254,19 @@
     - Bumped `css/styles.css?v=38` and `js/app.js?v=20261229i`, and
       updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+88. **Rotate two single-line headlines per video (29 December 2026):**
+    - Narrowed `#cinema-headline` playback to strictly two calm lines
+      per video, rotating between Pair 0 (`"Private AI on your desk."`
+      -> `"Nothing leaves your office."`) and Pair 1 (`"On-premises.
+      Zero cloud."` -> `"Client-owned hardware."`) on every scene switch
+      and session refresh (`sessionStorage.hc_last_headline_pair`).
+    - Handed off from Line 1 to Line 2 at `3.8s` (just after zoom
+      completes) with `.is-zoomed` top-margin bezel framing intact;
+      updated poster fallback cycling to alternate the active pair every
+      `3.2s`.
+    - Bumped `js/app.js?v=20261229j` and updated
+      `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

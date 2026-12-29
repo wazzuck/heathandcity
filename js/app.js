@@ -337,7 +337,25 @@ function initCinemaOpener() {
     if (playIcon) playIcon.hidden = !isPaused;
   }
 
-  // Step four single-line headlines across the full film without overlap.
+  // Rotate two single-line headlines per video across complementary pairs.
+  const HEADLINE_PAIRS = [
+    [0, 3],
+    [1, 2]
+  ];
+  let activePairIndex = 0;
+  try {
+    const lastPair = sessionStorage.getItem("hc_last_headline_pair");
+    activePairIndex = lastPair === "0" ? 1 : 0;
+    sessionStorage.setItem("hc_last_headline_pair", String(activePairIndex));
+  } catch (_e) {}
+
+  function advanceHeadlinePair() {
+    activePairIndex = (activePairIndex + 1) % HEADLINE_PAIRS.length;
+    try {
+      sessionStorage.setItem("hc_last_headline_pair", String(activePairIndex));
+    } catch (_e) {}
+  }
+
   function setActiveBeat(beatIndex) {
     headlineBeats.forEach((beat, idx) => {
       beat.classList.toggle("is-active", idx === beatIndex);
@@ -347,17 +365,12 @@ function initCinemaOpener() {
   function syncHeadline(currentTime, isEnded) {
     if (!headlineEl || !headlineBeats.length) return;
     headlineEl.classList.remove("is-hidden");
-    let beatIndex = 0;
-    if (isEnded || currentTime >= 6.4) {
-      beatIndex = 3;
-    } else if (currentTime >= 4.2) {
-      beatIndex = 2;
-    } else if (currentTime >= 2.1) {
-      beatIndex = 1;
-    }
-    setActiveBeat(beatIndex);
-    // Keep zoomed-in beats cleanly inside the top margin above the bezel.
-    headlineEl.classList.toggle("is-zoomed", isEnded || beatIndex >= 2);
+    const pair = HEADLINE_PAIRS[activePairIndex] || HEADLINE_PAIRS[0];
+    // Switch right after the zoom settles (desktop 3.75s, mobile 3.42s).
+    const isSecond = isEnded || currentTime >= 3.8;
+    setActiveBeat(isSecond ? pair[1] : pair[0]);
+    // Keep zoomed-in line cleanly inside the top margin above the bezel.
+    headlineEl.classList.toggle("is-zoomed", isSecond);
   }
 
   function stopPosterHeadlineCycle() {
@@ -370,14 +383,15 @@ function initCinemaOpener() {
   function startPosterHeadlineCycle() {
     if (!headlineEl || headlineBeats.length < 2) return;
     stopPosterHeadlineCycle();
-    let idx = 0;
+    const pair = HEADLINE_PAIRS[activePairIndex] || HEADLINE_PAIRS[0];
+    let step = 0;
     headlineEl.classList.remove("is-hidden");
     headlineEl.classList.remove("is-zoomed");
-    setActiveBeat(idx);
+    setActiveBeat(pair[step]);
     posterCycleTimer = window.setInterval(() => {
-      idx = (idx + 1) % headlineBeats.length;
-      setActiveBeat(idx);
-    }, 2800);
+      step = (step + 1) % pair.length;
+      setActiveBeat(pair[step]);
+    }, 3200);
   }
 
   // Once finished, the entire animation acts as the "Find out more" control.
@@ -465,6 +479,8 @@ function initCinemaOpener() {
     }
     syncHeadline(video.currentTime, Boolean(video.ended));
   });
+
+  syncHeadline(0, false);
 
   const playAttempt = video.play();
   if (playAttempt && typeof playAttempt.catch === "function") {
@@ -618,6 +634,7 @@ function initCinemaOpener() {
     }
 
     // 3. Synchronise selector buttons, headline, cue, and follow-up bridge.
+    advanceHeadlinePair();
     syncSceneButtons(next.id);
     syncHeadline(0, false);
     syncEndState();

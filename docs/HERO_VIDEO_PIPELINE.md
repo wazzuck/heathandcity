@@ -164,11 +164,13 @@ Files wired for the hero opener and companion demo suite:
      `<picture>` and `<video>` sources (preserving `prefers-reduced-motion`
      media guards), calls `vid.load()`, and exposes
      `window.__HC_HERO_SCENE`.
-   - Single-line cycling headline (`#cinema-headline`) identical across
-     all five scenarios with no small eyebrow line: `"Private AI on your
-     desk."` (`0.0–2.1s`), `"On-premises. Zero cloud."` (`2.1–4.2s`),
-     `"Client-owned hardware."` (`4.2–6.4s`, `.is-zoomed`), and
-     `"Nothing leaves your office."` (`>= 6.4s` and ended, `.is-zoomed`).
+   - Single-line rotating headline (`#cinema-headline`) with no small
+     eyebrow line, showing strictly two beats per video and rotating
+     between two complementary pairs across videos and refreshes:
+     - Pair 0: `"Private AI on your desk."` (`0.0–3.8s`) then
+       `"Nothing leaves your office."` (`>= 3.8s` and ended, `.is-zoomed`).
+     - Pair 1: `"On-premises. Zero cloud."` (`0.0–3.8s`) then
+       `"Client-owned hardware."` (`>= 3.8s` and ended, `.is-zoomed`).
      Zoomed beats sit cleanly inside the top safe margin above the
      monitor bezel, never duplicating the single `<h1>`.
    - Purely visual end frame with click-to-continue: the monitor inside
@@ -190,7 +192,7 @@ Files wired for the hero opener and companion demo suite:
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=5`),
      mobile MP4/WebP (`?v=4`, or `?v=5` for the three `16:9` corrected
-     scenes), CSS (`?v=38`), and JS (`?v=20261229i`) URLs.
+     scenes), CSS (`?v=38`), and JS (`?v=20261229j`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -200,12 +202,13 @@ Files wired for the hero opener and companion demo suite:
    - `@media (prefers-reduced-motion: reduce)` hides the opener and replay
      link so static Warm Paper copy renders immediately.
 3. **`js/app.js`:**
-   - `initCinemaOpener()`: steps `#cinema-headline` across four single-
-     line beats over the full `~9s` film, adding `.is-zoomed` from beat 2
-     onwards so text stays inside the top safe margin above the bezel
-     (with poster fallback cycling every `2.8s` when autoplay is blocked
-     and a short-phone fade guard below `700px` viewport height); switches
-     `#cinema-explore-cue` to `"Find out more"` and
+   - `initCinemaOpener()`: displays two single-line beats per video,
+     rotating between `HEADLINE_PAIRS` (`[0, 3]` and `[1, 2]`) on video
+     switch and session refresh (via `hc_last_headline_pair`), handing
+     off at `3.8s` into `.is-zoomed` top-margin framing (with poster
+     fallback cycling the active pair every `3.2s` when autoplay is
+     blocked and a short-phone fade guard below `700px` viewport height);
+     switches `#cinema-explore-cue` to `"Find out more"` and
      marks `.cinema-opener__stage` as `.is-ended` (`cursor: pointer`) on
      `ended` so clicking anywhere on the finished animation triggers the
      same scroll to `#top` (no onscreen monitor interactivity); wires
@@ -321,3 +324,10 @@ All 5 hero scenarios were regenerated and re-encoded with:
     across the full `~9s` film with `.is-zoomed` top-margin framing and
     a short-phone fade guard (`css/styles.css?v=38`,
     `js/app.js?v=20261229i`).
+12. **Two rotating single-line headlines per video (29 December 2026):**
+    Narrowed each video to strictly two calm beats — Pair 0 (`[0, 3]`:
+    `"Private AI on your desk."` then `"Nothing leaves your office."`)
+    and Pair 1 (`[1, 2]`: `"On-premises. Zero cloud."` then
+    `"Client-owned hardware."`) — handing off at `3.8s` and rotating on
+    every video switch and session refresh (`hc_last_headline_pair`),
+    preserving `.is-zoomed` bezel clearance (`js/app.js?v=20261229j`).
