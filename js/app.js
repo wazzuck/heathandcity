@@ -304,7 +304,7 @@ function initCinemaOpener() {
       "brushed-silver local AI mini-PC beside it",
     headlines: [
       "Local private AI on your desk.",
-      "Instant ledger answers.",
+      "Instant answers.",
       "Nothing leaves your office."
     ]
   };

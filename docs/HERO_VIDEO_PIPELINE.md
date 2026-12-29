@@ -170,7 +170,7 @@ Files wired for the hero opener and companion demo suite:
      line, opening every video with `"Local private AI on your desk."`
      (`0.0–2.7s`) before two unique selling-point lines (`2.7–5.8s` and
      `>= 5.8s` / ended), all at identical font size and vertical position:
-     - `city-office`: `"Instant ledger answers."` ->
+     - `city-office`: `"Instant answers."` ->
        `"Nothing leaves your office."`
      - `canary-wharf-night`: `"On-premises. Zero cloud."` ->
        `"Client-owned hardware."`
@@ -199,7 +199,7 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=7`),
-     mobile MP4/WebP (`?v=6`), CSS (`?v=42`), and JS (`?v=20261229n`)
+     mobile MP4/WebP (`?v=6`), CSS (`?v=42`), and JS (`?v=20261229o`)
      URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -377,4 +377,4 @@ All 5 hero scenarios were regenerated and re-encoded with:
     Added `"Local private AI on your desk."` as the universal first line
     across all five intro videos ahead of each scene's two unique selling
     points (`0.0–2.7s`, `2.7–5.8s`, `>= 5.8s` / ended), with pre-paint
-    sync and 3-beat poster fallback cycling (`js/app.js?v=20261229n`).
+    sync and 3-beat poster fallback cycling (`js/app.js?v=20261229o`).
