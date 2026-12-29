@@ -1472,7 +1472,11 @@ def build_mobile_video() -> None:
     )
 
 
-def build_new_scene_videos(scene_id: str, desktop_only: bool = False) -> None:
+def build_new_scene_videos(
+    scene_id: str,
+    desktop_only: bool = False,
+    mobile_only: bool = False,
+) -> None:
     """Encode QHD desktop 16:9 and mobile 9:16 MP4s + posters for a scene."""
     cfg = NEW_SCENES[scene_id]
     prefix = cfg["out_prefix"]
@@ -1586,70 +1590,71 @@ def build_new_scene_videos(scene_id: str, desktop_only: bool = False) -> None:
     # --- Desktop 16:9 (2560x1440 QHD) ---
     desk_img = Image.open(ASSETS_DIR / cfg["desk_base"]).convert("RGB")
     desk_idle = render_scene_desktop_ui(cfg, desk_fonts)
-    d_mp4 = IMG_DIR / f"{prefix}-desktop.mp4"
-    d_poster = IMG_DIR / f"{prefix}-poster-desktop.webp"
-    desk_crf = 21 if scene_id == "hampstead-garden" else 20
-    proc = _open_ffmpeg_writer(d_mp4, OUT_DESK_W, OUT_DESK_H, crf=desk_crf)
-    f0 = comp_desk(desk_img, desk_idle, 0.0, 0.5)
-    f0.save(d_poster, format="WEBP", quality=85, method=6)
-    f0.save(SCRATCH_DIR / f"{cfg['slug']}_desk_wide.png")
-    comp_desk(desk_img, desk_idle, 0.0, 1.0).save(
-        SCRATCH_DIR / f"{cfg['slug']}_desk_glow_peak.png"
-    )
+    if not mobile_only:
+        d_mp4 = IMG_DIR / f"{prefix}-desktop.mp4"
+        d_poster = IMG_DIR / f"{prefix}-poster-desktop.webp"
+        desk_crf = 21 if scene_id == "hampstead-garden" else 20
+        proc = _open_ffmpeg_writer(d_mp4, OUT_DESK_W, OUT_DESK_H, crf=desk_crf)
+        f0 = comp_desk(desk_img, desk_idle, 0.0, 0.5)
+        f0.save(d_poster, format="WEBP", quality=85, method=6)
+        f0.save(SCRATCH_DIR / f"{cfg['slug']}_desk_wide.png")
+        comp_desk(desk_img, desk_idle, 0.0, 1.0).save(
+            SCRATCH_DIR / f"{cfg['slug']}_desk_glow_peak.png"
+        )
 
-    for i in range(54):
-        glow = _opening_glow(i, 54)
-        _write_frames(proc, comp_desk(desk_img, desk_idle, 0.0, glow), 1)
-    for i in range(1, 37):
-        z = ease_in_out_cubic(i / 36.0)
-        _write_frames(proc, comp_desk(desk_img, desk_idle, z, 0.62), 1)
-    for cursor in (True, False, True):
-        ui = render_scene_desktop_ui(cfg, desk_fonts, cursor_on=cursor)
-        _write_frames(proc, comp_desk(desk_img, ui, 1.0), 4)
-    idx = 0
-    ui = desk_idle
-    while idx < len(query):
-        idx = min(len(query), idx + 2)
-        ui = render_scene_desktop_ui(
-            cfg, desk_fonts, typed_chars=idx, cursor_on=True
+        for i in range(54):
+            glow = _opening_glow(i, 54)
+            _write_frames(proc, comp_desk(desk_img, desk_idle, 0.0, glow), 1)
+        for i in range(1, 37):
+            z = ease_in_out_cubic(i / 36.0)
+            _write_frames(proc, comp_desk(desk_img, desk_idle, z, 0.62), 1)
+        for cursor in (True, False, True):
+            ui = render_scene_desktop_ui(cfg, desk_fonts, cursor_on=cursor)
+            _write_frames(proc, comp_desk(desk_img, ui, 1.0), 4)
+        idx = 0
+        ui = desk_idle
+        while idx < len(query):
+            idx = min(len(query), idx + 2)
+            ui = render_scene_desktop_ui(
+                cfg, desk_fonts, typed_chars=idx, cursor_on=True
+            )
+            _write_frames(proc, comp_desk(desk_img, ui, 1.0), 1)
+        _write_frames(proc, comp_desk(desk_img, ui, 1.0), 8)
+        for step in range(6):
+            ui = render_scene_desktop_ui(
+                cfg, desk_fonts, submitted=True, thinking_step=step
+            )
+            _write_frames(proc, comp_desk(desk_img, ui, 1.0), 4)
+        for r in range(1, n_rows + 1):
+            ui = render_scene_desktop_ui(
+                cfg, desk_fonts, submitted=True, rows_shown=r
+            )
+            _write_frames(proc, comp_desk(desk_img, ui, 1.0), 6)
+        ui_sum = render_scene_desktop_ui(
+            cfg, desk_fonts, submitted=True, rows_shown=n_rows, show_summary=True
         )
-        _write_frames(proc, comp_desk(desk_img, ui, 1.0), 1)
-    _write_frames(proc, comp_desk(desk_img, ui, 1.0), 8)
-    for step in range(6):
-        ui = render_scene_desktop_ui(
-            cfg, desk_fonts, submitted=True, thinking_step=step
+        _write_frames(proc, comp_desk(desk_img, ui_sum, 1.0), 10)
+        ui_fu = ui_sum
+        for a in (0.25, 0.55, 0.82, 1.0):
+            ui_fu = render_scene_desktop_ui(
+                cfg,
+                desk_fonts,
+                submitted=True,
+                rows_shown=n_rows,
+                show_summary=True,
+                followups_alpha=a,
+            )
+            _write_frames(
+                proc, comp_desk(desk_img, ui_fu, 1.0), 18 if a == 1.0 else 2
+            )
+        comp_desk(desk_img, ui_fu, 1.0).save(
+            SCRATCH_DIR / f"{cfg['slug']}_desk_final.png"
         )
-        _write_frames(proc, comp_desk(desk_img, ui, 1.0), 4)
-    for r in range(1, n_rows + 1):
-        ui = render_scene_desktop_ui(
-            cfg, desk_fonts, submitted=True, rows_shown=r
+        _finish_ffmpeg(proc, f"{scene_id}-desktop")
+        print(
+            f"{scene_id} Desktop MP4: {d_mp4.stat().st_size / 1024:.1f} KB | "
+            f"Poster: {d_poster.stat().st_size / 1024:.1f} KB"
         )
-        _write_frames(proc, comp_desk(desk_img, ui, 1.0), 6)
-    ui_sum = render_scene_desktop_ui(
-        cfg, desk_fonts, submitted=True, rows_shown=n_rows, show_summary=True
-    )
-    _write_frames(proc, comp_desk(desk_img, ui_sum, 1.0), 10)
-    ui_fu = ui_sum
-    for a in (0.25, 0.55, 0.82, 1.0):
-        ui_fu = render_scene_desktop_ui(
-            cfg,
-            desk_fonts,
-            submitted=True,
-            rows_shown=n_rows,
-            show_summary=True,
-            followups_alpha=a,
-        )
-        _write_frames(
-            proc, comp_desk(desk_img, ui_fu, 1.0), 18 if a == 1.0 else 2
-        )
-    comp_desk(desk_img, ui_fu, 1.0).save(
-        SCRATCH_DIR / f"{cfg['slug']}_desk_final.png"
-    )
-    _finish_ffmpeg(proc, f"{scene_id}-desktop")
-    print(
-        f"{scene_id} Desktop MP4: {d_mp4.stat().st_size / 1024:.1f} KB | "
-        f"Poster: {d_poster.stat().st_size / 1024:.1f} KB"
-    )
 
     if desktop_only:
         return
@@ -1751,20 +1756,34 @@ def main() -> None:
         action="store_true",
         help="Re-encode only 2560x1440 desktop MP4s and posters",
     )
+    parser.add_argument(
+        "--mobile-only",
+        action="store_true",
+        help="Re-encode only 540x960 mobile MP4s and posters",
+    )
     args = parser.parse_args()
     ASSETS_DIR = args.assets_dir.expanduser()
     SCRATCH_DIR = args.scratch_dir.expanduser()
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     if args.scene in ("all", "city-office"):
-        build_desktop_video()
+        if not args.mobile_only:
+            build_desktop_video()
         if not args.desktop_only:
             build_mobile_video()
     if args.scene in ("all", "new"):
         for sid in NEW_SCENES:
-            build_new_scene_videos(sid, desktop_only=args.desktop_only)
+            build_new_scene_videos(
+                sid,
+                desktop_only=args.desktop_only,
+                mobile_only=args.mobile_only,
+            )
     elif args.scene in NEW_SCENES:
-        build_new_scene_videos(args.scene, desktop_only=args.desktop_only)
+        build_new_scene_videos(
+            args.scene,
+            desktop_only=args.desktop_only,
+            mobile_only=args.mobile_only,
+        )
 
 
 if __name__ == "__main__":

@@ -1223,6 +1223,18 @@
       headline beats, manual selector, and Warm Paper Follow-Up Bridge
       intact; bumped `css/styles.css?v=37` and `js/app.js?v=20261229h`.
 
+86. **Fix stretched ultrawide mobile monitors to 16:9
+    (29 December 2026):**
+    - Measured all five mobile 5K masters and confirmed three had
+      ultrawide screens (`canary-wharf-night` `2.24:1`, `hampstead-garden`
+      `2.48:1`, `mayfair-evening` `2.26:1`) causing horizontal UI stretch.
+    - Extended those three matte-black monitor bezels upward on the 5K
+      masters to exact `16:9` (`1.780:1`, `1.776:1`, `1.775:1`), updated
+      `mob_scr` in `scripts/hero_scenes.py`, added `--mobile-only` to
+      `scripts/build_hero_demo.py`, and re-encoded all three mobile MP4s
+      and Frame-0 WebP posters (`?v=5` in `index.html`).
+    - Updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

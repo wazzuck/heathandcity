@@ -297,4 +297,12 @@ All 5 hero scenarios were regenerated and re-encoded with:
    explore cue to `"Find out more"` and wired clicks anywhere on
    `.cinema-opener__stage` after `video.ended` to perform the same scroll
    action (`css/styles.css?v=37`, `js/app.js?v=20261229h`; `2560x1440`
-   desktop `?v=5` and mobile `?v=4` assets unchanged).
+   desktop `?v=5` assets unchanged).
+10. **Mobile 16:9 monitor aspect-ratio correction (29 December 2026):**
+    Extended the matte-black monitor bezels upward on the three mobile 5K
+    masters that had ultrawide (`2.24–2.48:1`) screens
+    (`canary-wharf-night` → `1.780:1`, `hampstead-garden` → `1.776:1`,
+    `mayfair-evening` → `1.775:1`), updated `mob_scr` in
+    `scripts/hero_scenes.py`, added `--mobile-only` to
+    `scripts/build_hero_demo.py`, and re-encoded those three mobile MP4s
+    and Frame-0 WebP posters (`?v=5`).
