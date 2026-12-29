@@ -337,7 +337,7 @@ function initCinemaOpener() {
     if (playIcon) playIcon.hidden = !isPaused;
   }
 
-  // Cycle two dramatic opening lines across the establishing shot and fade out.
+  // Step four single-line headlines across the full film without overlap.
   function setActiveBeat(beatIndex) {
     headlineBeats.forEach((beat, idx) => {
       beat.classList.toggle("is-active", idx === beatIndex);
@@ -346,12 +346,18 @@ function initCinemaOpener() {
 
   function syncHeadline(currentTime, isEnded) {
     if (!headlineEl || !headlineBeats.length) return;
-    if (isEnded || currentTime >= 4.1) {
-      headlineEl.classList.add("is-hidden");
-      return;
-    }
     headlineEl.classList.remove("is-hidden");
-    setActiveBeat(currentTime < 2.0 ? 0 : 1);
+    let beatIndex = 0;
+    if (isEnded || currentTime >= 6.4) {
+      beatIndex = 3;
+    } else if (currentTime >= 4.2) {
+      beatIndex = 2;
+    } else if (currentTime >= 2.1) {
+      beatIndex = 1;
+    }
+    setActiveBeat(beatIndex);
+    // Keep zoomed-in beats cleanly inside the top margin above the bezel.
+    headlineEl.classList.toggle("is-zoomed", isEnded || beatIndex >= 2);
   }
 
   function stopPosterHeadlineCycle() {
@@ -366,11 +372,12 @@ function initCinemaOpener() {
     stopPosterHeadlineCycle();
     let idx = 0;
     headlineEl.classList.remove("is-hidden");
+    headlineEl.classList.remove("is-zoomed");
     setActiveBeat(idx);
     posterCycleTimer = window.setInterval(() => {
       idx = (idx + 1) % headlineBeats.length;
       setActiveBeat(idx);
-    }, 3200);
+    }, 2800);
   }
 
   // Once finished, the entire animation acts as the "Find out more" control.

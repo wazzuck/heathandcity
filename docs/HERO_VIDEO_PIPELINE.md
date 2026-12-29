@@ -164,10 +164,13 @@ Files wired for the hero opener and companion demo suite:
      `<picture>` and `<video>` sources (preserving `prefers-reduced-motion`
      media guards), calls `vid.load()`, and exposes
      `window.__HC_HERO_SCENE`.
-   - Dramatic cycling opening headline (`#cinema-headline`) identical
-     across all five scenarios: `"Private AI on your desk."` then
-     `"Nothing leaves your office."`, fading cleanly as zoom starts
-     (`t >= 4.1s`) and never duplicating the single `<h1>`.
+   - Single-line cycling headline (`#cinema-headline`) identical across
+     all five scenarios with no small eyebrow line: `"Private AI on your
+     desk."` (`0.0–2.1s`), `"On-premises. Zero cloud."` (`2.1–4.2s`),
+     `"Client-owned hardware."` (`4.2–6.4s`, `.is-zoomed`), and
+     `"Nothing leaves your office."` (`>= 6.4s` and ended, `.is-zoomed`).
+     Zoomed beats sit cleanly inside the top safe margin above the
+     monitor bezel, never duplicating the single `<h1>`.
    - Purely visual end frame with click-to-continue: the monitor inside
      the hero video stays non-interactive. Once `video.ended` fires,
      `.cinema-opener__stage` gains `.is-ended` (`cursor: pointer`) and
@@ -186,7 +189,8 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=5`),
-     mobile MP4/WebP (`?v=4`), CSS (`?v=37`), and JS (`?v=20261229h`) URLs.
+     mobile MP4/WebP (`?v=4`, or `?v=5` for the three `16:9` corrected
+     scenes), CSS (`?v=38`), and JS (`?v=20261229i`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -196,9 +200,12 @@ Files wired for the hero opener and companion demo suite:
    - `@media (prefers-reduced-motion: reduce)` hides the opener and replay
      link so static Warm Paper copy renders immediately.
 3. **`js/app.js`:**
-   - `initCinemaOpener()`: cycles `#cinema-headline` across the opening
-     establishing shot (with poster fallback cycling when autoplay is
-     blocked); switches `#cinema-explore-cue` to `"Find out more"` and
+   - `initCinemaOpener()`: steps `#cinema-headline` across four single-
+     line beats over the full `~9s` film, adding `.is-zoomed` from beat 2
+     onwards so text stays inside the top safe margin above the bezel
+     (with poster fallback cycling every `2.8s` when autoplay is blocked
+     and a short-phone fade guard below `700px` viewport height); switches
+     `#cinema-explore-cue` to `"Find out more"` and
      marks `.cinema-opener__stage` as `.is-ended` (`cursor: pointer`) on
      `ended` so clicking anywhere on the finished animation triggers the
      same scroll to `#top` (no onscreen monitor interactivity); wires
@@ -306,3 +313,11 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `scripts/hero_scenes.py`, added `--mobile-only` to
     `scripts/build_hero_demo.py`, and re-encoded those three mobile MP4s
     and Frame-0 WebP posters (`?v=5`).
+11. **Single-line four-beat intro headlines (29 December 2026):**
+    Removed `.cinema-headline__eyebrow` so only one large line of text
+    appears at a time across all five scenarios. Folded all four messages
+    (`"Private AI on your desk."`, `"On-premises. Zero cloud."`,
+    `"Client-owned hardware."`, `"Nothing leaves your office."`) cleanly
+    across the full `~9s` film with `.is-zoomed` top-margin framing and
+    a short-phone fade guard (`css/styles.css?v=38`,
+    `js/app.js?v=20261229i`).

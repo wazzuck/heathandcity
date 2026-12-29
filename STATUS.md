@@ -1235,6 +1235,25 @@
       and Frame-0 WebP posters (`?v=5` in `index.html`).
     - Updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+87. **Switch intro video headlines to single big line at a time
+    (29 December 2026):**
+    - Removed `.cinema-headline__eyebrow` from `index.html` and
+      `css/styles.css` so strictly one large display line appears on
+      screen at a time across all five scenarios.
+    - Folded all four concepts across the full `~9s` film timeline:
+      `"Private AI on your desk."` (`0.0–2.1s`),
+      `"On-premises. Zero cloud."` (`2.1–4.2s`),
+      `"Client-owned hardware."` (`4.2–6.4s`, `.is-zoomed`), and
+      `"Nothing leaves your office."` (`>= 6.4s` and ended,
+      `.is-zoomed`).
+    - Added `.cinema-headline.is-zoomed` styling so Beats 2 and 3 sit
+      cleanly inside the top safe margin above the monitor bezel on
+      desktop and mobile, with a short-phone (`max-height: 700px`) fade
+      guard; updated `startPosterHeadlineCycle()` to cycle all four
+      beats every `2.8s`.
+    - Bumped `css/styles.css?v=38` and `js/app.js?v=20261229i`, and
+      updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
