@@ -275,7 +275,8 @@ function initCinemaOpener() {
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
       userPaused = false;
-      endOverlayDismissed = false;
+      posterFallbackActive = false;
+      hideLiveScreen();
       video.style.display = "";
       if (pauseBtn) pauseBtn.hidden = false;
       video.currentTime = 0;
@@ -293,27 +294,46 @@ function initCinemaOpener() {
     ? pauseBtn.querySelector(".cinema-icon-play")
     : null;
   let userPaused = false;
-  let endOverlayDismissed = false;
+  let posterFallbackActive = false;
   let posterCycleTimer = null;
+  let thinkingTimer = null;
 
+  const stage = opener.querySelector(".cinema-opener__stage");
   const headlineEl = document.getElementById("cinema-headline");
   const headlineBeats = headlineEl
     ? headlineEl.querySelectorAll("[data-headline-beat]")
     : [];
-  const endOverlay = document.getElementById("cinema-end-overlay");
-  const endCloseBtn = document.getElementById("cinema-end-close");
-  const endChips = endOverlay
-    ? endOverlay.querySelectorAll("[data-cinema-followup]")
+  const liveScreen = document.getElementById("cinema-live-screen");
+  const lsRecents = document.getElementById("live-screen-recents");
+  const lsPill = document.getElementById("live-screen-pill");
+  const lsQuery = document.getElementById("live-screen-query");
+  const lsSummaryContent = document.getElementById(
+    "live-screen-summary-content"
+  );
+  const lsSummaryView = document.getElementById("live-screen-summary-view");
+  const lsThreadView = document.getElementById("live-screen-thread-view");
+  const lsBackBtn = document.getElementById("live-screen-back-btn");
+  const lsNewBtn = document.getElementById("live-screen-new-btn");
+  const lsActiveQ = document.getElementById("live-screen-active-q");
+  const lsThinking = document.getElementById("live-screen-thinking");
+  const lsAnswerCard = document.getElementById("live-screen-answer-card");
+  const lsAnswerTitle = document.getElementById("live-screen-answer-title");
+  const lsAnswerBody = document.getElementById("live-screen-answer-body");
+  const lsAnswerSource = document.getElementById("live-screen-answer-source");
+  const lsDemoLink = document.getElementById("live-screen-demo-link");
+  const lsBody = document.getElementById("live-screen-body");
+  const lsChips = liveScreen
+    ? liveScreen.querySelectorAll("[data-live-followup]")
     : [];
-  const endAnswer = document.getElementById("cinema-end-answer");
-  const endAnswerTitle = document.getElementById("cinema-end-answer-title");
-  const endAnswerBody = document.getElementById("cinema-end-answer-body");
-  const endAnswerSource = document.getElementById("cinema-end-answer-source");
-  const endAnswerDemo = document.getElementById("cinema-end-answer-demo");
   const exploreCue = document.getElementById("cinema-explore-cue");
   const exploreCueLabel = exploreCue
     ? exploreCue.querySelector(".cinema-explore-cue__label")
     : null;
+
+  const portraitMq = window.matchMedia(
+    "(max-width: 720px), (max-aspect-ratio: 3/4)"
+  );
+  const containMq = window.matchMedia("(min-aspect-ratio: 12/5)");
 
   const fallbackScene = {
     id: "city-office",
@@ -395,21 +415,301 @@ function initCinemaOpener() {
     }, 3200);
   }
 
-  // Populate end-of-film interactive follow-up chips for the active scene.
-  function populateEndOverlay(sceneId) {
+  // Helper to construct a DOM node with optional class and text content.
+  function makeEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function clearThinkingTimer() {
+    if (thinkingTimer !== null) {
+      window.clearTimeout(thinkingTimer);
+      thinkingTimer = null;
+    }
+  }
+
+  // Project active scene monitor rectangle onto rendered <video> bounds.
+  function positionLiveScreen() {
+    if (!liveScreen || !stage) return;
+    const mon = MONITOR_SCENES[currentScene.id] ||
+      MONITOR_SCENES["city-office"];
+    const cw = stage.clientWidth;
+    const ch = stage.clientHeight;
+    if (!cw || !ch) return;
+
+    const isPortrait = portraitMq.matches;
+    const vw = isPortrait ? 540 : 1440;
+    const vh = isPortrait ? 960 : 810;
+    const box = isPortrait ? MOBILE_CARD_BOX : mon.deskBox;
+    const isContain = containMq.matches && !isPortrait;
+    const scale = isContain
+      ? Math.min(cw / vw, ch / vh)
+      : Math.max(cw / vw, ch / vh);
+    const offX = (cw - vw * scale) / 2;
+    const offY = (ch - vh * scale) / 2;
+
+    const rLeft = offX + box[0] * scale;
+    const rTop = offY + box[1] * scale;
+    const rRight = offX + box[2] * scale;
+    const rBottom = offY + box[3] * scale;
+
+    const padEdge = isPortrait ? 0 : 8;
+    const safeBottom = isPortrait
+      ? ch - 68
+      : cw <= 1180
+        ? ch - 114
+        : ch - 68;
+    const left = Math.max(padEdge, rLeft);
+    const right = Math.min(cw - padEdge, rRight);
+    const top = Math.max(isPortrait ? 4 : 8, rTop);
+    const bottom = Math.min(safeBottom, rBottom);
+    const width = Math.max(220, right - left);
+    const height = Math.max(220, bottom - top);
+    const flushX = isPortrait && (rLeft < 2 || rRight > cw - 2);
+
+    liveScreen.style.left = `${left.toFixed(1)}px`;
+    liveScreen.style.top = `${top.toFixed(1)}px`;
+    liveScreen.style.width = `${width.toFixed(1)}px`;
+    liveScreen.style.height = `${height.toFixed(1)}px`;
+    liveScreen.classList.toggle("is-mobile", isPortrait);
+    liveScreen.classList.toggle("is-desktop", !isPortrait);
+    liveScreen.classList.toggle("is-flush-x", flushX);
+
+    const fontPx = isPortrait
+      ? Math.max(12.0, Math.min(14.8, width / 27.5))
+      : Math.max(11.2, Math.min(14.0, width / 66));
+    liveScreen.style.setProperty("--ls-font", `${fontPx.toFixed(2)}px`);
+  }
+
+  function renderTableSummary(mon) {
+    const frag = document.createDocumentFragment();
+    frag.appendChild(
+      makeEl("p", "live-screen__result-title", mon.resultTitle)
+    );
+
+    const table = makeEl("table", "live-table");
+    const thead = makeEl("thead");
+    const headRow = makeEl("tr");
+    [
+      ["CURRENCY", ""],
+      ["BILLED AMOUNT", "is-num"],
+      ["FX RATE", "is-num"],
+      ["GBP EQUIVALENT", "is-num"]
+    ].forEach(([label, cls]) => {
+      headRow.appendChild(makeEl("th", cls, label));
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = makeEl("tbody");
+    mon.tableRows.forEach(([cur, native, fx, gbp]) => {
+      const tr = makeEl("tr");
+      tr.appendChild(makeEl("td", "is-cur", cur));
+      tr.appendChild(makeEl("td", "is-num", native));
+      tr.appendChild(makeEl("td", "is-num", fx));
+      tr.appendChild(makeEl("td", "is-num is-gbp", gbp));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+
+    const tfoot = makeEl("tfoot");
+    const totRow = makeEl("tr");
+    const lblTd = makeEl("td", "", mon.totalLabel);
+    lblTd.setAttribute("colspan", "3");
+    totRow.appendChild(lblTd);
+    totRow.appendChild(makeEl("td", "is-num is-total-val", mon.totalValue));
+    tfoot.appendChild(totRow);
+    table.appendChild(tfoot);
+    frag.appendChild(table);
+
+    const cards = makeEl("div", "live-fx-cards");
+    mon.tableRows.forEach(([cur, native, fx, gbp]) => {
+      const card = makeEl("div", "live-fx-card");
+      const left = makeEl("div", "live-fx-card__left");
+      left.appendChild(makeEl("span", "live-fx-card__cur", cur));
+      left.appendChild(
+        makeEl("span", "live-fx-card__meta", `${native} \u00b7 FX ${fx}`)
+      );
+      card.appendChild(left);
+      card.appendChild(makeEl("span", "live-fx-card__gbp", gbp));
+      cards.appendChild(card);
+    });
+    const totCard = makeEl("div", "live-fx-total");
+    const totLeft = makeEl("div");
+    totLeft.appendChild(
+      makeEl("span", "live-fx-total__label", "TOTAL REVENUE (GBP)")
+    );
+    totLeft.appendChild(
+      makeEl("span", "live-fx-total__sub", "All currencies converted")
+    );
+    totCard.appendChild(totLeft);
+    totCard.appendChild(makeEl("span", "live-fx-total__val", mon.totalValue));
+    cards.appendChild(totCard);
+    frag.appendChild(cards);
+
+    return frag;
+  }
+
+  function renderCardSummary(mon) {
+    const frag = document.createDocumentFragment();
+    if (mon.layout === "guardrails") {
+      const alertBar = makeEl("div", "live-alert");
+      alertBar.appendChild(makeEl("span", "live-alert__dot"));
+      alertBar.appendChild(makeEl("span", "", mon.resultTitle));
+      frag.appendChild(alertBar);
+    } else {
+      frag.appendChild(
+        makeEl("p", "live-screen__result-title", mon.resultTitle)
+      );
+    }
+
+    const list = makeEl("div", "live-rows");
+    mon.rows.forEach(([badge, kind, title, detail]) => {
+      const badgeCls = `live-badge live-badge--${kind}`;
+      if (mon.layout === "archive") {
+        const row = makeEl("div", "live-row live-row--archive");
+        const top = makeEl("div", "live-row__archive-top");
+        top.appendChild(makeEl("span", "live-row__title", title));
+        top.appendChild(makeEl("span", badgeCls, badge));
+        row.appendChild(top);
+        row.appendChild(makeEl("span", "live-row__detail", detail));
+        list.appendChild(row);
+      } else {
+        const row = makeEl("div", "live-row");
+        row.appendChild(makeEl("span", badgeCls, badge));
+        const contentCls = mon.layout === "guardrails"
+          ? "live-row__content live-row__content--inline"
+          : "live-row__content";
+        const content = makeEl("div", contentCls);
+        const titleTxt = mon.layout === "guardrails" ? `${title}:` : title;
+        content.appendChild(makeEl("span", "live-row__title", titleTxt));
+        content.appendChild(makeEl("span", "live-row__detail", detail));
+        row.appendChild(content);
+        list.appendChild(row);
+      }
+    });
+    frag.appendChild(list);
+
+    const banner = makeEl("div", "live-summary-banner");
+    banner.appendChild(
+      makeEl("span", "live-summary-banner__label", mon.summaryLabel)
+    );
+    banner.appendChild(
+      makeEl("span", "live-summary-banner__text", mon.summaryText)
+    );
+    frag.appendChild(banner);
+    return frag;
+  }
+
+  // Populate sidebar, summary content, chips, and footer link for a scene.
+  function populateLiveScreen(sceneId) {
+    if (!liveScreen) return;
     const cfg = BRIDGE_SCENES[sceneId] || BRIDGE_SCENES["city-office"];
-    endChips.forEach((chip, idx) => {
-      if (cfg.prompts[idx]) {
-        chip.textContent = cfg.prompts[idx].label;
+    const mon = MONITOR_SCENES[sceneId] || MONITOR_SCENES["city-office"];
+
+    if (lsRecents) {
+      lsRecents.innerHTML = "";
+      mon.recents.forEach(([label, active]) => {
+        const cls = active
+          ? "live-screen__recent is-active"
+          : "live-screen__recent";
+        lsRecents.appendChild(makeEl("li", cls, label));
+      });
+    }
+    if (lsPill) lsPill.textContent = mon.headerPill;
+    if (lsQuery) lsQuery.textContent = mon.query;
+
+    if (lsSummaryContent) {
+      lsSummaryContent.innerHTML = "";
+      const summaryNode = mon.layout === "table"
+        ? renderTableSummary(mon)
+        : renderCardSummary(mon);
+      lsSummaryContent.appendChild(summaryNode);
+    }
+
+    lsChips.forEach((chip) => {
+      const idx = parseInt(chip.getAttribute("data-live-followup"), 10);
+      const labelEl = chip.querySelector(".live-screen__chip-label");
+      if (labelEl && cfg.prompts[idx]) {
+        labelEl.textContent = cfg.prompts[idx].label;
       }
       chip.classList.remove("is-active");
       chip.setAttribute("aria-pressed", "false");
     });
-    if (endAnswer) endAnswer.hidden = true;
-    if (endAnswerDemo) {
-      endAnswerDemo.setAttribute("href", cfg.demoHref);
-      endAnswerDemo.textContent = cfg.demoLabel;
+
+    if (lsDemoLink) {
+      lsDemoLink.setAttribute("href", cfg.demoHref);
+      lsDemoLink.textContent = cfg.demoLabel;
     }
+  }
+
+  function resetLiveScreenView() {
+    clearThinkingTimer();
+    if (lsSummaryView) lsSummaryView.hidden = false;
+    if (lsThreadView) lsThreadView.hidden = true;
+    if (lsThinking) lsThinking.hidden = true;
+    if (lsAnswerCard) lsAnswerCard.hidden = true;
+    lsChips.forEach((chip) => {
+      chip.classList.remove("is-active");
+      chip.setAttribute("aria-pressed", "false");
+    });
+    if (lsBody) lsBody.scrollTop = 0;
+  }
+
+  function hideLiveScreen() {
+    if (!liveScreen) return;
+    clearThinkingTimer();
+    liveScreen.classList.remove("is-visible", "is-awake");
+    liveScreen.hidden = true;
+    resetLiveScreenView();
+  }
+
+  function showLiveScreen() {
+    if (!liveScreen || posterFallbackActive) return;
+    positionLiveScreen();
+    resetLiveScreenView();
+    liveScreen.hidden = false;
+    liveScreen.classList.remove("is-visible", "is-awake");
+    void liveScreen.offsetWidth;
+    window.requestAnimationFrame(() => {
+      if (!video.ended || posterFallbackActive) return;
+      liveScreen.classList.add("is-visible", "is-awake");
+    });
+  }
+
+  function handleLiveFollowupClick(idx) {
+    const cfg =
+      BRIDGE_SCENES[currentScene.id] || BRIDGE_SCENES["city-office"];
+    const prompt = cfg.prompts[idx] || cfg.prompts[0];
+    if (!prompt || !lsThreadView) return;
+
+    clearThinkingTimer();
+    lsChips.forEach((chip) => {
+      const chipIdx = parseInt(chip.getAttribute("data-live-followup"), 10);
+      const active = chipIdx === idx;
+      chip.classList.toggle("is-active", active);
+      chip.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    if (lsSummaryView) lsSummaryView.hidden = true;
+    lsThreadView.hidden = false;
+    if (lsActiveQ) lsActiveQ.textContent = prompt.label;
+    if (lsThinking) lsThinking.hidden = false;
+    if (lsAnswerCard) lsAnswerCard.hidden = true;
+    if (lsBody) lsBody.scrollTop = 0;
+
+    thinkingTimer = window.setTimeout(() => {
+      thinkingTimer = null;
+      if (lsThinking) lsThinking.hidden = true;
+      if (lsAnswerTitle) lsAnswerTitle.textContent = prompt.title;
+      if (lsAnswerBody) lsAnswerBody.textContent = prompt.body;
+      if (lsAnswerSource) lsAnswerSource.textContent = prompt.source;
+      if (lsAnswerCard) lsAnswerCard.hidden = false;
+    }, 350);
+
+    showBridgePrompt(idx);
   }
 
   function syncEndState() {
@@ -420,39 +720,32 @@ function initCinemaOpener() {
         ? "Continue this conversation"
         : "Explore Heath & City";
     }
-    if (endOverlay) {
-      endOverlay.hidden = !isEnded || endOverlayDismissed;
-    }
-    if (!isEnded) {
-      endOverlayDismissed = false;
+    if (isEnded && !posterFallbackActive) {
+      showLiveScreen();
+    } else {
+      hideLiveScreen();
     }
   }
 
-  endChips.forEach((chip, idx) => {
+  lsChips.forEach((chip) => {
     chip.addEventListener("click", () => {
-      const cfg =
-        BRIDGE_SCENES[currentScene.id] || BRIDGE_SCENES["city-office"];
-      const prompt = cfg.prompts[idx] || cfg.prompts[0];
-      if (!prompt || !endAnswer) return;
-      endChips.forEach((item, i) => {
-        const active = i === idx;
-        item.classList.toggle("is-active", active);
-        item.setAttribute("aria-pressed", active ? "true" : "false");
-      });
-      if (endAnswerTitle) endAnswerTitle.textContent = prompt.title;
-      if (endAnswerBody) endAnswerBody.textContent = prompt.body;
-      if (endAnswerSource) endAnswerSource.textContent = prompt.source;
-      endAnswer.hidden = false;
-      showBridgePrompt(idx);
+      const idx = parseInt(chip.getAttribute("data-live-followup"), 10);
+      if (!isNaN(idx)) handleLiveFollowupClick(idx);
     });
   });
 
-  if (endCloseBtn) {
-    endCloseBtn.addEventListener("click", () => {
-      endOverlayDismissed = true;
-      if (endOverlay) endOverlay.hidden = true;
-    });
+  if (lsBackBtn) {
+    lsBackBtn.addEventListener("click", resetLiveScreenView);
   }
+  if (lsNewBtn) {
+    lsNewBtn.addEventListener("click", resetLiveScreenView);
+  }
+
+  window.addEventListener("resize", () => {
+    if (liveScreen && !liveScreen.hidden) {
+      positionLiveScreen();
+    }
+  });
 
   function revealVideo() {
     stopPosterHeadlineCycle();
@@ -460,6 +753,8 @@ function initCinemaOpener() {
   }
 
   function fallbackToPoster() {
+    posterFallbackActive = true;
+    hideLiveScreen();
     video.style.display = "none";
     if (pauseBtn) pauseBtn.hidden = true;
     startPosterHeadlineCycle();
@@ -510,7 +805,8 @@ function initCinemaOpener() {
     pauseBtn.addEventListener("click", () => {
       if (video.ended) {
         userPaused = false;
-        endOverlayDismissed = false;
+        posterFallbackActive = false;
+        hideLiveScreen();
         video.currentTime = 0;
         video.play().catch(fallbackToPoster);
         syncHeadline(0, false);
@@ -560,9 +856,6 @@ function initCinemaOpener() {
   updatePlaybackVisibility();
 
   // Swap MP4 source on orientation change across the portrait breakpoint.
-  const portraitMq = window.matchMedia(
-    "(max-width: 720px), (max-aspect-ratio: 3/4)"
-  );
   let activeSrc = "";
   function updateSourceForViewport() {
     const nextSrc = portraitMq.matches
@@ -577,6 +870,9 @@ function initCinemaOpener() {
       }
     }
     activeSrc = nextSrc;
+    if (liveScreen && !liveScreen.hidden) {
+      positionLiveScreen();
+    }
   }
   activeSrc = portraitMq.matches
     ? currentScene.mobileVideo
@@ -590,7 +886,8 @@ function initCinemaOpener() {
     const fromBridge = Boolean(opts.fromBridge);
     if (sceneId === currentScene.id) {
       if (!fromBridge && video.ended) {
-        endOverlayDismissed = false;
+        posterFallbackActive = false;
+        hideLiveScreen();
         video.currentTime = 0;
         userPaused = false;
         video.play().catch(fallbackToPoster);
@@ -606,7 +903,8 @@ function initCinemaOpener() {
 
     currentScene = next;
     window.__HC_HERO_SCENE = next;
-    endOverlayDismissed = false;
+    posterFallbackActive = false;
+    hideLiveScreen();
     try {
       sessionStorage.setItem("hc_last_hero_scene", next.id);
     } catch (_e) {}
@@ -648,9 +946,9 @@ function initCinemaOpener() {
       }
     }
 
-    // 3. Synchronise pills, headline, end dock, and follow-up bridge.
+    // 3. Synchronise pills, headline, live screen, and follow-up bridge.
     syncSceneButtons(next.id);
-    populateEndOverlay(next.id);
+    populateLiveScreen(next.id);
     syncHeadline(0, false);
     syncEndState();
     syncButtonUI();
@@ -669,11 +967,207 @@ function initCinemaOpener() {
   });
 
   syncSceneButtons(currentScene.id);
-  populateEndOverlay(currentScene.id);
+  populateLiveScreen(currentScene.id);
   syncHeadline(0, false);
   syncEndState();
   syncButtonUI();
 }
+
+/**
+ * Exact mobile inner card box inside 540x960 portrait videos across scenes.
+ */
+const MOBILE_CARD_BOX = Object.freeze([12, 82, 528, 868]);
+
+/**
+ * Per-scene monitor coordinates (1440x810 desktop space) and initial Warm
+ * Paper UI summary state matching the final frame of each hero video.
+ */
+const MONITOR_SCENES = Object.freeze({
+  "city-office": {
+    deskBox: [251.6, 141.8, 1188.4, 668.2],
+    headerPill: "Local Ledger Connected",
+    recents: [
+      ["Caledonian North Sea", true],
+      ["Q4 Currency Exposure", false],
+      ["2025/26 Invoice Ledger", false],
+      ["Renewal Fee Summary", false],
+      ["Audit Pack Citations", false]
+    ],
+    query:
+      "What was our revenue from Caledonian North Sea Exploration Ltd?",
+    layout: "table",
+    resultTitle:
+      "Revenue from Caledonian North Sea Exploration Ltd " +
+      "(FY 2025/26 \u00b7 14 invoices):",
+    tableRows: [
+      ["USD ($)", "$1,420,000", "0.7880", "\u00a31,118,960"],
+      ["EUR (\u20ac)", "\u20ac685,000", "0.8520", "\u00a3583,620"],
+      ["NOK (kr)", "kr 4,900,000", "0.0742", "\u00a3363,580"],
+      ["GBP (\u00a3)", "\u00a3412,500", "1.0000", "\u00a3412,500"]
+    ],
+    totalLabel: "Total Revenue (converted to GBP)",
+    totalValue: "\u00a32,478,660"
+  },
+  "canary-wharf-night": {
+    deskBox: [261.8, 145.9, 1178.2, 664.1],
+    headerPill: "Guardrails Active",
+    recents: [
+      ["Thames Maritime Alert", true],
+      ["Lloyd's Binder Checks", false],
+      ["Verified Vendor Master", false],
+      ["Q4 Bank Exceptions", false],
+      ["Partner Call-Back Log", false]
+    ],
+    query:
+      "Check the \u00a3184,500 bank change request from " +
+      "Thames Maritime Brokers",
+    layout: "guardrails",
+    resultTitle: "QUARANTINED \u00b7 RISK SCORE 94 / 100",
+    rows: [
+      [
+        "FAIL",
+        "bad",
+        "Lookalike domain",
+        "thames-maritime-uk.example vs verified .example"
+      ],
+      [
+        "FAIL",
+        "bad",
+        "Reply-To mismatch",
+        "clearing@offshore-remit-desk.example"
+      ],
+      [
+        "FAIL",
+        "bad",
+        "Unregistered bank",
+        "00-00-99 / 00008417 differs from 2022 master"
+      ],
+      [
+        "FAIL",
+        "bad",
+        "Coercion cues",
+        "Unreachable by phone \u00b7 settle before 15:00"
+      ]
+    ],
+    summaryLabel: "MANDATORY CALL-BACK",
+    summaryText: "Verify via directory line 020 7946 0612"
+  },
+  "hampstead-garden": {
+    deskBox: [260.3, 144.7, 1179.7, 665.3],
+    headerPill: "2,480 Local Files Indexed",
+    recents: [
+      ["NW3 Lease Break Audit", true],
+      ["Meridian Holdings Retainer", false],
+      ["Fitzjohns Yard Counterpart", false],
+      ["Belsize Mews Deeds", false],
+      ["2027 Diary Deadlines", false]
+    ],
+    query:
+      "Find every break clause and rent review across our NW3 leases",
+    layout: "archive",
+    resultTitle: "3 NW3 lease clauses cited verbatim from local vault:",
+    rows: [
+      [
+        "Lease_2022.pdf \u00b7 p.19 Cl.14.2",
+        "ref",
+        "18 Fitzjohns Yard",
+        "Break 30 Sep 2027 \u00b7 Notice 31 Mar 2027"
+      ],
+      [
+        "Chambers_2023.pdf \u00b7 p.11 Cl.9.1",
+        "ref",
+        "44 Heath Street",
+        "Rent review 29 Sep 2027 \u00b7 \u00a394,000 p.a."
+      ],
+      [
+        "Mews_Deed.pdf \u00b7 p.7 Cl.4.4",
+        "ref",
+        "7 Belsize Mews",
+        "Rolling 6-mo break \u00b7 Next 30 Jun 2027"
+      ]
+    ],
+    summaryLabel: "EARLIEST STRICT NOTICE",
+    summaryText: "31 March 2027 (6 months' written notice)"
+  },
+  "mayfair-evening": {
+    deskBox: [252.3, 139.6, 1187.7, 670.4],
+    headerPill: "42 Routine Emails Filed",
+    recents: [
+      ["08:00 Morning Briefing", true],
+      ["Family Trust Liquidity", false],
+      ["Belsize Gallery Endorsement", false],
+      ["14 Willow Mews Chain", false],
+      ["42 Routine Emails Filed", false]
+    ],
+    query:
+      "Prepare my 8am briefing across family trusts and overdue items",
+    layout: "briefing",
+    resultTitle:
+      "Morning briefing (3 priority items \u00b7 42 routine filed):",
+    rows: [
+      [
+        "P0",
+        "bad",
+        "Nordic Infra Fund IV \u2014 Capital Call",
+        "\u20ac640,000 due Thu 14:00 \u00b7 Custodian check"
+      ],
+      [
+        "P1",
+        "warn",
+        "Belsize Gallery \u2014 Transit Endorsement",
+        "\u00a3250k NSI Gold courier \u00b7 Alarm cert 15 Jan"
+      ],
+      [
+        "P1",
+        "warn",
+        "14 Willow Mews \u2014 Exchange Moved",
+        "Brought forward to Thu 16:00 \u00b7 3 items due"
+      ]
+    ],
+    summaryLabel: "HUMAN SIGN-OFF GATE",
+    summaryText:
+      "3 Items Awaiting Sign-Off \u00b7 Nothing Sent Automatically"
+  },
+  "harley-street-clinic": {
+    deskBox: [258.0, 142.3, 1182.0, 667.7],
+    headerPill: "On-Site \u00b7 Clinic Vault",
+    recents: [
+      ["Part 35 Bundle Chronology", true],
+      ["Insurer Fee Reconciliation", false],
+      ["GP Dictation Letters", false],
+      ["Theatre List & Pre-Auth", false],
+      ["Clinic Secretary Queue", false]
+    ],
+    query:
+      "Summarise the Part 35 bundle and flag unpaid insurer invoices",
+    layout: "briefing",
+    resultTitle:
+      "Private clinic summary (2,140-page bundle & Q4 fees):",
+    rows: [
+      [
+        "BUNDLE",
+        "ref",
+        "Part 35 Chronology \u2014 Mr Arthur Bramwell",
+        "18 clinic dates extracted \u00b7 2 missing MRI reports"
+      ],
+      [
+        "FEE GAP",
+        "bad",
+        "Insurer Remittance Underpayment",
+        "\u00a31,480 shortfall across 3 theatre codes (OPCS mismatch)"
+      ],
+      [
+        "LETTER",
+        "warn",
+        "GP Referral Reply \u2014 Dr Fiona MacLeod",
+        "Draft staged for consultant sign-off \u00b7 6-week review"
+      ]
+    ],
+    summaryLabel: "CALDICOTT & UK GDPR",
+    summaryText:
+      "Zero Patient Data Leaves The Room \u00b7 Sign-Off Required"
+  }
+});
 
 /**
  * Step 9b: Interactive follow-up prompt bridge synchronised to whichever of

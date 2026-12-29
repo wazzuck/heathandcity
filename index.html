@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=32" />
+  <link rel="stylesheet" href="css/styles.css?v=33" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -407,6 +407,247 @@ INVARIANTS:
           }
         })();
       </script>
+
+      <div
+        id="cinema-live-screen"
+        class="cinema-live-screen is-desktop"
+        role="region"
+        aria-label="Interactive office monitor demonstration"
+        hidden
+      >
+        <aside class="live-screen__sidebar" aria-hidden="true">
+          <div class="live-screen__brand">
+            <span class="live-screen__monogram">H</span>
+            <div class="live-screen__brand-text">
+              <strong class="live-screen__brand-name">Office AI</strong>
+              <span class="live-screen__brand-sub">Local Workstation</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="live-screen-new-btn"
+            class="live-screen__new-btn"
+          >
+            + &nbsp;New private chat
+          </button>
+          <span class="live-screen__section-label">RECENT</span>
+          <ul id="live-screen-recents" class="live-screen__recents"></ul>
+          <div class="live-screen__sidebar-footer">
+            <span class="live-screen__dot" aria-hidden="true"></span>
+            <span>100% On-Site &middot; Private</span>
+          </div>
+        </aside>
+
+        <div class="live-screen__main">
+          <header class="live-screen__topbar">
+            <span class="live-screen__desktop-title">
+              Private Practice Assistant
+            </span>
+            <div class="live-screen__mobile-brand">
+              <span class="live-screen__monogram live-screen__monogram--sm">
+                H
+              </span>
+              <div class="live-screen__brand-text">
+                <strong class="live-screen__brand-name">Office AI</strong>
+                <span class="live-screen__brand-sub">Local Workstation</span>
+              </div>
+            </div>
+            <span class="live-screen__status-pill">
+              <span class="live-screen__dot" aria-hidden="true"></span>
+              <span id="live-screen-pill">Local Ledger Connected</span>
+            </span>
+          </header>
+
+          <div id="live-screen-body" class="live-screen__body">
+            <div id="live-screen-summary-view" class="live-screen__view">
+              <div class="live-screen__query-row">
+                <div
+                  id="live-screen-query"
+                  class="live-screen__query-bubble"
+                ></div>
+              </div>
+
+              <div class="live-screen__assistant-row">
+                <span class="live-screen__ai-badge" aria-hidden="true">AI</span>
+                <div
+                  id="live-screen-summary-content"
+                  class="live-screen__assistant-main"
+                ></div>
+              </div>
+
+              <div class="live-screen__followups">
+                <div class="live-screen__live-cue">
+                  <span class="live-screen__live-dot" aria-hidden="true"></span>
+                  <span class="live-screen__live-cue-desktop">
+                    LIVE DEMO &mdash; CLICK ANY QUESTION BELOW
+                  </span>
+                  <span class="live-screen__live-cue-mobile">
+                    LIVE DEMO &mdash; TAP ANY QUESTION
+                  </span>
+                </div>
+                <div
+                  class="live-screen__chips"
+                  role="group"
+                  aria-label="Try a follow-up question inside the monitor"
+                >
+                  <button
+                    type="button"
+                    class="live-screen__chip live-screen__chip--primary"
+                    data-live-followup="0"
+                    aria-pressed="false"
+                  >
+                    <span class="live-screen__chip-icon" aria-hidden="true">
+                      &#10022;
+                    </span>
+                    <span class="live-screen__chip-label"></span>
+                    <span class="live-screen__chip-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    class="live-screen__chip"
+                    data-live-followup="1"
+                    aria-pressed="false"
+                  >
+                    <span class="live-screen__chip-label"></span>
+                    <span class="live-screen__chip-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    class="live-screen__chip"
+                    data-live-followup="2"
+                    aria-pressed="false"
+                  >
+                    <span class="live-screen__chip-label"></span>
+                    <span class="live-screen__chip-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="live-screen-thread-view"
+              class="live-screen__view"
+              hidden
+            >
+              <div class="live-screen__thread-bar">
+                <button
+                  type="button"
+                  id="live-screen-back-btn"
+                  class="live-screen__back-btn"
+                >
+                  &larr; Back to summary
+                </button>
+                <span class="live-screen__local-tag">
+                  LOCAL RESPONSE &middot; ZERO CLOUD
+                </span>
+              </div>
+
+              <div class="live-screen__query-row">
+                <div
+                  id="live-screen-active-q"
+                  class="live-screen__query-bubble"
+                ></div>
+              </div>
+
+              <div id="live-screen-thinking" class="live-screen__thinking" hidden>
+                <span class="live-screen__ai-badge" aria-hidden="true">AI</span>
+                <span class="live-screen__thinking-text">
+                  Reading local files<span
+                    class="live-screen__thinking-dots"
+                    aria-hidden="true"
+                  ><span>.</span><span>.</span><span>.</span></span>
+                </span>
+              </div>
+
+              <div
+                id="live-screen-answer-card"
+                class="live-screen__answer-row"
+                hidden
+              >
+                <span class="live-screen__ai-badge" aria-hidden="true">AI</span>
+                <div class="live-screen__answer-card">
+                  <strong
+                    id="live-screen-answer-title"
+                    class="live-screen__answer-title"
+                  ></strong>
+                  <p
+                    id="live-screen-answer-body"
+                    class="live-screen__answer-body"
+                  ></p>
+                  <span
+                    id="live-screen-answer-source"
+                    class="live-screen__answer-source"
+                  ></span>
+                </div>
+              </div>
+
+              <div class="live-screen__more-followups">
+                <span class="live-screen__more-label">
+                  ASK ANOTHER FOLLOW-UP
+                </span>
+                <div
+                  class="live-screen__chips live-screen__chips--compact"
+                  role="group"
+                  aria-label="Ask another follow-up question"
+                >
+                  <button
+                    type="button"
+                    class="live-screen__chip"
+                    data-live-followup="0"
+                    aria-pressed="false"
+                  >
+                    <span class="live-screen__chip-label"></span>
+                    <span class="live-screen__chip-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    class="live-screen__chip"
+                    data-live-followup="1"
+                    aria-pressed="false"
+                  >
+                    <span class="live-screen__chip-label"></span>
+                    <span class="live-screen__chip-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    class="live-screen__chip"
+                    data-live-followup="2"
+                    aria-pressed="false"
+                  >
+                    <span class="live-screen__chip-label"></span>
+                    <span class="live-screen__chip-arrow" aria-hidden="true">
+                      &rarr;
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="live-screen__footer">
+            <span class="live-screen__footer-hint">
+              Select any follow-up above &mdash; runs locally
+            </span>
+            <a
+              id="live-screen-demo-link"
+              class="live-screen__demo-link"
+              href="demo/#accounts"
+            >
+              Inspect full FX ledger demo &rarr;
+            </a>
+          </footer>
+        </div>
+      </div>
     </div>
 
     <div id="cinema-headline" class="cinema-headline" aria-hidden="true">
@@ -425,70 +666,6 @@ INVARIANTS:
             CLIENT-OWNED HARDWARE
           </span>
           <p class="cinema-headline__text">Nothing leaves your office.</p>
-        </div>
-      </div>
-    </div>
-
-    <div id="cinema-end-overlay" class="cinema-end-overlay" hidden>
-      <div class="cinema-end-overlay__header">
-        <span class="cinema-end-overlay__eyebrow">
-          ASK A FOLLOW-UP &middot; RUNS LOCALLY
-        </span>
-        <button
-          type="button"
-          id="cinema-end-close"
-          class="cinema-end-overlay__close"
-          aria-label="Hide follow-up prompts"
-        >&times;</button>
-      </div>
-      <div
-        class="cinema-end-overlay__chips"
-        role="group"
-        aria-label="Try a follow-up question"
-      >
-        <button
-          type="button"
-          class="cinema-end-overlay__chip"
-          data-cinema-followup="0"
-          aria-pressed="false"
-        ></button>
-        <button
-          type="button"
-          class="cinema-end-overlay__chip"
-          data-cinema-followup="1"
-          aria-pressed="false"
-        ></button>
-        <button
-          type="button"
-          class="cinema-end-overlay__chip"
-          data-cinema-followup="2"
-          aria-pressed="false"
-        ></button>
-      </div>
-      <div id="cinema-end-answer" class="cinema-end-overlay__answer" hidden>
-        <strong
-          id="cinema-end-answer-title"
-          class="cinema-end-overlay__answer-title"
-        ></strong>
-        <p
-          id="cinema-end-answer-body"
-          class="cinema-end-overlay__answer-body"
-        ></p>
-        <div class="cinema-end-overlay__answer-footer">
-          <span
-            id="cinema-end-answer-source"
-            class="cinema-end-overlay__answer-source"
-          ></span>
-          <div class="cinema-end-overlay__answer-links">
-            <a
-              id="cinema-end-answer-demo"
-              class="cinema-end-overlay__answer-link"
-              href="demo/#accounts"
-            >Inspect full demo &rarr;</a>
-            <a href="#top" class="cinema-end-overlay__answer-link">
-              Continue below &darr;
-            </a>
-          </div>
         </div>
       </div>
     </div>
@@ -1579,6 +1756,6 @@ INVARIANTS:
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261229c"></script>
+  <script type="module" src="js/app.js?v=20261229d"></script>
 </body>
 </html>

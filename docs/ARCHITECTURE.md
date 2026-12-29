@@ -76,8 +76,12 @@ The public static site centres on `index.html` and runs sequentially:
    repeats (`sessionStorage`) and supports `?scene=<id>`. Two dramatic
    shared headline beats (*"Private AI on your desk."* / *"Nothing leaves
    your office."*) cycle across the opening shot and fade before zoom.
-   When a film ends, an interactive Follow-Up dock opens over the frame
-   and the explore cue switches to *"Continue this conversation"*. A
+   When a film ends, `#cinema-live-screen` hands off seamlessly inside the
+   monitor bezel with pixel-aligned Warm Paper HyperText Markup Language
+   (HTML) and Cascading Style Sheets (CSS) summary content, a pulsing
+   `LIVE DEMO` indicator, three interactive follow-up buttons that answer
+   directly inside the monitor (`BRIDGE_SCENES`), and the explore cue
+   switching to *"Continue this conversation"*. A
    manual-only bottom selector on desktop and landscape tablets uses
    practice labels (`Accounts & FX`, `Payment Fraud`, `Lease Archive`,
    `8am Briefing`, `Harley St Clinic`); mobile and portrait video

@@ -1144,6 +1144,25 @@
     - Bumped `css/styles.css?v=32` and `js/app.js?v=20261229c`; updated
       `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
 
+82. **Live on-screen interactive monitor hand-off (29 December 2026):**
+    - Replaced the floating `#cinema-end-overlay` modal pop-up with
+      `#cinema-live-screen` inside `.cinema-opener__stage`, projected onto
+      each scene's exact zoomed-in monitor rectangle on desktop (`1440x810`)
+      and mobile (`540x960`) with viewport clamping so bottom controls are
+      never overlapped.
+    - Matched each scene's Warm Paper summary UI (`MONITOR_SCENES`: sidebar
+      recents, status pill, query bubble, FX table or badged cards, and
+      gold summary banner) so the hand-off from the final video frame is
+      seamless.
+    - Added subtle interactive cues (`LIVE DEMO` pulsing teal indicator,
+      finite two-pulse wake-up rings on the three follow-up buttons, hover
+      lift, and gliding arrows), a brief `350ms` local thinking state,
+      inline cited answers from `BRIDGE_SCENES`, `<- Back to summary`,
+      footer demo deep-link, and synchronisation with the Follow-Up Bridge
+      below.
+    - Bumped `css/styles.css?v=33` and `js/app.js?v=20261229d`; updated
+      `docs/HERO_VIDEO_PIPELINE.md` and `docs/ARCHITECTURE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
