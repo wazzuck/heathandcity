@@ -739,3 +739,18 @@ All 5 hero scenarios were regenerated and re-encoded with:
     - Earlier two-stage hybrid drafts (`?v=15` to `?v=16`):
       `openai/gpt-image-2.6-sunburst` at high quality, followed by
       `google/gemini-nano-banana-3` for the `4K`/`2K` finish.
+41. **`city-office` `?v=25` native-resolution skyline finish (30
+    December 2026):**
+    `?v=24` fixed the warped lines but the zoom was still soft and
+    JPEG-artefacted because the OpenAI plates were only `1536x864`
+    (`~572` source pixels across a `2560` zoomed frame). Finished
+    the liked plates to native `4K`/`2K` with
+    `google/gemini-nano-banana-3` (`4K` for desktop `B` and Act 1
+    `A`, `2K` for mobile Act 2 `C`), keeping identical framing and
+    positions. Mobile Act 1 `D` remains the Lanczos-upscaled v21
+    plate because OpenRouter returned HTTP `402` on the fourth
+    call. Updated `DESK_SCR` to `(519.56, 402.21, 825.42, 570.95)`.
+    Rebuilt assets: `2085.1 KB` desktop (`2560x1440`, `205.5 KB`
+    poster) and `872.4 KB` mobile (`540x960`, `61.0 KB` poster),
+    `24` fps, `10.375 s`, `43 s` build; `?v=25`,
+    `js/app.js?v=20261230n`; other four scenes untouched.

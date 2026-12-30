@@ -1809,6 +1809,17 @@
      - Rebuilt assets (`1976.9 KB` desktop, `899.7 KB` mobile),
        bumped `?v=23` to `?v=24` (`js/app.js?v=20261230m`), and
        updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 40).
+128. **`city-office` `?v=25` native-resolution skyline finish (30
+     December 2026):**
+     - Finished the liked OpenAI-generated plates to native `4K`/`2K`
+       with `google/gemini-nano-banana-3` via OpenRouter so the
+       desktop zoom is sharp (previously only `1536x864` stretched
+       to `2560x1440`).
+     - Kept the `?v=22` whip-pan and bezel screen fit; adjusted
+       `DESK_SCR` by ~1 px logical to match the inner bezel groove.
+     - Rebuilt assets (`2085.1 KB` desktop, `872.4 KB` mobile),
+       bumped `?v=24` to `?v=25` (`js/app.js?v=20261230n`), and
+       updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 41).
 
 ## 2. Next
 

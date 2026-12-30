@@ -82,7 +82,7 @@ MOB_W, MOB_H = 540, 960
 # 2026) inside the monitor bezel groove so the UI does not cover the
 # bezel: desktop (2101, 1627, 3343, 2310) and mobile (440, 1752,
 # 1029, 2052), divided by 5440/1344 = 4.0476 and 1530/756 = 2.0238.
-DESK_SCR = (519.07, 401.96, 825.92, 570.71)
+DESK_SCR = (519.56, 402.21, 825.42, 570.95)
 DESK_BOX = (899.54, 544.02, 1173.04, 640.87)
 DESK_LED = (954.64, 609.0)
 MOB_SCR = (217.41, 865.69, 508.45, 1013.93)
