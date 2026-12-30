@@ -1431,9 +1431,9 @@ def _apply_device_cue(
 
     # 2. Compute boxless editorial typography, stem, and baseline rule layout.
     label_text = label.upper()
-    font_sz = int(round((16.5 if not is_mobile else 12.2) * gs))
+    font_sz = int(round((16.5 * gs) if not is_mobile else 21.0))
     font_sz = max(9, font_sz)
-    tracking = 0.20 * font_sz
+    tracking = (0.20 if not is_mobile else 0.15) * font_sz
     fnt_1x = ImageFont.truetype(FONT_EDITORIAL, font_sz)
     text_w = _tracked_text_width(od, label_text, fnt_1x, tracking)
     # Measure uppercase cap bounds using letters only so middots do not shift
@@ -1443,10 +1443,10 @@ def _apply_device_cue(
     cap_bot = cap_bbox[3]
     cap_h = max(1.0, float(cap_bot - cap_top))
 
-    rule_pad_x = (14.0 if not is_mobile else 9.0) * gs
+    rule_pad_x = (14.0 * gs) if not is_mobile else 14.0
     rule_w = text_w + rule_pad_x * 2.0
-    gap_rule = (10.0 if not is_mobile else 7.5) * gs
-    stem_h = (38.0 if not is_mobile else 28.0) * gs
+    gap_rule = (10.0 * gs) if not is_mobile else 11.0
+    stem_h = (38.0 * gs) if not is_mobile else 36.0
 
     bcx = (bx0 + bx1) / 2.0
     if is_dark:
@@ -1459,8 +1459,8 @@ def _apply_device_cue(
         rule_col = (244, 218, 156, 245)
         ink_rgb = (252, 251, 248)
         ink_peak_a = 255
-    line_w = (1.45 if not is_mobile else 1.2) * gs
-    anchor_r = (2.8 if not is_mobile else 2.2) * gs
+    line_w = (1.45 * gs) if not is_mobile else 1.8
+    anchor_r = (2.8 * gs) if not is_mobile else 3.2
 
     sx0, sx1 = scr_px[0], scr_px[2]
     screen_off = sx0 >= w - 10 or sx1 <= 10
@@ -1469,7 +1469,7 @@ def _apply_device_cue(
 
     if screen_off:
         # Lone appliance hero shot: vertical hairline rising straight above.
-        ax, ay = bcx, by0 - 10.0 * gs
+        ax, ay = bcx, by0 - (10.0 * gs if not is_mobile else 12.0)
         ex, ey = ax, ay - stem_h
         rule_x0 = ex - rule_w / 2.0
         rule_y = ey
@@ -1501,7 +1501,8 @@ def _apply_device_cue(
         leader_pts = [(ax, ay), (ex, ey)]
         text_above = False
 
-    rule_x0 = max(16.0 * gs, min(w - 16.0 * gs - rule_w, rule_x0))
+    margin_x = 16.0 * gs if not is_mobile else 18.0
+    rule_x0 = max(margin_x, min(w - margin_x - rule_w, rule_x0))
     rule_x1 = rule_x0 + rule_w
     rule_y = max(
         (24.0 + cap_h + gap_rule) if text_above else 16.0 * gs,
@@ -1536,9 +1537,9 @@ def _apply_device_cue(
         text_vis_y0,
         text_vis_y1,
     ]
-    outer_blur = 38.0 * gs
-    s_pad_x = 64.0 * gs
-    s_pad_y = 30.0 * gs
+    outer_blur = 38.0 * gs if not is_mobile else 34.0
+    s_pad_x = 64.0 * gs if not is_mobile else 52.0
+    s_pad_y = 30.0 * gs if not is_mobile else 24.0
     pad_roi = int(math.ceil(outer_blur * 2.5 + s_pad_x * 0.5))
     rx0 = max(0, int(math.floor(min(all_xs))) - pad_roi)
     ry0 = max(0, int(math.floor(min(all_ys))) - pad_roi)
@@ -1552,6 +1553,9 @@ def _apply_device_cue(
     # as the callout fades out prior to the whip-pan.
     bokeh_eff = fill_a * cue_alpha
     if bokeh_eff > 0.01 and bg_blur > 0.1:
+        b_pad_x = 30.0 * gs if not is_mobile else 26.0
+        b_pad_y = 18.0 * gs if not is_mobile else 16.0
+        b_blur = 22.0 * gs if not is_mobile else 20.0
         crop = crop.copy()
         roi_bg = crop.crop((rx0, ry0, rx1, ry1))
         blurred_bg = roi_bg.filter(ImageFilter.GaussianBlur(radius=bg_blur * gs))
@@ -1559,14 +1563,14 @@ def _apply_device_cue(
         bmd = ImageDraw.Draw(bmask)
         bmd.ellipse(
             [
-                rule_x0 - 30.0 * gs - rx0,
-                min(text_vis_y0, rule_y) - 18.0 * gs - ry0,
-                rule_x1 + 30.0 * gs - rx0,
-                max(text_vis_y1, rule_y) + 18.0 * gs - ry0,
+                rule_x0 - b_pad_x - rx0,
+                min(text_vis_y0, rule_y) - b_pad_y - ry0,
+                rule_x1 + b_pad_x - rx0,
+                max(text_vis_y1, rule_y) + b_pad_y - ry0,
             ],
             fill=255,
         )
-        bmask = bmask.filter(ImageFilter.GaussianBlur(radius=22.0 * gs))
+        bmask = bmask.filter(ImageFilter.GaussianBlur(radius=b_blur))
         if bokeh_eff < 0.995:
             bmask = bmask.point(lambda p: int(round(p * bokeh_eff)))
         roi_comp = Image.composite(blurred_bg, roi_bg, bmask)
@@ -1600,20 +1604,21 @@ def _apply_device_cue(
         )
         overlay.alpha_composite(outer_roi, dest=(rx0, ry0))
 
+        in_pad_x = 26.0 * gs if not is_mobile else 24.0
+        in_pad_y = 13.0 * gs if not is_mobile else 12.0
+        in_blur = 16.0 * gs if not is_mobile else 15.0
         inner_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
         isd = ImageDraw.Draw(inner_roi)
         isd.ellipse(
             [
-                rule_x0 - 26.0 * gs - rx0,
-                ell_y0 - 13.0 * gs - ry0,
-                rule_x1 + 26.0 * gs - rx0,
-                ell_y1 + 13.0 * gs - ry0,
+                rule_x0 - in_pad_x - rx0,
+                ell_y0 - in_pad_y - ry0,
+                rule_x1 + in_pad_x - rx0,
+                ell_y1 + in_pad_y - ry0,
             ],
             fill=(*inner_rgb, int(round(scrim_alpha * inner_mul * fill_a))),
         )
-        inner_roi = inner_roi.filter(
-            ImageFilter.GaussianBlur(radius=16.0 * gs)
-        )
+        inner_roi = inner_roi.filter(ImageFilter.GaussianBlur(radius=in_blur))
         overlay.alpha_composite(inner_roi, dest=(rx0, ry0))
 
     # 4. Render anchor dot, vertical stem, and baseline rule at 4x ROI.

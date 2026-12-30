@@ -1039,10 +1039,14 @@
  * 9. Responsive rules (desktop -> tablet -> 360px phone)
  * -------------------------------------------------------------------------- */
 @media (max-width: 860px) {
+  .feat-hero {
+    margin: 0.75rem auto 1.75rem;
+  }
+
   .feat {
     grid-template-columns: 1fr;
     gap: 1.4rem;
-    margin: 3.5rem auto;
+    margin: 2.75rem auto;
   }
 
   .feat:nth-of-type(even) .feat-copy {
@@ -1060,7 +1064,7 @@
 
 @media (max-width: 520px) {
   .feat-container {
-    padding: 1.75rem 0.9rem 3.5rem;
+    padding: 1.35rem 0.9rem 3rem;
   }
 
   .feat-stage {

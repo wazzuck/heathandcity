@@ -209,9 +209,9 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=14` across
-     all five scenes), mobile MP4/WebP (`?v=13` across all five scenes),
-     CSS (`?v=47` unified across all 37 HTML files), and JS
-     (`?v=20261230a`) URLs.
+     all five scenes), mobile MP4/WebP (`?v=14` across all five scenes),
+     CSS (`?v=48` unified across all 37 HTML files, `features.css?v=2`),
+     and JS (`?v=20261230b`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -523,3 +523,20 @@ All 5 hero scenarios were regenerated and re-encoded with:
     Hides cleanly on narrow/tall/short viewports (`max-width: 1099px`,
     `max-aspect-ratio: 4/3`, or `max-height: 480px`), deferring to
     `#bridge-scene-select` below the film.
+29. **Mobile callout scale-up & site-wide mobile aesthetic pass
+    (30 December 2026):**
+    Scaled up the mobile-only branch of `_apply_device_cue()` in
+    `scripts/build_hero_demo.py` to `21px` `Inter-SemiBold` (`0.15`
+    tracking, `1.8px` hairline rule, `3.2px` dot, proportionally padded
+    bokeh/scrim; desktop geometry unchanged) and re-encoded all five
+    `540x960` mobile MP4s (`?v=14`, `js/app.js?v=20261230b`:
+    `city-office` `536 KB`, `canary-wharf-night` `628 KB`,
+    `hampstead-garden` `928 KB`, `mayfair-evening` `688 KB`,
+    `harley-street-clinic` `536 KB`). Completed a site-wide mobile
+    aesthetic audit (`390x844` and `360x800`), promoting the sleek
+    `103px` 12-column two-row header across all 36 pages with action
+    buttons, fixing `.digest-badge` and `.eyebrow` wrapping, correcting
+    mobile `<h1>` vs. `<h2>` hierarchy, making `.hero-actions` full
+    width on `<= 560px`, adding footer link touch padding, and
+    tightening mobile spacing in `features/features.css?v=2`
+    (`css/styles.css?v=48` unified across all 37 HTML files).

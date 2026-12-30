@@ -1613,6 +1613,34 @@
        `1366x660`, `1440x740`, and `1920x930` plus hidden rail on
        `1024x768` and `390x844`.
 
+115. **Scale up mobile LOCAL AI callout across all five scenes
+     (30 December 2026):**
+     - Enlarged the mobile-only branch of `_apply_device_cue()` in
+       `scripts/build_hero_demo.py` to `21px` `Inter-SemiBold` (`0.15`
+       tracking, `1.8px` hairline rule, `3.2px` dot, proportionally
+       padded bokeh and scrim) while leaving desktop geometry unchanged.
+     - Re-encoded all five `540x960` mobile MP4s (`--mobile-only`,
+       H.264 `24` frames per second (fps)): `city-office` `536 KB`,
+       `canary-wharf-night` `628 KB`, `hampstead-garden` `928 KB`,
+       `mayfair-evening` `688 KB`, and `harley-street-clinic` `536 KB`.
+     - Verified all five `t = 2.0s` mobile frames visually and bumped
+       mobile hero query strings to `?v=14` (`js/app.js?v=20261230b`).
+
+116. **Site-wide mobile aesthetic audit & refinements
+     (30 December 2026):**
+     - Promoted the sleek `103px` 12-column two-row mobile header
+       (exact 50/50 `42px` row-2 pills) across all 36 pages with action
+       buttons using `.site-header__inner:has(.site-header__actions)`,
+       reclaiming `62px` of above-the-fold height on subpages while
+       leaving `/privacy-policy/` untouched.
+     - Fixed `.digest-badge` inline wrapping and rounded multi-line
+       `.eyebrow` pills, corrected homepage mobile `<h1>` (`31.2px`)
+       vs. `<h2>` (`25.6px`) hierarchy, made `.hero-actions` buttons
+       full-width on `<= 560px`, added footer link touch padding, and
+       tightened mobile vertical spacing in `features/features.css?v=2`.
+     - Unified `css/styles.css?v=48` across all 37 HTML files and
+       verified at `390x844` and `360x800` with `0` horizontal overflow.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
