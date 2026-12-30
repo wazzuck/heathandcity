@@ -1782,6 +1782,15 @@
        (`38 s`), bumped `?v=20` to `?v=21`
        (`js/app.js?v=20261230j`), updated footer attribution and
        `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 37).
+125. **`city-office` `?v=22` transition and screen-edge fix (30
+     December 2026):**
+     - Replaced the Act 1/Act 2 straight cut with the same 8-frame
+       directional whip-pan used by the other four scenes.
+     - Corrected the UI paste to the inner monitor rectangle inside
+       the bezel groove and added rounded-corner clipping.
+     - Rebuilt assets (`2201.4 KB` desktop, `956.1 KB` mobile),
+       bumped `?v=21` to `?v=22` (`js/app.js?v=20261230k`), and
+       updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 38).
 
 ## 2. Next
 

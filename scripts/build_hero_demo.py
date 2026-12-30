@@ -76,16 +76,16 @@ DESK_W, DESK_H = 1440, 810
 OUT_DESK_W, OUT_DESK_H = 2560, 1440
 MOB_W, MOB_H = 540, 960
 
-# Measured inner monitor screen rectangles, device boxes, and LED
-# coordinates, in the 1344x756 (desktop) and 756x1344 (mobile) logical
-# space. city-office values were measured by pixel analysis on the v21
-# plates (30 December 2026): St Paul's skyline backdrop, OpenAI image
-# model, then Real-ESRGAN upscale; divided by the plate's own scale:
-# 5440/1344 = 4.0476 for desktop and 1530/756 = 2.0238 for mobile.
-DESK_SCR = (516.35, 398.75, 826.91, 581.58)
+# Measured inner screen rectangles, device boxes, and LED coordinates,
+# in the 1344x756 (desktop) and 756x1344 (mobile) logical space.
+# city-office values were measured on the v21 plates (30 December
+# 2026) inside the monitor bezel groove so the UI does not cover the
+# bezel: desktop (2101, 1627, 3343, 2310) and mobile (440, 1752,
+# 1029, 2052), divided by 5440/1344 = 4.0476 and 1530/756 = 2.0238.
+DESK_SCR = (519.07, 401.96, 825.92, 570.71)
 DESK_BOX = (899.54, 544.02, 1173.04, 640.87)
 DESK_LED = (954.64, 609.0)
-MOB_SCR = (213.95, 862.73, 511.41, 1024.8)
+MOB_SCR = (217.41, 865.69, 508.45, 1013.93)
 MOB_BOX = (522.78, 1009.48, 735.25, 1101.39)
 MOB_LED = (565.27, 1074.21)
 
@@ -1306,6 +1306,31 @@ def _render_sleeping_screen(size: Tuple[int, int]) -> Image.Image:
         width=2,
     )
     return img
+
+
+def _paste_screen_ui(
+    crop: Image.Image, ui: Image.Image, xy: Tuple[int, int]
+) -> None:
+    """Paste monitor UI clipped to rounded inner-screen corners.
+
+    The monitor plates have rounded bezel corners; a square paste would
+    show white corners outside the pale bezel. The corner radius is
+    1.5% of the screen height, matching the measured bezel radius, and
+    the mask is supersampled four times for a clean anti-aliased edge.
+    """
+    w, h = ui.size
+    radius = max(2, int(round(0.015 * h)))
+    ss = 4
+    mask = Image.new("L", (w * ss, h * ss), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [0, 0, w * ss - 1, h * ss - 1], radius=radius * ss, fill=255
+    )
+    mask = mask.resize((w, h), Image.Resampling.LANCZOS)
+    if ui.mode == "RGBA":
+        alpha = ImageChops.multiply(ui.getchannel("A"), mask)
+        crop.paste(ui, xy, alpha)
+    else:
+        crop.paste(ui, xy, mask)
 
 
 def _draw_partial_polyline(
@@ -3288,7 +3313,9 @@ def _build_two_shot_city_videos(
             ui_s = Image.blend(
                 sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
             )
-        crop.paste(ui_s, (dx0, dy0), ui_s)
+            _paste_screen_ui(crop, ui_s, (dx0, dy0))
+        else:
+            _paste_screen_ui(crop, ui_s, (dx0, dy0))
         return crop.convert("RGB")
 
     # --- Desktop 16:9 ---
@@ -3320,16 +3347,16 @@ def _build_two_shot_city_videos(
         # Frames 84..87: quiet micro-breath hold on clean hardware plate.
         last_a1.save(SCRATCH_DIR / "city_ts_desk_cut_before.png")
         _write_frames(proc, last_a1, 4)
-        # Frame 88 (3.667 s): editorial straight cut to sleeping workstation.
-        # Pre-warm static room bases (reused across hold, wake, and UI frames).
+        # Frames 88..95: 8-frame directional whip-pan into the desk room,
+        # matching the transition used by the other four scenes.
         room_desk_cache[(0.0, True)] = _build_room_desk_base(0.0, True)
         room_desk_cache[(1.0, True)] = _build_room_desk_base(1.0, True)
-        # Frames 88..95: still room hold with warm Mini-PC LED recognition.
-        r_hold = comp_room_desk(
-            desk_idle, 0.0, 0.0, sharpen=True, box_glow=0.72
-        )
-        r_hold.save(SCRATCH_DIR / "city_ts_desk_cut_after.png")
-        _write_frames(proc, r_hold, 8)
+        room_start = comp_room_desk(desk_idle, 0.0, 0.0, sharpen=False)
+        for i in range(1, 9):
+            wf = _whip_pan_frame(last_a1, room_start, i / 9.0, max_blur=130)
+            if i == 4:
+                wf.save(SCRATCH_DIR / "city_ts_desk_whip.png")
+            _write_frames(proc, wf, 1)
         # Frames 96..113: stationary monitor wake across 4 CPU cores.
         def _wake_desk_task(i: int) -> Image.Image:
             t = i / 18.0
@@ -3566,7 +3593,9 @@ def _build_two_shot_city_videos(
             ui_s = Image.blend(
                 sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
             )
-        crop.paste(ui_s, (dx0, dy0), ui_s)
+            _paste_screen_ui(crop, ui_s, (dx0, dy0))
+        else:
+            _paste_screen_ui(crop, ui_s, (dx0, dy0))
         return crop.convert("RGB")
 
     proc = _AsyncFrameWriter(
@@ -3592,13 +3621,16 @@ def _build_two_shot_city_videos(
     # Frames 84..87: quiet micro-breath hold on clean portrait plate.
     last_m1.save(SCRATCH_DIR / "city_ts_mob_cut_before.png")
     _write_frames(proc, last_m1, 4)
-    # Frame 88 (3.667 s): editorial straight cut to sleeping workstation.
+    # Frames 88..95: 8-frame directional whip-pan into the mobile room,
+    # matching the transition used by the other four scenes.
     room_mob_cache[0.0] = _build_room_mob_base(0.0)
     room_mob_cache[1.0] = _build_room_mob_base(1.0)
-    # Frames 88..95: still room hold with warm Mini-PC LED recognition.
-    m_hold = comp_room_mob(0.0, 0.0, box_glow=0.72)
-    m_hold.save(SCRATCH_DIR / "city_ts_mob_cut_after.png")
-    _write_frames(proc, m_hold, 8)
+    m_room_0 = comp_room_mob(0.0, 0.0)
+    for i in range(1, 9):
+        wf = _whip_pan_frame(last_m1, m_room_0, i / 9.0, max_blur=72)
+        if i == 4:
+            wf.save(SCRATCH_DIR / "city_ts_mob_whip.png")
+        _write_frames(proc, wf, 1)
     # Frames 96..113: stationary monitor wake across 4 CPU cores.
     def _wake_mob_task(i: int) -> Image.Image:
         t = i / 18.0

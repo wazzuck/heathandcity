@@ -691,3 +691,14 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `10.375 s`, built in `38 s`; `?v=21`,
     `js/app.js?v=20261230j`; footer attribution updated; other four
     scenes untouched.
+38. **`city-office` `?v=22` transition and screen-edge fix (30
+    December 2026):**
+    Replaced the editorial straight cut between Act 1 and Act 2 with
+    the same 8-frame directional whip-pan used by the other four
+    scenes (`max_blur=130` desktop, `72` mobile). Corrected the v21
+    screen overlay to use the inner monitor rectangle inside the
+    bezel groove (desktop `2101,1627,3343,2310`, mobile
+    `440,1752,1029,2052`), added `_paste_screen_ui()` rounded-corner
+    clipping, and rebuilt assets: `2201.4 KB` desktop and `956.1 KB`
+    mobile, `24` fps, `10.375 s`; `?v=22`,
+    `js/app.js?v=20261230k`; other four scenes untouched.
