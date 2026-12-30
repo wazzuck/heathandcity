@@ -30,12 +30,15 @@ INVARIANTS:
 """
 
 import argparse
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 import math
 import os
 from pathlib import Path
+import queue
 import shutil
 import subprocess
+import threading
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -1108,6 +1111,43 @@ def _opening_glow(frame_idx: int, total_frames: int) -> float:
     return 0.44 + 0.56 * wave
 
 
+# Thread-safe bounded caches for ROI-scoped glow, bokeh, scrim, and text.
+_CACHE_LOCK = threading.Lock()
+_BOX_GLOW_CACHE: "OrderedDict[tuple, list]" = OrderedDict()
+_CUE_BOKEH_CACHE: "OrderedDict[tuple, tuple]" = OrderedDict()
+_CUE_SCRIM_CACHE: "OrderedDict[tuple, Image.Image]" = OrderedDict()
+_CUE_TEXT_CACHE: "OrderedDict[tuple, Image.Image]" = OrderedDict()
+_MAX_CACHE_ENTRIES = 64
+
+
+def _lru_get(cache: "OrderedDict[tuple, object]", key: tuple):
+    with _CACHE_LOCK:
+        val = cache.get(key)
+        if val is not None:
+            cache.move_to_end(key)
+        return val
+
+
+def _lru_set(cache: "OrderedDict[tuple, object]", key: tuple, val) -> None:
+    with _CACHE_LOCK:
+        cache[key] = val
+        cache.move_to_end(key)
+        while len(cache) > _MAX_CACHE_ENTRIES:
+            cache.popitem(last=False)
+
+
+def _scale_rgba_alpha(patch: Image.Image, factor: float) -> Image.Image:
+    """Return patch with alpha channel multiplied by factor in [0, 1]."""
+    if factor >= 0.995:
+        return patch
+    if factor <= 0.0:
+        return Image.new("RGBA", patch.size, (0, 0, 0, 0))
+    lut = [min(255, int(i * factor + 0.5)) for i in range(256)]
+    scaled = patch.copy()
+    scaled.putalpha(scaled.getchannel("A").point(lut))
+    return scaled
+
+
 def _apply_box_glow(
     crop: Image.Image,
     box_px: Tuple[float, float, float, float],
@@ -1115,7 +1155,7 @@ def _apply_box_glow(
     intensity: float,
     is_mobile: bool = False,
 ) -> Image.Image:
-    """Composite a photographic masked amber-gold glow around the AI box."""
+    """Composite ROI-cached photographic amber-gold glow around the AI box."""
     if intensity <= 0.02:
         return crop
     w, h = crop.size
@@ -1124,93 +1164,127 @@ def _apply_box_glow(
     if bx1 < 0 or bx0 > w or by1 < 0 or by0 > h:
         return crop
 
-    # 1. Soft elliptical backlight halo masked out over the device face so
-    #    silver, white, and black housings keep their true crisp finish.
-    gs = (w / 1440.0) if not is_mobile else 1.0
-    halo = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    px = int(round((22 if not is_mobile else 15) * gs))
-    py = int(round((18 if not is_mobile else 12) * gs))
-    ImageDraw.Draw(halo).ellipse(
-        [bx0 - px, by0 - py, bx1 + px, by1 + py],
-        fill=(245, 162, 16, int(165 * intensity)),
+    cache_key = (
+        w,
+        h,
+        round(bx0, 1),
+        round(by0, 1),
+        round(bx1, 1),
+        round(by1, 1),
+        round(lx, 1),
+        round(ly, 1),
+        is_mobile,
     )
-    halo = halo.filter(
-        ImageFilter.GaussianBlur(
-            radius=(36 if not is_mobile else 24) * gs
-        )
-    )
-    cutout = Image.new("L", (w, h), 255)
-    inset = int(round((4 if not is_mobile else 3) * gs))
-    ImageDraw.Draw(cutout).rounded_rectangle(
-        [bx0 + inset, by0 + inset, bx1 - inset, by1 - inset],
-        radius=(10 if not is_mobile else 7) * gs,
-        fill=0,
-    )
-    cutout = cutout.filter(
-        ImageFilter.GaussianBlur(
-            radius=(10 if not is_mobile else 7) * gs
-        )
-    )
-    halo_a = halo.getchannel("A")
-    halo.putalpha(ImageChops.multiply(halo_a, cutout))
-    out = Image.alpha_composite(crop, halo)
+    patches = _lru_get(_BOX_GLOW_CACHE, cache_key)
+    if patches is None:
+        gs = (w / 1440.0) if not is_mobile else 1.0
+        patches = []
 
-    # 2. Warm under-glow desk-bounce pool strictly beneath the device base.
-    bounce = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    bp = int(round((18 if not is_mobile else 12) * gs))
-    bd = int(round((22 if not is_mobile else 15) * gs))
-    bt = int(round((5 if not is_mobile else 4) * gs))
-    ImageDraw.Draw(bounce).ellipse(
-        [bx0 - bp, by1 - bt, bx1 + bp, by1 + bd],
-        fill=(251, 182, 28, int(175 * intensity)),
-    )
-    bounce = bounce.filter(
-        ImageFilter.GaussianBlur(
-            radius=(14 if not is_mobile else 10) * gs
-        )
-    )
-    desk_mask = Image.new("L", (w, h), 0)
-    cut_y = by1 - int(round((3 if not is_mobile else 2) * gs))
-    ImageDraw.Draw(desk_mask).rectangle([0, cut_y, w, h], fill=255)
-    desk_mask = desk_mask.filter(ImageFilter.GaussianBlur(radius=4 * gs))
-    bounce.putalpha(ImageChops.multiply(bounce.getchannel("A"), desk_mask))
-    out = Image.alpha_composite(out, bounce)
+        # 1. Box backlight halo + desk-bounce pool strictly inside tight ROI.
+        px = int(round((22 if not is_mobile else 15) * gs))
+        py = int(round((18 if not is_mobile else 12) * gs))
+        halo_r = (36 if not is_mobile else 24) * gs
+        bp = int(round((18 if not is_mobile else 12) * gs))
+        bd = int(round((22 if not is_mobile else 15) * gs))
+        bt = int(round((5 if not is_mobile else 4) * gs))
+        b_rad = (14 if not is_mobile else 10) * gs
+        pad_x = int(math.ceil(max(px + halo_r * 3.0, bp + b_rad * 3.0)))
+        pad_y_t = int(math.ceil(py + halo_r * 3.0))
+        pad_y_b = int(math.ceil(max(py + halo_r * 3.0, bd + b_rad * 3.0)))
+        gx0 = max(0, int(math.floor(bx0)) - pad_x)
+        gy0 = max(0, int(math.floor(by0)) - pad_y_t)
+        gx1 = min(w, int(math.ceil(bx1)) + pad_x)
+        gy1 = min(h, int(math.ceil(by1)) + pad_y_b)
+        gw, gh = max(1, gx1 - gx0), max(1, gy1 - gy0)
 
-    # 3. Radiant three-ring warm amber flare at the front power LED dot.
-    if 0 <= lx < w and 0 <= ly < h:
-        r_wide = (38 if not is_mobile else 26) * gs
-        bloom = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        ImageDraw.Draw(bloom).ellipse(
-            [lx - r_wide, ly - r_wide, lx + r_wide, ly + r_wide],
-            fill=(251, 178, 24, int(130 * intensity)),
+        halo = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+        ImageDraw.Draw(halo).ellipse(
+            [bx0 - px - gx0, by0 - py - gy0, bx1 + px - gx0, by1 + py - gy0],
+            fill=(245, 162, 16, 165),
         )
-        bloom = bloom.filter(
-            ImageFilter.GaussianBlur(
-                radius=(14 if not is_mobile else 10) * gs
+        halo = halo.filter(ImageFilter.GaussianBlur(radius=halo_r))
+        cutout = Image.new("L", (gw, gh), 255)
+        inset = int(round((4 if not is_mobile else 3) * gs))
+        ImageDraw.Draw(cutout).rounded_rectangle(
+            [
+                bx0 + inset - gx0,
+                by0 + inset - gy0,
+                bx1 - inset - gx0,
+                by1 - inset - gy0,
+            ],
+            radius=(10 if not is_mobile else 7) * gs,
+            fill=0,
+        )
+        cutout = cutout.filter(
+            ImageFilter.GaussianBlur(radius=(10 if not is_mobile else 7) * gs)
+        )
+        halo.putalpha(ImageChops.multiply(halo.getchannel("A"), cutout))
+
+        bounce = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+        ImageDraw.Draw(bounce).ellipse(
+            [
+                bx0 - bp - gx0,
+                by1 - bt - gy0,
+                bx1 + bp - gx0,
+                by1 + bd - gy0,
+            ],
+            fill=(251, 182, 28, 175),
+        )
+        bounce = bounce.filter(ImageFilter.GaussianBlur(radius=b_rad))
+        desk_mask = Image.new("L", (gw, gh), 0)
+        cut_y = by1 - int(round((3 if not is_mobile else 2) * gs)) - gy0
+        ImageDraw.Draw(desk_mask).rectangle([0, cut_y, gw, gh], fill=255)
+        desk_mask = desk_mask.filter(ImageFilter.GaussianBlur(radius=4 * gs))
+        bounce.putalpha(ImageChops.multiply(bounce.getchannel("A"), desk_mask))
+        patches.append((Image.alpha_composite(halo, bounce), (gx0, gy0)))
+
+        # 2. Radiant three-ring amber flare strictly around the front LED dot.
+        if 0 <= lx < w and 0 <= ly < h:
+            r_wide = (38 if not is_mobile else 26) * gs
+            b_led_r = (14 if not is_mobile else 10) * gs
+            led_pad = int(math.ceil(r_wide + b_led_r * 3.0))
+            lx0 = max(0, int(math.floor(lx)) - led_pad)
+            ly0 = max(0, int(math.floor(ly)) - led_pad)
+            lx1 = min(w, int(math.ceil(lx)) + led_pad)
+            ly1 = min(h, int(math.ceil(ly)) + led_pad)
+            lw, lh = max(1, lx1 - lx0), max(1, ly1 - ly0)
+            clx, cly = lx - lx0, ly - ly0
+
+            bloom = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
+            ImageDraw.Draw(bloom).ellipse(
+                [clx - r_wide, cly - r_wide, clx + r_wide, cly + r_wide],
+                fill=(251, 178, 24, 130),
             )
-        )
-        out = Image.alpha_composite(out, bloom)
+            bloom = bloom.filter(ImageFilter.GaussianBlur(radius=b_led_r))
 
-        r_mid = (14 if not is_mobile else 10) * gs
-        mid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        ImageDraw.Draw(mid).ellipse(
-            [lx - r_mid, ly - r_mid, lx + r_mid, ly + r_mid],
-            fill=(255, 206, 72, int(230 * intensity)),
-        )
-        mid = mid.filter(
-            ImageFilter.GaussianBlur(radius=(5 if not is_mobile else 4) * gs)
-        )
-        out = Image.alpha_composite(out, mid)
+            r_mid = (14 if not is_mobile else 10) * gs
+            mid = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
+            ImageDraw.Draw(mid).ellipse(
+                [clx - r_mid, cly - r_mid, clx + r_mid, cly + r_mid],
+                fill=(255, 206, 72, 230),
+            )
+            mid = mid.filter(
+                ImageFilter.GaussianBlur(
+                    radius=(5 if not is_mobile else 4) * gs
+                )
+            )
+            led_patch = Image.alpha_composite(bloom, mid)
 
-        r_core = (4 if not is_mobile else 3) * gs
-        core = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        ImageDraw.Draw(core).ellipse(
-            [lx - r_core, ly - r_core, lx + r_core, ly + r_core],
-            fill=(255, 250, 224, int(255 * intensity)),
-        )
-        core = core.filter(ImageFilter.GaussianBlur(radius=1 * gs))
-        out = Image.alpha_composite(out, core)
+            r_core = (4 if not is_mobile else 3) * gs
+            core = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
+            ImageDraw.Draw(core).ellipse(
+                [clx - r_core, cly - r_core, clx + r_core, cly + r_core],
+                fill=(255, 250, 224, 255),
+            )
+            core = core.filter(ImageFilter.GaussianBlur(radius=1 * gs))
+            led_patch = Image.alpha_composite(led_patch, core)
+            patches.append((led_patch, (lx0, ly0)))
 
+        _lru_set(_BOX_GLOW_CACHE, cache_key, patches)
+
+    out = crop.copy()
+    for patch, dest in patches:
+        out.alpha_composite(_scale_rgba_alpha(patch, intensity), dest=dest)
     return out
 
 
@@ -1390,6 +1464,7 @@ def _apply_device_cue(
     scrim_alpha: int = 86,
     bg_blur: float = 0.0,
     tone: str = "light",
+    static_bg_key: Optional[str] = None,
 ) -> Image.Image:
     """Composite LED ripples and boxless editorial hairline rule callout.
 
@@ -1411,6 +1486,8 @@ def _apply_device_cue(
             defocus (0.0 disables optical bokeh).
         tone: Ink palette ("light" for alabaster on dark/complex backdrops;
             "dark" for deep slate ink on smooth sunlit walls).
+        static_bg_key: Optional cache key for locked-off Act-1 plates so the
+            local Gaussian bokeh patch is blurred once instead of per frame.
 
     Returns:
         Composited RGBA image matching crop dimensions.
@@ -1423,31 +1500,42 @@ def _apply_device_cue(
     gs = (w / 1440.0) if not is_mobile else 1.0
     is_dark = tone == "dark"
 
-    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
+    out = crop.copy()
 
-    # 1. Two slow expanding warm-gold concentric ripples at the front LED.
-    ripple_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    rd = ImageDraw.Draw(ripple_layer)
+    # 1. Two slow expanding warm-gold concentric ripples strictly in LED ROI.
     max_r = (36.0 if not is_mobile else 26.0) * gs
     min_r = (6.0 if not is_mobile else 4.0) * gs
     ring_w = max(1, int(round((1.4 if not is_mobile else 1.2) * gs)))
     if 0 <= lx < w and 0 <= ly < h:
+        led_pad = int(math.ceil(max_r + ring_w + 4.0 * gs))
+        lrx0 = max(0, int(math.floor(lx)) - led_pad)
+        lry0 = max(0, int(math.floor(ly)) - led_pad)
+        lrx1 = min(w, int(math.ceil(lx)) + led_pad)
+        lry1 = min(h, int(math.ceil(ly)) + led_pad)
+        ripple_roi = Image.new(
+            "RGBA", (max(1, lrx1 - lrx0), max(1, lry1 - lry0)), (0, 0, 0, 0)
+        )
+        rd = ImageDraw.Draw(ripple_roi)
+        clx, cly = lx - lrx0, ly - lry0
+        drew_ring = False
         for phase_off in (0.0, 0.5):
             pt = (pulse_t + phase_off) % 1.0
             rad = min_r + (max_r - min_r) * pt
             alpha_r = int(round(165 * (1.0 - pt) * (1.0 - pt)))
             if alpha_r > 4:
                 rd.ellipse(
-                    [lx - rad, ly - rad, lx + rad, ly + rad],
+                    [clx - rad, cly - rad, clx + rad, cly + rad],
                     outline=(243, 210, 133, alpha_r),
                     width=ring_w,
                 )
-        ripple_layer = ripple_layer.filter(
-            ImageFilter.GaussianBlur(radius=0.8 * gs)
-        )
-        overlay = Image.alpha_composite(overlay, ripple_layer)
-        od = ImageDraw.Draw(overlay)
+                drew_ring = True
+        if drew_ring:
+            ripple_roi = ripple_roi.filter(
+                ImageFilter.GaussianBlur(radius=0.8 * gs)
+            )
+            out.alpha_composite(
+                _scale_rgba_alpha(ripple_roi, cue_alpha), dest=(lrx0, lry0)
+            )
 
     # 2. Compute boxless editorial typography, stem, and baseline rule layout.
     label_text = label.upper()
@@ -1455,10 +1543,11 @@ def _apply_device_cue(
     font_sz = max(9, font_sz)
     tracking = (0.20 if not is_mobile else 0.15) * font_sz
     fnt_1x = ImageFont.truetype(FONT_EDITORIAL, font_sz)
-    text_w = _tracked_text_width(od, label_text, fnt_1x, tracking)
+    _probe_d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    text_w = _tracked_text_width(_probe_d, label_text, fnt_1x, tracking)
     # Measure uppercase cap bounds using letters only so middots do not shift
     # the vertical baseline alignment above the hairline rule.
-    cap_bbox = od.textbbox((0, 0), "LOCALAI", font=fnt_1x)
+    cap_bbox = _probe_d.textbbox((0, 0), "LOCALAI", font=fnt_1x)
     cap_top = cap_bbox[1]
     cap_bot = cap_bbox[3]
     cap_h = max(1.0, float(cap_bot - cap_top))
@@ -1569,77 +1658,117 @@ def _apply_device_cue(
     rh = max(1, ry1 - ry0)
 
     # 2b. Feathered local optical bokeh directly behind complex textures.
-    # Multiply mask by fill_a * cue_alpha so the patch returns to razor-sharp
-    # as the callout fades out prior to the whip-pan.
     bokeh_eff = fill_a * cue_alpha
     if bokeh_eff > 0.01 and bg_blur > 0.1:
         b_pad_x = 30.0 * gs if not is_mobile else 26.0
         b_pad_y = 18.0 * gs if not is_mobile else 16.0
         b_blur = 22.0 * gs if not is_mobile else 20.0
-        crop = crop.copy()
-        roi_bg = crop.crop((rx0, ry0, rx1, ry1))
-        blurred_bg = roi_bg.filter(ImageFilter.GaussianBlur(radius=bg_blur * gs))
-        bmask = Image.new("L", (rw, rh), 0)
-        bmd = ImageDraw.Draw(bmask)
-        bmd.ellipse(
-            [
-                rule_x0 - b_pad_x - rx0,
-                min(text_vis_y0, rule_y) - b_pad_y - ry0,
-                rule_x1 + b_pad_x - rx0,
-                max(text_vis_y1, rule_y) + b_pad_y - ry0,
-            ],
-            fill=255,
-        )
-        bmask = bmask.filter(ImageFilter.GaussianBlur(radius=b_blur))
-        if bokeh_eff < 0.995:
-            bmask = bmask.point(lambda p: int(round(p * bokeh_eff)))
-        roi_comp = Image.composite(blurred_bg, roi_bg, bmask)
-        crop.paste(roi_comp, (rx0, ry0))
-
-    # 3. Dual-layer feathered atmospheric scrim (wide halo + soft cushion).
-    if fill_a > 0.01 and scrim_alpha > 0:
-        if is_dark:
-            outer_rgb, inner_rgb = (238, 232, 220), (242, 237, 226)
-            outer_mul, inner_mul = 0.65, 0.85
+        roi_bg = out.crop((rx0, ry0, rx1, ry1))
+        cached_b = None
+        if static_bg_key is not None:
+            bkey = (
+                static_bg_key,
+                rx0,
+                ry0,
+                rx1,
+                ry1,
+                round(bg_blur, 2),
+                round(gs, 3),
+                round(rule_x0, 1),
+                round(rule_y, 1),
+            )
+            cached_b = _lru_get(_CUE_BOKEH_CACHE, bkey)
+        if cached_b is None:
+            blurred_bg = roi_bg.filter(
+                ImageFilter.GaussianBlur(radius=bg_blur * gs)
+            )
+            bmask_full = Image.new("L", (rw, rh), 0)
+            ImageDraw.Draw(bmask_full).ellipse(
+                [
+                    rule_x0 - b_pad_x - rx0,
+                    min(text_vis_y0, rule_y) - b_pad_y - ry0,
+                    rule_x1 + b_pad_x - rx0,
+                    max(text_vis_y1, rule_y) + b_pad_y - ry0,
+                ],
+                fill=255,
+            )
+            bmask_full = bmask_full.filter(
+                ImageFilter.GaussianBlur(radius=b_blur)
+            )
+            if static_bg_key is not None:
+                _lru_set(_CUE_BOKEH_CACHE, bkey, (blurred_bg, bmask_full))
         else:
-            outer_rgb, inner_rgb = (10, 13, 20), (10, 13, 20)
-            outer_mul, inner_mul = 0.58, 0.78
+            blurred_bg, bmask_full = cached_b
+        bmask = (
+            bmask_full
+            if bokeh_eff >= 0.995
+            else bmask_full.point(
+                [min(255, int(i * bokeh_eff + 0.5)) for i in range(256)]
+            )
+        )
+        out.paste(Image.composite(blurred_bg, roi_bg, bmask), (rx0, ry0))
 
+    # Build callout overlay strictly inside ROI (rw x rh), never full frame.
+    overlay_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+
+    # 3. Cached dual-layer feathered atmospheric scrim (scaled by fill_a).
+    if fill_a > 0.01 and scrim_alpha > 0:
         ell_y0 = min(text_vis_y0, rule_y)
         ell_y1 = max(text_vis_y1, rule_y)
-
-        outer_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
-        osd = ImageDraw.Draw(outer_roi)
-        osd.ellipse(
-            [
-                rule_x0 - s_pad_x - rx0,
-                ell_y0 - s_pad_y - ry0,
-                rule_x1 + s_pad_x - rx0,
-                ell_y1 + s_pad_y - ry0,
-            ],
-            fill=(*outer_rgb, int(round(scrim_alpha * outer_mul * fill_a))),
+        scrim_key = (
+            rw,
+            rh,
+            round(rule_x0 - rx0, 1),
+            round(rule_x1 - rx0, 1),
+            round(ell_y0 - ry0, 1),
+            round(ell_y1 - ry0, 1),
+            scrim_alpha,
+            is_dark,
+            round(gs, 3),
+            is_mobile,
         )
-        outer_roi = outer_roi.filter(
-            ImageFilter.GaussianBlur(radius=outer_blur)
+        scrim_unit = _lru_get(_CUE_SCRIM_CACHE, scrim_key)
+        if scrim_unit is None:
+            if is_dark:
+                outer_rgb, inner_rgb = (238, 232, 220), (242, 237, 226)
+                outer_mul, inner_mul = 0.65, 0.85
+            else:
+                outer_rgb, inner_rgb = (10, 13, 20), (10, 13, 20)
+                outer_mul, inner_mul = 0.58, 0.78
+            outer_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+            ImageDraw.Draw(outer_roi).ellipse(
+                [
+                    rule_x0 - s_pad_x - rx0,
+                    ell_y0 - s_pad_y - ry0,
+                    rule_x1 + s_pad_x - rx0,
+                    ell_y1 + s_pad_y - ry0,
+                ],
+                fill=(*outer_rgb, int(round(scrim_alpha * outer_mul))),
+            )
+            outer_roi = outer_roi.filter(
+                ImageFilter.GaussianBlur(radius=outer_blur)
+            )
+            in_pad_x = 26.0 * gs if not is_mobile else 24.0
+            in_pad_y = 13.0 * gs if not is_mobile else 12.0
+            in_blur = 16.0 * gs if not is_mobile else 15.0
+            inner_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+            ImageDraw.Draw(inner_roi).ellipse(
+                [
+                    rule_x0 - in_pad_x - rx0,
+                    ell_y0 - in_pad_y - ry0,
+                    rule_x1 + in_pad_x - rx0,
+                    ell_y1 + in_pad_y - ry0,
+                ],
+                fill=(*inner_rgb, int(round(scrim_alpha * inner_mul))),
+            )
+            inner_roi = inner_roi.filter(
+                ImageFilter.GaussianBlur(radius=in_blur)
+            )
+            scrim_unit = Image.alpha_composite(outer_roi, inner_roi)
+            _lru_set(_CUE_SCRIM_CACHE, scrim_key, scrim_unit)
+        overlay_roi.alpha_composite(
+            _scale_rgba_alpha(scrim_unit, fill_a), dest=(0, 0)
         )
-        overlay.alpha_composite(outer_roi, dest=(rx0, ry0))
-
-        in_pad_x = 26.0 * gs if not is_mobile else 24.0
-        in_pad_y = 13.0 * gs if not is_mobile else 12.0
-        in_blur = 16.0 * gs if not is_mobile else 15.0
-        inner_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
-        isd = ImageDraw.Draw(inner_roi)
-        isd.ellipse(
-            [
-                rule_x0 - in_pad_x - rx0,
-                ell_y0 - in_pad_y - ry0,
-                rule_x1 + in_pad_x - rx0,
-                ell_y1 + in_pad_y - ry0,
-            ],
-            fill=(*inner_rgb, int(round(scrim_alpha * inner_mul * fill_a))),
-        )
-        inner_roi = inner_roi.filter(ImageFilter.GaussianBlur(radius=in_blur))
-        overlay.alpha_composite(inner_roi, dest=(rx0, ry0))
 
     # 4. Render anchor dot, vertical stem, and baseline rule at 4x ROI.
     ss = 4
@@ -1683,8 +1812,8 @@ def _apply_device_cue(
             v_sh = Image.new("RGBA", (rw, rh), (8, 10, 16, 0))
             v_sh.putalpha(v_alpha)
             v_sh = v_sh.filter(ImageFilter.GaussianBlur(radius=1.8 * gs))
-            overlay.alpha_composite(
-                v_sh, dest=(rx0, ry0 + max(1, int(round(1.0 * gs))))
+            overlay_roi.alpha_composite(
+                v_sh, dest=(0, max(1, int(round(1.0 * gs))))
             )
         elif scrim_alpha > 0:
             v_alpha = vec_lo.getchannel("A").point(
@@ -1693,66 +1822,84 @@ def _apply_device_cue(
             v_sh = Image.new("RGBA", (rw, rh), (250, 247, 240, 0))
             v_sh.putalpha(v_alpha)
             v_sh = v_sh.filter(ImageFilter.GaussianBlur(radius=1.8 * gs))
-            overlay.alpha_composite(v_sh, dest=(rx0, ry0))
-    overlay.alpha_composite(vec_lo, dest=(rx0, ry0))
+            overlay_roi.alpha_composite(v_sh, dest=(0, 0))
+    overlay_roi.alpha_composite(vec_lo, dest=(0, 0))
 
-    # 5. Render tracked lettering at 4x ROI with optical shadow/halo.
+    # 5. Render tracked lettering + shadow at 4x ROI (cached at steady fill).
     if fill_a > 0.01:
-        txt_hi = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
-        td = ImageDraw.Draw(txt_hi)
-        fnt_hi = ImageFont.truetype(FONT_EDITORIAL, max(9, font_sz * ss))
-        tx_s, ty_s = _spx(text_x, text_y)
-        _draw_tracked_text(
-            td,
-            (tx_s, ty_s),
-            label_text,
-            fnt_hi,
-            (*ink_rgb, int(round(ink_peak_a * fill_a))),
-            tracking * ss,
-        )
-        txt_lo = txt_hi.resize((rw, rh), Image.Resampling.LANCZOS)
-
-        if not is_dark:
-            # Three-layer optical shadow matching .cinema-headline styling.
-            for mul, rad, dy in (
-                (0.92, 1.1, 0.5),
-                (0.85, 3.2, 1.5),
-                (0.55, 8.0, 2.5),
-            ):
-                t_alpha = txt_lo.getchannel("A").point(
-                    lambda p, m=mul: int(round(p * m))
-                )
-                t_sh = Image.new("RGBA", (rw, rh), (8, 10, 16, 0))
-                t_sh.putalpha(t_alpha)
-                t_sh = t_sh.filter(ImageFilter.GaussianBlur(radius=rad * gs))
-                overlay.alpha_composite(
-                    t_sh, dest=(rx0, ry0 + int(round(dy * gs)))
-                )
-        else:
-            # Subtle warm alabaster lift keeps slate ink crisp off plaster.
-            lift_layers = (
-                ((0.65, 1.6), (0.45, 4.5))
-                if scrim_alpha > 0
-                else ((0.35, 2.5),)
+        steady_key = (
+            (
+                label_text,
+                rw,
+                rh,
+                round(text_x - rx0, 1),
+                round(text_y - ry0, 1),
+                font_sz,
+                is_dark,
+                scrim_alpha,
+                round(gs, 3),
             )
-            for mul, rad in lift_layers:
-                t_alpha = txt_lo.getchannel("A").point(
-                    lambda p, m=mul: int(round(p * m))
-                )
-                t_sh = Image.new("RGBA", (rw, rh), (248, 244, 236, 0))
-                t_sh.putalpha(t_alpha)
-                t_sh = t_sh.filter(ImageFilter.GaussianBlur(radius=rad * gs))
-                overlay.alpha_composite(t_sh, dest=(rx0, ry0))
-
-        overlay.alpha_composite(txt_lo, dest=(rx0, ry0))
-
-    if cue_alpha < 0.995:
-        scaled_a = overlay.getchannel("A").point(
-            lambda p: int(round(p * cue_alpha))
+            if fill_a >= 0.995
+            else None
         )
-        overlay.putalpha(scaled_a)
+        txt_comp = (
+            _lru_get(_CUE_TEXT_CACHE, steady_key)
+            if steady_key is not None
+            else None
+        )
+        if txt_comp is None:
+            txt_hi = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
+            td = ImageDraw.Draw(txt_hi)
+            fnt_hi = ImageFont.truetype(FONT_EDITORIAL, max(9, font_sz * ss))
+            tx_s, ty_s = _spx(text_x, text_y)
+            _draw_tracked_text(
+                td,
+                (tx_s, ty_s),
+                label_text,
+                fnt_hi,
+                (*ink_rgb, int(round(ink_peak_a * fill_a))),
+                tracking * ss,
+            )
+            txt_lo = txt_hi.resize((rw, rh), Image.Resampling.LANCZOS)
+            txt_comp = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+            if not is_dark:
+                for mul, rad, dy in (
+                    (0.92, 1.1, 0.5),
+                    (0.85, 3.2, 1.5),
+                    (0.55, 8.0, 2.5),
+                ):
+                    t_alpha = txt_lo.getchannel("A").point(
+                        [min(255, int(i * mul + 0.5)) for i in range(256)]
+                    )
+                    t_sh = Image.new("RGBA", (rw, rh), (8, 10, 16, 0))
+                    t_sh.putalpha(t_alpha)
+                    t_sh = t_sh.filter(ImageFilter.GaussianBlur(radius=rad * gs))
+                    txt_comp.alpha_composite(
+                        t_sh, dest=(0, int(round(dy * gs)))
+                    )
+            else:
+                lift_layers = (
+                    ((0.65, 1.6), (0.45, 4.5))
+                    if scrim_alpha > 0
+                    else ((0.35, 2.5),)
+                )
+                for mul, rad in lift_layers:
+                    t_alpha = txt_lo.getchannel("A").point(
+                        [min(255, int(i * mul + 0.5)) for i in range(256)]
+                    )
+                    t_sh = Image.new("RGBA", (rw, rh), (248, 244, 236, 0))
+                    t_sh.putalpha(t_alpha)
+                    t_sh = t_sh.filter(ImageFilter.GaussianBlur(radius=rad * gs))
+                    txt_comp.alpha_composite(t_sh, dest=(0, 0))
+            txt_comp.alpha_composite(txt_lo, dest=(0, 0))
+            if steady_key is not None:
+                _lru_set(_CUE_TEXT_CACHE, steady_key, txt_comp)
+        overlay_roi.alpha_composite(txt_comp, dest=(0, 0))
 
-    return Image.alpha_composite(crop, overlay)
+    out.alpha_composite(
+        _scale_rgba_alpha(overlay_roi, cue_alpha), dest=(rx0, ry0)
+    )
+    return out
 
 
 def _opening_wake_and_cue(
@@ -1877,18 +2024,62 @@ def _open_ffmpeg_writer(
     )
 
 
-def _write_frames(
-    proc: subprocess.Popen, frame: Image.Image, count: int
-) -> None:
+class _AsyncFrameWriter:
+    """Overlaps Pillow frame rendering with ffmpeg stdin pipe writes."""
+
+    def __init__(self, proc: subprocess.Popen, maxsize: int = 8) -> None:
+        self._proc = proc
+        self._q: "queue.Queue[Optional[Tuple[bytes, int]]]" = queue.Queue(
+            maxsize=maxsize
+        )
+        self._err: Optional[BaseException] = None
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        stdin = self._proc.stdin
+        assert stdin is not None
+        try:
+            while True:
+                item = self._q.get()
+                if item is None:
+                    break
+                raw, count = item
+                for _ in range(count):
+                    stdin.write(raw)
+        except BaseException as exc:  # pylint: disable=broad-except
+            self._err = exc
+
+    def write(self, frame: Image.Image, count: int = 1) -> None:
+        if self._err is not None:
+            raise self._err
+        raw = frame.convert("RGB").tobytes()
+        self._q.put((raw, count))
+
+    def finish(self, label: str) -> None:
+        self._q.put(None)
+        self._thread.join()
+        if self._err is not None:
+            raise self._err
+        _finish_ffmpeg(self._proc, label)
+
+
+def _write_frames(proc, frame: Image.Image, count: int) -> None:
     """Write count identical RGB frame bytes into ffmpeg stdin."""
+    if isinstance(proc, _AsyncFrameWriter):
+        proc.write(frame, count)
+        return
     raw = frame.convert("RGB").tobytes()
     assert proc.stdin is not None
     for _ in range(count):
         proc.stdin.write(raw)
 
 
-def _finish_ffmpeg(proc: subprocess.Popen, label: str) -> None:
+def _finish_ffmpeg(proc, label: str) -> None:
     """Close stdin and fail loudly if ffmpeg returns non-zero."""
+    if isinstance(proc, _AsyncFrameWriter):
+        proc.finish(label)
+        return
     assert proc.stdin is not None
     proc.stdin.close()
     err = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
@@ -3019,6 +3210,9 @@ def _build_two_shot_city_videos(
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
                 bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
                 tone=str(hw_cfg.get("cue_tone", "light")),
+                static_bg_key=(
+                    "city_hw_desk" if hw_desk_static is not None else None
+                ),
             )
         return crop.convert("RGB")
 
@@ -3095,22 +3289,28 @@ def _build_two_shot_city_videos(
     if not mobile_only:
         d_mp4 = IMG_DIR / "hero-office-desktop.mp4"
         d_poster = IMG_DIR / "hero-office-poster-desktop.webp"
-        proc = _open_ffmpeg_writer(
-            d_mp4, OUT_DESK_W, OUT_DESK_H, crf=hw_cfg.get("desk_crf", 21)
+        proc = _AsyncFrameWriter(
+            _open_ffmpeg_writer(
+                d_mp4, OUT_DESK_W, OUT_DESK_H, crf=hw_cfg.get("desk_crf", 21)
+            )
         )
         f0 = comp_hw_desk(0.0, 0.68, 1.0, 0.12, 0.0, 0.0, 0.0)
         f0.save(d_poster, format="WEBP", quality=85, method=6)
         f0.save(SCRATCH_DIR / "city_ts_desk_0.png")
+        # Pre-warm static glow, bokeh, scrim, and steady text caches.
         comp_hw_desk(0.5, 0.95, 1.0, 0.55, 1.0, 1.0, 1.0).save(
             SCRATCH_DIR / "city_ts_desk_cue.png"
         )
-        # Frames 0..83: locked Act-1 appliance hold; callout fades by frame 82.
-        last_a1 = f0
-        for i in range(84):
+        # Frames 0..83: locked Act-1 appliance hold across 4 CPU cores.
+        def _act1_desk_task(i: int) -> Image.Image:
             glow = _opening_glow(i, 84)
             ca, pt, lp, bp, fa = _cue_curve(i, 84)
-            last_a1 = comp_hw_desk(i / 83.0, glow, ca, pt, lp, bp, fa)
-            _write_frames(proc, last_a1, 1)
+            return comp_hw_desk(i / 83.0, glow, ca, pt, lp, bp, fa)
+
+        last_a1 = f0
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for last_a1 in pool.map(_act1_desk_task, range(84)):
+                _write_frames(proc, last_a1, 1)
         # Frames 84..87: quiet micro-breath hold on clean hardware plate.
         last_a1.save(SCRATCH_DIR / "city_ts_desk_cut_before.png")
         _write_frames(proc, last_a1, 4)
@@ -3124,16 +3324,19 @@ def _build_two_shot_city_videos(
         )
         r_hold.save(SCRATCH_DIR / "city_ts_desk_cut_after.png")
         _write_frames(proc, r_hold, 8)
-        # Frames 96..113: stationary monitor wake (zero zoom creep).
-        for i in range(1, 19):
+        # Frames 96..113: stationary monitor wake across 4 CPU cores.
+        def _wake_desk_task(i: int) -> Image.Image:
             t = i / 18.0
             led_handoff = 0.72 * max(0.0, 1.0 - 1.6 * t)
-            fr = comp_room_desk(
+            return comp_room_desk(
                 desk_idle, 0.0, t, sharpen=True, box_glow=led_handoff
             )
-            if i == 18:
-                fr.save(SCRATCH_DIR / "city_ts_desk_act2.png")
-            _write_frames(proc, fr, 1)
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for i, fr in enumerate(pool.map(_wake_desk_task, range(1, 19)), 1):
+                if i == 18:
+                    fr.save(SCRATCH_DIR / "city_ts_desk_act2.png")
+                _write_frames(proc, fr, 1)
         # Frames 114..149: 36-frame quintic glide rendered across 4 CPU cores.
         def _zoom_desk_task(idx: int) -> Image.Image:
             return comp_room_desk(
@@ -3143,50 +3346,75 @@ def _build_two_shot_city_videos(
         with ThreadPoolExecutor(max_workers=4) as pool:
             for zf in pool.map(_zoom_desk_task, range(36)):
                 _write_frames(proc, zf, 1)
+        # Act 4 UI sequence rendered in parallel with thread-local fonts.
+        _tl_desk = threading.local()
+
+        def _get_df():
+            f = getattr(_tl_desk, "fonts", None)
+            if f is None:
+                f = load_desktop_fonts()
+                _tl_desk.fonts = f
+            return f
+
+        desk_ui_jobs = []
         for cursor in (True, False):
-            ui = render_desktop_ui(desk_fonts, typed_chars=0, cursor_on=cursor)
-            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 3)
+            desk_ui_jobs.append(
+                (("typed", 0, cursor), 3)
+            )
         idx = 0
-        ui = desk_idle
         while idx < len(QUERY_TEXT):
             idx = min(len(QUERY_TEXT), idx + 3)
-            ui = render_desktop_ui(
-                desk_fonts, typed_chars=idx, cursor_on=True
-            )
-            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 1)
-        _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 4)
+            desk_ui_jobs.append((("typed", idx, True), 1))
+        desk_ui_jobs.append((("typed", idx, True), 4))
         for step in range(4):
-            ui = render_desktop_ui(
-                desk_fonts, submitted=True, thinking_step=step, rows_shown=0
-            )
-            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 3)
+            desk_ui_jobs.append((("think", step), 3))
         for r in range(1, len(REVENUE_ROWS) + 1):
-            ui = render_desktop_ui(
-                desk_fonts, submitted=True, rows_shown=r, show_total=False
-            )
-            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 4)
-        ui_tot = render_desktop_ui(
-            desk_fonts,
-            submitted=True,
-            rows_shown=len(REVENUE_ROWS),
-            show_total=True,
-        )
-        _write_frames(proc, comp_room_desk(ui_tot, 1.0, 1.0), 10)
-        ui_fu = ui_tot
+            desk_ui_jobs.append((("row", r), 4))
+        desk_ui_jobs.append((("total",), 10))
         for a in (0.25, 0.55, 0.82, 1.0):
-            ui_fu = render_desktop_ui(
-                desk_fonts,
-                submitted=True,
-                rows_shown=len(REVENUE_ROWS),
-                show_total=True,
-                followups_alpha=a,
-            )
-            _write_frames(
-                proc, comp_room_desk(ui_fu, 1.0, 1.0), 24 if a == 1.0 else 2
-            )
-        comp_room_desk(ui_fu, 1.0, 1.0).save(
-            SCRATCH_DIR / "city_ts_desk_final.png"
-        )
+            desk_ui_jobs.append((("fu", a), 24 if a == 1.0 else 2))
+
+        def _ui_desk_task(spec: tuple) -> Image.Image:
+            df = _get_df()
+            kind = spec[0]
+            if kind == "typed":
+                u = render_desktop_ui(
+                    df, typed_chars=spec[1], cursor_on=spec[2]
+                )
+            elif kind == "think":
+                u = render_desktop_ui(
+                    df, submitted=True, thinking_step=spec[1], rows_shown=0
+                )
+            elif kind == "row":
+                u = render_desktop_ui(
+                    df, submitted=True, rows_shown=spec[1], show_total=False
+                )
+            elif kind == "total":
+                u = render_desktop_ui(
+                    df,
+                    submitted=True,
+                    rows_shown=len(REVENUE_ROWS),
+                    show_total=True,
+                )
+            else:
+                u = render_desktop_ui(
+                    df,
+                    submitted=True,
+                    rows_shown=len(REVENUE_ROWS),
+                    show_total=True,
+                    followups_alpha=spec[1],
+                )
+            return comp_room_desk(u, 1.0, 1.0)
+
+        last_ui_d = None
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            specs = [j[0] for j in desk_ui_jobs]
+            counts = [j[1] for j in desk_ui_jobs]
+            for frame_img, cnt in zip(pool.map(_ui_desk_task, specs), counts):
+                last_ui_d = frame_img
+                _write_frames(proc, frame_img, cnt)
+        if last_ui_d is not None:
+            last_ui_d.save(SCRATCH_DIR / "city_ts_desk_final.png")
         _finish_ffmpeg(proc, "city-twoshot-desktop")
         print(
             f"city-office TwoShot Desktop MP4: "
@@ -3273,6 +3501,9 @@ def _build_two_shot_city_videos(
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
                 bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
                 tone=str(hw_cfg.get("cue_tone", "light")),
+                static_bg_key=(
+                    "city_hw_mob" if mob_hw_static is not None else None
+                ),
             )
         return canvas.convert("RGB")
 
@@ -3332,22 +3563,26 @@ def _build_two_shot_city_videos(
         crop.paste(ui_s, (dx0, dy0), ui_s)
         return crop.convert("RGB")
 
-    proc = _open_ffmpeg_writer(
-        m_mp4, MOB_W, MOB_H, crf=hw_cfg.get("mob_crf", 20)
+    proc = _AsyncFrameWriter(
+        _open_ffmpeg_writer(m_mp4, MOB_W, MOB_H, crf=hw_cfg.get("mob_crf", 20))
     )
     mf0 = comp_hw_mob(0.68, 1.0, 0.12, 0.0, 0.0, 0.0)
     mf0.save(m_poster, format="WEBP", quality=85, method=6)
     mf0.save(SCRATCH_DIR / "city_ts_mob_0.png")
+    # Pre-warm static glow, bokeh, scrim, and steady text caches.
     comp_hw_mob(0.95, 1.0, 0.55, 1.0, 1.0, 1.0).save(
         SCRATCH_DIR / "city_ts_mob_cue.png"
     )
-    # Frames 0..83: match desktop 84-frame Act-1 cadence identically.
-    last_m1 = mf0
-    for i in range(84):
+    # Frames 0..83: match desktop 84-frame Act-1 cadence across 4 CPU cores.
+    def _act1_mob_task(i: int) -> Image.Image:
         glow = _opening_glow(i, 84)
         ca, pt, lp, bp, fa = _cue_curve(i, 84)
-        last_m1 = comp_hw_mob(glow, ca, pt, lp, bp, fa)
-        _write_frames(proc, last_m1, 1)
+        return comp_hw_mob(glow, ca, pt, lp, bp, fa)
+
+    last_m1 = mf0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for last_m1 in pool.map(_act1_mob_task, range(84)):
+            _write_frames(proc, last_m1, 1)
     # Frames 84..87: quiet micro-breath hold on clean portrait plate.
     last_m1.save(SCRATCH_DIR / "city_ts_mob_cut_before.png")
     _write_frames(proc, last_m1, 4)
@@ -3358,14 +3593,17 @@ def _build_two_shot_city_videos(
     m_hold = comp_room_mob(0.0, 0.0, box_glow=0.72)
     m_hold.save(SCRATCH_DIR / "city_ts_mob_cut_after.png")
     _write_frames(proc, m_hold, 8)
-    # Frames 96..113: stationary monitor wake (zero zoom creep).
-    for i in range(1, 19):
+    # Frames 96..113: stationary monitor wake across 4 CPU cores.
+    def _wake_mob_task(i: int) -> Image.Image:
         t = i / 18.0
         led_handoff = 0.72 * max(0.0, 1.0 - 1.6 * t)
-        fr = comp_room_mob(0.0, t, box_glow=led_handoff)
-        if i == 18:
-            fr.save(SCRATCH_DIR / "city_ts_mob_act2.png")
-        _write_frames(proc, fr, 1)
+        return comp_room_mob(0.0, t, box_glow=led_handoff)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for i, fr in enumerate(pool.map(_wake_mob_task, range(1, 19)), 1):
+            if i == 18:
+                fr.save(SCRATCH_DIR / "city_ts_mob_act2.png")
+            _write_frames(proc, fr, 1)
     # Frames 114..149: uninterrupted 36-frame quintic zoom across 4 CPU cores.
     def _zoom_mob_task(idx: int) -> Image.Image:
         return comp_room_mob(smootherstep(idx / 35.0), 1.0)
@@ -3380,57 +3618,81 @@ def _build_two_shot_city_videos(
     for k in range(4):
         bl = smootherstep((k + 1) / 4.0)
         _write_frames(proc, Image.blend(settled_mob, mob_idle_rgb, bl), 1)
-    ui_cur_on = render_mobile_ui(
-        mob_fonts, typed_chars=0, cursor_on=True, backdrop_bg=mob_bg
-    )
-    _write_frames(proc, ui_cur_on, 2)
+    # Mobile UI frames rendered in parallel with thread-local fonts.
+    _tl_mob = threading.local()
+
+    def _get_mf():
+        f = getattr(_tl_mob, "fonts", None)
+        if f is None:
+            f = load_mobile_fonts()
+            _tl_mob.fonts = f
+        return f
+
+    mob_ui_jobs = [(("typed", 0), 2)]
     idx = 0
-    ui = mob_idle
     while idx < len(QUERY_TEXT):
         idx = min(len(QUERY_TEXT), idx + 3)
-        ui = render_mobile_ui(
-            mob_fonts, typed_chars=idx, cursor_on=True, backdrop_bg=mob_bg
-        )
-        _write_frames(proc, ui, 1)
-    _write_frames(proc, ui, 4)
+        mob_ui_jobs.append((("typed", idx), 1))
+    mob_ui_jobs.append((("typed", idx), 4))
     for step in range(4):
-        ui = render_mobile_ui(
-            mob_fonts,
-            submitted=True,
-            thinking_step=step,
-            rows_shown=0,
-            backdrop_bg=mob_bg,
-        )
-        _write_frames(proc, ui, 3)
+        mob_ui_jobs.append((("think", step), 3))
     for r in range(1, len(REVENUE_ROWS) + 1):
-        ui = render_mobile_ui(
-            mob_fonts,
-            submitted=True,
-            rows_shown=r,
-            show_total=False,
-            backdrop_bg=mob_bg,
-        )
-        _write_frames(proc, ui, 4)
-    ui_tot = render_mobile_ui(
-        mob_fonts,
-        submitted=True,
-        rows_shown=len(REVENUE_ROWS),
-        show_total=True,
-        backdrop_bg=mob_bg,
-    )
-    _write_frames(proc, ui_tot, 10)
-    ui_fu = ui_tot
+        mob_ui_jobs.append((("row", r), 4))
+    mob_ui_jobs.append((("total",), 10))
     for a in (0.25, 0.55, 0.82, 1.0):
-        ui_fu = render_mobile_ui(
-            mob_fonts,
-            submitted=True,
-            rows_shown=len(REVENUE_ROWS),
-            show_total=True,
-            followups_alpha=a,
-            backdrop_bg=mob_bg,
-        )
-        _write_frames(proc, ui_fu, 24 if a == 1.0 else 2)
-    ui_fu.convert("RGB").save(SCRATCH_DIR / "city_ts_mob_final.png")
+        mob_ui_jobs.append((("fu", a), 24 if a == 1.0 else 2))
+
+    def _ui_mob_task(spec: tuple) -> Image.Image:
+        mf = _get_mf()
+        kind = spec[0]
+        if kind == "typed":
+            u = render_mobile_ui(
+                mf, typed_chars=spec[1], cursor_on=True, backdrop_bg=mob_bg
+            )
+        elif kind == "think":
+            u = render_mobile_ui(
+                mf,
+                submitted=True,
+                thinking_step=spec[1],
+                rows_shown=0,
+                backdrop_bg=mob_bg,
+            )
+        elif kind == "row":
+            u = render_mobile_ui(
+                mf,
+                submitted=True,
+                rows_shown=spec[1],
+                show_total=False,
+                backdrop_bg=mob_bg,
+            )
+        elif kind == "total":
+            u = render_mobile_ui(
+                mf,
+                submitted=True,
+                rows_shown=len(REVENUE_ROWS),
+                show_total=True,
+                backdrop_bg=mob_bg,
+            )
+        else:
+            u = render_mobile_ui(
+                mf,
+                submitted=True,
+                rows_shown=len(REVENUE_ROWS),
+                show_total=True,
+                followups_alpha=spec[1],
+                backdrop_bg=mob_bg,
+            )
+        return u.convert("RGB")
+
+    last_ui_m = None
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        specs = [j[0] for j in mob_ui_jobs]
+        counts = [j[1] for j in mob_ui_jobs]
+        for frame_img, cnt in zip(pool.map(_ui_mob_task, specs), counts):
+            last_ui_m = frame_img
+            _write_frames(proc, frame_img, cnt)
+    if last_ui_m is not None:
+        last_ui_m.save(SCRATCH_DIR / "city_ts_mob_final.png")
     _finish_ffmpeg(proc, "city-twoshot-mobile")
     print(
         f"city-office TwoShot Mobile MP4:  "
@@ -3526,6 +3788,9 @@ def _build_two_shot_scene_videos(
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
                 bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
                 tone=str(hw_cfg.get("cue_tone", "light")),
+                static_bg_key=(
+                    "city_hw_desk" if hw_desk_static is not None else None
+                ),
             )
         return crop.convert("RGB")
 
@@ -3784,6 +4049,9 @@ def _build_two_shot_scene_videos(
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
                 bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
                 tone=str(hw_cfg.get("cue_tone", "light")),
+                static_bg_key=(
+                    "city_hw_mob" if mob_hw_static is not None else None
+                ),
             )
         return canvas.convert("RGB")
 

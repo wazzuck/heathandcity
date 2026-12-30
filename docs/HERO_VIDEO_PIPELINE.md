@@ -632,3 +632,23 @@ All 5 hero scenarios were regenerated and re-encoded with:
     (`2560x1440`, `144.8 KB` poster) and `604.0 KB` mobile (`540x960`,
     `38.3 KB` poster), `24` frames per second (fps), `10.375 s`;
     `?v=19`, `js/app.js?v=20261230g`; other four scenes untouched.
+35. **Full Intel `i3-9100T` builder optimisation (`build_hero_demo.py`,
+    30 December 2026):**
+    Eliminated full-frame `2560x1440` `RGBA` allocations and repeated
+    `GaussianBlur` passes inside `_apply_box_glow()` and
+    `_apply_device_cue()` using thread-safe Region of Interest (ROI)
+    LRU caches (`_BOX_GLOW_CACHE`, `_CUE_BOKEH_CACHE`,
+    `_CUE_SCRIM_CACHE`, `_CUE_TEXT_CACHE`, plus optional
+    `static_bg_key` for locked-off Act-1 plates). Added
+    `_AsyncFrameWriter` (bounded background queue overlapping Pillow
+    rendering with `ffmpeg` encoding) and extended `4`-core
+    `ThreadPoolExecutor` parallelism across Act 1 (`84` frames), Act 2
+    wake (`18` frames), Act 3 zoom (`36` frames), and Act 4 UI frames
+    (with thread-local font loaders). Single-scene `city-office`
+    benchmarks on the 4-core `i3-9100T` dropped from `3m39s` baseline
+    (`2m42s` after initial caching) to **`32.9 s`** with `--fast`
+    Intel VA-API (`6.6x` faster) and **`38.4 s`** with production
+    `libx264 -preset slow` (`5.7x` faster). Visually verified zero
+    regression in `city_ts_desk_cue.png` and `city_ts_mob_cue.png`;
+    existing `?v=19` assets left intact pending `city-office` `?v=20`
+    regeneration (`docs/CITY_OFFICE_V20_HANDOVER.md`).

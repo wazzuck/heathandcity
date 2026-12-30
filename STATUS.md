@@ -1736,6 +1736,26 @@
        other four scenes untouched, and updated
        `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 34).
 
+122. **Full `i3-9100T` hero builder optimisation & `city-office` v20
+     handover (30 December 2026):**
+     - Added thread-safe Region of Interest (ROI) LRU caches to
+       `_apply_box_glow()` and `_apply_device_cue()`, an asynchronous
+       `_AsyncFrameWriter` queue overlapping Pillow and `ffmpeg`, and
+       `4`-core `ThreadPoolExecutor` rendering across Act 1, Act 2
+       wake, Act 3 zoom, and Act 4 User Interface (UI) frames in
+       `scripts/build_hero_demo.py`.
+     - Benchmarked single-scene `city-office` builds down from `3m39s`
+       baseline to **`32.9 s`** (`--fast` Intel Video Acceleration
+       Application Programming Interface (VA-API), `6.6x` speedup) and
+       **`38.4 s`** (production `libx264 -preset slow`, `5.7x`
+       speedup) with zero visual regression.
+     - Updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 35) and
+       wrote `docs/CITY_OFFICE_V20_HANDOVER.md` for the next session
+       to regenerate and critique `city-office` (`?v=20`). Also masked
+       `kay-mail.service` (plus `start_kay_demo.sh` guard `9f9a8f9` in
+       `wazzuck/kay`) and `kay-fara.service` (deleted weights, saving
+       `3.31 GiB` disk).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
