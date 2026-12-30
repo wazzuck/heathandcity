@@ -72,12 +72,12 @@ OUT_DESK_W, OUT_DESK_H = 2560, 1440
 MOB_W, MOB_H = 540, 960
 
 # Measured inner monitor screen rectangles, device boxes, and LED coordinates.
-DESK_SCR = (477, 331, 891, 550)
-DESK_BOX = (968, 567, 1277, 660)
-DESK_LED = (1020.1, 633.7)
-MOB_SCR = (202, 687, 542, 871)
-MOB_BOX = (549, 898, 742, 970)
-MOB_LED = (584.0, 953.2)
+DESK_SCR = (469, 258, 873, 491)
+DESK_BOX = (916, 458, 1244, 567)
+DESK_LED = (985.0, 537.5)
+MOB_SCR = (101, 660, 441, 857)
+MOB_BOX = (473, 822, 734, 931)
+MOB_LED = (521.2, 906.8)
 
 # Optional panoramic Wes Anderson lateral-pan master for city-office.
 CITY_PANO_NAME = "city_office_pano_4x.png"
@@ -99,19 +99,19 @@ TWO_SHOT_SCENES = {
     "city-office": {
         "hw_base": "city_office_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (416.0, 520.0, 902.0, 661.0),
-        "hw_led": (464.2, 619.6),
+        "hw_box": (389.0, 344.0, 954.0, 526.0),
+        "hw_led": (445.7, 464.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (336.0, 1008.0),
         # Native 9:16 portrait Act-1 hero removes blurred letterbox bands.
         "mob_hw_base": "city_office_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (220.0, 901.0, 540.0, 999.0),
-        "mob_hw_led": (251.5, 976.4),
+        "mob_hw_box": (122.0, 785.0, 636.0, 974.0),
+        "mob_hw_led": (176.2, 917.4),
         "act1_breath": 0.0,
         "cue_tone": "light",
-        "cue_scrim": 185,
-        "cue_blur": 12.0,
+        "cue_scrim": 195,
+        "cue_blur": 14.0,
         "desk_crf": 24,
         "mob_crf": 20,
     },

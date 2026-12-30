@@ -1695,6 +1695,24 @@
        `905.2 KB` mobile, `10.375 s`), and updated
        `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 32).
 
+120. **Redesign `city-office` with bespoke hardware, optical-centre
+     Act 1 & calm skyline bokeh (30 December 2026):**
+     - Replaced the plain brushed-silver slab with a bespoke satin
+       dark-bronze, fluted smoked-walnut, and brushed-brass appliance
+       designed via Google AI Pro and rendered across four matched
+       native `4K`/`2K` plates via OpenRouter
+       (`google/gemini-nano-banana-3`, `10:30 AM` clear daylight,
+       creamy `f/1.8` skyline bokeh), keeping the other four scenes
+       untouched.
+     - Centred the appliance optically in Act 1 and coordinated Act 2
+       with a stitched dark-espresso leather mat, dark-bronze studio
+       display, executive mechanical keyboard with brass rotary dial,
+       and sculpted mouse with brass scroll wheel.
+     - Re-encoded `city-office` with the zero-blur editorial straight
+       cut (`1936.6 KB` desktop, `563.0 KB` mobile, `10.375 s`;
+       `?v=18`, `js/app.js?v=20261230f`), updated `alt` copy, and
+       updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 33).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

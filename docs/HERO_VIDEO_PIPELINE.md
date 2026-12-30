@@ -591,3 +591,19 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `smootherstep` glide, and clean post-zoom mobile card handover
     (`2908.8 KB` desktop, `905.2 KB` mobile, `10.375 s`; `?v=17`,
     `SCENE_BEAT_TIMINGS["city-office"]` in `js/app.js?v=20261230e`).
+33. **Bespoke City of London appliance, optical-centre Act 1 & bokeh
+    redesign (`city-office`, 30 December 2026):**
+    Designed a characterful, non-generic City of London appliance via
+    Google AI Pro (`image-generator` subagent) and recomposed all four
+    matched `city-office` plates in native `4K`/`2K` via OpenRouter
+    (`google/gemini-nano-banana-3`, `5440x3060` desktop, `1530x2720`
+    mobile). Act 1 centres a satin dark-bronze and fluted smoked-walnut
+    appliance with brushed-brass upper bevel, knurled power button,
+    pinhole amber Light-Emitting Diode (LED), and milled port bay at
+    `y=45%-71%` against calm `f/1.8` London skyline bokeh in realistic
+    `10:30 AM` daylight. Act 2 pairs it with a unique coordinated City
+    workstation: stitched dark-espresso leather desk mat, dark-bronze
+    studio display, executive dark-bronze mechanical keyboard with brass
+    rotary dial, and matching sculpted mouse. Updated coordinates and
+    `alt` copy, leaving the other four scenes untouched (`1936.6 KB`
+    desktop, `563.0 KB` mobile; `?v=18`, `js/app.js?v=20261230f`).
