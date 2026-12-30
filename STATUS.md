@@ -1659,6 +1659,23 @@
        `js/app.js?v=20261230c`), and updated
        `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 30).
 
+118. **Rebuild warm clear-sky `city-office` & fix mobile Act-1 blur
+     bands (30 December 2026):**
+     - Replaced overcast pale `city-office` masters with warm
+       golden-sunlit clear-blue-sky City of London plates via
+       OpenRouter (`openai/gpt-image-2.6-sunburst` to
+       `google/gemini-nano-banana-3`, native `4K`/`2K`), including a
+       dedicated full-bleed `9:16` mobile Act-1 plate
+       (`city_office_hw_mob_4x.png`).
+     - Added native `mob_hw_base` edge-to-edge rendering in
+       `comp_hw_mob()` inside `scripts/build_hero_demo.py`, removing
+       blurred top and bottom letterbox bands on mobile portrait.
+     - Re-encoded `img/hero-office-desktop.mp4` (`3417.0 KB`,
+       `2560x1440`), `img/hero-office-mobile.mp4` (`1032.1 KB`,
+       `540x960`), and both WebP posters (`?v=16`,
+       `js/app.js?v=20261230d`), and updated
+       `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 31).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

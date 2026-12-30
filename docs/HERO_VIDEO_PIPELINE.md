@@ -557,3 +557,19 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `scripts/build_hero_demo.py`, and re-encoded `hero-office` MP4s and
     posters (`3114 KB` desktop, `866 KB` mobile; `?v=15`,
     `js/app.js?v=20261230c`).
+31. **Warm golden-sunlit `city-office` rebuild & full-bleed `9:16`
+    mobile Act-1 fix (30 December 2026):**
+    Replaced the overcast pale `city-office` plates with warm
+    golden-morning clear-blue-sky City of London masters via the same
+    two-stage OpenRouter pipeline (`openai/gpt-image-2.6-sunburst`
+    followed by `google/gemini-nano-banana-3` at `5440x3060` desktop
+    and `1530x2720` mobile), omitting the asymmetrical chair back from
+    Act 1. Added a dedicated full-bleed `9:16` portrait Act-1 plate
+    (`city_office_hw_mob_4x.png`) and native `mob_hw_base` handling in
+    `comp_hw_mob()` inside both `_build_two_shot_city_videos()` and
+    `_build_two_shot_scene_videos()`, eliminating the blurred top and
+    bottom letterbox bands on mobile. Updated `city-office`
+    coordinates, Light-Emitting Diode (LED) anchors, and
+    `cue_blur: 12.0`, `mob_crf: 20` in `scripts/build_hero_demo.py`,
+    and re-encoded `hero-office` MP4s and posters (`3417.0 KB` desktop,
+    `1032.1 KB` mobile; `?v=16`, `js/app.js?v=20261230d`).

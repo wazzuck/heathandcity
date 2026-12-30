@@ -72,12 +72,12 @@ OUT_DESK_W, OUT_DESK_H = 2560, 1440
 MOB_W, MOB_H = 540, 960
 
 # Measured inner monitor screen rectangles, device boxes, and LED coordinates.
-DESK_SCR = (448, 349, 894, 570)
-DESK_BOX = (997, 583, 1254, 669)
-DESK_LED = (1048.5, 638.0)
-MOB_SCR = (165, 643, 574, 853)
-MOB_BOX = (544, 873, 732, 946)
-MOB_LED = (580.0, 921.5)
+DESK_SCR = (477, 331, 891, 550)
+DESK_BOX = (968, 567, 1277, 660)
+DESK_LED = (1020.1, 633.7)
+MOB_SCR = (202, 687, 542, 871)
+MOB_BOX = (549, 898, 742, 970)
+MOB_LED = (584.0, 953.2)
 
 # Optional panoramic Wes Anderson lateral-pan master for city-office.
 CITY_PANO_NAME = "city_office_pano_4x.png"
@@ -99,10 +99,15 @@ TWO_SHOT_SCENES = {
     "city-office": {
         "hw_base": "city_office_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (437.0, 556.0, 907.0, 684.0),
-        "hw_led": (485.0, 637.0),
+        "hw_box": (416.0, 520.0, 902.0, 661.0),
+        "hw_led": (464.2, 619.6),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (336.0, 1008.0),
+        # Native 9:16 portrait Act-1 hero removes blurred letterbox bands.
+        "mob_hw_base": "city_office_hw_mob_4x.png",
+        "orig_mob_hw_size": (756.0, 1344.0),
+        "mob_hw_box": (220.0, 901.0, 540.0, 999.0),
+        "mob_hw_led": (251.5, 976.4),
         "act1_breath": 0.0,
         "cue_tone": "light",
         "cue_scrim": 185,
@@ -2856,6 +2861,12 @@ def _build_two_shot_city_videos(
     mob_fonts = load_mobile_fonts()
     label = hw_cfg.get("hw_label", "LOCAL AI")
     hw_img = Image.open(ASSETS_DIR / hw_cfg["hw_base"]).convert("RGB")
+    mob_hw_name = hw_cfg.get("mob_hw_base")
+    mob_hw_img = (
+        Image.open(ASSETS_DIR / mob_hw_name).convert("RGB")
+        if mob_hw_name and (ASSETS_DIR / mob_hw_name).is_file()
+        else None
+    )
     desk_img = Image.open(ASSETS_DIR / DESK_BASE_NAME).convert("RGB")
     mob_img = Image.open(ASSETS_DIR / MOB_BASE_NAME).convert("RGB")
     desk_idle = render_desktop_ui(desk_fonts, typed_chars=0, submitted=False)
@@ -3090,33 +3101,51 @@ def _build_two_shot_city_videos(
         border_p: float = 1.0,
         fill_a: float = 1.0,
     ) -> Image.Image:
-        bw, bh = hw_img.size
-        ow, oh = hw_cfg["orig_hw_size"]
-        sx, sy = bw / ow, bh / oh
-        mx0, mx1 = hw_cfg["mob_hw_x"]
-        band = hw_img.crop((mx0 * sx, 0, mx1 * sx, bh))
-        band_h = int(round(MOB_W * bh / ((mx1 - mx0) * sx)))
-        band = band.resize((MOB_W, band_h), Image.Resampling.LANCZOS).convert(
-            "RGBA"
-        )
-        top_y = (MOB_H - band_h) // 2 + 24
-        fade = 68
-        alpha_col = np.ones(band_h, dtype=np.float32) * 255.0
-        alpha_col[:fade] = np.linspace(0.0, 255.0, fade)
-        alpha_col[-fade:] = np.linspace(255.0, 0.0, fade)
-        mask_arr = np.repeat(alpha_col[:, None], MOB_W, axis=1).astype(np.uint8)
-        canvas = mob_bg.copy()
-        canvas.paste(band, (0, top_y), Image.fromarray(mask_arr, mode="L"))
-        hb = hw_cfg["hw_box"]
-        cw_raw = mx1 - mx0
-        box_px = (
-            (hb[0] - mx0) / cw_raw * MOB_W,
-            top_y + hb[1] / oh * band_h,
-            (hb[2] - mx0) / cw_raw * MOB_W,
-            top_y + hb[3] / oh * band_h,
-        )
-        lx = (hw_cfg["hw_led"][0] - mx0) / cw_raw * MOB_W
-        ly = top_y + hw_cfg["hw_led"][1] / oh * band_h
+        if mob_hw_img is not None:
+            # Native full-bleed 9:16 portrait Act-1 plate (zero blur bands).
+            canvas = mob_hw_img.resize(
+                (MOB_W, MOB_H), Image.Resampling.LANCZOS
+            ).convert("RGBA")
+            omw, omh = hw_cfg["orig_mob_hw_size"]
+            mb = hw_cfg["mob_hw_box"]
+            box_px = (
+                mb[0] / omw * MOB_W,
+                mb[1] / omh * MOB_H,
+                mb[2] / omw * MOB_W,
+                mb[3] / omh * MOB_H,
+            )
+            lx = hw_cfg["mob_hw_led"][0] / omw * MOB_W
+            ly = hw_cfg["mob_hw_led"][1] / omh * MOB_H
+        else:
+            bw, bh = hw_img.size
+            ow, oh = hw_cfg["orig_hw_size"]
+            sx, sy = bw / ow, bh / oh
+            mx0, mx1 = hw_cfg["mob_hw_x"]
+            band = hw_img.crop((mx0 * sx, 0, mx1 * sx, bh))
+            band_h = int(round(MOB_W * bh / ((mx1 - mx0) * sx)))
+            band = band.resize(
+                (MOB_W, band_h), Image.Resampling.LANCZOS
+            ).convert("RGBA")
+            top_y = (MOB_H - band_h) // 2 + 24
+            fade = 68
+            alpha_col = np.ones(band_h, dtype=np.float32) * 255.0
+            alpha_col[:fade] = np.linspace(0.0, 255.0, fade)
+            alpha_col[-fade:] = np.linspace(255.0, 0.0, fade)
+            mask_arr = np.repeat(alpha_col[:, None], MOB_W, axis=1).astype(
+                np.uint8
+            )
+            canvas = mob_bg.copy()
+            canvas.paste(band, (0, top_y), Image.fromarray(mask_arr, mode="L"))
+            hb = hw_cfg["hw_box"]
+            cw_raw = mx1 - mx0
+            box_px = (
+                (hb[0] - mx0) / cw_raw * MOB_W,
+                top_y + hb[1] / oh * band_h,
+                (hb[2] - mx0) / cw_raw * MOB_W,
+                top_y + hb[3] / oh * band_h,
+            )
+            lx = (hw_cfg["hw_led"][0] - mx0) / cw_raw * MOB_W
+            ly = top_y + hw_cfg["hw_led"][1] / oh * band_h
         if led_glow > 0.02:
             canvas = _apply_box_glow(canvas, box_px, (lx, ly), led_glow, True)
         if cue_alpha > 0.02:
@@ -3280,6 +3309,12 @@ def _build_two_shot_scene_videos(
     n_rows = len(cfg["rows"])
     label = hw_cfg.get("hw_label", "LOCAL AI")
     hw_img = Image.open(ASSETS_DIR / hw_cfg["hw_base"]).convert("RGB")
+    mob_hw_name = hw_cfg.get("mob_hw_base")
+    mob_hw_img = (
+        Image.open(ASSETS_DIR / mob_hw_name).convert("RGB")
+        if mob_hw_name and (ASSETS_DIR / mob_hw_name).is_file()
+        else None
+    )
     desk_img = Image.open(ASSETS_DIR / cfg["desk_base"]).convert("RGB")
     mob_img = Image.open(ASSETS_DIR / cfg["mob_base"]).convert("RGB")
     desk_idle = render_scene_desktop_ui(cfg, desk_fonts)
@@ -3540,34 +3575,52 @@ def _build_two_shot_scene_videos(
         border_p: float = 1.0,
         fill_a: float = 1.0,
     ) -> Image.Image:
-        bw, bh = hw_img.size
-        ow, oh = hw_cfg["orig_hw_size"]
-        sx, sy = bw / ow, bh / oh
-        mx0, mx1 = hw_cfg["mob_hw_x"]
-        band = hw_img.crop((mx0 * sx, 0, mx1 * sx, bh))
-        band_h = int(round(MOB_W * bh / ((mx1 - mx0) * sx)))
-        band = band.resize((MOB_W, band_h), Image.Resampling.LANCZOS).convert(
-            "RGBA"
-        )
-        top_y = (MOB_H - band_h) // 2 + 24
-        # Smooth top/bottom alpha feather into blurred Mayfair portrait room.
-        fade = 68
-        alpha_col = np.ones(band_h, dtype=np.float32) * 255.0
-        alpha_col[:fade] = np.linspace(0.0, 255.0, fade)
-        alpha_col[-fade:] = np.linspace(255.0, 0.0, fade)
-        mask_arr = np.repeat(alpha_col[:, None], MOB_W, axis=1).astype(np.uint8)
-        canvas = mob_bg.copy()
-        canvas.paste(band, (0, top_y), Image.fromarray(mask_arr, mode="L"))
-        hb = hw_cfg["hw_box"]
-        cw_raw = mx1 - mx0
-        box_px = (
-            (hb[0] - mx0) / cw_raw * MOB_W,
-            top_y + hb[1] / oh * band_h,
-            (hb[2] - mx0) / cw_raw * MOB_W,
-            top_y + hb[3] / oh * band_h,
-        )
-        lx = (hw_cfg["hw_led"][0] - mx0) / cw_raw * MOB_W
-        ly = top_y + hw_cfg["hw_led"][1] / oh * band_h
+        if mob_hw_img is not None:
+            # Native full-bleed 9:16 portrait Act-1 plate (zero blur bands).
+            canvas = mob_hw_img.resize(
+                (MOB_W, MOB_H), Image.Resampling.LANCZOS
+            ).convert("RGBA")
+            omw, omh = hw_cfg["orig_mob_hw_size"]
+            mb = hw_cfg["mob_hw_box"]
+            box_px = (
+                mb[0] / omw * MOB_W,
+                mb[1] / omh * MOB_H,
+                mb[2] / omw * MOB_W,
+                mb[3] / omh * MOB_H,
+            )
+            lx = hw_cfg["mob_hw_led"][0] / omw * MOB_W
+            ly = hw_cfg["mob_hw_led"][1] / omh * MOB_H
+        else:
+            bw, bh = hw_img.size
+            ow, oh = hw_cfg["orig_hw_size"]
+            sx, sy = bw / ow, bh / oh
+            mx0, mx1 = hw_cfg["mob_hw_x"]
+            band = hw_img.crop((mx0 * sx, 0, mx1 * sx, bh))
+            band_h = int(round(MOB_W * bh / ((mx1 - mx0) * sx)))
+            band = band.resize(
+                (MOB_W, band_h), Image.Resampling.LANCZOS
+            ).convert("RGBA")
+            top_y = (MOB_H - band_h) // 2 + 24
+            # Smooth top/bottom alpha feather into blurred portrait room.
+            fade = 68
+            alpha_col = np.ones(band_h, dtype=np.float32) * 255.0
+            alpha_col[:fade] = np.linspace(0.0, 255.0, fade)
+            alpha_col[-fade:] = np.linspace(255.0, 0.0, fade)
+            mask_arr = np.repeat(alpha_col[:, None], MOB_W, axis=1).astype(
+                np.uint8
+            )
+            canvas = mob_bg.copy()
+            canvas.paste(band, (0, top_y), Image.fromarray(mask_arr, mode="L"))
+            hb = hw_cfg["hw_box"]
+            cw_raw = mx1 - mx0
+            box_px = (
+                (hb[0] - mx0) / cw_raw * MOB_W,
+                top_y + hb[1] / oh * band_h,
+                (hb[2] - mx0) / cw_raw * MOB_W,
+                top_y + hb[3] / oh * band_h,
+            )
+            lx = (hw_cfg["hw_led"][0] - mx0) / cw_raw * MOB_W
+            ly = top_y + hw_cfg["hw_led"][1] / oh * band_h
         if led_glow > 0.02:
             canvas = _apply_box_glow(canvas, box_px, (lx, ly), led_glow, True)
         if cue_alpha > 0.02:
