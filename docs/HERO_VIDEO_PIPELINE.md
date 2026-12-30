@@ -652,3 +652,26 @@ All 5 hero scenarios were regenerated and re-encoded with:
     regression in `city_ts_desk_cue.png` and `city_ts_mob_cue.png`;
     existing `?v=19` assets left intact pending `city-office` `?v=20`
     regeneration (`docs/CITY_OFFICE_V20_HANDOVER.md`).
+36. **`city-office` `?v=20` low-desk, locked-camera regeneration
+    (30 December 2026):**
+    Regenerated the four `city-office` plates with
+    `google/gemini-nano-banana-3` through OpenRouter (`8` generations,
+    about `$0.85`): desktop anchors `B_v20_desk_4k.jpg` and mobile
+    `C_v20_mob_desk_2k.jpg`, with `A_v20_hw_4k.jpg` and
+    `D_v20_mob_hw_2k.jpg` derived with locked cameras. Desk back edge
+    at about `83%` of height (`~17%` desk) on desktop and `78%` on
+    mobile; mullions and desk edge match within `0.05%` between acts.
+    Composited the real `4K` City of London photograph
+    (`cand4_2024_no_cranes.jpg`, `CC BY 2.0`) with zero AI over the
+    photo: no exposure lift, highlight shoulder keeping the 98th
+    percentile at `204/255`, calibrated midtone lift, and a
+    blue-sky-only saturation boost after both Critique Gate B
+    reviewers judged the sky dull. Act 1 and Act 2 use identical
+    source crops and destination rectangles. Updated
+    `DESK_SCR/BOX/LED`, `MOB_SCR/BOX/LED`, `TWO_SHOT_SCENES` boxes
+    and both `cue_*` settings (`cue_scrim` `115`, `cue_blur` `3.0`)
+    in `scripts/build_hero_demo.py`. Production assets: `1646.7 KB`
+    desktop (`2560x1440`, `178.1 KB` poster) and `632.2 KB` mobile
+    (`540x960`, `42.0 KB` poster), `24` fps, `10.375 s`, built in
+    `39 s`; `?v=20`, `js/app.js?v=20261230i`; other four scenes
+    untouched.

@@ -1755,6 +1755,19 @@
        `kay-mail.service` (plus `start_kay_demo.sh` guard `9f9a8f9` in
        `wazzuck/kay`) and `kay-fara.service` (deleted weights, saving
        `3.31 GiB` disk).
+123. **`city-office` `?v=20` low-desk regeneration (30 December
+     2026):**
+     - Regenerated the four `city-office` plates (low walnut desk at
+       about `83%` desktop and `78%` mobile, locked Act 1/Act 2
+       cameras, mullions within `0.05%`) and composited the real
+       `CC BY 2.0` City of London photograph into the window glass
+       with calibrated highlights and a sky-only saturation lift.
+     - Updated `DESK_SCR/BOX/LED`, `MOB_SCR/BOX/LED`, `TWO_SHOT_SCENES`
+       boxes and cue settings (`cue_scrim` `115`, `cue_blur` `3.0`)
+       in `scripts/build_hero_demo.py`; production `city-office`
+       build took `39 s`. Rebuilt desktop and mobile assets, bumped
+       `?v=19` to `?v=20` (`js/app.js?v=20261230i`), and updated
+       `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 36).
 
 ## 2. Next
 

@@ -76,13 +76,18 @@ DESK_W, DESK_H = 1440, 810
 OUT_DESK_W, OUT_DESK_H = 2560, 1440
 MOB_W, MOB_H = 540, 960
 
-# Measured inner monitor screen rectangles, device boxes, and LED coordinates.
-DESK_SCR = (469, 258, 873, 491)
-DESK_BOX = (916, 458, 1244, 567)
-DESK_LED = (985.0, 537.5)
-MOB_SCR = (101, 660, 441, 857)
-MOB_BOX = (473, 822, 734, 931)
-MOB_LED = (521.2, 906.8)
+# Measured inner monitor screen rectangles, device boxes, and LED
+# coordinates, in the 1344x756 (desktop) and 756x1344 (mobile) logical
+# space. city-office values were measured by pixel analysis on the v20
+# plates (scratch/city_v20/geometry.json, 30 December 2026) and divided
+# by the plate's own scale: 5440/1344 = 4.0476 for desktop and
+# 1530/756 = 2.0238 for mobile (the mobile plates are 2K, not 4K).
+DESK_SCR = (511.4, 378.5, 832.1, 561.5)
+DESK_BOX = (894.1, 530.7, 1187.1, 632.2)
+DESK_LED = (949.0, 599.9)
+MOB_SCR = (238.7, 863.7, 517.8, 1044.6)
+MOB_BOX = (531.2, 1014.9, 736.7, 1117.7)
+MOB_LED = (569.7, 1091.0)
 
 # Optional panoramic Wes Anderson lateral-pan master for city-office.
 CITY_PANO_NAME = "city_office_pano_4x.png"
@@ -104,19 +109,20 @@ TWO_SHOT_SCENES = {
     "city-office": {
         "hw_base": "city_office_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (389.0, 344.0, 954.0, 526.0),
-        "hw_led": (445.7, 464.0),
+        "hw_box": (516.8, 551.7, 827.6, 669.3),
+        "hw_led": (548.5, 632.4),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (336.0, 1008.0),
         # Native 9:16 portrait Act-1 hero removes blurred letterbox bands.
         "mob_hw_base": "city_office_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (122.0, 785.0, 636.0, 974.0),
-        "mob_hw_led": (176.2, 917.4),
+        "mob_hw_box": (231.7, 1054.9, 525.2, 1205.6),
+        "mob_hw_led": (261.9, 1167.1),
         "act1_breath": 0.0,
         "cue_tone": "light",
-        "cue_scrim": 195,
-        "cue_blur": 14.0,
+        # v20: a light scrim and blur so the cue never hides the skyline.
+        "cue_scrim": 115,
+        "cue_blur": 3.0,
         "desk_crf": 24,
         "mob_crf": 20,
     },
