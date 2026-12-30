@@ -193,19 +193,24 @@ Files wired for the hero opener and companion demo suite:
      clicking `#cinema-explore-cue` (scrolling smoothly to `#top`).
    - Explore cue (`#cinema-explore-cue`) switches to `"Find out more"` on
      `ended`.
-   - Bottom `<nav class="cinema-scene-selector">` holds `Example:` plus
-     five practice/workflow labels (`Accounts & FX`, `Payment Fraud`,
-     `Lease Archive`, `Morning Briefing`, `Medical Reporting`) on desktop
-     and landscape tablets; it is hidden on mobile and portrait video
-     viewports (`max-width: 720px` or `max-aspect-ratio: 3/4`). Videos
-     never auto-advance or change unless a visitor clicks a selector.
+   - Left-edge vertical chapter rail (`<nav class="cinema-scene-selector">`,
+     `176px` frosted obsidian-slate panel anchored at `left: 1.15rem;
+     top: 50%`) holds `Examples` plus numbered chapters `01`–`05`
+     (`Accounts & FX`, `Payment Fraud`, `Lease Archive`, `Morning
+     Briefing`, `Medical Reporting`) with a `2px` Champagne Gold active
+     left accent bar. Sits cleanly in the left margin beside the
+     zoomed-in monitor bezel and hides automatically on narrow, tall, or
+     short viewports (`max-width: 1099px`, `max-aspect-ratio: 4/3`, or
+     `max-height: 480px`), where visitors switch via
+     `#bridge-scene-select` below the film. Videos never auto-advance or
+     change unless a visitor clicks a selector.
    - Warm Paper Follow-Up Bridge includes `#bridge-scene-select` so mobile
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=14` across
      all five scenes), mobile MP4/WebP (`?v=13` across all five scenes),
-     CSS (`?v=46` unified across all 35 HTML pages), and JS
+     CSS (`?v=47` unified across all 37 HTML files), and JS
      (`?v=20261230a`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -506,3 +511,15 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `mayfair-evening`: `3188 KB` desktop, `680 KB` mobile;
     `harley-street-clinic`: `2948 KB` desktop, `532 KB` mobile), unified
     on `?v=14` desktop / `?v=13` mobile.
+28. **Left floating chapter rail replaces bottom selector
+    (30 December 2026):**
+    Moved `.cinema-scene-selector` off the bottom-centre of
+    `.cinema-opener` (where it overlapped the zoomed-in monitor bezel
+    and prompt bar on laptop/desktop browser viewports such as
+    `1366x660` and `1440x740`) into a `176px` vertical frosted
+    obsidian-slate chapter rail (`left: 1.15rem; top: 50%`) with
+    numbered `01`–`05` buttons and a `2px` Champagne Gold active left
+    accent bar (`css/styles.css?v=47` unified across all HTML pages).
+    Hides cleanly on narrow/tall/short viewports (`max-width: 1099px`,
+    `max-aspect-ratio: 4/3`, or `max-height: 480px`), deferring to
+    `#bridge-scene-select` below the film.

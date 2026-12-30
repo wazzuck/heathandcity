@@ -86,15 +86,17 @@ The public static site centres on `index.html` and runs sequentially:
    ends, the monitor remains purely visual and non-interactive,
    `#cinema-explore-cue` switches to *"Find out more"*, and clicking
    anywhere on `.cinema-opener__stage` scrolls smoothly to `#top`. A
-   manual-only bottom selector on desktop and landscape tablets uses
-   practice labels (`Accounts & FX`, `Payment Fraud`, `Lease Archive`,
-   `Morning Briefing`, `Medical Reporting`); mobile and portrait video
-   viewports hide the bottom selector and use `#bridge-scene-select`
-   inside the Follow-Up Bridge instead. Every desk shot includes a
-   matching wireless keyboard and mouse. The pause button switches to a
-   play/replay arrow when paused or ended, decoding pauses once covered by
-   the rising sheet, and `prefers-reduced-motion` is honoured. Full
-   production steps are documented in `docs/HERO_VIDEO_PIPELINE.md`.
+   manual-only left-edge vertical chapter rail (`176px`, numbered `01`–`05`
+   with a `2px` Champagne Gold active left accent bar) sits cleanly beside
+   the zoomed-in monitor bezel using practice labels (`Accounts & FX`,
+   `Payment Fraud`, `Lease Archive`, `Morning Briefing`, `Medical
+   Reporting`); narrow, tall, or short viewports hide the rail and use
+   `#bridge-scene-select` inside the Follow-Up Bridge instead. Every desk
+   shot includes a matching wireless keyboard and mouse. The pause button
+   switches to a play/replay arrow when paused or ended, decoding pauses
+   once covered by the rising sheet, and `prefers-reduced-motion` is
+   honoured. Full production steps are documented in
+   `docs/HERO_VIDEO_PIPELINE.md`.
 2. **Bottom-Docked Sticky Header, Hardware Tour & Warm Paper Sheet**:
    Compact two-row mobile header shared by `.page-home` and `.page-demo`.
    Immediately beneath the film and docked header, `<main id="top">` opens

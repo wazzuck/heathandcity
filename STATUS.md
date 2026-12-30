@@ -1596,6 +1596,23 @@
        item 27) with unified `?v=14` / `?v=13` versions and all five
        verified MP4 sizes.
 
+114. **Move hero Example Picker to left Floating Chapter Rail
+     (30 December 2026):**
+     - Replaced the bottom-centre pill selector (which overlapped the
+       zoomed-in monitor bezel and prompt bar on `1366x660` and
+       `1440x740` laptop viewports) with a `176px` vertical frosted
+       obsidian-slate chapter rail docked on the left margin
+       (`left: 1.15rem; top: 50%`), featuring numbered `01`–`05`
+       chapters and a `2px` Champagne Gold active left accent bar.
+     - Hides cleanly on narrow, tall, or short viewports
+       (`max-width: 1099px`, `max-aspect-ratio: 4/3`, or
+       `max-height: 480px`), deferring to `#bridge-scene-select` below
+       the film.
+     - Unified `css/styles.css?v=47` across `index.html` and all 36
+       subpage HTML files, and verified live zoomed-in end frames on
+       `1366x660`, `1440x740`, and `1920x930` plus hidden rail on
+       `1024x768` and `390x844`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
