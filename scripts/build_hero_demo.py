@@ -72,12 +72,12 @@ OUT_DESK_W, OUT_DESK_H = 2560, 1440
 MOB_W, MOB_H = 540, 960
 
 # Measured inner monitor screen rectangles, device boxes, and LED coordinates.
-DESK_SCR = (429, 222, 913, 494)
-DESK_BOX = (954, 502, 1188, 603)
-DESK_LED = (1034.0, 579.0)
-MOB_SCR = (85, 535, 669, 867)
-MOB_BOX = (472, 911, 614, 986)
-MOB_LED = (510.0, 967.0)
+DESK_SCR = (448, 349, 894, 570)
+DESK_BOX = (997, 583, 1254, 669)
+DESK_LED = (1048.5, 638.0)
+MOB_SCR = (165, 643, 574, 853)
+MOB_BOX = (544, 873, 732, 946)
+MOB_LED = (580.0, 921.5)
 
 # Optional panoramic Wes Anderson lateral-pan master for city-office.
 CITY_PANO_NAME = "city_office_pano_4x.png"
@@ -99,14 +99,15 @@ TWO_SHOT_SCENES = {
     "city-office": {
         "hw_base": "city_office_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (460.0, 480.0, 888.0, 632.0),
-        "hw_led": (658.0, 577.0),
+        "hw_box": (437.0, 556.0, 907.0, 684.0),
+        "hw_led": (485.0, 637.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
-        "mob_hw_x": (350.0, 998.0),
-        "cue_tone": "dark",
-        "cue_scrim": 195,
+        "mob_hw_x": (336.0, 1008.0),
+        "act1_breath": 0.0,
+        "cue_tone": "light",
+        "cue_scrim": 185,
         "cue_blur": 12.0,
-        "desk_crf": 21,
+        "desk_crf": 24,
         "mob_crf": 20,
     },
     "canary-wharf-night": {

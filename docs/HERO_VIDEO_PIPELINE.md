@@ -540,3 +540,20 @@ All 5 hero scenarios were regenerated and re-encoded with:
     width on `<= 560px`, adding footer link touch padding, and
     tightening mobile spacing in `features/features.css?v=2`
     (`css/styles.css?v=48` unified across all 37 HTML files).
+30. **Hybrid City of London master upgrade (`city-office`,
+    30 December 2026):**
+    Rebuilt all three `city-office` source plates (Act-1 hardware hero,
+    Act-2/3 desktop workstation, and mobile portrait) via OpenRouter's
+    Unified Image Application Programming Interface (API) using a
+    two-stage hybrid workflow: `openai/gpt-image-2.6-sunburst` (`high`)
+    for dead-level composition and accurate City of London landmarks
+    (22 Bishopsgate, 122 Leadenhall Street / The Cheesegrater, 30 St
+    Mary Axe / The Gherkin, classical Portland-stone rooftops and Wren
+    spires), upgraded with `google/gemini-nano-banana-3` at native `4K`
+    (`5440x3060` desktop) and `2K` (`1530x2720` mobile). Updated
+    `DESK_SCR`, `DESK_BOX`, `DESK_LED`, `MOB_SCR`, `MOB_BOX`,
+    `MOB_LED`, and `TWO_SHOT_SCENES["city-office"]` (`act1_breath: 0.0`,
+    `cue_tone: "light"`, `cue_scrim: 185`, `desk_crf: 24`) in
+    `scripts/build_hero_demo.py`, and re-encoded `hero-office` MP4s and
+    posters (`3114 KB` desktop, `866 KB` mobile; `?v=15`,
+    `js/app.js?v=20261230c`).

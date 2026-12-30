@@ -1641,6 +1641,24 @@
      - Unified `css/styles.css?v=48` across all 37 HTML files and
        verified at `390x844` and `360x800` with `0` horizontal overflow.
 
+117. **Upgrade City of London (`city-office`) hero via hybrid 4K
+     pipeline (30 December 2026):**
+     - Replaced all three `city-office` source masters with
+       photographic London-accurate plates generated via OpenRouter's
+       Unified Image Application Programming Interface (API):
+       `openai/gpt-image-2.6-sunburst` composition locked with
+       `google/gemini-nano-banana-3` native `4K` (`5440x3060` desktop)
+       and `2K` (`1530x2720` mobile).
+     - Updated screen, hardware box, and Light-Emitting Diode (LED)
+       coordinates plus `act1_breath: 0.0`, `cue_tone: "light"`,
+       `cue_scrim: 185`, and `desk_crf: 24` in
+       `scripts/build_hero_demo.py`.
+     - Re-encoded `img/hero-office-desktop.mp4` (`3114 KB`,
+       `2560x1440`), `img/hero-office-mobile.mp4` (`866 KB`,
+       `540x960`), and both WebP posters (`?v=15`,
+       `js/app.js?v=20261230c`), and updated
+       `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 30).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
