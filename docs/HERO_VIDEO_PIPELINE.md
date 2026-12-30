@@ -573,3 +573,21 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `cue_blur: 12.0`, `mob_crf: 20` in `scripts/build_hero_demo.py`,
     and re-encoded `hero-office` MP4s and posters (`3417.0 KB` desktop,
     `1032.1 KB` mobile; `?v=16`, `js/app.js?v=20261230d`).
+32. **Natural `10:30 AM` daylight `city-office` & zero-blur editorial
+    straight cut (30 December 2026):**
+    Relit all four `city-office` masters (`5440x3060` desktop,
+    `1530x2720` mobile) from overly warm golden-hour sunset to crisp,
+    realistic late-morning clear-sky London daylight via OpenRouter
+    (`google/gemini-nano-banana-3`), removing orange sunset flare and
+    keeping restrained neutral silver, Portland stone, and oak tones.
+    Replaced the `8`-frame horizontal whip-pan inside
+    `_build_two_shot_city_videos()` only (leaving the other four scenes
+    untouched) with a unified `150`-frame (`6.25 s`) editorial straight
+    cut at `24` frames per second (fps): locked-off `84`-frame Act 1
+    with `smoothstep` callout fade-out, `4`-frame micro-breath hold,
+    instant cut at frame `88`, `8`-frame still room hold with subtle
+    amber Light-Emitting Diode (LED) hand-off on the right-hand Mini-PC,
+    `18`-frame stationary monitor wake (`0%` zoom), `36`-frame quintic
+    `smootherstep` glide, and clean post-zoom mobile card handover
+    (`2908.8 KB` desktop, `905.2 KB` mobile, `10.375 s`; `?v=17`,
+    `SCENE_BEAT_TIMINGS["city-office"]` in `js/app.js?v=20261230e`).

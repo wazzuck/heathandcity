@@ -1676,6 +1676,25 @@
        `js/app.js?v=20261230d`), and updated
        `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 31).
 
+119. **Natural daylight `city-office` & zero-blur editorial straight
+     cut (30 December 2026):**
+     - Relit all four `city-office` plates (`5440x3060` desktop,
+       `1530x2720` mobile) to realistic `10:30 AM` clear-sky London
+       daylight via OpenRouter (`google/gemini-nano-banana-3`),
+       removing orange sunset glare and over-warm tones while keeping
+       the other four scenes untouched.
+     - Replaced `_whip_pan_frame()` inside
+       `_build_two_shot_city_videos()` only with the recommended
+       `150`-frame (`6.25 s`) zero-blur editorial straight cut, still
+       workstation hold with subtle amber Light-Emitting Diode (LED)
+       hand-off, `18`-frame stationary monitor wake, `36`-frame quintic
+       `smootherstep` approach, and clean post-zoom mobile UI handover.
+     - Added `SCENE_BEAT_TIMINGS["city-office"]` (`b1: 3.75`,
+       `b2: 8.25`, `z: 6.25`) in `js/app.js?v=20261230e`, bumped
+       `city-office` assets to `?v=17` (`2908.8 KB` desktop,
+       `905.2 KB` mobile, `10.375 s`), and updated
+       `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 32).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

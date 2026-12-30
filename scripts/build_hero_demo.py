@@ -297,6 +297,18 @@ def ease_in_out_quint(t: float) -> float:
     return 1.0 - ((-2.0 * t + 2.0) ** 5) / 2.0
 
 
+def smoothstep(t: float) -> float:
+    """Smooth cubic Hermite curve (3t^2 - 2t^3) clamped to [0, 1]."""
+    x = max(0.0, min(1.0, t))
+    return x * x * (3.0 - 2.0 * x)
+
+
+def smootherstep(t: float) -> float:
+    """Quintic smootherstep (6t^5 - 15t^4 + 10t^3), zero end velocity."""
+    x = max(0.0, min(1.0, t))
+    return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+
+
 def _draw_sparkle(
     draw: ImageDraw.ImageDraw,
     cx: float,
@@ -2872,12 +2884,12 @@ def _build_two_shot_city_videos(
     desk_idle = render_desktop_ui(desk_fonts, typed_chars=0, submitted=False)
 
     def _cue_curve(i: int, total: int):
-        is_d = total >= 82
-        l_s, l_e = (6, 15) if is_d else (5, 14)
-        b_s, b_e = (15, 23) if is_d else (14, 22)
-        f_s, f_e = (16, 24) if is_d else (15, 23)
-        fade_s, fade_e = (72, 82) if is_d else (68, 78)
-        pulse_div = 38.0 if is_d else 36.0
+        # Unified 84-frame Act-1 cue cadence across desktop and mobile.
+        l_s, l_e = (6, 15)
+        b_s, b_e = (15, 23)
+        f_s, f_e = (16, 24)
+        fade_s, fade_e = (72, 82)
+        pulse_div = 38.0
 
         def _r(idx: int, s: int, e: int) -> float:
             if idx <= s:
@@ -2886,15 +2898,12 @@ def _build_two_shot_city_videos(
                 return 1.0
             return ease_in_out_cubic((idx - s) / float(e - s))
 
-        cue_a = (
-            1.0
-            if i < fade_s
-            else (
-                max(0.0, 1.0 - (i - fade_s) / float(fade_e - fade_s))
-                if i < fade_e
-                else 0.0
-            )
-        )
+        if i < fade_s:
+            cue_a = 1.0
+        elif i < fade_e:
+            cue_a = 1.0 - smoothstep((i - fade_s) / float(fade_e - fade_s))
+        else:
+            cue_a = 0.0
         return (
             cue_a,
             (i / pulse_div) % 1.0,
@@ -2915,9 +2924,11 @@ def _build_two_shot_city_videos(
         bw, bh = hw_img.size
         ow, oh = hw_cfg["orig_hw_size"]
         sx, sy = bw / ow, bh / oh
-        scale = 1.0 - 0.04 * zoom
+        breath = float(hw_cfg.get("act1_breath", 0.0))
+        scale = 1.0 - breath * zoom
         cw, ch = bw * scale, bh * scale
-        cx, cy = bw / 2.0, bh * (0.50 + 0.015 * zoom)
+        cx = bw / 2.0
+        cy = bh * (0.50 + (0.015 * breath / 0.04) * zoom)
         vx0, vy0 = cx - cw / 2.0, cy - ch / 2.0
         crop = (
             hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
@@ -2959,6 +2970,7 @@ def _build_two_shot_city_videos(
         zoom: float,
         screen_wake: float = 1.0,
         sharpen: bool = True,
+        box_glow: float = 0.0,
     ) -> Image.Image:
         bw, bh = desk_img.size
         sx, sy = bw / ORIG_DESK_W, bh / ORIG_DESK_H
@@ -2982,6 +2994,17 @@ def _build_two_shot_city_videos(
                 ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2)
             )
         crop = crop.convert("RGBA")
+        # Subtle amber LED hand-off links the right-hand Mini-PC to the wake.
+        if box_glow > 0.02:
+            box_px = (
+                (DESK_BOX[0] * sx - vx0) / cur_w * OUT_DESK_W,
+                (DESK_BOX[1] * sy - vy0) / cur_h * OUT_DESK_H,
+                (DESK_BOX[2] * sx - vx0) / cur_w * OUT_DESK_W,
+                (DESK_BOX[3] * sy - vy0) / cur_h * OUT_DESK_H,
+            )
+            lx = (DESK_LED[0] * sx - vx0) / cur_w * OUT_DESK_W
+            ly = (DESK_LED[1] * sy - vy0) / cur_h * OUT_DESK_H
+            crop = _apply_box_glow(crop, box_px, (lx, ly), box_glow, False)
         dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
         dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
         dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
@@ -3009,28 +3032,38 @@ def _build_two_shot_city_videos(
         comp_hw_desk(0.5, 0.95, 1.0, 0.55, 1.0, 1.0, 1.0).save(
             SCRATCH_DIR / "city_ts_desk_cue.png"
         )
+        # Frames 0..83: locked Act-1 appliance hold; callout fades by frame 82.
         last_a1 = f0
         for i in range(84):
             glow = _opening_glow(i, 84)
             ca, pt, lp, bp, fa = _cue_curve(i, 84)
             last_a1 = comp_hw_desk(i / 83.0, glow, ca, pt, lp, bp, fa)
             _write_frames(proc, last_a1, 1)
-        r_start = comp_room_desk(desk_idle, 0.0, 0.0, sharpen=False)
-        for i in range(1, 9):
-            wf = _whip_pan_frame(last_a1, r_start, i / 9.0, max_blur=130)
-            if i == 4:
-                wf.save(SCRATCH_DIR / "city_ts_desk_whip.png")
-            _write_frames(proc, wf, 1)
+        # Frames 84..87: quiet micro-breath hold on clean hardware plate.
+        last_a1.save(SCRATCH_DIR / "city_ts_desk_cut_before.png")
+        _write_frames(proc, last_a1, 4)
+        # Frame 88 (3.667 s): editorial straight cut to sleeping workstation.
+        # Frames 88..95: still room hold with warm Mini-PC LED recognition.
+        r_hold = comp_room_desk(
+            desk_idle, 0.0, 0.0, sharpen=True, box_glow=0.72
+        )
+        r_hold.save(SCRATCH_DIR / "city_ts_desk_cut_after.png")
+        _write_frames(proc, r_hold, 8)
+        # Frames 96..113: stationary monitor wake (zero zoom creep).
         for i in range(1, 19):
             t = i / 18.0
-            fr = comp_room_desk(desk_idle, 0.04 * t, t, sharpen=(i >= 14))
-            if i == 14:
+            led_handoff = 0.72 * max(0.0, 1.0 - 1.6 * t)
+            fr = comp_room_desk(
+                desk_idle, 0.0, t, sharpen=True, box_glow=led_handoff
+            )
+            if i == 18:
                 fr.save(SCRATCH_DIR / "city_ts_desk_act2.png")
             _write_frames(proc, fr, 1)
-        for i in range(1, 29):
-            z = 0.04 + 0.96 * ease_in_out_cubic(i / 28.0)
+        # Frames 114..149: 36-frame quintic smootherstep glide to screen.
+        for i in range(36):
+            z = smootherstep(i / 35.0)
             _write_frames(
-                proc, comp_room_desk(desk_idle, z, 1.0, sharpen=False), 1
+                proc, comp_room_desk(desk_idle, z, 1.0, sharpen=(i == 35)), 1
             )
         for cursor in (True, False):
             ui = render_desktop_ui(desk_fonts, typed_chars=0, cursor_on=cursor)
@@ -3167,7 +3200,9 @@ def _build_two_shot_city_videos(
             )
         return canvas.convert("RGB")
 
-    def comp_room_mob(zoom: float, screen_wake: float = 1.0) -> Image.Image:
+    def comp_room_mob(
+        zoom: float, screen_wake: float = 1.0, box_glow: float = 0.0
+    ) -> Image.Image:
         bw, bh = mob_img.size
         sx, sy = bw / ORIG_MOB_W, bh / ORIG_MOB_H
         sx0_b, sy0_b = MOB_SCR[0] * sx, MOB_SCR[1] * sy
@@ -3185,6 +3220,17 @@ def _build_two_shot_city_videos(
             .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
             .convert("RGBA")
         )
+        # Subtle amber LED hand-off links the right-hand Mini-PC to the wake.
+        if box_glow > 0.02:
+            box_px = (
+                (MOB_BOX[0] * sx - vx0) / cur_w * MOB_W,
+                (MOB_BOX[1] * sy - vy0) / cur_h * MOB_H,
+                (MOB_BOX[2] * sx - vx0) / cur_w * MOB_W,
+                (MOB_BOX[3] * sy - vy0) / cur_h * MOB_H,
+            )
+            lx = (MOB_LED[0] * sx - vx0) / cur_w * MOB_W
+            ly = (MOB_LED[1] * sy - vy0) / cur_h * MOB_H
+            crop = _apply_box_glow(crop, box_px, (lx, ly), box_glow, True)
         dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
         dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
         dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
@@ -3208,37 +3254,44 @@ def _build_two_shot_city_videos(
     comp_hw_mob(0.95, 1.0, 0.55, 1.0, 1.0, 1.0).save(
         SCRATCH_DIR / "city_ts_mob_cue.png"
     )
+    # Frames 0..83: match desktop 84-frame Act-1 cadence identically.
     last_m1 = mf0
-    for i in range(80):
-        glow = _opening_glow(i, 80)
-        ca, pt, lp, bp, fa = _cue_curve(i, 80)
+    for i in range(84):
+        glow = _opening_glow(i, 84)
+        ca, pt, lp, bp, fa = _cue_curve(i, 84)
         last_m1 = comp_hw_mob(glow, ca, pt, lp, bp, fa)
         _write_frames(proc, last_m1, 1)
-    m_room_0 = comp_room_mob(0.0, 0.0)
-    for i in range(1, 9):
-        wf = _whip_pan_frame(last_m1, m_room_0, i / 9.0, max_blur=72)
-        if i == 4:
-            wf.save(SCRATCH_DIR / "city_ts_mob_whip.png")
-        _write_frames(proc, wf, 1)
-    for i in range(1, 17):
-        t = i / 16.0
-        fr = comp_room_mob(0.03 * t, t)
-        if i == 12:
+    # Frames 84..87: quiet micro-breath hold on clean portrait plate.
+    last_m1.save(SCRATCH_DIR / "city_ts_mob_cut_before.png")
+    _write_frames(proc, last_m1, 4)
+    # Frame 88 (3.667 s): editorial straight cut to sleeping workstation.
+    # Frames 88..95: still room hold with warm Mini-PC LED recognition.
+    m_hold = comp_room_mob(0.0, 0.0, box_glow=0.72)
+    m_hold.save(SCRATCH_DIR / "city_ts_mob_cut_after.png")
+    _write_frames(proc, m_hold, 8)
+    # Frames 96..113: stationary monitor wake (zero zoom creep).
+    for i in range(1, 19):
+        t = i / 18.0
+        led_handoff = 0.72 * max(0.0, 1.0 - 1.6 * t)
+        fr = comp_room_mob(0.0, t, box_glow=led_handoff)
+        if i == 18:
             fr.save(SCRATCH_DIR / "city_ts_mob_act2.png")
         _write_frames(proc, fr, 1)
-    for i in range(1, 27):
-        t = i / 26.0
-        z = 0.03 + 0.97 * ease_in_out_cubic(t)
-        base = comp_room_mob(z, 1.0)
-        if t > 0.42:
-            blend = min(1.0, (t - 0.42) / 0.52)
-            base = Image.blend(base, mob_idle_rgb, ease_in_out_cubic(blend))
-        _write_frames(proc, base, 1)
-    for cursor in (True, False):
-        ui = render_mobile_ui(
-            mob_fonts, typed_chars=0, cursor_on=cursor, backdrop_bg=mob_bg
-        )
-        _write_frames(proc, ui, 3)
+    # Frames 114..149: uninterrupted 36-frame quintic zoom (no UI overlap).
+    settled_mob = None
+    for i in range(36):
+        z = smootherstep(i / 35.0)
+        settled_mob = comp_room_mob(z, 1.0)
+        _write_frames(proc, settled_mob, 1)
+    settled_mob.save(SCRATCH_DIR / "city_ts_mob_zoom_end.png")
+    # Frames 150..155: clean stationary handover to crisp mobile UI.
+    for k in range(4):
+        bl = smootherstep((k + 1) / 4.0)
+        _write_frames(proc, Image.blend(settled_mob, mob_idle_rgb, bl), 1)
+    ui_cur_on = render_mobile_ui(
+        mob_fonts, typed_chars=0, cursor_on=True, backdrop_bg=mob_bg
+    )
+    _write_frames(proc, ui_cur_on, 2)
     idx = 0
     ui = mob_idle
     while idx < len(QUERY_TEXT):
