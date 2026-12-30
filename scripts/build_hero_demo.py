@@ -30,6 +30,7 @@ INVARIANTS:
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import math
 import os
 from pathlib import Path
@@ -59,6 +60,7 @@ DEFAULT_ASSETS_DIR = Path(
 DEFAULT_SCRATCH_DIR = Path.home() / ".cache/heathandcity-hero-assets/scratch"
 ASSETS_DIR = DEFAULT_ASSETS_DIR
 SCRATCH_DIR = DEFAULT_SCRATCH_DIR
+FAST_ENCODE = False
 
 DESK_BASE_NAME = "city_office_desktop_4x.png"
 MOB_BASE_NAME = "city_office_mobile_4x.png"
@@ -1802,38 +1804,71 @@ def _open_ffmpeg_writer(
     """Spawn ffmpeg reading raw 24-bit RGB frames from stdin."""
     exe = _resolve_ffmpeg()
     level = "5.0" if width >= 2048 else "4.0"
-    cmd = [
-        exe,
-        "-y",
-        "-f",
-        "rawvideo",
-        "-vcodec",
-        "rawvideo",
-        "-s",
-        f"{width}x{height}",
-        "-pix_fmt",
-        "rgb24",
-        "-r",
-        str(FPS),
-        "-i",
-        "-",
-        "-an",
-        "-c:v",
-        "libx264",
-        "-profile:v",
-        "high",
-        "-level:v",
-        level,
-        "-pix_fmt",
-        "yuv420p",
-        "-crf",
-        str(crf),
-        "-preset",
-        preset,
-        "-movflags",
-        "+faststart",
-        str(out_path),
-    ]
+    vaapi_dev = Path("/dev/dri/renderD128")
+    if FAST_ENCODE and vaapi_dev.exists():
+        # Fast draft preview using Intel VA-API hardware encoder (larger file).
+        cmd = [
+            exe,
+            "-y",
+            "-vaapi_device",
+            str(vaapi_dev),
+            "-f",
+            "rawvideo",
+            "-vcodec",
+            "rawvideo",
+            "-s",
+            f"{width}x{height}",
+            "-pix_fmt",
+            "rgb24",
+            "-r",
+            str(FPS),
+            "-i",
+            "-",
+            "-an",
+            "-vf",
+            "format=nv12,hwupload",
+            "-c:v",
+            "h264_vaapi",
+            "-qp",
+            str(crf + 2),
+            "-movflags",
+            "+faststart",
+            str(out_path),
+        ]
+    else:
+        eff_preset = "veryfast" if FAST_ENCODE else preset
+        cmd = [
+            exe,
+            "-y",
+            "-f",
+            "rawvideo",
+            "-vcodec",
+            "rawvideo",
+            "-s",
+            f"{width}x{height}",
+            "-pix_fmt",
+            "rgb24",
+            "-r",
+            str(FPS),
+            "-i",
+            "-",
+            "-an",
+            "-c:v",
+            "libx264",
+            "-profile:v",
+            "high",
+            "-level:v",
+            level,
+            "-pix_fmt",
+            "yuv420p",
+            "-crf",
+            str(crf),
+            "-preset",
+            eff_preset,
+            "-movflags",
+            "+faststart",
+            str(out_path),
+        ]
     return subprocess.Popen(
         cmd,
         stdin=subprocess.PIPE,
@@ -2882,6 +2917,24 @@ def _build_two_shot_city_videos(
     desk_img = Image.open(ASSETS_DIR / DESK_BASE_NAME).convert("RGB")
     mob_img = Image.open(ASSETS_DIR / MOB_BASE_NAME).convert("RGB")
     desk_idle = render_desktop_ui(desk_fonts, typed_chars=0, submitted=False)
+    # Pre-resize static plates once instead of repeating 16MP LANCZOS passes.
+    hw_breath = float(hw_cfg.get("act1_breath", 0.0))
+    hw_desk_static = (
+        hw_img.resize(
+            (OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS
+        ).convert("RGBA")
+        if hw_breath == 0.0
+        else None
+    )
+    mob_hw_static = (
+        mob_hw_img.resize((MOB_W, MOB_H), Image.Resampling.LANCZOS).convert(
+            "RGBA"
+        )
+        if mob_hw_img is not None
+        else None
+    )
+    room_desk_cache = {}
+    room_mob_cache = {}
 
     def _cue_curve(i: int, total: int):
         # Unified 84-frame Act-1 cue cadence across desktop and mobile.
@@ -2924,17 +2977,21 @@ def _build_two_shot_city_videos(
         bw, bh = hw_img.size
         ow, oh = hw_cfg["orig_hw_size"]
         sx, sy = bw / ow, bh / oh
-        breath = float(hw_cfg.get("act1_breath", 0.0))
-        scale = 1.0 - breath * zoom
-        cw, ch = bw * scale, bh * scale
-        cx = bw / 2.0
-        cy = bh * (0.50 + (0.015 * breath / 0.04) * zoom)
-        vx0, vy0 = cx - cw / 2.0, cy - ch / 2.0
-        crop = (
-            hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
-            .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
-            .convert("RGBA")
-        )
+        if hw_desk_static is not None:
+            cw, ch = float(bw), float(bh)
+            vx0, vy0 = 0.0, 0.0
+            crop = hw_desk_static.copy()
+        else:
+            scale = 1.0 - hw_breath * zoom
+            cw, ch = bw * scale, bh * scale
+            cx = bw / 2.0
+            cy = bh * (0.50 + (0.015 * hw_breath / 0.04) * zoom)
+            vx0, vy0 = cx - cw / 2.0, cy - ch / 2.0
+            crop = (
+                hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
+                .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
+                .convert("RGBA")
+            )
         hb = hw_cfg["hw_box"]
         box_px = (
             (hb[0] * sx - vx0) / cw * OUT_DESK_W,
@@ -2965,13 +3022,7 @@ def _build_two_shot_city_videos(
             )
         return crop.convert("RGB")
 
-    def comp_room_desk(
-        ui: Image.Image,
-        zoom: float,
-        screen_wake: float = 1.0,
-        sharpen: bool = True,
-        box_glow: float = 0.0,
-    ) -> Image.Image:
+    def _build_room_desk_base(zoom: float, sharpen: bool):
         bw, bh = desk_img.size
         sx, sy = bw / ORIG_DESK_W, bh / ORIG_DESK_H
         sx0_b, sy0_b = DESK_SCR[0] * sx, DESK_SCR[1] * sy
@@ -2993,7 +3044,32 @@ def _build_two_shot_city_videos(
             crop = crop.filter(
                 ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2)
             )
-        crop = crop.convert("RGBA")
+        dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
+        dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
+        dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
+        dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
+        return crop.convert("RGBA"), (sx, sy, vx0, vy0, cur_w, cur_h), (
+            dx0,
+            dy0,
+            dx1,
+            dy1,
+        )
+
+    def comp_room_desk(
+        ui: Image.Image,
+        zoom: float,
+        screen_wake: float = 1.0,
+        sharpen: bool = True,
+        box_glow: float = 0.0,
+    ) -> Image.Image:
+        key = (round(zoom, 6), sharpen)
+        if key in room_desk_cache:
+            base, geom, scr_box = room_desk_cache[key]
+            crop = base.copy()
+        else:
+            crop, geom, scr_box = _build_room_desk_base(zoom, sharpen)
+        sx, sy, vx0, vy0, cur_w, cur_h = geom
+        dx0, dy0, dx1, dy1 = scr_box
         # Subtle amber LED hand-off links the right-hand Mini-PC to the wake.
         if box_glow > 0.02:
             box_px = (
@@ -3005,10 +3081,6 @@ def _build_two_shot_city_videos(
             lx = (DESK_LED[0] * sx - vx0) / cur_w * OUT_DESK_W
             ly = (DESK_LED[1] * sy - vy0) / cur_h * OUT_DESK_H
             crop = _apply_box_glow(crop, box_px, (lx, ly), box_glow, False)
-        dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
-        dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
-        dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
-        dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
         ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
         ui_s = ui.resize(ui_sz, Image.Resampling.LANCZOS)
         if screen_wake < 0.999:
@@ -3043,6 +3115,9 @@ def _build_two_shot_city_videos(
         last_a1.save(SCRATCH_DIR / "city_ts_desk_cut_before.png")
         _write_frames(proc, last_a1, 4)
         # Frame 88 (3.667 s): editorial straight cut to sleeping workstation.
+        # Pre-warm static room bases (reused across hold, wake, and UI frames).
+        room_desk_cache[(0.0, True)] = _build_room_desk_base(0.0, True)
+        room_desk_cache[(1.0, True)] = _build_room_desk_base(1.0, True)
         # Frames 88..95: still room hold with warm Mini-PC LED recognition.
         r_hold = comp_room_desk(
             desk_idle, 0.0, 0.0, sharpen=True, box_glow=0.72
@@ -3059,12 +3134,15 @@ def _build_two_shot_city_videos(
             if i == 18:
                 fr.save(SCRATCH_DIR / "city_ts_desk_act2.png")
             _write_frames(proc, fr, 1)
-        # Frames 114..149: 36-frame quintic smootherstep glide to screen.
-        for i in range(36):
-            z = smootherstep(i / 35.0)
-            _write_frames(
-                proc, comp_room_desk(desk_idle, z, 1.0, sharpen=(i == 35)), 1
+        # Frames 114..149: 36-frame quintic glide rendered across 4 CPU cores.
+        def _zoom_desk_task(idx: int) -> Image.Image:
+            return comp_room_desk(
+                desk_idle, smootherstep(idx / 35.0), 1.0, sharpen=(idx == 35)
             )
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for zf in pool.map(_zoom_desk_task, range(36)):
+                _write_frames(proc, zf, 1)
         for cursor in (True, False):
             ui = render_desktop_ui(desk_fonts, typed_chars=0, cursor_on=cursor)
             _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 3)
@@ -3134,11 +3212,9 @@ def _build_two_shot_city_videos(
         border_p: float = 1.0,
         fill_a: float = 1.0,
     ) -> Image.Image:
-        if mob_hw_img is not None:
-            # Native full-bleed 9:16 portrait Act-1 plate (zero blur bands).
-            canvas = mob_hw_img.resize(
-                (MOB_W, MOB_H), Image.Resampling.LANCZOS
-            ).convert("RGBA")
+        if mob_hw_static is not None:
+            # Native full-bleed 9:16 portrait Act-1 plate (cached RGBA base).
+            canvas = mob_hw_static.copy()
             omw, omh = hw_cfg["orig_mob_hw_size"]
             mb = hw_cfg["mob_hw_box"]
             box_px = (
@@ -3200,9 +3276,7 @@ def _build_two_shot_city_videos(
             )
         return canvas.convert("RGB")
 
-    def comp_room_mob(
-        zoom: float, screen_wake: float = 1.0, box_glow: float = 0.0
-    ) -> Image.Image:
+    def _build_room_mob_base(zoom: float):
         bw, bh = mob_img.size
         sx, sy = bw / ORIG_MOB_W, bh / ORIG_MOB_H
         sx0_b, sy0_b = MOB_SCR[0] * sx, MOB_SCR[1] * sy
@@ -3220,6 +3294,23 @@ def _build_two_shot_city_videos(
             .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
             .convert("RGBA")
         )
+        dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
+        dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
+        dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
+        dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
+        return crop, (sx, sy, vx0, vy0, cur_w, cur_h), (dx0, dy0, dx1, dy1)
+
+    def comp_room_mob(
+        zoom: float, screen_wake: float = 1.0, box_glow: float = 0.0
+    ) -> Image.Image:
+        key = round(zoom, 6)
+        if key in room_mob_cache:
+            base, geom, scr_box = room_mob_cache[key]
+            crop = base.copy()
+        else:
+            crop, geom, scr_box = _build_room_mob_base(zoom)
+        sx, sy, vx0, vy0, cur_w, cur_h = geom
+        dx0, dy0, dx1, dy1 = scr_box
         # Subtle amber LED hand-off links the right-hand Mini-PC to the wake.
         if box_glow > 0.02:
             box_px = (
@@ -3231,10 +3322,6 @@ def _build_two_shot_city_videos(
             lx = (MOB_LED[0] * sx - vx0) / cur_w * MOB_W
             ly = (MOB_LED[1] * sy - vy0) / cur_h * MOB_H
             crop = _apply_box_glow(crop, box_px, (lx, ly), box_glow, True)
-        dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
-        dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
-        dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
-        dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
         ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
         ui_s = desk_idle.resize(ui_sz, Image.Resampling.LANCZOS)
         if screen_wake < 0.999:
@@ -3265,6 +3352,8 @@ def _build_two_shot_city_videos(
     last_m1.save(SCRATCH_DIR / "city_ts_mob_cut_before.png")
     _write_frames(proc, last_m1, 4)
     # Frame 88 (3.667 s): editorial straight cut to sleeping workstation.
+    room_mob_cache[0.0] = _build_room_mob_base(0.0)
+    room_mob_cache[1.0] = _build_room_mob_base(1.0)
     # Frames 88..95: still room hold with warm Mini-PC LED recognition.
     m_hold = comp_room_mob(0.0, 0.0, box_glow=0.72)
     m_hold.save(SCRATCH_DIR / "city_ts_mob_cut_after.png")
@@ -3277,12 +3366,15 @@ def _build_two_shot_city_videos(
         if i == 18:
             fr.save(SCRATCH_DIR / "city_ts_mob_act2.png")
         _write_frames(proc, fr, 1)
-    # Frames 114..149: uninterrupted 36-frame quintic zoom (no UI overlap).
+    # Frames 114..149: uninterrupted 36-frame quintic zoom across 4 CPU cores.
+    def _zoom_mob_task(idx: int) -> Image.Image:
+        return comp_room_mob(smootherstep(idx / 35.0), 1.0)
+
     settled_mob = None
-    for i in range(36):
-        z = smootherstep(i / 35.0)
-        settled_mob = comp_room_mob(z, 1.0)
-        _write_frames(proc, settled_mob, 1)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for zf in pool.map(_zoom_mob_task, range(36)):
+            settled_mob = zf
+            _write_frames(proc, zf, 1)
     settled_mob.save(SCRATCH_DIR / "city_ts_mob_zoom_end.png")
     # Frames 150..155: clean stationary handover to crisp mobile UI.
     for k in range(4):
@@ -4195,7 +4287,7 @@ def build_new_scene_videos(
 
 def main() -> None:
     """Build requested desktop 16:9 and mobile 9:16 hero MP4 openers."""
-    global ASSETS_DIR, SCRATCH_DIR  # pylint: disable=global-statement
+    global ASSETS_DIR, SCRATCH_DIR, FAST_ENCODE  # pylint: disable=global-statement
     parser = argparse.ArgumentParser(description="Build hero MP4 openers")
     parser.add_argument(
         "--scene",
@@ -4225,9 +4317,15 @@ def main() -> None:
         action="store_true",
         help="Re-encode only 540x960 mobile MP4s and posters",
     )
+    parser.add_argument(
+        "--fast",
+        action="store_true",
+        help="Use Intel VA-API hardware encoder (or veryfast) for drafts",
+    )
     args = parser.parse_args()
     ASSETS_DIR = args.assets_dir.expanduser()
     SCRATCH_DIR = args.scratch_dir.expanduser()
+    FAST_ENCODE = bool(args.fast)
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     if args.scene in ("all", "city-office"):

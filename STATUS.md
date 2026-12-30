@@ -1713,6 +1713,29 @@
        `?v=18`, `js/app.js?v=20261230f`), updated `alt` copy, and
        updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 33).
 
+121. **Real `4K` City of London backdrop & hero builder acceleration
+     (`city-office`, 30 December 2026):**
+     - Replaced the synthetic skyline behind all four `city-office`
+       window panes with a real `4032x3024` City of London photograph
+       by Matt Brown (5 October 2024, Creative Commons Attribution 2.0
+       (`CC BY 2.0`), zero AI regeneration) via deterministic Pillow
+       and NumPy compositing with linear-light circular disc bokeh,
+       exact outer masks for appliance lid, monitor bezel, tapered
+       stand, and ceramic mug rim, and a discreet footer credit in
+       `index.html`.
+     - Added static Act-1/Act-2 plate caching, `4`-core
+       `ThreadPoolExecutor` zoom rendering, and optional `--fast` Intel
+       Video Acceleration Application Programming Interface (VA-API)
+       encoding (`h264_vaapi` on `/dev/dri/renderD128`) in
+       `scripts/build_hero_demo.py` while keeping `libx264 -preset
+       slow` for production (`2m42s` vs. `3m39s` baseline).
+     - Re-encoded `city-office` (`1738.5 KB` desktop `2560x1440` Quad
+       High Definition (QHD), `144.8 KB` poster; `604.0 KB` mobile
+       `540x960`, `38.3 KB` poster; `24` frames per second (fps),
+       `10.375 s`; `?v=19`, `js/app.js?v=20261230g`), leaving the
+       other four scenes untouched, and updated
+       `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 34).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

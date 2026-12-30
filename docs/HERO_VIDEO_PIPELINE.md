@@ -607,3 +607,28 @@ All 5 hero scenarios were regenerated and re-encoded with:
     rotary dial, and matching sculpted mouse. Updated coordinates and
     `alt` copy, leaving the other four scenes untouched (`1936.6 KB`
     desktop, `563.0 KB` mobile; `?v=18`, `js/app.js?v=20261230f`).
+34. **Real `4K` City of London skyline backdrop & builder acceleration
+    (`city-office`, 30 December 2026):**
+    Composited a real `4K` daytime City of London photograph
+    (`cand4_2024_no_cranes.jpg`, `4032x3024`, Matt Brown, 5 October
+    2024, Creative Commons Attribution 2.0 (`CC BY 2.0`), zero
+    ShareAlike or non-commercial restriction) deterministically behind
+    all four `city-office` office windows using Pillow and NumPy with
+    zero Artificial Intelligence (AI) regeneration over the photograph,
+    preserving authentic skyscraper glass reflections. Applied gentle
+    keystone straightening, restrained `10:30 AM` daylight grading,
+    linear-light circular disc optical bokeh (`f/1.8` Act 1, `f/3.2`
+    Act 2), exact outer polygon masks for the appliance lid, monitor
+    bezel, tapered stand, and ceramic mug rim, and a discreet
+    `CC BY 2.0` footer credit in `index.html`. Accelerated
+    `scripts/build_hero_demo.py` with static Act-1/Act-2 plate caching,
+    `4`-core `ThreadPoolExecutor` zoom rendering, and an optional
+    `--fast` Intel Video Acceleration Application Programming Interface
+    (VA-API) encoder (`h264_vaapi` on `/dev/dri/renderD128`) while
+    keeping `libx264 -preset slow` as the production default (`2m42s`
+    for both `--fast` and production vs. `3m39s` baseline, showing
+    per-frame Python/Pillow Act-1 compositing is the next bottleneck).
+    Production Quad High Definition (QHD) assets: `1738.5 KB` desktop
+    (`2560x1440`, `144.8 KB` poster) and `604.0 KB` mobile (`540x960`,
+    `38.3 KB` poster), `24` frames per second (fps), `10.375 s`;
+    `?v=19`, `js/app.js?v=20261230g`; other four scenes untouched.
