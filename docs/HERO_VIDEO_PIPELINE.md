@@ -203,9 +203,9 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=10`,
-     `mayfair-evening` `?v=11`, `city-office` `?v=11`), mobile MP4/WebP
-     (`?v=9`, `mayfair-evening` `?v=10`, `city-office` `?v=10`), CSS
-     (`?v=44`), and JS (`?v=20261229w`) URLs.
+     `mayfair-evening` `?v=12`, `city-office` `?v=11`), mobile MP4/WebP
+     (`?v=9`, `mayfair-evening` `?v=11`, `city-office` `?v=10`), CSS
+     (`?v=44`), and JS (`?v=20261229x`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -448,6 +448,10 @@ All 5 hero scenarios were regenerated and re-encoded with:
     callout support, and a live blurred-room mobile UI backdrop
     (`backdrop_bg` in `scripts/hero_scenes.py`) inside
     `scripts/build_hero_demo.py`. Re-encoded `mayfair-evening` desktop
-    and mobile (`?v=11` / `?v=10`), synced headline cutoffs to `2.6s` /
-    `6.0s`, exported `img/hardware-appliance-tour.webp` (`1280x720`),
-    and added the self-paced `#hardware-tour` section below the hero.
+    and mobile (`?v=12` / `?v=11` after extending Act 1 to `3.50s`
+    desktop / `3.33s` mobile and supersampling `_apply_device_cue()` at
+    4x with `rounded_rectangle` border completion and `20`-step arcs),
+    added per-scene headline timings (`3.7s` / `7.4s` for Mayfair,
+    `2.6s` / `6.0s` default), exported `img/hardware-appliance-tour.webp`
+    (`1280x720`), and added the self-paced `#hardware-tour` section
+    below the hero.

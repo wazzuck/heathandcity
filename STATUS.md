@@ -1460,6 +1460,21 @@
        hardware), synced headline cutoffs to `2.6s` / `6.0s`, and
        updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+105. **Smooth LOCAL AI pointer edges & extend Mayfair Act-1 linger
+     (29 December 2026):**
+     - Upgraded `_apply_device_cue()` in `scripts/build_hero_demo.py` to
+       render the anchor dot, hairline leader, Warm Paper pill,
+       status dot, monospace copy, and border on a 4x supersampled
+       region of interest downsampled with Lanczos filtering (using
+       `rounded_rectangle` once closed and `20`-step corner arcs during
+       progressive tracing) so pointer and tag edges stay silky-smooth.
+     - Extended `mayfair-evening` Act-1 hardware linger by `+1.5s`
+       (`84` frames = `3.50s` desktop, `80` frames = `3.33s` mobile)
+       and added per-scene `SCENE_BEAT_TIMINGS` in
+       `js/app.js?v=20261229x` (`3.7s` / `7.4s` for Mayfair).
+     - Re-encoded `mayfair-evening` desktop and mobile MP4s (`?v=12` /
+       `?v=11`) and updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

@@ -104,7 +104,7 @@ TWO_SHOT_SCENES = {
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         # Mobile full-width sculptural crop (x0, x1) feathered into room.
         "mob_hw_x": (300.0, 1058.0),
-        "desk_crf": 21,
+        "desk_crf": 22,
         "mob_crf": 20,
     }
 }
@@ -1175,7 +1175,7 @@ def _arc_points(
     r: float,
     start_deg: float,
     end_deg: float,
-    steps: int = 8,
+    steps: int = 20,
 ) -> List[Tuple[float, float]]:
     """Sample points along a circular arc from start_deg to end_deg."""
     pts: List[Tuple[float, float]] = []
@@ -1353,66 +1353,112 @@ def _apply_device_cue(
     tx1, ty1 = tx0 + tag_w, ty0 + tag_h
     rad_tag = (7 if not is_mobile else 6) * gs
 
-    # 3. Progressive anchor dot + leader line radiating outward from device.
-    if line_p > 0.01:
-        anc_a = int(round(245 * min(1.0, line_p / 0.22)))
-        od.ellipse(
-            [ax - anchor_r, ay - anchor_r, ax + anchor_r, ay + anchor_r],
-            fill=(243, 210, 133, anc_a),
-        )
-        tip_x, tip_y = _draw_partial_polyline(
-            od, leader_pts, line_p, line_col, line_w
-        )
-        if 0.05 < line_p < 0.98:
-            tr = (2.6 if not is_mobile else 2.0) * gs
-            od.ellipse(
-                [tip_x - tr, tip_y - tr, tip_x + tr, tip_y + tr],
-                fill=(255, 246, 214, 240),
-            )
+    # 3–5. Render drop shadow at 1x ROI and vector cue at 4x ROI for
+    # crisp anti-aliased pointer edges, corners, dot, and border stroke.
+    all_xs = [pt[0] for pt in leader_pts] + [ax - anchor_r, ax + anchor_r, tx0, tx1]
+    all_ys = [pt[1] for pt in leader_pts] + [ay - anchor_r, ay + anchor_r, ty0, ty1]
+    pad_roi = int(math.ceil(22.0 * gs))
+    rx0 = max(0, int(math.floor(min(all_xs))) - pad_roi)
+    ry0 = max(0, int(math.floor(min(all_ys))) - pad_roi)
+    rx1 = min(w, int(math.ceil(max(all_xs))) + pad_roi)
+    ry1 = min(h, int(math.ceil(max(all_ys))) + pad_roi)
+    rw = max(1, rx1 - rx0)
+    rh = max(1, ry1 - ry0)
 
-    # 4. Soft shadow lift, Warm Paper fill and Deep Slate copy.
+    # Soft shadow sits underneath the gold leader line so it stays bright.
     if fill_a > 0.01:
-        shadow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(shadow_layer)
+        shadow_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shadow_roi)
         sy_off = 3.0 * gs
         sd.rounded_rectangle(
-            [tx0, ty0 + sy_off, tx1, ty1 + sy_off],
+            [tx0 - rx0, ty0 - ry0 + sy_off, tx1 - rx0, ty1 - ry0 + sy_off],
             radius=rad_tag,
             fill=(15, 23, 42, int(round(110 * fill_a))),
         )
-        shadow_layer = shadow_layer.filter(
+        shadow_roi = shadow_roi.filter(
             ImageFilter.GaussianBlur(radius=5.5 * gs)
         )
-        # Composite shadow underneath so the gold leader stays bright.
-        overlay = Image.alpha_composite(shadow_layer, overlay)
-        od = ImageDraw.Draw(overlay)
-        od.rounded_rectangle(
-            [tx0, ty0, tx1, ty1],
-            radius=rad_tag,
+        shadow_full = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        shadow_full.paste(shadow_roi, (rx0, ry0))
+        overlay = Image.alpha_composite(shadow_full, overlay)
+
+    ss = 4
+    cue_hi = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(cue_hi)
+
+    def _spx(x: float, y: float) -> Tuple[float, float]:
+        return ((x - rx0) * ss, (y - ry0) * ss)
+
+    # 3. Progressive anchor dot + leader line radiating outward from device.
+    if line_p > 0.01:
+        anc_a = int(round(245 * min(1.0, line_p / 0.22)))
+        ax_s, ay_s = _spx(ax, ay)
+        ar_s = anchor_r * ss
+        hd.ellipse(
+            [ax_s - ar_s, ay_s - ar_s, ax_s + ar_s, ay_s + ar_s],
+            fill=(243, 210, 133, anc_a),
+        )
+        pts_s = [_spx(px, py) for px, py in leader_pts]
+        lw_s = max(1, int(round(line_w * ss)))
+        tip_xs, tip_ys = _draw_partial_polyline(
+            hd, pts_s, line_p, line_col, lw_s
+        )
+        if 0.05 < line_p < 0.98:
+            tr_s = (2.6 if not is_mobile else 2.0) * gs * ss
+            hd.ellipse(
+                [tip_xs - tr_s, tip_ys - tr_s, tip_xs + tr_s, tip_ys + tr_s],
+                fill=(255, 246, 214, 240),
+            )
+
+    # 4. Warm Paper fill, burnished-gold dot, and crisp Deep Slate copy.
+    tx0_s, ty0_s = _spx(tx0, ty0)
+    tx1_s, ty1_s = _spx(tx1, ty1)
+    rad_s = rad_tag * ss
+    if fill_a > 0.01:
+        hd.rounded_rectangle(
+            [tx0_s, ty0_s, tx1_s, ty1_s],
+            radius=rad_s,
             fill=(250, 249, 246, int(round(245 * fill_a))),
         )
         d_cx = tx0 + pad_x + dot_r
         d_cy = ty0 + tag_h / 2.0
-        od.ellipse(
-            [d_cx - dot_r, d_cy - dot_r, d_cx + dot_r, d_cy + dot_r],
+        dcx_s, dcy_s = _spx(d_cx, d_cy)
+        dr_s = dot_r * ss
+        hd.ellipse(
+            [dcx_s - dr_s, dcy_s - dr_s, dcx_s + dr_s, dcy_s + dr_s],
             fill=(184, 128, 24, int(round(255 * fill_a))),
         )
         text_x = d_cx + dot_r + gap_dt
         text_y = ty0 + (tag_h - font_sz) / 2.0 - 1.0 * gs
-        od.text(
-            (text_x, text_y),
+        tx_s, ty_s = _spx(text_x, text_y)
+        fnt_hi = ImageFont.truetype(FONT_MONO_BOLD, max(9, font_sz * ss))
+        hd.text(
+            (tx_s, ty_s),
             label,
-            font=fnt,
+            font=fnt_hi,
             fill=(15, 23, 42, int(round(255 * fill_a))),
         )
 
-    # 5. Symmetrical burnished-gold rounded border trace around the tag.
+    # 5. Seamless burnished-gold rounded border trace around the tag.
     if border_p > 0.01:
         b_col = (196, 144, 46, 240)
-        b_w = max(1, int(round(1.35 * gs)))
-        cw, ccw = _rounded_rect_halves(tx0, ty0, tx1, ty1, rad_tag, entry_side)
-        _draw_partial_polyline(od, cw, border_p, b_col, b_w)
-        _draw_partial_polyline(od, ccw, border_p, b_col, b_w)
+        b_w_hi = max(1, int(round(1.35 * gs * ss)))
+        if border_p >= 0.995:
+            hd.rounded_rectangle(
+                [tx0_s, ty0_s, tx1_s, ty1_s],
+                radius=rad_s,
+                outline=b_col,
+                width=b_w_hi,
+            )
+        else:
+            cw, ccw = _rounded_rect_halves(
+                tx0_s, ty0_s, tx1_s, ty1_s, rad_s, entry_side
+            )
+            _draw_partial_polyline(hd, cw, border_p, b_col, b_w_hi)
+            _draw_partial_polyline(hd, ccw, border_p, b_col, b_w_hi)
+
+    cue_lo = cue_hi.resize((rw, rh), Image.Resampling.LANCZOS)
+    overlay.alpha_composite(cue_lo, dest=(rx0, ry0))
 
     if cue_alpha < 0.995:
         scaled_a = overlay.getchannel("A").point(
@@ -2637,13 +2683,14 @@ def _build_two_shot_scene_videos(
         crop.paste(ui_s, (dx0, dy0), ui_s)
         return crop.convert("RGB")
 
-    # Cue timing curve for sculptural Act-1 hold (desktop 48f / mobile 46f).
+    # Cue timing curve for sculptural Act-1 linger (84f desk / 80f mob).
     def _cue_curve(i: int, total: int):
-        is_d = total >= 48
-        l_s, l_e = (5, 14) if is_d else (4, 13)
-        b_s, b_e = (14, 22) if is_d else (13, 21)
-        f_s, f_e = (15, 23) if is_d else (14, 22)
-        fade_s, fade_e = (38, 46) if is_d else (36, 44)
+        is_d = total >= 82
+        l_s, l_e = (6, 15) if is_d else (5, 14)
+        b_s, b_e = (15, 23) if is_d else (14, 22)
+        f_s, f_e = (16, 24) if is_d else (15, 23)
+        fade_s, fade_e = (72, 82) if is_d else (68, 78)
+        pulse_div = 38.0 if is_d else 36.0
 
         def _r(idx: int, s: int, e: int) -> float:
             if idx <= s:
@@ -2663,7 +2710,7 @@ def _build_two_shot_scene_videos(
         )
         return (
             cue_a,
-            i / max(1, total - 6),
+            (i / pulse_div) % 1.0,
             _r(i, l_s, l_e),
             _r(i, b_s, b_e),
             _r(i, f_s, f_e),
@@ -2683,12 +2730,12 @@ def _build_two_shot_scene_videos(
             SCRATCH_DIR / f"{cfg['slug']}_ts_desk_cue.png"
         )
 
-        # 1. Act 1 (48f, 0.00-2.00s): sculptural hardware + breath.
+        # 1. Act 1 (84f, 0.00-3.50s): calm hardware linger + breath.
         last_act1 = f0
-        for i in range(48):
-            glow = _opening_glow(i, 48)
-            ca, pt, lp, bp, fa = _cue_curve(i, 48)
-            last_act1 = comp_hw_desk(i / 47.0, glow, ca, pt, lp, bp, fa)
+        for i in range(84):
+            glow = _opening_glow(i, 84)
+            ca, pt, lp, bp, fa = _cue_curve(i, 84)
+            last_act1 = comp_hw_desk(i / 83.0, glow, ca, pt, lp, bp, fa)
             _write_frames(proc, last_act1, 1)
 
         # 2. Directional 8-frame whip-pan (2.00-2.33s) into full room.
@@ -2873,9 +2920,9 @@ def _build_two_shot_scene_videos(
     )
 
     last_m1 = mf0
-    for i in range(46):
-        glow = _opening_glow(i, 46)
-        ca, pt, lp, bp, fa = _cue_curve(i, 46)
+    for i in range(80):
+        glow = _opening_glow(i, 80)
+        ca, pt, lp, bp, fa = _cue_curve(i, 80)
         last_m1 = comp_hw_mob(glow, ca, pt, lp, bp, fa)
         _write_frames(proc, last_m1, 1)
 

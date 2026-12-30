@@ -342,8 +342,16 @@ function initCinemaOpener() {
     if (playIcon) playIcon.hidden = !isPaused;
   }
 
+  const DEFAULT_BEAT_TIMINGS = { b1: 2.6, b2: 6.0, z: 4.2 };
+  const SCENE_BEAT_TIMINGS = {
+    "mayfair-evening": { b1: 3.7, b2: 7.4, z: 5.5 }
+  };
+  let activeTimings = DEFAULT_BEAT_TIMINGS;
+
   // Open every video on local private AI, then two unique selling points.
   function applySceneHeadlines(targetScene) {
+    const sid = targetScene && targetScene.id ? targetScene.id : "";
+    activeTimings = SCENE_BEAT_TIMINGS[sid] || DEFAULT_BEAT_TIMINGS;
     const lines =
       targetScene &&
       Array.isArray(targetScene.headlines) &&
@@ -368,14 +376,17 @@ function initCinemaOpener() {
     if (!headlineEl || !headlineBeats.length) return;
     headlineEl.classList.remove("is-hidden");
     let beatIndex = 0;
-    if (isEnded || currentTime >= 6.0) {
+    if (isEnded || currentTime >= activeTimings.b2) {
       beatIndex = 2;
-    } else if (currentTime >= 2.6) {
+    } else if (currentTime >= activeTimings.b1) {
       beatIndex = 1;
     }
     setActiveBeat(beatIndex);
-    // Keep short-phone fade guard aligned with zoom completion (~4.2s).
-    headlineEl.classList.toggle("is-zoomed", isEnded || currentTime >= 4.2);
+    // Keep short-phone fade guard aligned with scene zoom completion.
+    headlineEl.classList.toggle(
+      "is-zoomed",
+      isEnded || currentTime >= activeTimings.z
+    );
   }
 
   function stopPosterHeadlineCycle() {
