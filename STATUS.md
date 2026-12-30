@@ -1512,6 +1512,20 @@
        `js/app.js?v=20261229z`, and updated
        `docs/HERO_VIDEO_PIPELINE.md`.
 
+108. **Move interactive Hardware Tour to top of main body
+     (30 December 2026):**
+     - Moved `#hardware-tour` inside `<main id="top">` so it opens
+       immediately beneath the intro video and docked header, ahead of
+       `.hero-section--sheet`, with `loading="eager"` on
+       `img/hardware-appliance-tour.webp?v=1` and an upward
+       `.hero-tour-link` arrow (`&uarr;`).
+     - Updated `.hardware-tour` in `css/styles.css?v=45` to use
+       `var(--bg-primary)` (replacing undefined `var(--bg-paper)`), a
+       bottom hairline divider, and matching desktop/mobile vertical
+       padding.
+     - Updated `docs/HERO_VIDEO_PIPELINE.md` (Section 6 and Section 7
+       item 26).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

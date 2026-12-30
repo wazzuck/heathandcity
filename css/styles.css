@@ -2355,6 +2355,7 @@ details.faq-item p {
     bottom: 0.45rem;
   }
 
+  .hardware-tour,
   .hero-section--sheet {
     padding: 2rem 0 2.5rem 0;
   }
@@ -2387,7 +2388,8 @@ details.faq-item p {
 }
 
 /* --------------------------------------------------------------------------
- * Step 14b: Self-paced interactive hardware tour below the Warm Paper hero.
+ * Step 14b: Self-paced interactive hardware tour opening the main body
+ * directly below the intro film and docked header.
  * -------------------------------------------------------------------------- */
 .hero-sublinks {
   display: flex;
@@ -2420,8 +2422,10 @@ details.faq-item p {
 }
 
 .hardware-tour {
-  background: var(--bg-paper);
-  border-top: 1px solid var(--border);
+  background: var(--bg-primary);
+  border-top: none;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 3rem 0 3.25rem 0;
 }
 
 .hardware-tour__eyebrow {
@@ -2444,7 +2448,7 @@ details.faq-item p {
 
 .hardware-tour__stage {
   background: #ffffff;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
@@ -2521,7 +2525,7 @@ details.faq-item p {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.95rem 1.15rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-subtle);
   background: #faf9f6;
 }
 
@@ -2555,7 +2559,7 @@ details.faq-item p {
   width: 44px;
   height: 44px;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   background: #ffffff;
   color: var(--ink);
   font-size: 1rem;
@@ -2587,7 +2591,7 @@ details.faq-item p {
   text-align: left;
   padding: 1rem 1.15rem;
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-left: 3px solid transparent;
   background: #ffffff;
   cursor: pointer;

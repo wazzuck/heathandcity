@@ -204,7 +204,7 @@ Files wired for the hero opener and companion demo suite:
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
    - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=13`),
-     mobile MP4/WebP (`?v=12`), CSS (`?v=44`), and JS (`?v=20261229z`)
+     mobile MP4/WebP (`?v=12`), CSS (`?v=45`), and JS (`?v=20261229z`)
      URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -480,3 +480,10 @@ All 5 hero scenarios were regenerated and re-encoded with:
     4x Region of Interest (ROI) supersampling with Lanczos downsampling.
     Re-encoded all five desktop Quad High Definition (QHD) and mobile
     MP4s (`?v=13` desktop, `?v=12` mobile, `js/app.js?v=20261229z`).
+26. **Hardware tour moved to top of main body (30 December 2026):**
+    Moved `#hardware-tour` to open `<main id="top">` immediately below
+    the intro film and docked header, above `.hero-section--sheet`.
+    Switched its image to `loading="eager"`, flipped `.hero-tour-link`
+    to point upward (`&uarr;`), replaced undefined `var(--bg-paper)`
+    with `var(--bg-primary)`, moved the divider rule to `border-bottom`,
+    and matched desktop/mobile vertical padding (`css/styles.css?v=45`).

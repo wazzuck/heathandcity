@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=44" />
+  <link rel="stylesheet" href="css/styles.css?v=45" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -599,137 +599,9 @@ INVARIANTS:
 
   <main id="top" class="warm-paper-sheet">
     <!-- =====================================================================
-         Step 4: Rising Warm Paper hero pairing the headline and actions with
-         the interactive follow-up bridge continuing directly from the film.
-         ===================================================================== -->
-    <section class="hero-section hero-section--sheet" aria-labelledby="hero-heading">
-      <div class="container hero-sheet-grid">
-        <div class="hero-copy">
-          <h1 id="hero-heading" class="hero-title">
-            <span class="hero-title__line">Serious intelligence.</span>
-            <span class="hero-title__line">Owned completely by you.</span>
-            <em>No monthly fees, no subscriptions.</em>
-          </h1>
-          <p class="hero-subtitle">
-            A clever little machine for your office, tailored in person to your
-            team. Built to lighten the admin for the whole company, it sorts
-            shared inboxes, pulls complex answers from years of invoices, and
-            prepares morning briefings&mdash;without any private data leaving
-            the room. Explore our
-            <a href="features/">full list of example features</a> to see what
-            else your office system can automate.
-          </p>
-          <div class="hero-actions">
-            <a href="#contact" class="btn btn--primary">
-              Book a 20-minute coffee
-            </a>
-            <a href="demo/" class="btn btn--secondary">
-              Try all 8 live demos <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
-          <div class="hero-sublinks">
-            <a href="#cinema-top" class="hero-replay-link">
-              Replay office film <span aria-hidden="true">&uarr;</span>
-            </a>
-            <a href="#hardware-tour" class="hero-tour-link">
-              Tour the hardware <span aria-hidden="true">&darr;</span>
-            </a>
-          </div>
-        </div>
-
-        <aside
-          class="followup-bridge"
-          aria-label="Interactive continuation of the office demonstration"
-        >
-          <span class="followup-bridge__eyebrow">
-            CONTINUE THE OFFICE DEMO &middot; ON-SITE
-          </span>
-          <div class="bridge-scene-row">
-            <label for="bridge-scene-select" class="bridge-scene-label">
-              Practice example:
-            </label>
-            <select id="bridge-scene-select" class="bridge-scene-select">
-              <option value="city-office">
-                City &middot; Accounts &amp; FX
-              </option>
-              <option value="canary-wharf-night">
-                Brokers &middot; Payment Fraud
-              </option>
-              <option value="hampstead-garden">
-                Chambers &middot; Lease Archive
-              </option>
-              <option value="mayfair-evening">
-                Family Office &middot; Morning Briefing
-              </option>
-              <option value="harley-street-clinic">
-                Harley Street &middot; Medical Reporting
-              </option>
-            </select>
-          </div>
-          <h2 id="followup-bridge-heading" class="followup-bridge__title">
-            Caledonian North Sea Exploration Ltd &middot; &pound;2,478,660
-          </h2>
-          <p class="followup-bridge__lead">
-            Try a follow-up prompt from the film (runs locally in your browser):
-          </p>
-
-          <div class="bridge-chips" role="group" aria-label="Suggested follow-up prompts">
-            <button
-              type="button"
-              class="bridge-chip is-active"
-              data-followup="fx"
-              aria-pressed="true"
-            >
-              How can we reduce currency exposure?
-            </button>
-            <button
-              type="button"
-              class="bridge-chip"
-              data-followup="margin"
-              aria-pressed="false"
-            >
-              Compare margin by currency vs last year
-            </button>
-            <button
-              type="button"
-              class="bridge-chip"
-              data-followup="board"
-              aria-pressed="false"
-            >
-              Draft a board summary for renewal
-            </button>
-          </div>
-
-          <div
-            id="followup-bridge-output"
-            class="bridge-output"
-            aria-live="polite"
-          >
-            <h3 id="followup-bridge-title" class="bridge-output__title">
-              Currency exposure breakdown (FY 2025/26)
-            </h3>
-            <p id="followup-bridge-body" class="bridge-output__body">
-              83.4% of revenue (&pound;2,066,160) was billed outside Sterling
-              &mdash; led by USD (45.1%), EUR (23.5%), and NOK (14.7%). Moving
-              renewal invoices to quarterly GBP collars or matching EUR supplier
-              outgoings cuts unhedged FX swings by roughly &pound;1.4m.
-            </p>
-            <div class="bridge-source-row">
-              <span id="followup-bridge-source" class="bridge-source">
-                Derived from 14 local invoices &middot; Illustrative example
-              </span>
-              <a id="followup-bridge-demo-link" href="demo/#accounts" class="bridge-demo-link">
-                Inspect full FX ledger demo <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         Step 4b: Self-paced interactive hardware tour ("Inside the Hardware")
-         covering offline AI, security updates, document reading and ownership.
+         Step 4a: Self-paced interactive hardware tour ("Inside the Hardware")
+         at the top of the main body directly below the intro film, covering
+         offline AI, security updates, document reading and ownership.
          ===================================================================== -->
     <section
       id="hardware-tour"
@@ -757,7 +629,7 @@ INVARIANTS:
                 alt="Unbranded brushed-silver and matte-black local AI workstation sitting alone on a polished walnut desk inside a Georgian Mayfair study at twilight"
                 width="1280"
                 height="720"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
               />
               <button
@@ -921,6 +793,135 @@ INVARIANTS:
             </button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         Step 4b: Warm Paper hero pairing the headline and actions with the
+         interactive follow-up bridge continuing directly from the film.
+         ===================================================================== -->
+    <section class="hero-section hero-section--sheet" aria-labelledby="hero-heading">
+      <div class="container hero-sheet-grid">
+        <div class="hero-copy">
+          <h1 id="hero-heading" class="hero-title">
+            <span class="hero-title__line">Serious intelligence.</span>
+            <span class="hero-title__line">Owned completely by you.</span>
+            <em>No monthly fees, no subscriptions.</em>
+          </h1>
+          <p class="hero-subtitle">
+            A clever little machine for your office, tailored in person to your
+            team. Built to lighten the admin for the whole company, it sorts
+            shared inboxes, pulls complex answers from years of invoices, and
+            prepares morning briefings&mdash;without any private data leaving
+            the room. Explore our
+            <a href="features/">full list of example features</a> to see what
+            else your office system can automate.
+          </p>
+          <div class="hero-actions">
+            <a href="#contact" class="btn btn--primary">
+              Book a 20-minute coffee
+            </a>
+            <a href="demo/" class="btn btn--secondary">
+              Try all 8 live demos <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+          <div class="hero-sublinks">
+            <a href="#cinema-top" class="hero-replay-link">
+              Replay office film <span aria-hidden="true">&uarr;</span>
+            </a>
+            <a href="#hardware-tour" class="hero-tour-link">
+              Tour the hardware <span aria-hidden="true">&uarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <aside
+          class="followup-bridge"
+          aria-label="Interactive continuation of the office demonstration"
+        >
+          <span class="followup-bridge__eyebrow">
+            CONTINUE THE OFFICE DEMO &middot; ON-SITE
+          </span>
+          <div class="bridge-scene-row">
+            <label for="bridge-scene-select" class="bridge-scene-label">
+              Practice example:
+            </label>
+            <select id="bridge-scene-select" class="bridge-scene-select">
+              <option value="city-office">
+                City &middot; Accounts &amp; FX
+              </option>
+              <option value="canary-wharf-night">
+                Brokers &middot; Payment Fraud
+              </option>
+              <option value="hampstead-garden">
+                Chambers &middot; Lease Archive
+              </option>
+              <option value="mayfair-evening">
+                Family Office &middot; Morning Briefing
+              </option>
+              <option value="harley-street-clinic">
+                Harley Street &middot; Medical Reporting
+              </option>
+            </select>
+          </div>
+          <h2 id="followup-bridge-heading" class="followup-bridge__title">
+            Caledonian North Sea Exploration Ltd &middot; &pound;2,478,660
+          </h2>
+          <p class="followup-bridge__lead">
+            Try a follow-up prompt from the film (runs locally in your browser):
+          </p>
+
+          <div class="bridge-chips" role="group" aria-label="Suggested follow-up prompts">
+            <button
+              type="button"
+              class="bridge-chip is-active"
+              data-followup="fx"
+              aria-pressed="true"
+            >
+              How can we reduce currency exposure?
+            </button>
+            <button
+              type="button"
+              class="bridge-chip"
+              data-followup="margin"
+              aria-pressed="false"
+            >
+              Compare margin by currency vs last year
+            </button>
+            <button
+              type="button"
+              class="bridge-chip"
+              data-followup="board"
+              aria-pressed="false"
+            >
+              Draft a board summary for renewal
+            </button>
+          </div>
+
+          <div
+            id="followup-bridge-output"
+            class="bridge-output"
+            aria-live="polite"
+          >
+            <h3 id="followup-bridge-title" class="bridge-output__title">
+              Currency exposure breakdown (FY 2025/26)
+            </h3>
+            <p id="followup-bridge-body" class="bridge-output__body">
+              83.4% of revenue (&pound;2,066,160) was billed outside Sterling
+              &mdash; led by USD (45.1%), EUR (23.5%), and NOK (14.7%). Moving
+              renewal invoices to quarterly GBP collars or matching EUR supplier
+              outgoings cuts unhedged FX swings by roughly &pound;1.4m.
+            </p>
+            <div class="bridge-source-row">
+              <span id="followup-bridge-source" class="bridge-source">
+                Derived from 14 local invoices &middot; Illustrative example
+              </span>
+              <a id="followup-bridge-demo-link" href="demo/#accounts" class="bridge-demo-link">
+                Inspect full FX ledger demo <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 
