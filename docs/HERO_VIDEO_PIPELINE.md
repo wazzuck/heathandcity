@@ -716,3 +716,26 @@ All 5 hero scenarios were regenerated and re-encoded with:
     poster) and `630.4 KB` mobile (`540x960`, `29.6 KB` poster),
     `24` fps, `10.375 s`; `?v=23`, `js/app.js?v=20261230l`; other
     four scenes untouched.
+40. **`city-office` `?v=24` straight-verticals without Real-ESRGAN
+    (30 December 2026):**
+    `?v=23` replaced the skyline with the raw photograph, which the
+    operator rejected. Reverted to the liked v21 OpenAI-generated
+    plates (`openai/gpt-5.4-image-2` via OpenRouter, generated using
+    the trimmed St Paul's skyline as backdrop) and replaced the
+    Real-ESRGAN 4x upscale with plain Lanczos plus mild
+    `UnsharpMask` (`radius=1.1`, `percent=45`, `threshold=2`).
+    Side-by-side crops proved Real-ESRGAN, not the raw plate, caused
+    the warped facade verticals. Result: the exact liked skyline
+    with straight verticals, plus the whip-pan transition and bezel
+    screen fit from `?v=22`. Rebuilt assets: `1976.9 KB` desktop
+    (`200.3 KB` poster) and `899.7 KB` mobile (`61.0 KB` poster),
+    `24` fps, `10.375 s`; `?v=24`, `js/app.js?v=20261230m`; other
+    four scenes untouched.
+    Operator's model reference for regenerating images on OpenRouter:
+    - Latest elevated-skyline plates (`?v=21` to `?v=23`): generate
+      with `openai/gpt-5.4-image-2` (about `$0.17` for four plates);
+      avoid Real-ESRGAN on fine vertical facades (causes warping),
+      or verify verticals after upscaling.
+    - Earlier two-stage hybrid drafts (`?v=15` to `?v=16`):
+      `openai/gpt-image-2.6-sunburst` at high quality, followed by
+      `google/gemini-nano-banana-3` for the `4K`/`2K` finish.

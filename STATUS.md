@@ -1800,6 +1800,15 @@
      - Rebuilt assets (`1722.3 KB` desktop, `630.4 KB` mobile),
        bumped `?v=22` to `?v=23` (`js/app.js?v=20261230l`), and
        updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 39).
+127. **`city-office` `?v=24` revert with straight verticals (30
+     December 2026):**
+     - Reverted the skyline to the liked OpenAI-generated v21
+       plates, upscaled with plain Lanczos and mild `UnsharpMask`
+       instead of Real-ESRGAN (which caused the warped verticals).
+     - Kept the `?v=22` whip-pan transition and bezel screen fit.
+     - Rebuilt assets (`1976.9 KB` desktop, `899.7 KB` mobile),
+       bumped `?v=23` to `?v=24` (`js/app.js?v=20261230m`), and
+       updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 40).
 
 ## 2. Next
 
