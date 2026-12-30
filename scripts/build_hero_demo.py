@@ -114,6 +114,7 @@ TWO_SHOT_SCENES = {
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (392.0, 952.0),
         "act1_breath": 0.0,
+        "cue_scrim": 195,
         "desk_crf": 21,
         "mob_crf": 20,
     },
@@ -146,6 +147,7 @@ TWO_SHOT_SCENES = {
         "hw_led": (756.0, 602.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (431.0, 911.0),
+        "cue_scrim": 48,
         "desk_crf": 21,
         "mob_crf": 20,
     },
@@ -193,6 +195,13 @@ FONT_BOLD = _resolve_font(
     [
         "/usr/share/fonts/chromeos/roboto/Roboto-Bold.ttf",
         "/usr/share/fonts/truetype/roboto/unhinted/RobotoTTF/Roboto-Bold.ttf",
+    ]
+)
+FONT_EDITORIAL = _resolve_font(
+    [
+        "/usr/share/fonts/opentype/inter/Inter-Medium.otf",
+        "/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf",
+        FONT_MED,
     ]
 )
 FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
@@ -1301,6 +1310,37 @@ def _rounded_rect_halves(
     return cw, ccw
 
 
+def _tracked_text_width(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    tracking: float,
+) -> float:
+    """Return total advance width of text including extra letter spacing."""
+    if not text:
+        return 0.0
+    return sum(draw.textlength(ch, font=font) for ch in text) + tracking * max(
+        0, len(text) - 1
+    )
+
+
+def _draw_tracked_text(
+    draw: ImageDraw.ImageDraw,
+    pos: Tuple[float, float],
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    fill: Tuple[int, int, int, int],
+    tracking: float,
+) -> None:
+    """Render text glyph by glyph with uniform architectural tracking."""
+    x, y = pos
+    for idx, ch in enumerate(text):
+        draw.text((x, y), ch, font=font, fill=fill)
+        x += draw.textlength(ch, font=font)
+        if idx < len(text) - 1:
+            x += tracking
+
+
 def _apply_device_cue(
     crop: Image.Image,
     box_px: Tuple[float, float, float, float],
@@ -1313,14 +1353,33 @@ def _apply_device_cue(
     border_p: float = 1.0,
     fill_a: float = 1.0,
     label: str = "LOCAL AI",
+    scrim_alpha: int = 86,
 ) -> Image.Image:
-    """Composite LED ripples and progressive hardware hairline callout."""
+    """Composite LED ripples and boxless editorial hairline rule callout.
+
+    Args:
+        crop: Base frame in RGBA mode.
+        box_px: Appliance bounding box in output pixels (x0, y0, x1, y1).
+        led_px: Front Light-Emitting Diode (LED) coordinates (x, y).
+        scr_px: Monitor screen bounds (x0, y0, x1, y1); off-canvas indicates
+            the lone-appliance Act-1 opening frame.
+        cue_alpha: Overall opacity multiplier in [0.0, 1.0].
+        pulse_t: Normalised ripple animation phase in [0.0, 1.0).
+        is_mobile: True when rendering the 540x960 portrait output.
+        line_p: Stem leader draw progress in [0.0, 1.0].
+        border_p: Baseline hairline rule sweep progress in [0.0, 1.0].
+        fill_a: Text and optical scrim reveal progress in [0.0, 1.0].
+        label: Callout wording rendered uppercase with wide tracking.
+        scrim_alpha: Peak alpha (0-255) for the feathered elliptical scrim.
+
+    Returns:
+        Composited RGBA image matching crop dimensions.
+    """
     if cue_alpha <= 0.02:
         return crop
     w, h = crop.size
     bx0, by0, bx1, by1 = box_px
     lx, ly = led_px
-    sx1 = scr_px[2]
     gs = (w / 1440.0) if not is_mobile else 1.0
 
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -1349,70 +1408,109 @@ def _apply_device_cue(
         overlay = Image.alpha_composite(overlay, ripple_layer)
         od = ImageDraw.Draw(overlay)
 
-    # 2. Compute leader polyline and tag geometry.
-    font_sz = int(round((15 if not is_mobile else 11) * gs))
-    fnt = ImageFont.truetype(FONT_MONO_BOLD, max(9, font_sz))
-    tw = od.textlength(label, font=fnt)
-    dot_r = (3.4 if not is_mobile else 2.5) * gs
-    pad_x = (13 if not is_mobile else 9) * gs
-    tag_h = (32 if not is_mobile else 24) * gs
-    gap_dt = (9 if not is_mobile else 6) * gs
-    tag_w = pad_x * 2 + dot_r * 2 + gap_dt + tw
+    # 2. Compute boxless editorial typography, stem, and baseline rule layout.
+    label_text = label.upper()
+    font_sz = int(round((14.5 if not is_mobile else 10.5) * gs))
+    font_sz = max(9, font_sz)
+    tracking = 0.22 * font_sz
+    fnt_1x = ImageFont.truetype(FONT_EDITORIAL, font_sz)
+    text_w = _tracked_text_width(od, label_text, fnt_1x, tracking)
+    # Measure uppercase cap bounds using letters only so middots do not shift
+    # the vertical baseline alignment above the champagne-gold hairline rule.
+    cap_bbox = od.textbbox((0, 0), "LOCALAI", font=fnt_1x)
+    cap_top = cap_bbox[1]
+    cap_bot = cap_bbox[3]
+    cap_h = max(1.0, float(cap_bot - cap_top))
+
+    rule_pad_x = (12.0 if not is_mobile else 8.0) * gs
+    rule_w = text_w + rule_pad_x * 2.0
+    gap_rule = (9.5 if not is_mobile else 7.0) * gs
+    stem_h = (38.0 if not is_mobile else 28.0) * gs
 
     bcx = (bx0 + bx1) / 2.0
-    line_col = (243, 210, 133, 235)
-    line_w = max(1, int(round((1.4 if not is_mobile else 1.2) * gs)))
-    anchor_r = (3.8 if not is_mobile else 2.8) * gs
+    stem_col = (236, 212, 158, 224)
+    rule_col = (236, 212, 158, 232)
+    line_w = (1.15 if not is_mobile else 1.0) * gs
+    anchor_r = (2.4 if not is_mobile else 1.8) * gs
 
     sx0, sx1 = scr_px[0], scr_px[2]
     screen_off = sx0 >= w - 10 or sx1 <= 10
+    text_above = True
+    sweep_mode = "centre"
+
     if screen_off:
-        # Lone Mini-PC opening shot: float LOCAL AI pill centred above box.
-        ax, ay = bcx, by0 - 8.0 * gs
-        ex, ey = ax, ay - (46.0 if not is_mobile else 34.0) * gs
-        tx0 = ax - tag_w / 2.0
-        ty0 = ey - tag_h
+        # Lone appliance hero shot: vertical hairline rising straight above.
+        ax, ay = bcx, by0 - 10.0 * gs
+        ex, ey = ax, ay - stem_h
+        rule_x0 = ex - rule_w / 2.0
+        rule_y = ey
         leader_pts = [(ax, ay), (ex, ey)]
-        entry_side = "bottom"
     elif not is_mobile:
         if bcx > sx1 + 95.0 * gs:
-            # Clear headroom straight above Mini-PC (city-office).
-            ax, ay = bcx, by0 - 8.0 * gs
-            ex, ey = ax, ay - 46.0 * gs
-            tx0 = ax - tag_w / 2.0
-            ty0 = ey - tag_h
+            # Clear headroom straight above appliance beside monitor.
+            ax, ay = bcx, by0 - 10.0 * gs
+            ex, ey = ax, ay - stem_h
+            rule_x0 = ex - rule_w / 2.0
+            rule_y = ey
             leader_pts = [(ax, ay), (ex, ey)]
-            entry_side = "bottom"
         else:
-            # Angle cleanly up-right to keep well clear of monitor bezel.
+            # Angle cleanly up-right to stay well clear of monitor bezel.
             ax = min(bx1 - 18.0 * gs, max(bcx + 12.0 * gs, sx1 + 12.0 * gs))
             ay = by0 - 6.0 * gs
-            kx, ky = ax + 44.0 * gs, ay - 44.0 * gs
-            ex, ey = kx + 26.0 * gs, ky
-            tx0 = ex
-            ty0 = ey - tag_h / 2.0
+            kx, ky = ax + 42.0 * gs, ay - 42.0 * gs
+            ex, ey = kx + 18.0 * gs, ky
+            rule_x0 = ex
+            rule_y = ey
             leader_pts = [(ax, ay), (kx, ky), (ex, ey)]
-            entry_side = "left"
+            sweep_mode = "right"
     else:
-        # Mobile: drop cleanly below keyboard/mouse onto empty wooden desk.
+        # Mobile room shot: drop below keyboard/mouse with rule above copy.
         ax, ay = bcx, by1 + 5.0 * gs
-        ey = min(822.0, by1 + 56.0)
-        ex = ax
-        tx0 = max(16.0, min(w - 16.0 - tag_w, ax - tag_w / 2.0))
-        ty0 = ey
+        ex, ey = ax, min(822.0, by1 + 48.0)
+        rule_x0 = ex - rule_w / 2.0
+        rule_y = ey
         leader_pts = [(ax, ay), (ex, ey)]
-        entry_side = "top"
+        text_above = False
 
-    tx0 = max(16.0 * gs, min(w - 16.0 * gs - tag_w, tx0))
-    ty0 = max(16.0 * gs, min(h - 16.0 * gs - tag_h, ty0))
-    tx1, ty1 = tx0 + tag_w, ty0 + tag_h
-    rad_tag = (7 if not is_mobile else 6) * gs
+    rule_x0 = max(16.0 * gs, min(w - 16.0 * gs - rule_w, rule_x0))
+    rule_x1 = rule_x0 + rule_w
+    rule_y = max(
+        (24.0 + cap_h + gap_rule) if text_above else 16.0 * gs,
+        min(h - 16.0 * gs - (0.0 if text_above else cap_h + gap_rule), rule_y),
+    )
 
-    # 3–5. Render drop shadow at 1x ROI and vector cue at 4x ROI for
-    # crisp anti-aliased pointer edges, corners, dot, and border stroke.
-    all_xs = [pt[0] for pt in leader_pts] + [ax - anchor_r, ax + anchor_r, tx0, tx1]
-    all_ys = [pt[1] for pt in leader_pts] + [ay - anchor_r, ay + anchor_r, ty0, ty1]
-    pad_roi = int(math.ceil(22.0 * gs))
+    y_lift = (1.0 - fill_a) * 4.0 * gs
+    text_x = rule_x0 + (rule_w - text_w) / 2.0
+    if text_above:
+        text_y = rule_y - gap_rule - cap_bot + y_lift
+        text_vis_y0 = rule_y - gap_rule - cap_h
+        text_vis_y1 = rule_y - gap_rule
+    else:
+        text_y = rule_y + gap_rule - cap_top - y_lift
+        text_vis_y0 = rule_y + gap_rule
+        text_vis_y1 = rule_y + gap_rule + cap_h
+
+    # Compute local Region of Interest (ROI) with generous padding so the
+    # feathered elliptical scrim never clips at the ROI border.
+    all_xs = [pt[0] for pt in leader_pts] + [
+        ax - anchor_r,
+        ax + anchor_r,
+        rule_x0,
+        rule_x1,
+        text_x,
+        text_x + text_w,
+    ]
+    all_ys = [pt[1] for pt in leader_pts] + [
+        ay - anchor_r,
+        ay + anchor_r,
+        rule_y,
+        text_vis_y0,
+        text_vis_y1,
+    ]
+    scrim_blur = 32.0 * gs
+    s_pad_x = 40.0 * gs
+    s_pad_y = 20.0 * gs
+    pad_roi = int(math.ceil(scrim_blur * 2.4 + s_pad_x * 0.5))
     rx0 = max(0, int(math.floor(min(all_xs))) - pad_roi)
     ry0 = max(0, int(math.floor(min(all_ys))) - pad_roi)
     rx1 = min(w, int(math.ceil(max(all_xs))) + pad_roi)
@@ -1420,100 +1518,94 @@ def _apply_device_cue(
     rw = max(1, rx1 - rx0)
     rh = max(1, ry1 - ry0)
 
-    # Soft shadow sits underneath the gold leader line so it stays bright.
-    if fill_a > 0.01:
-        shadow_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(shadow_roi)
-        sy_off = 3.0 * gs
-        sd.rounded_rectangle(
-            [tx0 - rx0, ty0 - ry0 + sy_off, tx1 - rx0, ty1 - ry0 + sy_off],
-            radius=rad_tag,
-            fill=(15, 23, 42, int(round(110 * fill_a))),
+    # 3. Invisible wide feathered radial scrim behind text and hairline rule.
+    if fill_a > 0.01 and scrim_alpha > 0:
+        scrim_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(scrim_roi)
+        ell_y0 = min(text_vis_y0, rule_y) - s_pad_y - ry0
+        ell_y1 = max(text_vis_y1, rule_y) + s_pad_y - ry0
+        sd.ellipse(
+            [
+                rule_x0 - s_pad_x - rx0,
+                ell_y0,
+                rule_x1 + s_pad_x - rx0,
+                ell_y1,
+            ],
+            fill=(12, 15, 22, int(round(scrim_alpha * fill_a))),
         )
-        shadow_roi = shadow_roi.filter(
-            ImageFilter.GaussianBlur(radius=5.5 * gs)
-        )
-        shadow_full = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        shadow_full.paste(shadow_roi, (rx0, ry0))
-        overlay = Image.alpha_composite(shadow_full, overlay)
+        scrim_roi = scrim_roi.filter(ImageFilter.GaussianBlur(radius=scrim_blur))
+        overlay.alpha_composite(scrim_roi, dest=(rx0, ry0))
 
+    # 4. Render anchor dot, vertical stem, and baseline rule at 4x ROI.
     ss = 4
-    cue_hi = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
-    hd = ImageDraw.Draw(cue_hi)
+    vec_hi = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
+    vd = ImageDraw.Draw(vec_hi)
 
     def _spx(x: float, y: float) -> Tuple[float, float]:
         return ((x - rx0) * ss, (y - ry0) * ss)
 
-    # 3. Progressive anchor dot + leader line radiating outward from device.
+    lw_s = max(1, int(round(line_w * ss)))
     if line_p > 0.01:
-        anc_a = int(round(245 * min(1.0, line_p / 0.22)))
+        anc_a = int(round(235 * min(1.0, line_p / 0.25)))
         ax_s, ay_s = _spx(ax, ay)
         ar_s = anchor_r * ss
-        hd.ellipse(
+        vd.ellipse(
             [ax_s - ar_s, ay_s - ar_s, ax_s + ar_s, ay_s + ar_s],
-            fill=(243, 210, 133, anc_a),
+            fill=(236, 212, 158, anc_a),
         )
         pts_s = [_spx(px, py) for px, py in leader_pts]
-        lw_s = max(1, int(round(line_w * ss)))
-        tip_xs, tip_ys = _draw_partial_polyline(
-            hd, pts_s, line_p, line_col, lw_s
-        )
-        if 0.05 < line_p < 0.98:
-            tr_s = (2.6 if not is_mobile else 2.0) * gs * ss
-            hd.ellipse(
-                [tip_xs - tr_s, tip_ys - tr_s, tip_xs + tr_s, tip_ys + tr_s],
-                fill=(255, 246, 214, 240),
-            )
+        _draw_partial_polyline(vd, pts_s, line_p, stem_col, lw_s)
 
-    # 4. Warm Paper fill, burnished-gold dot, and crisp Deep Slate copy.
-    tx0_s, ty0_s = _spx(tx0, ty0)
-    tx1_s, ty1_s = _spx(tx1, ty1)
-    rad_s = rad_tag * ss
-    if fill_a > 0.01:
-        hd.rounded_rectangle(
-            [tx0_s, ty0_s, tx1_s, ty1_s],
-            radius=rad_s,
-            fill=(250, 249, 246, int(round(245 * fill_a))),
-        )
-        d_cx = tx0 + pad_x + dot_r
-        d_cy = ty0 + tag_h / 2.0
-        dcx_s, dcy_s = _spx(d_cx, d_cy)
-        dr_s = dot_r * ss
-        hd.ellipse(
-            [dcx_s - dr_s, dcy_s - dr_s, dcx_s + dr_s, dcy_s + dr_s],
-            fill=(184, 128, 24, int(round(255 * fill_a))),
-        )
-        text_x = d_cx + dot_r + gap_dt
-        text_y = ty0 + (tag_h - font_sz) / 2.0 - 1.0 * gs
-        tx_s, ty_s = _spx(text_x, text_y)
-        fnt_hi = ImageFont.truetype(FONT_MONO_BOLD, max(9, font_sz * ss))
-        hd.text(
-            (tx_s, ty_s),
-            label,
-            font=fnt_hi,
-            fill=(15, 23, 42, int(round(255 * fill_a))),
-        )
-
-    # 5. Seamless burnished-gold rounded border trace around the tag.
     if border_p > 0.01:
-        b_col = (196, 144, 46, 240)
-        b_w_hi = max(1, int(round(1.35 * gs * ss)))
-        if border_p >= 0.995:
-            hd.rounded_rectangle(
-                [tx0_s, ty0_s, tx1_s, ty1_s],
-                radius=rad_s,
-                outline=b_col,
-                width=b_w_hi,
-            )
+        if sweep_mode == "right":
+            rx_end = rule_x0 + (rule_x1 - rule_x0) * border_p
+            p0 = _spx(rule_x0, rule_y)
+            p1 = _spx(rx_end, rule_y)
+            vd.line([p0, p1], fill=rule_col, width=lw_s)
         else:
-            cw, ccw = _rounded_rect_halves(
-                tx0_s, ty0_s, tx1_s, ty1_s, rad_s, entry_side
-            )
-            _draw_partial_polyline(hd, cw, border_p, b_col, b_w_hi)
-            _draw_partial_polyline(hd, ccw, border_p, b_col, b_w_hi)
+            cx_r = (rule_x0 + rule_x1) / 2.0
+            half_len = (rule_x1 - rule_x0) / 2.0 * border_p
+            p0 = _spx(cx_r - half_len, rule_y)
+            p1 = _spx(cx_r + half_len, rule_y)
+            vd.line([p0, p1], fill=rule_col, width=lw_s)
 
-    cue_lo = cue_hi.resize((rw, rh), Image.Resampling.LANCZOS)
-    overlay.alpha_composite(cue_lo, dest=(rx0, ry0))
+    vec_lo = vec_hi.resize((rw, rh), Image.Resampling.LANCZOS)
+    # Subtle dark hairline shadow keeps the gold rule crisp on bright walls.
+    if border_p > 0.01 or line_p > 0.01:
+        v_alpha = vec_lo.getchannel("A").point(lambda p: int(round(p * 0.48)))
+        v_sh = Image.new("RGBA", (rw, rh), (10, 12, 18, 0))
+        v_sh.putalpha(v_alpha)
+        v_sh = v_sh.filter(ImageFilter.GaussianBlur(radius=1.4 * gs))
+        overlay.alpha_composite(
+            v_sh, dest=(rx0, ry0 + max(1, int(round(1.0 * gs))))
+        )
+    overlay.alpha_composite(vec_lo, dest=(rx0, ry0))
+
+    # 5. Render tracked alabaster lettering at 4x ROI with soft optical shadow.
+    if fill_a > 0.01:
+        txt_hi = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
+        td = ImageDraw.Draw(txt_hi)
+        fnt_hi = ImageFont.truetype(FONT_EDITORIAL, max(9, font_sz * ss))
+        tx_s, ty_s = _spx(text_x, text_y)
+        _draw_tracked_text(
+            td,
+            (tx_s, ty_s),
+            label_text,
+            fnt_hi,
+            (251, 250, 247, int(round(255 * fill_a))),
+            tracking * ss,
+        )
+        txt_lo = txt_hi.resize((rw, rh), Image.Resampling.LANCZOS)
+
+        # Tight optical drop shadow derived directly from crisp glyph alpha.
+        t_alpha = txt_lo.getchannel("A").point(lambda p: int(round(p * 0.80)))
+        t_sh = Image.new("RGBA", (rw, rh), (10, 12, 18, 0))
+        t_sh.putalpha(t_alpha)
+        t_sh = t_sh.filter(ImageFilter.GaussianBlur(radius=2.2 * gs))
+        overlay.alpha_composite(
+            t_sh, dest=(rx0, ry0 + max(1, int(round(1.2 * gs))))
+        )
+        overlay.alpha_composite(txt_lo, dest=(rx0, ry0))
 
     if cue_alpha < 0.995:
         scaled_a = overlay.getchannel("A").point(
@@ -2725,6 +2817,7 @@ def _build_two_shot_city_videos(
                 border_p=border_p,
                 fill_a=fill_a,
                 label=label,
+                scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
             )
         return crop.convert("RGB")
 
@@ -2917,6 +3010,7 @@ def _build_two_shot_city_videos(
                 border_p=border_p,
                 fill_a=fill_a,
                 label=label,
+                scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
             )
         return canvas.convert("RGB")
 
@@ -3125,6 +3219,7 @@ def _build_two_shot_scene_videos(
                 border_p=border_p,
                 fill_a=fill_a,
                 label=label,
+                scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
             )
         return crop.convert("RGB")
 
@@ -3362,6 +3457,7 @@ def _build_two_shot_scene_videos(
                 border_p=border_p,
                 fill_a=fill_a,
                 label=label,
+                scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
             )
         return canvas.convert("RGB")
 

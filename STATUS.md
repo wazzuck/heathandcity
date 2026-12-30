@@ -1491,6 +1491,27 @@
        WebP posters so all five scenes serve `?v=12` desktop / `?v=11`
        mobile, and updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+107. **Redesign LOCAL AI callout as Floating Architectural Hairline Rule
+     (30 December 2026):**
+     - Replaced the boxed monospace Warm Paper pill inside
+       `_apply_device_cue()` (`scripts/build_hero_demo.py`) with a
+       boxless Floating Architectural Hairline Rule matching the hero
+       headline typography: uppercase `Inter-Medium` (`FONT_EDITORIAL`)
+       with wide `0.22` tracking, warm alabaster lettering, a subtle
+       champagne-gold anchor dot, vertical stem, and symmetrical
+       baseline rule over a wide feathered radial scrim and tight
+       optical glyph shadow (4x Region of Interest (ROI) Lanczos
+       supersampling).
+     - Tuned per-scene `cue_scrim` opacity (`48` for the smooth cream
+       wall in `harley-street-clinic`; `195` over the illuminated
+       skyline in `canary-wharf-night`) so contrast remains crisp
+       without a visible background smudge.
+     - Re-encoded all five desktop Quad High Definition (QHD) and five
+       mobile MP4s (all under `3.5 MB` desktop / `1.5 MB` mobile),
+       bumped cache-busters to `?v=13` desktop, `?v=12` mobile, and
+       `js/app.js?v=20261229z`, and updated
+       `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

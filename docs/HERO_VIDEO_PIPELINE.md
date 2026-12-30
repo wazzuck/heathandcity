@@ -109,8 +109,9 @@ Primary scripts in the repository:
 
 - `scripts/build_hero_demo.py`: portable Command-Line Interface (CLI) encoder
   (`--scene all|new|<scene-id>`, `--assets-dir`, `--scratch-dir`), Pillow
-  vector User Interface (UI) engine (`Roboto` + `DejaVuSansMono` resolved
-  across ChromeOS and Debian paths), 5K coordinate scaling, multi-layer
+  vector User Interface (UI) engine (`Inter-Medium` for the boxless
+  editorial callout plus `Roboto` and `DejaVuSansMono` resolved across
+  ChromeOS and Debian paths), 5K coordinate scaling, multi-layer
   amber-gold opening box glow (`_apply_box_glow`), and system `ffmpeg`
   piping (with `imageio-ffmpeg` fallback).
 - `scripts/hero_scenes.py`: structured configs and UI renderers for the four
@@ -122,14 +123,14 @@ Key invariants:
 
 1. **Coordinate scaling:** Store original `1344x756` / `756x1344` coordinates
    and scale automatically by `bw / orig_w` and `bh / orig_h`.
-2. **Opening attention glow, sleeping monitor & progressive LOCAL AI cue:**
-   Each video opens cleanly with the monitor asleep (matte charcoal glass)
-   and the Mini-PC glowing softly (`54 frames` desktop / `48 frames`
-   mobile). A burnished-gold hairline draws itself outward from the
-   Mini-PC, splits symmetrically to trace the rounded `LOCAL AI` border as
-   its Warm Paper fill and Deep Slate copy unfurl over a soft drop shadow,
-   holds cleanly, and fades out gently as the monitor wakes to Warm Paper
-   before the single zoom glide.
+2. **Opening attention glow, sleeping monitor & editorial hairline cue:**
+   Each video opens cleanly on the lone appliance glowing softly before
+   whip-panning to the sleeping monitor (matte charcoal glass). A tiny
+   champagne-gold anchor dot rises into a whisper-thin vertical hairline
+   and symmetrical horizontal baseline rule as tracked uppercase
+   `Inter-Medium` lettering (`LOCAL AI · OFFLINE`) lifts into view over a
+   wide, invisible feathered radial scrim and tight optical drop shadow
+   (no boxed sticker), then fades gently before the transition.
 3. **Zoomed-in finish (no pull-back, no loop):** Once zoomed in and the
    interaction and follow-up chips finish, hold `18 frames` (`0.75s`) on the
    sharp completed answer screen and end the MP4 cleanly there.
@@ -202,8 +203,8 @@ Files wired for the hero opener and companion demo suite:
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=12`),
-     mobile MP4/WebP (`?v=11`), CSS (`?v=44`), and JS (`?v=20261229y`)
+   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=13`),
+     mobile MP4/WebP (`?v=12`), CSS (`?v=44`), and JS (`?v=20261229z`)
      URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
@@ -465,3 +466,17 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `3.7s` / `7.4s` (`z=5.5s`), and re-encoded all four desktop Quad
     High Definition (QHD) and mobile MP4s plus Frame-0 WebP posters
     (`?v=12` desktop, `?v=11` mobile across all five scenes).
+25. **Boxless Floating Architectural Hairline Rule callout
+    (30 December 2026):**
+    Replaced the boxed monospace Warm Paper sticker inside
+    `_apply_device_cue()` (`scripts/build_hero_demo.py`) with a boxless
+    Floating Architectural Hairline Rule matching the hero headline
+    aesthetic: uppercase `Inter-Medium` (`FONT_EDITORIAL`) with wide
+    tracking (`0.22`), warm alabaster ink, a delicate champagne-gold
+    anchor dot and vertical stem sweeping into a symmetrical horizontal
+    baseline rule, a wide feathered elliptical radial scrim (with
+    per-scene `cue_scrim` tuning for `canary-wharf-night` and
+    `harley-street-clinic`), and a tight optical glyph shadow rendered at
+    4x Region of Interest (ROI) supersampling with Lanczos downsampling.
+    Re-encoded all five desktop Quad High Definition (QHD) and mobile
+    MP4s (`?v=13` desktop, `?v=12` mobile, `js/app.js?v=20261229z`).
