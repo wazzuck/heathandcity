@@ -5,10 +5,11 @@ private, on-premises local AI office systems for boutique practices across
 Hampstead, North West (NW) London (`NW3`, `NW6`, `NW8`, `NW11`, `N6`),
 Harley Street, and The City. Built with zero bundlers or server frameworks.
 
-Includes the full-screen five-scene 5K Cinema Opener on `/`, the
-eight-workflow interactive demo suite (`/demo/`), the features catalogue
-(`/features/`), and local buyer tools (`/tools/`, including the Office
-Hardware Matcher).
+Includes the full-screen five-scene Two-Shot Architectural Cinema Opener
+and interactive Hardware Tour on `/`, the sticky desktop left section rail
+matching `/features/`, the eight-workflow interactive demo suite
+(`/demo/`), the features catalogue (`/features/`), and local buyer tools
+(`/tools/`, including the Office Hardware Matcher).
 
 ---
 
@@ -19,22 +20,24 @@ Hardware Matcher).
    python3 scripts/serve_local.py
    ```
 2. Open `http://127.0.0.1:8080/` or `http://127.0.0.1:8080/demo/`.
-3. Run the verification and privacy guards before committing:
+3. Run the verification, privacy, and responsive checks before committing:
    ```bash
    python3 scripts/verify_site.py
    python3 scripts/verify_no_private_data.py
+   python3 scripts/verify_responsive.py
    ```
 
 ---
 
 ## 2. Rebuilding Hero Cinema Assets
 
-Desktop (`16:9`) and portrait mobile (`9:16`) hero MP4s and Frame-0 WebP
-posters are encoded from external 5K PNG masters via Pillow and bundled
-`imageio-ffmpeg`:
+Desktop (`16:9` Quad High Definition (QHD)) and portrait mobile (`9:16`)
+hero MP4s and Frame-0 WebP posters are encoded from external 5K PNG masters
+via Pillow and system `ffmpeg` (with `imageio-ffmpeg` fallback):
 
 ```bash
-python3 scripts/build_hero_demo.py --scene all
+python3 scripts/build_hero_demo.py --scene all \
+  --assets-dir ~/.cache/heathandcity-hero-assets/upscaled_4x
 ```
 
 See `docs/HERO_VIDEO_PIPELINE.md` for the full image-generation, 5K neural

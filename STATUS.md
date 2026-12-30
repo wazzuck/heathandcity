@@ -1559,6 +1559,43 @@
        `.page-home .site-footer` so the pinned `#cinema-top` video
        (`z-index: 1`) never paints over the footer.
 
+111. **Complete boxless LOCAL AI contrast re-encode across all five scenes
+     (30 December 2026):**
+     - Re-encoded the remaining three hero scenes (`hampstead-garden`:
+       `3240 KB` desktop / `920 KB` mobile; `mayfair-evening`:
+       `3188 KB` desktop / `680 KB` mobile; `harley-street-clinic`:
+       `2948 KB` desktop / `532 KB` mobile) using the upgraded boxless
+       `LOCAL AI · OFFLINE` contrast parameters in
+       `scripts/build_hero_demo.py`.
+     - Verified H.264 `24` frames per second (fps) output via `ffprobe`
+       and inspected `t = 2.0s` (desktop and mobile) plus `t = 3.4s`
+       (desktop) frames for all three scenes; unified all five scenes
+       on `?v=14` desktop / `?v=13` mobile in `index.html`.
+
+112. **Unify shared CSS cache-buster & harden responsive checker
+     (30 December 2026):**
+     - Updated `css/styles.css` query strings across all 36 subpage HTML
+       files (`?v=21`, `?v=27`, `?v=4`) to `?v=46` so visitors reuse the
+       same cached stylesheet already loaded by `index.html`.
+     - Upgraded `scripts/verify_responsive.py` with an optional
+       Playwright Chromium fast path (`_check_playwright_overflow`)
+       ahead of the raw Chrome DevTools Protocol (CDP) fallback, added
+       `--disable-dev-shm-usage` / `--remote-allow-origins=*`, and
+       switched profile cleanup to `shutil.rmtree(..., ignore_errors=True)`.
+
+113. **Synchronise architecture, README, and pipeline documentation
+     (30 December 2026):**
+     - Updated `docs/ARCHITECTURE.md` (Section 3) to reflect Two-Shot
+       Architectural Cinema, the boxless contrast upgrade, the
+       interactive Hardware Tour, the eight-section homepage, the
+       sticky desktop left rail (`.home-rail`), and footer stacking.
+     - Updated `README.md` with the Hardware Tour, left section rail,
+       `scripts/verify_responsive.py` quick-start check, and current
+       hero video rebuild command.
+     - Updated `docs/HERO_VIDEO_PIPELINE.md` (Section 6 and Section 7
+       item 27) with unified `?v=14` / `?v=13` versions and all five
+       verified MP4 sizes.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

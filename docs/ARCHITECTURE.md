@@ -63,24 +63,29 @@
 
 The public static site centres on `index.html` and runs sequentially:
 
-1. **Full-Screen Multi-Scene 5K Cinema Opener**: Five London day and night
-   scenarios (`city-office`, `canary-wharf-night`, `hampstead-garden`,
+1. **Full-Screen Multi-Scene Two-Shot Cinema Opener**: Five London day and
+   night scenarios (`city-office`, `canary-wharf-night`, `hampstead-garden`,
    `mayfair-evening`, and `harley-street-clinic`) encoded from 5K
    neural-upscaled PNG masters into `2560x1440` Quad High Definition (QHD)
-   desktop `16:9` MP4 cuts (with `2x` super-sampled vector UI) and
-   portrait mobile `9:16` MP4 cuts plus Frame-0 WebP posters
-   (`scripts/build_hero_demo.py`, `scripts/hero_scenes.py`). Each scenario
-   features a distinct unbranded generic mini-PC or studio workstation
-   (silver, white, or black) that glows warmly in amber-gold before zooming
-   into the monitor and stopping cleanly zoomed in on the completed answer
-   (no loop or pull-back). A pre-paint script picks a scene randomly while
-   avoiding back-to-back repeats (`sessionStorage`) and supports
-   `?scene=<id>`. Two dramatic shared headline beats (*"Private AI on your
-   desk."* / *"Nothing leaves your office."*) cycle across the opening shot
-   and fade before zoom. Once a film ends, the monitor image remains
-   purely visual and non-interactive, `#cinema-explore-cue` switches to
-   *"Find out more"*, and clicking anywhere on `.cinema-opener__stage`
-   performs the same smooth scroll to `#top`. A
+   desktop `16:9` MP4 cuts (with `2x` super-sampled vector UI) and portrait
+   mobile `9:16` MP4 cuts plus Frame-0 WebP posters
+   (`scripts/build_hero_demo.py`, `scripts/hero_scenes.py`). Every scenario
+   follows Two-Shot Architectural Cinema: Act 1 opens on a dedicated
+   sculptural hardware hero plate displaying a boxless `LOCAL AI · OFFLINE`
+   Floating Architectural Hairline Rule (`Inter-SemiBold`, feathered local
+   optical bokeh, dual-layer feathered atmospheric scrim, three-layer
+   optical shadow, and dark-slate ink with burnished antique gold on sunlit
+   plaster walls), then executes a horizontal whip-pan to the full room
+   where the sleeping monitor wakes and glides to a `60%` sweet-spot zoom,
+   stopping cleanly on the completed answer (no loop or pull-back). A
+   pre-paint script selects a scene randomly while avoiding back-to-back
+   repeats (`sessionStorage`) and supports `?scene=<id>`. Three unified
+   headline beats (*"Local private AI on your desk."* plus two
+   scene-specific selling points at `3.7s` and `7.4s`) share identical font
+   size and vertical alignment over an editorial radial scrim. Once a film
+   ends, the monitor remains purely visual and non-interactive,
+   `#cinema-explore-cue` switches to *"Find out more"*, and clicking
+   anywhere on `.cinema-opener__stage` scrolls smoothly to `#top`. A
    manual-only bottom selector on desktop and landscape tablets uses
    practice labels (`Accounts & FX`, `Payment Fraud`, `Lease Archive`,
    `Morning Briefing`, `Medical Reporting`); mobile and portrait video
@@ -90,17 +95,27 @@ The public static site centres on `index.html` and runs sequentially:
    play/replay arrow when paused or ended, decoding pauses once covered by
    the rising sheet, and `prefers-reduced-motion` is honoured. Full
    production steps are documented in `docs/HERO_VIDEO_PIPELINE.md`.
-2. **Bottom-Docked Sticky Header & Rising Warm Paper Sheet**: Compact two-row
-   mobile header shared by `.page-home` and `.page-demo`, pairing the core
-   headline and actions with the **Synchronised Follow-Up Bridge**
+2. **Bottom-Docked Sticky Header, Hardware Tour & Warm Paper Sheet**:
+   Compact two-row mobile header shared by `.page-home` and `.page-demo`.
+   Immediately beneath the film and docked header, `<main id="top">` opens
+   with the interactive **Hardware Tour** (`#hardware-tour`, four hotspots
+   and step cards) ahead of the Warm Paper hero (`#overview`,
+   `hero-section--sheet`) and the **Synchronised Follow-Up Bridge**
    (`js/app.js` `BRIDGE_SCENES`), which adapts to the active hero film and
    deep-links into the matching `/demo/#<workflow>` tab.
-3. **Streamlined Seven-Section Homepage & Footer Directory**: Practice
-   outcomes and three core promises, Behind Heath & City (Neville Bryce),
-   ten-practice Morning Screen preview, consultancy pricing
-   (GBP 5,000-10,000 plus separate client-owned hardware), collapsible
-   `FAQPage` accordion and contractual safeguards strip, zero-cloud contact
-   builder, and a four-column crawlable footer directory.
+3. **Eight-Section Homepage, Left Index Rail & Footer Directory**:
+   Hardware Tour, Overview and Follow-Up Bridge, practice outcomes and
+   three core promises, Behind Heath & City (Neville Bryce), ten-practice
+   Morning Screen preview, consultancy pricing (GBP 5,000-10,000 plus
+   separate client-owned hardware), collapsible `FAQPage` accordion and
+   contractual safeguards strip, zero-cloud contact builder, and a
+   four-column crawlable footer directory (`position: relative; z-index: 20`
+   on `.page-home .site-footer` so it always clears the pinned intro
+   video). On desktop viewports `>= 1280px`, a sticky left section rail
+   (`.home-rail`, mirroring `/features/`'s `.feat-rail`) tracks the active
+   section with a `2px` Antique Gold rule, reserves a clean left gutter so
+   content never overlaps, and hides cleanly over the intro video, footer,
+   and mobile screens.
 4. **Eight-Workflow Interactive Demo Suite (`/demo/`)**: Desktop 4x2 rail
    and mobile selector (`demo/demos-data.js`, `demo/demos-suite.css`,
    `demo/demos-suite.js`) wrapping the original Email Triage sandbox

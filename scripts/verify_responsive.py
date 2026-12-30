@@ -6,12 +6,14 @@ FILE: scripts/verify_responsive.py
 
 PURPOSE:
 Automated static link integrity, viewport metadata, and desktop/mobile
-horizontal-overflow verification suite for heathandcity.com. Uses only the
-Python standard library plus headless Chrome when installed on the host.
+horizontal-overflow verification suite for heathandcity.com. Uses the Python
+standard library and optionally prefers Playwright Chromium when installed,
+falling back to a raw Chrome DevTools Protocol (CDP) socket over headless
+Chrome.
 
 WHAT THIS FILE IS NOT FOR:
 - Does not modify website files or connect to external internet hosts.
-- Does not require Playwright, Selenium, or third-party pip packages.
+- Does not require third-party pip packages (Playwright is optional).
 
 INVARIANTS:
 1. Exits 0 only when all pages return HTTP 200, carry responsive viewport
@@ -246,8 +248,82 @@ def _open_cdp_socket(ws_url: str) -> socket.socket:
     return sock
 
 
+def _check_playwright_overflow(base_url: str) -> Optional[List[str]]:
+    """Run overflow and header checks via optional Playwright Chromium.
+
+    Returns:
+        List of error strings when Playwright is installed, or None when it is
+        unavailable so the caller falls back to raw Chrome CDP.
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return None
+
+    errors: List[str] = []
+    # Step 1: Launch headless Chromium once and inspect every viewport/route.
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        try:
+            for width, height in VIEWPORTS:
+                ctx = browser.new_context(
+                    viewport={"width": width, "height": height}
+                )
+                page = ctx.new_page()
+                for route in CHROME_ROUTES:
+                    page.goto(base_url + route, wait_until="domcontentloaded")
+                    page.wait_for_timeout(250)
+                    metrics = page.evaluate(
+                        """(vw) => {
+                          const btns = Array.from(
+                            document.querySelectorAll('header a, header button')
+                          );
+                          const bad = btns.filter((e) => {
+                            const r = e.getBoundingClientRect();
+                            return r.width > 0 &&
+                              (r.left < -1 || r.right > vw + 1);
+                          }).map((e) => ({
+                            t: (e.innerText || '').trim().slice(0, 24),
+                            l: Math.round(e.getBoundingClientRect().left),
+                            r: Math.round(e.getBoundingClientRect().right),
+                          }));
+                          return {
+                            sw: document.documentElement.scrollWidth,
+                            iw: window.innerWidth,
+                            bad,
+                          };
+                        }""",
+                        width,
+                    )
+                    sw = int(metrics.get("sw", 0))
+                    iw = int(metrics.get("iw", 0))
+                    bad = metrics.get("bad", [])
+                    # Compare against requested viewport width so mobile
+                    # zoom-out cannot mask horizontal overflow.
+                    if sw > width + 1 or iw > width + 1:
+                        errors.append(
+                            f"Horizontal overflow on {route} at "
+                            f"{width}x{height}: scrollWidth={sw}, "
+                            f"innerWidth={iw}, viewport={width}"
+                        )
+                    for item in bad:
+                        errors.append(
+                            f"Header control offscreen on {route} at "
+                            f"{width}x{height}: '{item['t']}' "
+                            f"(left={item['l']}, right={item['r']})"
+                        )
+                ctx.close()
+        finally:
+            browser.close()
+    return errors
+
+
 def _check_chrome_overflow(base_url: str) -> Tuple[List[str], Optional[str]]:
-    """Measure scrollWidth <= innerWidth in headless Chrome if installed."""
+    """Measure scrollWidth <= innerWidth in Playwright or headless Chrome."""
+    pw_errors = _check_playwright_overflow(base_url)
+    if pw_errors is not None:
+        return pw_errors, None
+
     chrome = (
         shutil.which("google-chrome")
         or shutil.which("chromium")
@@ -263,7 +339,9 @@ def _check_chrome_overflow(base_url: str) -> Tuple[List[str], Optional[str]]:
             chrome,
             "--headless=new",
             "--disable-gpu",
+            "--disable-dev-shm-usage",
             "--no-sandbox",
+            "--remote-allow-origins=*",
             f"--user-data-dir={tmp_profile.name}",
             f"--remote-debugging-port={debug_port}",
             "about:blank",
@@ -386,7 +464,9 @@ def _check_chrome_overflow(base_url: str) -> Tuple[List[str], Optional[str]]:
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             proc.kill()
-        tmp_profile.cleanup()
+            proc.wait(timeout=5)
+        # Ignore races if Chrome child processes still release profile files.
+        shutil.rmtree(tmp_profile.name, ignore_errors=True)
 
     return errors, None
 
