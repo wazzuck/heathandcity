@@ -1475,6 +1475,22 @@
      - Re-encoded `mayfair-evening` desktop and mobile MP4s (`?v=12` /
        `?v=11`) and updated `docs/HERO_VIDEO_PIPELINE.md`.
 
+106. **Roll out Two-Shot Architectural Cinema across all five scenes
+     (30 December 2026):**
+     - Generated and 4x-upscaled sculptural Act-1 hardware hero plates
+       (`5376x3024`, stored outside Git) for `city-office`,
+       `canary-wharf-night`, `hampstead-garden`, and
+       `harley-street-clinic`, preserving 100% floor-to-ceiling London
+       architecture behind each unbranded device.
+     - Added all four to `TWO_SHOT_SCENES` and added
+       `_build_two_shot_city_videos()` plus live blurred-room mobile
+       `backdrop_bg` support in `render_mobile_ui()` inside
+       `scripts/build_hero_demo.py`.
+     - Unified `DEFAULT_BEAT_TIMINGS` to `3.7s` / `7.4s` (`z=5.5s`) in
+       `js/app.js?v=20261229y`, re-encoded all eight MP4s and Frame-0
+       WebP posters so all five scenes serve `?v=12` desktop / `?v=11`
+       mobile, and updated `docs/HERO_VIDEO_PIPELINE.md`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

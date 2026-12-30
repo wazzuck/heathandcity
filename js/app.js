@@ -295,10 +295,10 @@ function initCinemaOpener() {
 
   const fallbackScene = {
     id: "city-office",
-    desktopPoster: "img/hero-office-poster-desktop.webp?v=11",
-    mobilePoster: "img/hero-office-poster-mobile.webp?v=10",
-    desktopVideo: "img/hero-office-desktop.mp4?v=11",
-    mobileVideo: "img/hero-office-mobile.mp4?v=10",
+    desktopPoster: "img/hero-office-poster-desktop.webp?v=12",
+    mobilePoster: "img/hero-office-poster-mobile.webp?v=11",
+    desktopVideo: "img/hero-office-desktop.mp4?v=12",
+    mobileVideo: "img/hero-office-mobile.mp4?v=11",
     alt:
       "Sunlit London executive office with a centred monitor and compact " +
       "brushed-silver local AI mini-PC beside it",
@@ -342,10 +342,9 @@ function initCinemaOpener() {
     if (playIcon) playIcon.hidden = !isPaused;
   }
 
-  const DEFAULT_BEAT_TIMINGS = { b1: 2.6, b2: 6.0, z: 4.2 };
-  const SCENE_BEAT_TIMINGS = {
-    "mayfair-evening": { b1: 3.7, b2: 7.4, z: 5.5 }
-  };
+  // All five Two-Shot Architectural Cinema videos share one cadence.
+  const DEFAULT_BEAT_TIMINGS = { b1: 3.7, b2: 7.4, z: 5.5 };
+  const SCENE_BEAT_TIMINGS = {};
   let activeTimings = DEFAULT_BEAT_TIMINGS;
 
   // Open every video on local private AI, then two unique selling points.

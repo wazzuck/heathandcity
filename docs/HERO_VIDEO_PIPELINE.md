@@ -202,10 +202,9 @@ Files wired for the hero opener and companion demo suite:
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=10`,
-     `mayfair-evening` `?v=12`, `city-office` `?v=11`), mobile MP4/WebP
-     (`?v=9`, `mayfair-evening` `?v=11`, `city-office` `?v=10`), CSS
-     (`?v=44`), and JS (`?v=20261229x`) URLs.
+   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=12`),
+     mobile MP4/WebP (`?v=11`), CSS (`?v=44`), and JS (`?v=20261229y`)
+     URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -221,8 +220,8 @@ Files wired for the hero opener and companion demo suite:
 3. **`js/app.js`:**
    - `initCinemaOpener()`: loads each video's three-line sequence
      (`applySceneHeadlines()` — shared `"Local private AI on your desk."`
-     opener followed by two unique selling points), switching at `2.6s`
-     and `6.0s` with identical font size and vertical alignment (poster
+     opener followed by two unique selling points), switching at `3.7s`
+     and `7.4s` with identical font size and vertical alignment (poster
      fallback cycles all three lines every `2.8s` when autoplay is
      blocked; `.is-zoomed` triggers at `3.8s` for the very-short-phone
      fade guard below `540px` viewport height); switches `#cinema-explore-cue`
@@ -455,3 +454,14 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `2.6s` / `6.0s` default), exported `img/hardware-appliance-tour.webp`
     (`1280x720`), and added the self-paced `#hardware-tour` section
     below the hero.
+24. **Unified Two-Shot Architectural Cinema across all five scenes
+    (30 December 2026):**
+    Generated and 4x-upscaled dedicated sculptural Act-1 hardware hero
+    plates (`5376x3024`, stored outside Git) for `city-office`,
+    `canary-wharf-night`, `hampstead-garden`, and `harley-street-clinic`.
+    Added all four to `TWO_SHOT_SCENES`, added `_build_two_shot_city_videos()`
+    and blurred-room `backdrop_bg` support to `render_mobile_ui()`,
+    unified `DEFAULT_BEAT_TIMINGS` in `js/app.js?v=20261229y` to
+    `3.7s` / `7.4s` (`z=5.5s`), and re-encoded all four desktop Quad
+    High Definition (QHD) and mobile MP4s plus Frame-0 WebP posters
+    (`?v=12` desktop, `?v=11` mobile across all five scenes).

@@ -35,7 +35,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -96,6 +96,38 @@ CITY_PANO_MOB_ACT2_X = 774.0
 # Optional dedicated sculptural Act-1 hardware hero plates for Two-Shot
 # Architectural Cinema (full-height hero -> whip-pan -> full room -> zoom).
 TWO_SHOT_SCENES = {
+    "city-office": {
+        "hw_base": "city_office_hw_hero_4x.png",
+        "orig_hw_size": (1344.0, 756.0),
+        "hw_box": (460.0, 480.0, 888.0, 632.0),
+        "hw_led": (658.0, 577.0),
+        "hw_label": "LOCAL AI \u00b7 OFFLINE",
+        "mob_hw_x": (350.0, 998.0),
+        "desk_crf": 21,
+        "mob_crf": 20,
+    },
+    "canary-wharf-night": {
+        "hw_base": "canary_wharf_night_hw_hero_4x.png",
+        "orig_hw_size": (1344.0, 756.0),
+        "hw_box": (502.0, 460.0, 842.0, 660.0),
+        "hw_led": (695.0, 589.0),
+        "hw_label": "LOCAL AI \u00b7 OFFLINE",
+        "mob_hw_x": (392.0, 952.0),
+        "act1_breath": 0.0,
+        "desk_crf": 21,
+        "mob_crf": 20,
+    },
+    "hampstead-garden": {
+        "hw_base": "hampstead_garden_hw_hero_4x.png",
+        "orig_hw_size": (1344.0, 756.0),
+        "hw_box": (522.0, 542.0, 824.0, 658.0),
+        "hw_led": (806.0, 604.0),
+        "hw_label": "LOCAL AI \u00b7 OFFLINE",
+        "mob_hw_x": (412.0, 934.0),
+        "act1_breath": 0.0,
+        "desk_crf": 24,
+        "mob_crf": 20,
+    },
     "mayfair-evening": {
         "hw_base": "mayfair_evening_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
@@ -106,7 +138,17 @@ TWO_SHOT_SCENES = {
         "mob_hw_x": (300.0, 1058.0),
         "desk_crf": 22,
         "mob_crf": 20,
-    }
+    },
+    "harley-street-clinic": {
+        "hw_base": "harley_street_clinic_hw_hero_4x.png",
+        "orig_hw_size": (1344.0, 756.0),
+        "hw_box": (570.0, 355.0, 772.0, 646.0),
+        "hw_led": (756.0, 602.0),
+        "hw_label": "LOCAL AI \u00b7 OFFLINE",
+        "mob_hw_x": (431.0, 911.0),
+        "desk_crf": 21,
+        "mob_crf": 20,
+    },
 }
 
 # Warm Paper & British executive UI colour palette.
@@ -712,12 +754,16 @@ def render_mobile_ui(
     rows_shown: int = 0,
     show_total: bool = False,
     followups_alpha: float = 0.0,
+    backdrop_bg: Optional[Image.Image] = None,
 ) -> Image.Image:
     """Render the crisp 540x960 mobile-native portrait assistant UI."""
     # Generous top/bottom safe margins so short phones never clip top/bottom.
-    outer = Image.new("RGBA", (MOB_W, MOB_H), C_BEZEL + (255,))
     pad_x, pad_top, pad_bot = 12, 108, 92
     uw, uh = MOB_W - 2 * pad_x, MOB_H - pad_top - pad_bot
+    if backdrop_bg is not None:
+        outer = backdrop_bg.convert("RGBA").resize((MOB_W, MOB_H))
+    else:
+        outer = Image.new("RGBA", (MOB_W, MOB_H), C_BEZEL + (255,))
     img = Image.new("RGBA", (uw, uh), C_BG + (255,))
     draw = ImageDraw.Draw(img)
 
@@ -988,6 +1034,15 @@ def render_mobile_ui(
     ImageDraw.Draw(mask).rounded_rectangle(
         [0, 0, uw - 1, uh - 1], radius=14, fill=255
     )
+    if backdrop_bg is not None:
+        sh = Image.new("RGBA", (MOB_W, MOB_H), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle(
+            [pad_x, pad_top + 6, pad_x + uw - 1, pad_top + uh + 5],
+            radius=14,
+            fill=(10, 12, 16, 135),
+        )
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=10))
+        outer = Image.alpha_composite(outer, sh)
     outer.paste(img, (pad_x, pad_top), mask)
     return outer
 
@@ -1981,6 +2036,10 @@ def compose_pano_mobile_wide(
 
 def build_desktop_video() -> None:
     """Encode 2560x1440 QHD desktop MP4 opener and Frame-0 WebP poster."""
+    hw_cfg = TWO_SHOT_SCENES.get("city-office")
+    if hw_cfg and (ASSETS_DIR / hw_cfg["hw_base"]).is_file():
+        _build_two_shot_city_videos(hw_cfg, desktop_only=True)
+        return
     pano_path = ASSETS_DIR / CITY_PANO_NAME
     if pano_path.is_file():
         _build_pano_desktop_video(pano_path)
@@ -2119,6 +2178,10 @@ def build_desktop_video() -> None:
 
 def build_mobile_video() -> None:
     """Encode 540x960 portrait mobile MP4 opener and Frame-0 WebP poster."""
+    hw_cfg = TWO_SHOT_SCENES.get("city-office")
+    if hw_cfg and (ASSETS_DIR / hw_cfg["hw_base"]).is_file():
+        _build_two_shot_city_videos(hw_cfg, mobile_only=True)
+        return
     pano_path = ASSETS_DIR / CITY_PANO_NAME
     if pano_path.is_file():
         _build_pano_mobile_video(pano_path)
@@ -2571,26 +2634,52 @@ def _make_blurred_room_backdrop(
     return Image.alpha_composite(bg, scrim)
 
 
-def _build_two_shot_scene_videos(
-    scene_id: str,
-    cfg: dict,
+def _build_two_shot_city_videos(
     hw_cfg: dict,
-    desk_fonts: dict,
-    mob_fonts: dict,
     desktop_only: bool = False,
     mobile_only: bool = False,
 ) -> None:
-    """Encode Two-Shot Architectural Cinema MP4s (hero plate -> whip-pan)."""
-    prefix = cfg["out_prefix"]
-    query = cfg["query"]
-    n_rows = len(cfg["rows"])
+    """Encode city-office Two-Shot Architectural Cinema MP4s + posters."""
+    desk_fonts = load_desktop_fonts()
+    mob_fonts = load_mobile_fonts()
     label = hw_cfg.get("hw_label", "LOCAL AI")
     hw_img = Image.open(ASSETS_DIR / hw_cfg["hw_base"]).convert("RGB")
-    desk_img = Image.open(ASSETS_DIR / cfg["desk_base"]).convert("RGB")
-    mob_img = Image.open(ASSETS_DIR / cfg["mob_base"]).convert("RGB")
-    desk_idle = render_scene_desktop_ui(cfg, desk_fonts)
+    desk_img = Image.open(ASSETS_DIR / DESK_BASE_NAME).convert("RGB")
+    mob_img = Image.open(ASSETS_DIR / MOB_BASE_NAME).convert("RGB")
+    desk_idle = render_desktop_ui(desk_fonts, typed_chars=0, submitted=False)
 
-    # Helper: full-height sculptural Act-1 desktop frame with gentle breath.
+    def _cue_curve(i: int, total: int):
+        is_d = total >= 82
+        l_s, l_e = (6, 15) if is_d else (5, 14)
+        b_s, b_e = (15, 23) if is_d else (14, 22)
+        f_s, f_e = (16, 24) if is_d else (15, 23)
+        fade_s, fade_e = (72, 82) if is_d else (68, 78)
+        pulse_div = 38.0 if is_d else 36.0
+
+        def _r(idx: int, s: int, e: int) -> float:
+            if idx <= s:
+                return 0.0
+            if idx >= e:
+                return 1.0
+            return ease_in_out_cubic((idx - s) / float(e - s))
+
+        cue_a = (
+            1.0
+            if i < fade_s
+            else (
+                max(0.0, 1.0 - (i - fade_s) / float(fade_e - fade_s))
+                if i < fade_e
+                else 0.0
+            )
+        )
+        return (
+            cue_a,
+            (i / pulse_div) % 1.0,
+            _r(i, l_s, l_e),
+            _r(i, b_s, b_e),
+            _r(i, f_s, f_e),
+        )
+
     def comp_hw_desk(
         zoom: float,
         led_glow: float,
@@ -2612,6 +2701,406 @@ def _build_two_shot_scene_videos(
             .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
             .convert("RGBA")
         )
+        hb = hw_cfg["hw_box"]
+        box_px = (
+            (hb[0] * sx - vx0) / cw * OUT_DESK_W,
+            (hb[1] * sy - vy0) / ch * OUT_DESK_H,
+            (hb[2] * sx - vx0) / cw * OUT_DESK_W,
+            (hb[3] * sy - vy0) / ch * OUT_DESK_H,
+        )
+        lx = (hw_cfg["hw_led"][0] * sx - vx0) / cw * OUT_DESK_W
+        ly = (hw_cfg["hw_led"][1] * sy - vy0) / ch * OUT_DESK_H
+        if led_glow > 0.02:
+            crop = _apply_box_glow(crop, box_px, (lx, ly), led_glow, False)
+        if cue_alpha > 0.02:
+            crop = _apply_device_cue(
+                crop,
+                box_px,
+                (lx, ly),
+                (OUT_DESK_W + 200, 0, OUT_DESK_W + 400, 100),
+                cue_alpha,
+                pulse_t,
+                is_mobile=False,
+                line_p=line_p,
+                border_p=border_p,
+                fill_a=fill_a,
+                label=label,
+            )
+        return crop.convert("RGB")
+
+    def comp_room_desk(
+        ui: Image.Image,
+        zoom: float,
+        screen_wake: float = 1.0,
+        sharpen: bool = True,
+    ) -> Image.Image:
+        bw, bh = desk_img.size
+        sx, sy = bw / ORIG_DESK_W, bh / ORIG_DESK_H
+        sx0_b, sy0_b = DESK_SCR[0] * sx, DESK_SCR[1] * sy
+        sx1_b, sy1_b = DESK_SCR[2] * sx, DESK_SCR[3] * sy
+        scr_h = sy1_b - sy0_b
+        target_h = scr_h / 0.60
+        target_w = target_h * (OUT_DESK_W / OUT_DESK_H)
+        scr_cx = (sx0_b + sx1_b) / 2.0
+        target_cy = sy0_b + 0.270 * target_h
+        cur_w = bw + (target_w - bw) * zoom
+        cur_h = bh + (target_h - bh) * zoom
+        cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
+        cur_cy = (bh / 2.0) + (target_cy - bh / 2.0) * zoom
+        vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+        crop = desk_img.crop((vx0, vy0, vx0 + cur_w, vy0 + cur_h)).resize(
+            (OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS
+        )
+        if sharpen:
+            crop = crop.filter(
+                ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2)
+            )
+        crop = crop.convert("RGBA")
+        dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
+        dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
+        dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
+        dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
+        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+        ui_s = ui.resize(ui_sz, Image.Resampling.LANCZOS)
+        if screen_wake < 0.999:
+            sleep_img = _render_sleeping_screen(ui_sz)
+            ui_s = Image.blend(
+                sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+            )
+        crop.paste(ui_s, (dx0, dy0), ui_s)
+        return crop.convert("RGB")
+
+    # --- Desktop 16:9 ---
+    if not mobile_only:
+        d_mp4 = IMG_DIR / "hero-office-desktop.mp4"
+        d_poster = IMG_DIR / "hero-office-poster-desktop.webp"
+        proc = _open_ffmpeg_writer(
+            d_mp4, OUT_DESK_W, OUT_DESK_H, crf=hw_cfg.get("desk_crf", 21)
+        )
+        f0 = comp_hw_desk(0.0, 0.68, 1.0, 0.12, 0.0, 0.0, 0.0)
+        f0.save(d_poster, format="WEBP", quality=85, method=6)
+        f0.save(SCRATCH_DIR / "city_ts_desk_0.png")
+        comp_hw_desk(0.5, 0.95, 1.0, 0.55, 1.0, 1.0, 1.0).save(
+            SCRATCH_DIR / "city_ts_desk_cue.png"
+        )
+        last_a1 = f0
+        for i in range(84):
+            glow = _opening_glow(i, 84)
+            ca, pt, lp, bp, fa = _cue_curve(i, 84)
+            last_a1 = comp_hw_desk(i / 83.0, glow, ca, pt, lp, bp, fa)
+            _write_frames(proc, last_a1, 1)
+        r_start = comp_room_desk(desk_idle, 0.0, 0.0, sharpen=False)
+        for i in range(1, 9):
+            wf = _whip_pan_frame(last_a1, r_start, i / 9.0, max_blur=130)
+            if i == 4:
+                wf.save(SCRATCH_DIR / "city_ts_desk_whip.png")
+            _write_frames(proc, wf, 1)
+        for i in range(1, 19):
+            t = i / 18.0
+            fr = comp_room_desk(desk_idle, 0.04 * t, t, sharpen=(i >= 14))
+            if i == 14:
+                fr.save(SCRATCH_DIR / "city_ts_desk_act2.png")
+            _write_frames(proc, fr, 1)
+        for i in range(1, 29):
+            z = 0.04 + 0.96 * ease_in_out_cubic(i / 28.0)
+            _write_frames(
+                proc, comp_room_desk(desk_idle, z, 1.0, sharpen=False), 1
+            )
+        for cursor in (True, False):
+            ui = render_desktop_ui(desk_fonts, typed_chars=0, cursor_on=cursor)
+            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 3)
+        idx = 0
+        ui = desk_idle
+        while idx < len(QUERY_TEXT):
+            idx = min(len(QUERY_TEXT), idx + 3)
+            ui = render_desktop_ui(
+                desk_fonts, typed_chars=idx, cursor_on=True
+            )
+            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 1)
+        _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 4)
+        for step in range(4):
+            ui = render_desktop_ui(
+                desk_fonts, submitted=True, thinking_step=step, rows_shown=0
+            )
+            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 3)
+        for r in range(1, len(REVENUE_ROWS) + 1):
+            ui = render_desktop_ui(
+                desk_fonts, submitted=True, rows_shown=r, show_total=False
+            )
+            _write_frames(proc, comp_room_desk(ui, 1.0, 1.0), 4)
+        ui_tot = render_desktop_ui(
+            desk_fonts,
+            submitted=True,
+            rows_shown=len(REVENUE_ROWS),
+            show_total=True,
+        )
+        _write_frames(proc, comp_room_desk(ui_tot, 1.0, 1.0), 10)
+        ui_fu = ui_tot
+        for a in (0.25, 0.55, 0.82, 1.0):
+            ui_fu = render_desktop_ui(
+                desk_fonts,
+                submitted=True,
+                rows_shown=len(REVENUE_ROWS),
+                show_total=True,
+                followups_alpha=a,
+            )
+            _write_frames(
+                proc, comp_room_desk(ui_fu, 1.0, 1.0), 24 if a == 1.0 else 2
+            )
+        comp_room_desk(ui_fu, 1.0, 1.0).save(
+            SCRATCH_DIR / "city_ts_desk_final.png"
+        )
+        _finish_ffmpeg(proc, "city-twoshot-desktop")
+        print(
+            f"city-office TwoShot Desktop MP4: "
+            f"{d_mp4.stat().st_size / 1024:.1f} KB | "
+            f"Poster: {d_poster.stat().st_size / 1024:.1f} KB"
+        )
+
+    if desktop_only:
+        return
+
+    # --- Mobile 9:16 with live blurred City office backdrop ---
+    mob_bg = _make_blurred_room_backdrop(mob_img, blur_r=4.5, scrim_a=84)
+    mob_idle = render_mobile_ui(mob_fonts, backdrop_bg=mob_bg)
+    mob_idle_rgb = mob_idle.convert("RGB")
+    m_mp4 = IMG_DIR / "hero-office-mobile.mp4"
+    m_poster = IMG_DIR / "hero-office-poster-mobile.webp"
+
+    def comp_hw_mob(
+        led_glow: float,
+        cue_alpha: float = 0.0,
+        pulse_t: float = 0.0,
+        line_p: float = 1.0,
+        border_p: float = 1.0,
+        fill_a: float = 1.0,
+    ) -> Image.Image:
+        bw, bh = hw_img.size
+        ow, oh = hw_cfg["orig_hw_size"]
+        sx, sy = bw / ow, bh / oh
+        mx0, mx1 = hw_cfg["mob_hw_x"]
+        band = hw_img.crop((mx0 * sx, 0, mx1 * sx, bh))
+        band_h = int(round(MOB_W * bh / ((mx1 - mx0) * sx)))
+        band = band.resize((MOB_W, band_h), Image.Resampling.LANCZOS).convert(
+            "RGBA"
+        )
+        top_y = (MOB_H - band_h) // 2 + 24
+        fade = 68
+        alpha_col = np.ones(band_h, dtype=np.float32) * 255.0
+        alpha_col[:fade] = np.linspace(0.0, 255.0, fade)
+        alpha_col[-fade:] = np.linspace(255.0, 0.0, fade)
+        mask_arr = np.repeat(alpha_col[:, None], MOB_W, axis=1).astype(np.uint8)
+        canvas = mob_bg.copy()
+        canvas.paste(band, (0, top_y), Image.fromarray(mask_arr, mode="L"))
+        hb = hw_cfg["hw_box"]
+        cw_raw = mx1 - mx0
+        box_px = (
+            (hb[0] - mx0) / cw_raw * MOB_W,
+            top_y + hb[1] / oh * band_h,
+            (hb[2] - mx0) / cw_raw * MOB_W,
+            top_y + hb[3] / oh * band_h,
+        )
+        lx = (hw_cfg["hw_led"][0] - mx0) / cw_raw * MOB_W
+        ly = top_y + hw_cfg["hw_led"][1] / oh * band_h
+        if led_glow > 0.02:
+            canvas = _apply_box_glow(canvas, box_px, (lx, ly), led_glow, True)
+        if cue_alpha > 0.02:
+            canvas = _apply_device_cue(
+                canvas,
+                box_px,
+                (lx, ly),
+                (MOB_W + 100, 0, MOB_W + 200, 100),
+                cue_alpha,
+                pulse_t,
+                is_mobile=True,
+                line_p=line_p,
+                border_p=border_p,
+                fill_a=fill_a,
+                label=label,
+            )
+        return canvas.convert("RGB")
+
+    def comp_room_mob(zoom: float, screen_wake: float = 1.0) -> Image.Image:
+        bw, bh = mob_img.size
+        sx, sy = bw / ORIG_MOB_W, bh / ORIG_MOB_H
+        sx0_b, sy0_b = MOB_SCR[0] * sx, MOB_SCR[1] * sy
+        sx1_b, sy1_b = MOB_SCR[2] * sx, MOB_SCR[3] * sy
+        target_w = (sx1_b - sx0_b) + 28.0 * sx
+        target_h = target_w * (MOB_H / MOB_W)
+        scr_cx, scr_cy = (sx0_b + sx1_b) / 2.0, (sy0_b + sy1_b) / 2.0
+        cur_w = bw + (target_w - bw) * zoom
+        cur_h = bh + (target_h - bh) * zoom
+        cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
+        cur_cy = (bh / 2.0) + (scr_cy - bh / 2.0) * zoom
+        vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
+        crop = (
+            mob_img.crop((vx0, vy0, vx0 + cur_w, vy0 + cur_h))
+            .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+            .convert("RGBA")
+        )
+        dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
+        dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
+        dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
+        dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
+        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+        ui_s = desk_idle.resize(ui_sz, Image.Resampling.LANCZOS)
+        if screen_wake < 0.999:
+            sleep_img = _render_sleeping_screen(ui_sz)
+            ui_s = Image.blend(
+                sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+            )
+        crop.paste(ui_s, (dx0, dy0), ui_s)
+        return crop.convert("RGB")
+
+    proc = _open_ffmpeg_writer(
+        m_mp4, MOB_W, MOB_H, crf=hw_cfg.get("mob_crf", 20)
+    )
+    mf0 = comp_hw_mob(0.68, 1.0, 0.12, 0.0, 0.0, 0.0)
+    mf0.save(m_poster, format="WEBP", quality=85, method=6)
+    mf0.save(SCRATCH_DIR / "city_ts_mob_0.png")
+    comp_hw_mob(0.95, 1.0, 0.55, 1.0, 1.0, 1.0).save(
+        SCRATCH_DIR / "city_ts_mob_cue.png"
+    )
+    last_m1 = mf0
+    for i in range(80):
+        glow = _opening_glow(i, 80)
+        ca, pt, lp, bp, fa = _cue_curve(i, 80)
+        last_m1 = comp_hw_mob(glow, ca, pt, lp, bp, fa)
+        _write_frames(proc, last_m1, 1)
+    m_room_0 = comp_room_mob(0.0, 0.0)
+    for i in range(1, 9):
+        wf = _whip_pan_frame(last_m1, m_room_0, i / 9.0, max_blur=72)
+        if i == 4:
+            wf.save(SCRATCH_DIR / "city_ts_mob_whip.png")
+        _write_frames(proc, wf, 1)
+    for i in range(1, 17):
+        t = i / 16.0
+        fr = comp_room_mob(0.03 * t, t)
+        if i == 12:
+            fr.save(SCRATCH_DIR / "city_ts_mob_act2.png")
+        _write_frames(proc, fr, 1)
+    for i in range(1, 27):
+        t = i / 26.0
+        z = 0.03 + 0.97 * ease_in_out_cubic(t)
+        base = comp_room_mob(z, 1.0)
+        if t > 0.42:
+            blend = min(1.0, (t - 0.42) / 0.52)
+            base = Image.blend(base, mob_idle_rgb, ease_in_out_cubic(blend))
+        _write_frames(proc, base, 1)
+    for cursor in (True, False):
+        ui = render_mobile_ui(
+            mob_fonts, typed_chars=0, cursor_on=cursor, backdrop_bg=mob_bg
+        )
+        _write_frames(proc, ui, 3)
+    idx = 0
+    ui = mob_idle
+    while idx < len(QUERY_TEXT):
+        idx = min(len(QUERY_TEXT), idx + 3)
+        ui = render_mobile_ui(
+            mob_fonts, typed_chars=idx, cursor_on=True, backdrop_bg=mob_bg
+        )
+        _write_frames(proc, ui, 1)
+    _write_frames(proc, ui, 4)
+    for step in range(4):
+        ui = render_mobile_ui(
+            mob_fonts,
+            submitted=True,
+            thinking_step=step,
+            rows_shown=0,
+            backdrop_bg=mob_bg,
+        )
+        _write_frames(proc, ui, 3)
+    for r in range(1, len(REVENUE_ROWS) + 1):
+        ui = render_mobile_ui(
+            mob_fonts,
+            submitted=True,
+            rows_shown=r,
+            show_total=False,
+            backdrop_bg=mob_bg,
+        )
+        _write_frames(proc, ui, 4)
+    ui_tot = render_mobile_ui(
+        mob_fonts,
+        submitted=True,
+        rows_shown=len(REVENUE_ROWS),
+        show_total=True,
+        backdrop_bg=mob_bg,
+    )
+    _write_frames(proc, ui_tot, 10)
+    ui_fu = ui_tot
+    for a in (0.25, 0.55, 0.82, 1.0):
+        ui_fu = render_mobile_ui(
+            mob_fonts,
+            submitted=True,
+            rows_shown=len(REVENUE_ROWS),
+            show_total=True,
+            followups_alpha=a,
+            backdrop_bg=mob_bg,
+        )
+        _write_frames(proc, ui_fu, 24 if a == 1.0 else 2)
+    ui_fu.convert("RGB").save(SCRATCH_DIR / "city_ts_mob_final.png")
+    _finish_ffmpeg(proc, "city-twoshot-mobile")
+    print(
+        f"city-office TwoShot Mobile MP4:  "
+        f"{m_mp4.stat().st_size / 1024:.1f} KB | "
+        f"Poster: {m_poster.stat().st_size / 1024:.1f} KB"
+    )
+
+
+def _build_two_shot_scene_videos(
+    scene_id: str,
+    cfg: dict,
+    hw_cfg: dict,
+    desk_fonts: dict,
+    mob_fonts: dict,
+    desktop_only: bool = False,
+    mobile_only: bool = False,
+) -> None:
+    """Encode Two-Shot Architectural Cinema MP4s (hero plate -> whip-pan)."""
+    prefix = cfg["out_prefix"]
+    query = cfg["query"]
+    n_rows = len(cfg["rows"])
+    label = hw_cfg.get("hw_label", "LOCAL AI")
+    hw_img = Image.open(ASSETS_DIR / hw_cfg["hw_base"]).convert("RGB")
+    desk_img = Image.open(ASSETS_DIR / cfg["desk_base"]).convert("RGB")
+    mob_img = Image.open(ASSETS_DIR / cfg["mob_base"]).convert("RGB")
+    desk_idle = render_scene_desktop_ui(cfg, desk_fonts)
+
+    # Helper: full-height sculptural Act-1 desktop frame (locked or breath).
+    act1_breath = float(hw_cfg.get("act1_breath", 0.04))
+    hw_desk_cache = (
+        hw_img.resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
+        .convert("RGBA")
+        if act1_breath <= 0.0
+        else None
+    )
+
+    def comp_hw_desk(
+        zoom: float,
+        led_glow: float,
+        cue_alpha: float = 0.0,
+        pulse_t: float = 0.0,
+        line_p: float = 1.0,
+        border_p: float = 1.0,
+        fill_a: float = 1.0,
+    ) -> Image.Image:
+        bw, bh = hw_img.size
+        ow, oh = hw_cfg["orig_hw_size"]
+        sx, sy = bw / ow, bh / oh
+        if hw_desk_cache is not None:
+            cw, ch = float(bw), float(bh)
+            vx0, vy0 = 0.0, 0.0
+            crop = hw_desk_cache.copy()
+        else:
+            scale = 1.0 - act1_breath * zoom
+            cw, ch = bw * scale, bh * scale
+            cx, cy = bw / 2.0, bh * (0.50 + 0.015 * zoom)
+            vx0, vy0 = cx - cw / 2.0, cy - ch / 2.0
+            crop = (
+                hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
+                .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
+                .convert("RGBA")
+            )
         hb = hw_cfg["hw_box"]
         box_px = (
             (hb[0] * sx - vx0) / cw * OUT_DESK_W,
