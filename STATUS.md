@@ -1791,6 +1791,15 @@
      - Rebuilt assets (`2201.4 KB` desktop, `956.1 KB` mobile),
        bumped `?v=21` to `?v=22` (`js/app.js?v=20261230k`), and
        updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 38).
+126. **`city-office` `?v=23` straight-verticals skyline fix (30
+     December 2026):**
+     - Replaced the repainted, upscaled skyline (whose facade lines
+       warped visibly in the zoom) with the exact approved St Paul's
+       photograph composited into the v21 office plates at full
+       resolution.
+     - Rebuilt assets (`1722.3 KB` desktop, `630.4 KB` mobile),
+       bumped `?v=22` to `?v=23` (`js/app.js?v=20261230l`), and
+       updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 39).
 
 ## 2. Next
 

@@ -702,3 +702,17 @@ All 5 hero scenarios were regenerated and re-encoded with:
     clipping, and rebuilt assets: `2201.4 KB` desktop and `956.1 KB`
     mobile, `24` fps, `10.375 s`; `?v=22`,
     `js/app.js?v=20261230k`; other four scenes untouched.
+39. **`city-office` `?v=23` straight-verticals skyline fix (30
+    December 2026):**
+    The v21/v22 skyline was an image-model repaint upscaled with
+    Real-ESRGAN; the upscaler exaggerated the model's uneven facade
+    striping into visibly warped vertical lines in the Act 3 zoom.
+    Replaced the glass area of the v21 office plates with the exact
+    trimmed St Paul's photograph at full master resolution
+    (pane-specific masks, per-plate desk horizons, identical world
+    placement within each pair), keeping the generated office
+    foreground. Tower verticals are now the photograph's own.
+    Rebuilt assets: `1722.3 KB` desktop (`2560x1440`, `130.4 KB`
+    poster) and `630.4 KB` mobile (`540x960`, `29.6 KB` poster),
+    `24` fps, `10.375 s`; `?v=23`, `js/app.js?v=20261230l`; other
+    four scenes untouched.
