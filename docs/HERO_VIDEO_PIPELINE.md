@@ -754,3 +754,18 @@ All 5 hero scenarios were regenerated and re-encoded with:
     poster) and `872.4 KB` mobile (`540x960`, `61.0 KB` poster),
     `24` fps, `10.375 s`, `43 s` build; `?v=25`,
     `js/app.js?v=20261230n`; other four scenes untouched.
+42. **`city-office` `?v=26` layered real-photo background and office
+    foreground (30 December 2026):**
+    Used the exact St Paul's photograph (trimmed, `0.95x` desktop /
+    `0.83x` mobile placement aligned to the liked composition's tower
+    positions) as the full-resolution background layer, with the
+    AI-generated office (piers, mullions, desk, mug, monitor and
+    appliance) matted out with object-shaped polygons and composited
+    in front. Desktop foregrounds are the native `4K` gemini-nano-
+    banana-3 finishes from `?v=25`; mobile Act 2 is native `2K`. Zero
+    AI over the skyline photograph, straight photographic verticals,
+    no rectangular cut-out gaps, identical placement within each
+    Act 1/Act 2 pair. Keeps the whip-pan transition and bezel screen
+    fit. Rebuilt assets: `2012.7 KB` desktop (`179.4 KB` poster) and
+    `656.4 KB` mobile (`36.2 KB` poster), `24` fps, `10.375 s`;
+    `?v=26`, `js/app.js?v=20261230o`; other four scenes untouched.

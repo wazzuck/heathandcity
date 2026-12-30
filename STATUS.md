@@ -1820,6 +1820,16 @@
      - Rebuilt assets (`2085.1 KB` desktop, `872.4 KB` mobile),
        bumped `?v=24` to `?v=25` (`js/app.js?v=20261230n`), and
        updated `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 41).
+129. **`city-office` `?v=26` layered photo background (30 December
+     2026):**
+     - Placed the original high-quality St Paul's photograph in the
+       background, scaled to match the liked composition, with the
+       AI-generated office matted out and layered in front (desktop
+       native `4K` foregrounds, mobile Act 2 native `2K`).
+     - Kept the whip-pan transition and bezel screen fit; rebuilt
+       assets (`2012.7 KB` desktop, `656.4 KB` mobile), bumped
+       `?v=25` to `?v=26` (`js/app.js?v=20261230o`), updated footer
+       attribution and `docs/HERO_VIDEO_PIPELINE.md` item 42.
 
 ## 2. Next
 
