@@ -295,10 +295,10 @@ function initCinemaOpener() {
 
   const fallbackScene = {
     id: "city-office",
-    desktopPoster: "img/hero-office-poster-desktop.webp?v=13",
-    mobilePoster: "img/hero-office-poster-mobile.webp?v=12",
-    desktopVideo: "img/hero-office-desktop.mp4?v=13",
-    mobileVideo: "img/hero-office-mobile.mp4?v=12",
+    desktopPoster: "img/hero-office-poster-desktop.webp?v=14",
+    mobilePoster: "img/hero-office-poster-mobile.webp?v=13",
+    desktopVideo: "img/hero-office-desktop.mp4?v=14",
+    mobileVideo: "img/hero-office-mobile.mp4?v=13",
     alt:
       "Sunlit London executive office with a centred monitor and compact " +
       "brushed-silver local AI mini-PC beside it",
@@ -1041,6 +1041,106 @@ function initHardwareTour() {
 }
 
 /**
+ * Step 9c: Wire the sticky desktop left section rail (.home-rail) so it
+ * mirrors /features/'s index rail. Hides over the intro cinema film and
+ * footer, and tracks the active section deterministically as the reader
+ * scrolls.
+ */
+function initHomeRail() {
+  const rail = document.querySelector(".home-rail");
+  if (!rail) return;
+
+  const links = Array.from(rail.querySelectorAll('a[href^="#"]'));
+  if (!links.length) return;
+
+  const items = links
+    .map((link) => {
+      const href = link.getAttribute("href") || "";
+      const id = href.slice(1);
+      const el = id ? document.getElementById(id) : null;
+      return el ? { id, el, link } : null;
+    })
+    .filter(Boolean);
+  if (!items.length) return;
+
+  const sheet = document.getElementById("top");
+  const footer = document.querySelector(".site-footer");
+  let activeId = "";
+  let rafPending = false;
+
+  // 1. Update the highlighted rail link and aria-current attribute.
+  function setActive(nextId) {
+    if (!nextId || nextId === activeId) return;
+    activeId = nextId;
+    items.forEach(({ id, link }) => {
+      const isMatch = id === activeId;
+      link.classList.toggle("is-active", isMatch);
+      if (isMatch) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  // 2. Toggle rail visibility between the Warm Paper sheet and footer, then
+  // pick the section closest to the reading line.
+  function syncVisibilityAndActive() {
+    rafPending = false;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const sheetTop = sheet ? sheet.getBoundingClientRect().top : 0;
+    const footerTop = footer ? footer.getBoundingClientRect().top : Infinity;
+    const show = sheetTop <= vh * 0.55 && footerTop > vh * 0.68;
+    rail.classList.toggle("is-visible", show);
+
+    const scrollBottom =
+      (window.scrollY || window.pageYOffset || 0) + vh;
+    const maxScroll = document.documentElement.scrollHeight;
+    if (scrollBottom >= maxScroll - 24) {
+      setActive(items[items.length - 1].id);
+      return;
+    }
+
+    let current = items[0].id;
+    const readingLine = vh * 0.42;
+    for (let i = 0; i < items.length; i += 1) {
+      if (items[i].el.getBoundingClientRect().top <= readingLine) {
+        current = items[i].id;
+      }
+    }
+    setActive(current);
+  }
+
+  function scheduleSync() {
+    if (rafPending) return;
+    rafPending = true;
+    window.requestAnimationFrame(syncVisibilityAndActive);
+  }
+
+  // 3. Mirror /features/'s IntersectionObserver hook alongside scroll sync.
+  if (typeof window.IntersectionObserver === "function") {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute("id");
+            if (id) setActive(id);
+          }
+        });
+      },
+      { rootMargin: "-40% 0px -40% 0px" }
+    );
+    items.forEach(({ el }) => observer.observe(el));
+  }
+
+  // 4. Listen passively to scroll/resize and run once on boot (so readers
+  // with reduced motion enabled see the rail immediately).
+  window.addEventListener("scroll", scheduleSync, { passive: true });
+  window.addEventListener("resize", scheduleSync, { passive: true });
+  syncVisibilityAndActive();
+}
+
+/**
  * Step 10: Bootstrap the application once the DOM is ready.
  */
 function bootstrapApp() {
@@ -1064,10 +1164,12 @@ function bootstrapApp() {
   // 3. Show the default practice type.
   selectVerticalDemo("legal");
 
-  // 4. Initialise enquiry form, cinema opener, hardware tour, and bridge.
+  // 4. Initialise enquiry form, cinema opener, hardware tour, rail,
+  // and bridge.
   initConsultationBuilder();
   initCinemaOpener();
   initHardwareTour();
+  initHomeRail();
   initFollowupBridge();
 }
 

@@ -1526,6 +1526,39 @@
      - Updated `docs/HERO_VIDEO_PIPELINE.md` (Section 6 and Section 7
        item 26).
 
+109. **Upgrade boxless LOCAL AI callout contrast over complex scenes
+     (30 December 2026):**
+     - Upgraded `_apply_device_cue()` in `scripts/build_hero_demo.py`
+       with `Inter-SemiBold.otf` (`FONT_EDITORIAL`, `16.5` desktop /
+       `12.2` mobile), feathered local optical bokeh (scaled by
+       `fill_a * cue_alpha` so backgrounds sharpen cleanly before the
+       whip-pan), a dual-layer feathered atmospheric scrim, a
+       three-layer optical glyph shadow for light ink, and a dark-slate
+       plus burnished-gold variant (`cue_tone: "dark"`) for sunlit
+       plaster (`city-office`, `harley-street-clinic`).
+     - Re-encoded `city-office` (`2788 KB` desktop, `532 KB` mobile)
+       and `canary-wharf-night` (`3324 KB` desktop, `612 KB` mobile)
+       at `?v=14` desktop / `?v=13` mobile (both verified via `ffprobe`
+       and `t = 2.0s` / `t = 3.4s` frames). The remaining three scenes
+       remain on `?v=13` / `?v=12` per operator instruction ("Just do
+       one scene") and can be re-encoded on demand.
+
+110. **Add sticky left section rail to homepage & fix footer stacking
+     (30 December 2026):**
+     - Added `<nav class="home-rail" aria-label="Page sections">` to
+       `index.html` mirroring `/features/`'s `.feat-rail` (right-aligned
+       labels, `2px` Antique Gold active rule) linking to Hardware,
+       Overview (`#overview`), How It Works, Founder, Morning Screen,
+       Pricing, Questions, and Contact.
+     - Styled `.home-rail` in `css/styles.css?v=46` (desktop
+       `>= 1280px` only, hidden on mobile, clean left gutter reserve so
+       Warm Paper content never overlaps) and wired `initHomeRail()` in
+       `js/app.js?v=20261230a` with scroll-spy visibility hiding over
+       the intro cinema film and footer.
+     - Added `position: relative; z-index: 20;` on
+       `.page-home .site-footer` so the pinned `#cinema-top` video
+       (`z-index: 1`) never paints over the footer.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

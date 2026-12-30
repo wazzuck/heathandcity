@@ -203,9 +203,10 @@ Files wired for the hero opener and companion demo suite:
      and desktop visitors reading below the film can switch examples.
    - `#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
      right-pointing play arrow (`.cinema-icon-play`).
-   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=13`),
-     mobile MP4/WebP (`?v=12`), CSS (`?v=45`), and JS (`?v=20261229z`)
-     URLs.
+   - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=14` for
+     `city-office` and `canary-wharf-night`; `?v=13` for the remaining
+     three scenes), mobile MP4/WebP (`?v=13` / `?v=12`), CSS (`?v=46`),
+     and JS (`?v=20261230a`) URLs.
 2. **`css/styles.css`:**
    - `.page-home` and `.page-demo` share the compact 2-row mobile header.
    - Explicit `.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules
@@ -487,3 +488,18 @@ All 5 hero scenarios were regenerated and re-encoded with:
     to point upward (`&uarr;`), replaced undefined `var(--bg-paper)`
     with `var(--bg-primary)`, moved the divider rule to `border-bottom`,
     and matched desktop/mobile vertical padding (`css/styles.css?v=45`).
+27. **Boxless callout contrast upgrade (30 December 2026):**
+    Upgraded `_apply_device_cue()` in `scripts/build_hero_demo.py` to
+    keep the `LOCAL AI · OFFLINE` callout completely boxless while
+    raising contrast over busy textures: switched `FONT_EDITORIAL` to
+    `Inter-SemiBold.otf` (`16.5` desktop / `12.2` mobile, tracking
+    `0.20`), added feathered local optical bokeh scaled by
+    `fill_a * cue_alpha` so backgrounds return razor-sharp before the
+    whip-pan, introduced a dual-layer feathered atmospheric scrim, added
+    a three-layer optical glyph shadow for light ink, and added a
+    dark-slate ink / burnished antique-gold variant (`cue_tone: "dark"`)
+    for sunlit plaster walls (`city-office` and `harley-street-clinic`).
+    Re-encoded `city-office` (`2788 KB` desktop, `532 KB` mobile) and
+    `canary-wharf-night` (`3324 KB` desktop, `612 KB` mobile) at
+    `?v=14` desktop / `?v=13` mobile; the remaining three scenes stay
+    at `?v=13` / `?v=12` and are ready to re-encode on demand.

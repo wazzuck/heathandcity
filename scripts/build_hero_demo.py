@@ -103,6 +103,9 @@ TWO_SHOT_SCENES = {
         "hw_led": (658.0, 577.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (350.0, 998.0),
+        "cue_tone": "dark",
+        "cue_scrim": 195,
+        "cue_blur": 12.0,
         "desk_crf": 21,
         "mob_crf": 20,
     },
@@ -114,7 +117,9 @@ TWO_SHOT_SCENES = {
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (392.0, 952.0),
         "act1_breath": 0.0,
-        "cue_scrim": 195,
+        "cue_tone": "light",
+        "cue_scrim": 225,
+        "cue_blur": 14.0,
         "desk_crf": 21,
         "mob_crf": 20,
     },
@@ -126,6 +131,9 @@ TWO_SHOT_SCENES = {
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (412.0, 934.0),
         "act1_breath": 0.0,
+        "cue_tone": "light",
+        "cue_scrim": 185,
+        "cue_blur": 11.0,
         "desk_crf": 24,
         "mob_crf": 20,
     },
@@ -137,6 +145,9 @@ TWO_SHOT_SCENES = {
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         # Mobile full-width sculptural crop (x0, x1) feathered into room.
         "mob_hw_x": (300.0, 1058.0),
+        "cue_tone": "light",
+        "cue_scrim": 115,
+        "cue_blur": 4.0,
         "desk_crf": 22,
         "mob_crf": 20,
     },
@@ -147,7 +158,9 @@ TWO_SHOT_SCENES = {
         "hw_led": (756.0, 602.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (431.0, 911.0),
-        "cue_scrim": 48,
+        "cue_tone": "dark",
+        "cue_scrim": 0,
+        "cue_blur": 0.0,
         "desk_crf": 21,
         "mob_crf": 20,
     },
@@ -199,9 +212,10 @@ FONT_BOLD = _resolve_font(
 )
 FONT_EDITORIAL = _resolve_font(
     [
+        "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",
+        "/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf",
         "/usr/share/fonts/opentype/inter/Inter-Medium.otf",
-        "/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf",
-        FONT_MED,
+        FONT_BOLD,
     ]
 )
 FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
@@ -1354,6 +1368,8 @@ def _apply_device_cue(
     fill_a: float = 1.0,
     label: str = "LOCAL AI",
     scrim_alpha: int = 86,
+    bg_blur: float = 0.0,
+    tone: str = "light",
 ) -> Image.Image:
     """Composite LED ripples and boxless editorial hairline rule callout.
 
@@ -1368,9 +1384,13 @@ def _apply_device_cue(
         is_mobile: True when rendering the 540x960 portrait output.
         line_p: Stem leader draw progress in [0.0, 1.0].
         border_p: Baseline hairline rule sweep progress in [0.0, 1.0].
-        fill_a: Text and optical scrim reveal progress in [0.0, 1.0].
+        fill_a: Text, local bokeh, and optical scrim reveal in [0.0, 1.0].
         label: Callout wording rendered uppercase with wide tracking.
-        scrim_alpha: Peak alpha (0-255) for the feathered elliptical scrim.
+        scrim_alpha: Peak alpha (0-255) for the feathered dual-layer scrim.
+        bg_blur: Logical Gaussian radius for feathered local background
+            defocus (0.0 disables optical bokeh).
+        tone: Ink palette ("light" for alabaster on dark/complex backdrops;
+            "dark" for deep slate ink on smooth sunlit walls).
 
     Returns:
         Composited RGBA image matching crop dimensions.
@@ -1381,6 +1401,7 @@ def _apply_device_cue(
     bx0, by0, bx1, by1 = box_px
     lx, ly = led_px
     gs = (w / 1440.0) if not is_mobile else 1.0
+    is_dark = tone == "dark"
 
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
@@ -1410,28 +1431,36 @@ def _apply_device_cue(
 
     # 2. Compute boxless editorial typography, stem, and baseline rule layout.
     label_text = label.upper()
-    font_sz = int(round((14.5 if not is_mobile else 10.5) * gs))
+    font_sz = int(round((16.5 if not is_mobile else 12.2) * gs))
     font_sz = max(9, font_sz)
-    tracking = 0.22 * font_sz
+    tracking = 0.20 * font_sz
     fnt_1x = ImageFont.truetype(FONT_EDITORIAL, font_sz)
     text_w = _tracked_text_width(od, label_text, fnt_1x, tracking)
     # Measure uppercase cap bounds using letters only so middots do not shift
-    # the vertical baseline alignment above the champagne-gold hairline rule.
+    # the vertical baseline alignment above the hairline rule.
     cap_bbox = od.textbbox((0, 0), "LOCALAI", font=fnt_1x)
     cap_top = cap_bbox[1]
     cap_bot = cap_bbox[3]
     cap_h = max(1.0, float(cap_bot - cap_top))
 
-    rule_pad_x = (12.0 if not is_mobile else 8.0) * gs
+    rule_pad_x = (14.0 if not is_mobile else 9.0) * gs
     rule_w = text_w + rule_pad_x * 2.0
-    gap_rule = (9.5 if not is_mobile else 7.0) * gs
+    gap_rule = (10.0 if not is_mobile else 7.5) * gs
     stem_h = (38.0 if not is_mobile else 28.0) * gs
 
     bcx = (bx0 + bx1) / 2.0
-    stem_col = (236, 212, 158, 224)
-    rule_col = (236, 212, 158, 232)
-    line_w = (1.15 if not is_mobile else 1.0) * gs
-    anchor_r = (2.4 if not is_mobile else 1.8) * gs
+    if is_dark:
+        stem_col = (138, 93, 18, 245)
+        rule_col = (138, 93, 18, 245)
+        ink_rgb = (15, 23, 42)
+        ink_peak_a = 250
+    else:
+        stem_col = (244, 218, 156, 245)
+        rule_col = (244, 218, 156, 245)
+        ink_rgb = (252, 251, 248)
+        ink_peak_a = 255
+    line_w = (1.45 if not is_mobile else 1.2) * gs
+    anchor_r = (2.8 if not is_mobile else 2.2) * gs
 
     sx0, sx1 = scr_px[0], scr_px[2]
     screen_off = sx0 >= w - 10 or sx1 <= 10
@@ -1491,7 +1520,7 @@ def _apply_device_cue(
         text_vis_y1 = rule_y + gap_rule + cap_h
 
     # Compute local Region of Interest (ROI) with generous padding so the
-    # feathered elliptical scrim never clips at the ROI border.
+    # feathered bokeh and dual-layer scrim never clip at the ROI border.
     all_xs = [pt[0] for pt in leader_pts] + [
         ax - anchor_r,
         ax + anchor_r,
@@ -1507,10 +1536,10 @@ def _apply_device_cue(
         text_vis_y0,
         text_vis_y1,
     ]
-    scrim_blur = 32.0 * gs
-    s_pad_x = 40.0 * gs
-    s_pad_y = 20.0 * gs
-    pad_roi = int(math.ceil(scrim_blur * 2.4 + s_pad_x * 0.5))
+    outer_blur = 38.0 * gs
+    s_pad_x = 64.0 * gs
+    s_pad_y = 30.0 * gs
+    pad_roi = int(math.ceil(outer_blur * 2.5 + s_pad_x * 0.5))
     rx0 = max(0, int(math.floor(min(all_xs))) - pad_roi)
     ry0 = max(0, int(math.floor(min(all_ys))) - pad_roi)
     rx1 = min(w, int(math.ceil(max(all_xs))) + pad_roi)
@@ -1518,23 +1547,74 @@ def _apply_device_cue(
     rw = max(1, rx1 - rx0)
     rh = max(1, ry1 - ry0)
 
-    # 3. Invisible wide feathered radial scrim behind text and hairline rule.
+    # 2b. Feathered local optical bokeh directly behind complex textures.
+    # Multiply mask by fill_a * cue_alpha so the patch returns to razor-sharp
+    # as the callout fades out prior to the whip-pan.
+    bokeh_eff = fill_a * cue_alpha
+    if bokeh_eff > 0.01 and bg_blur > 0.1:
+        crop = crop.copy()
+        roi_bg = crop.crop((rx0, ry0, rx1, ry1))
+        blurred_bg = roi_bg.filter(ImageFilter.GaussianBlur(radius=bg_blur * gs))
+        bmask = Image.new("L", (rw, rh), 0)
+        bmd = ImageDraw.Draw(bmask)
+        bmd.ellipse(
+            [
+                rule_x0 - 30.0 * gs - rx0,
+                min(text_vis_y0, rule_y) - 18.0 * gs - ry0,
+                rule_x1 + 30.0 * gs - rx0,
+                max(text_vis_y1, rule_y) + 18.0 * gs - ry0,
+            ],
+            fill=255,
+        )
+        bmask = bmask.filter(ImageFilter.GaussianBlur(radius=22.0 * gs))
+        if bokeh_eff < 0.995:
+            bmask = bmask.point(lambda p: int(round(p * bokeh_eff)))
+        roi_comp = Image.composite(blurred_bg, roi_bg, bmask)
+        crop.paste(roi_comp, (rx0, ry0))
+
+    # 3. Dual-layer feathered atmospheric scrim (wide halo + soft cushion).
     if fill_a > 0.01 and scrim_alpha > 0:
-        scrim_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(scrim_roi)
-        ell_y0 = min(text_vis_y0, rule_y) - s_pad_y - ry0
-        ell_y1 = max(text_vis_y1, rule_y) + s_pad_y - ry0
-        sd.ellipse(
+        if is_dark:
+            outer_rgb, inner_rgb = (238, 232, 220), (242, 237, 226)
+            outer_mul, inner_mul = 0.65, 0.85
+        else:
+            outer_rgb, inner_rgb = (10, 13, 20), (10, 13, 20)
+            outer_mul, inner_mul = 0.58, 0.78
+
+        ell_y0 = min(text_vis_y0, rule_y)
+        ell_y1 = max(text_vis_y1, rule_y)
+
+        outer_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+        osd = ImageDraw.Draw(outer_roi)
+        osd.ellipse(
             [
                 rule_x0 - s_pad_x - rx0,
-                ell_y0,
+                ell_y0 - s_pad_y - ry0,
                 rule_x1 + s_pad_x - rx0,
-                ell_y1,
+                ell_y1 + s_pad_y - ry0,
             ],
-            fill=(12, 15, 22, int(round(scrim_alpha * fill_a))),
+            fill=(*outer_rgb, int(round(scrim_alpha * outer_mul * fill_a))),
         )
-        scrim_roi = scrim_roi.filter(ImageFilter.GaussianBlur(radius=scrim_blur))
-        overlay.alpha_composite(scrim_roi, dest=(rx0, ry0))
+        outer_roi = outer_roi.filter(
+            ImageFilter.GaussianBlur(radius=outer_blur)
+        )
+        overlay.alpha_composite(outer_roi, dest=(rx0, ry0))
+
+        inner_roi = Image.new("RGBA", (rw, rh), (0, 0, 0, 0))
+        isd = ImageDraw.Draw(inner_roi)
+        isd.ellipse(
+            [
+                rule_x0 - 26.0 * gs - rx0,
+                ell_y0 - 13.0 * gs - ry0,
+                rule_x1 + 26.0 * gs - rx0,
+                ell_y1 + 13.0 * gs - ry0,
+            ],
+            fill=(*inner_rgb, int(round(scrim_alpha * inner_mul * fill_a))),
+        )
+        inner_roi = inner_roi.filter(
+            ImageFilter.GaussianBlur(radius=16.0 * gs)
+        )
+        overlay.alpha_composite(inner_roi, dest=(rx0, ry0))
 
     # 4. Render anchor dot, vertical stem, and baseline rule at 4x ROI.
     ss = 4
@@ -1546,12 +1626,12 @@ def _apply_device_cue(
 
     lw_s = max(1, int(round(line_w * ss)))
     if line_p > 0.01:
-        anc_a = int(round(235 * min(1.0, line_p / 0.25)))
+        anc_a = int(round(245 * min(1.0, line_p / 0.25)))
         ax_s, ay_s = _spx(ax, ay)
         ar_s = anchor_r * ss
         vd.ellipse(
             [ax_s - ar_s, ay_s - ar_s, ax_s + ar_s, ay_s + ar_s],
-            fill=(236, 212, 158, anc_a),
+            fill=(stem_col[0], stem_col[1], stem_col[2], anc_a),
         )
         pts_s = [_spx(px, py) for px, py in leader_pts]
         _draw_partial_polyline(vd, pts_s, line_p, stem_col, lw_s)
@@ -1570,18 +1650,28 @@ def _apply_device_cue(
             vd.line([p0, p1], fill=rule_col, width=lw_s)
 
     vec_lo = vec_hi.resize((rw, rh), Image.Resampling.LANCZOS)
-    # Subtle dark hairline shadow keeps the gold rule crisp on bright walls.
     if border_p > 0.01 or line_p > 0.01:
-        v_alpha = vec_lo.getchannel("A").point(lambda p: int(round(p * 0.48)))
-        v_sh = Image.new("RGBA", (rw, rh), (10, 12, 18, 0))
-        v_sh.putalpha(v_alpha)
-        v_sh = v_sh.filter(ImageFilter.GaussianBlur(radius=1.4 * gs))
-        overlay.alpha_composite(
-            v_sh, dest=(rx0, ry0 + max(1, int(round(1.0 * gs))))
-        )
+        if not is_dark:
+            v_alpha = vec_lo.getchannel("A").point(
+                lambda p: int(round(p * 0.82))
+            )
+            v_sh = Image.new("RGBA", (rw, rh), (8, 10, 16, 0))
+            v_sh.putalpha(v_alpha)
+            v_sh = v_sh.filter(ImageFilter.GaussianBlur(radius=1.8 * gs))
+            overlay.alpha_composite(
+                v_sh, dest=(rx0, ry0 + max(1, int(round(1.0 * gs))))
+            )
+        elif scrim_alpha > 0:
+            v_alpha = vec_lo.getchannel("A").point(
+                lambda p: int(round(p * 0.45))
+            )
+            v_sh = Image.new("RGBA", (rw, rh), (250, 247, 240, 0))
+            v_sh.putalpha(v_alpha)
+            v_sh = v_sh.filter(ImageFilter.GaussianBlur(radius=1.8 * gs))
+            overlay.alpha_composite(v_sh, dest=(rx0, ry0))
     overlay.alpha_composite(vec_lo, dest=(rx0, ry0))
 
-    # 5. Render tracked alabaster lettering at 4x ROI with soft optical shadow.
+    # 5. Render tracked lettering at 4x ROI with optical shadow/halo.
     if fill_a > 0.01:
         txt_hi = Image.new("RGBA", (rw * ss, rh * ss), (0, 0, 0, 0))
         td = ImageDraw.Draw(txt_hi)
@@ -1592,19 +1682,43 @@ def _apply_device_cue(
             (tx_s, ty_s),
             label_text,
             fnt_hi,
-            (251, 250, 247, int(round(255 * fill_a))),
+            (*ink_rgb, int(round(ink_peak_a * fill_a))),
             tracking * ss,
         )
         txt_lo = txt_hi.resize((rw, rh), Image.Resampling.LANCZOS)
 
-        # Tight optical drop shadow derived directly from crisp glyph alpha.
-        t_alpha = txt_lo.getchannel("A").point(lambda p: int(round(p * 0.80)))
-        t_sh = Image.new("RGBA", (rw, rh), (10, 12, 18, 0))
-        t_sh.putalpha(t_alpha)
-        t_sh = t_sh.filter(ImageFilter.GaussianBlur(radius=2.2 * gs))
-        overlay.alpha_composite(
-            t_sh, dest=(rx0, ry0 + max(1, int(round(1.2 * gs))))
-        )
+        if not is_dark:
+            # Three-layer optical shadow matching .cinema-headline styling.
+            for mul, rad, dy in (
+                (0.92, 1.1, 0.5),
+                (0.85, 3.2, 1.5),
+                (0.55, 8.0, 2.5),
+            ):
+                t_alpha = txt_lo.getchannel("A").point(
+                    lambda p, m=mul: int(round(p * m))
+                )
+                t_sh = Image.new("RGBA", (rw, rh), (8, 10, 16, 0))
+                t_sh.putalpha(t_alpha)
+                t_sh = t_sh.filter(ImageFilter.GaussianBlur(radius=rad * gs))
+                overlay.alpha_composite(
+                    t_sh, dest=(rx0, ry0 + int(round(dy * gs)))
+                )
+        else:
+            # Subtle warm alabaster lift keeps slate ink crisp off plaster.
+            lift_layers = (
+                ((0.65, 1.6), (0.45, 4.5))
+                if scrim_alpha > 0
+                else ((0.35, 2.5),)
+            )
+            for mul, rad in lift_layers:
+                t_alpha = txt_lo.getchannel("A").point(
+                    lambda p, m=mul: int(round(p * m))
+                )
+                t_sh = Image.new("RGBA", (rw, rh), (248, 244, 236, 0))
+                t_sh.putalpha(t_alpha)
+                t_sh = t_sh.filter(ImageFilter.GaussianBlur(radius=rad * gs))
+                overlay.alpha_composite(t_sh, dest=(rx0, ry0))
+
         overlay.alpha_composite(txt_lo, dest=(rx0, ry0))
 
     if cue_alpha < 0.995:
@@ -2818,6 +2932,8 @@ def _build_two_shot_city_videos(
                 fill_a=fill_a,
                 label=label,
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
+                bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
+                tone=str(hw_cfg.get("cue_tone", "light")),
             )
         return crop.convert("RGB")
 
@@ -3011,6 +3127,8 @@ def _build_two_shot_city_videos(
                 fill_a=fill_a,
                 label=label,
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
+                bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
+                tone=str(hw_cfg.get("cue_tone", "light")),
             )
         return canvas.convert("RGB")
 
@@ -3220,6 +3338,8 @@ def _build_two_shot_scene_videos(
                 fill_a=fill_a,
                 label=label,
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
+                bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
+                tone=str(hw_cfg.get("cue_tone", "light")),
             )
         return crop.convert("RGB")
 
@@ -3458,6 +3578,8 @@ def _build_two_shot_scene_videos(
                 fill_a=fill_a,
                 label=label,
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
+                bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
+                tone=str(hw_cfg.get("cue_tone", "light")),
             )
         return canvas.convert("RGB")
 

@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=45" />
+  <link rel="stylesheet" href="css/styles.css?v=46" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -290,11 +290,11 @@ INVARIANTS:
       <picture class="cinema-opener__poster">
         <source
           media="(max-width: 720px), (max-aspect-ratio: 3/4)"
-          srcset="img/hero-office-poster-mobile.webp?v=12"
+          srcset="img/hero-office-poster-mobile.webp?v=13"
           type="image/webp"
         />
         <img
-          src="img/hero-office-poster-desktop.webp?v=13"
+          src="img/hero-office-poster-desktop.webp?v=14"
           alt="Sunlit London executive office with a centred monitor and compact local AI workstation beside it"
           fetchpriority="high"
           decoding="sync"
@@ -313,12 +313,12 @@ INVARIANTS:
         aria-hidden="true"
       >
         <source
-          src="img/hero-office-mobile.mp4?v=12"
+          src="img/hero-office-mobile.mp4?v=13"
           type='video/mp4; codecs="avc1.640028"'
           media="(prefers-reduced-motion: no-preference) and (max-width: 720px), (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 3/4)"
         />
         <source
-          src="img/hero-office-desktop.mp4?v=13"
+          src="img/hero-office-desktop.mp4?v=14"
           type="video/mp4"
           media="(prefers-reduced-motion: no-preference)"
         />
@@ -328,19 +328,19 @@ INVARIANTS:
           var SCENES = [
             {
               id: "city-office",
-              desktopPoster: "img/hero-office-poster-desktop.webp?v=13",
-              mobilePoster: "img/hero-office-poster-mobile.webp?v=12",
-              desktopVideo: "img/hero-office-desktop.mp4?v=13",
-              mobileVideo: "img/hero-office-mobile.mp4?v=12",
+              desktopPoster: "img/hero-office-poster-desktop.webp?v=14",
+              mobilePoster: "img/hero-office-poster-mobile.webp?v=13",
+              desktopVideo: "img/hero-office-desktop.mp4?v=14",
+              mobileVideo: "img/hero-office-mobile.mp4?v=13",
               alt: "Sunlit London executive office with a centred monitor and compact brushed-silver local AI mini-PC beside it",
               headlines: ["Local private AI on your desk.", "Instant answers.", "Nothing leaves your office."]
             },
             {
               id: "canary-wharf-night",
-              desktopPoster: "img/hero-canary-wharf-poster-desktop.webp?v=13",
-              mobilePoster: "img/hero-canary-wharf-poster-mobile.webp?v=12",
-              desktopVideo: "img/hero-canary-wharf-desktop.mp4?v=13",
-              mobileVideo: "img/hero-canary-wharf-mobile.mp4?v=12",
+              desktopPoster: "img/hero-canary-wharf-poster-desktop.webp?v=14",
+              mobilePoster: "img/hero-canary-wharf-poster-mobile.webp?v=13",
+              desktopVideo: "img/hero-canary-wharf-desktop.mp4?v=14",
+              mobileVideo: "img/hero-canary-wharf-mobile.mp4?v=13",
               alt: "Canary Wharf high-floor glass corner office at night overlooking illuminated towers and the Thames, with a matte-black local AI workstation beside the monitor",
               headlines: ["Local private AI on your desk.", "On-premises. Zero cloud.", "No monthly fees. Owned outright."]
             },
@@ -598,6 +598,18 @@ INVARIANTS:
   </header>
 
   <main id="top" class="warm-paper-sheet">
+    <!-- Desktop-only sticky left section rail matching /features/. -->
+    <nav class="home-rail" aria-label="Page sections">
+      <a href="#hardware-tour">Hardware</a>
+      <a href="#overview">Overview</a>
+      <a href="#senior-principals">How It Works</a>
+      <a href="#about">Founder</a>
+      <a href="#daily-screen">Morning Screen</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">Questions</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
     <!-- =====================================================================
          Step 4a: Self-paced interactive hardware tour ("Inside the Hardware")
          at the top of the main body directly below the intro film, covering
@@ -800,7 +812,11 @@ INVARIANTS:
          Step 4b: Warm Paper hero pairing the headline and actions with the
          interactive follow-up bridge continuing directly from the film.
          ===================================================================== -->
-    <section class="hero-section hero-section--sheet" aria-labelledby="hero-heading">
+    <section
+      id="overview"
+      class="hero-section hero-section--sheet"
+      aria-labelledby="hero-heading"
+    >
       <div class="container hero-sheet-grid">
         <div class="hero-copy">
           <h1 id="hero-heading" class="hero-title">
@@ -1733,6 +1749,6 @@ INVARIANTS:
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261229z"></script>
+  <script type="module" src="js/app.js?v=20261230a"></script>
 </body>
 </html>

@@ -2037,6 +2037,12 @@ details.faq-item p {
   box-shadow: 0 -22px 54px rgba(15, 23, 42, 0.22);
 }
 
+/* Keep the homepage footer above the pinned intro cinema video (z-index: 1). */
+.page-home .site-footer {
+  position: relative;
+  z-index: 20;
+}
+
 .hero-section--sheet {
   padding: 3rem 0 3.25rem 0;
 }
@@ -2665,6 +2671,68 @@ details.faq-item p {
     width: 26px;
     height: 26px;
     font-size: 0.66rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Step 14e: Sticky desktop left section rail for index.html, matching
+ * .feat-rail on /features/ (right-aligned labels, 2px Antique Gold active
+ * border). Appears once the visitor scrolls into the Warm Paper sheet and
+ * hides cleanly over the intro cinema film and footer.
+ * -------------------------------------------------------------------------- */
+.home-rail {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .home-rail {
+    display: flex;
+    position: fixed;
+    top: 52%;
+    left: max(1rem, calc(50% - 800px - 156px));
+    width: 136px;
+    transform: translateY(-50%);
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: right;
+    z-index: 25;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .home-rail.is-visible,
+  .home-rail:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .home-rail a {
+    display: block;
+    text-decoration: none;
+    color: var(--text-muted);
+    padding: 3px 10px 3px 0;
+    border-right: 2px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .home-rail a:hover,
+  .home-rail a:focus-visible {
+    color: var(--text-primary);
+  }
+
+  .home-rail a.is-active {
+    color: var(--accent-gold);
+    border-right-color: var(--accent-gold);
+  }
+
+  /* Reserve clean left gutter on 1280px-1919px screens so the fixed rail
+     never overlaps Warm Paper content; on 1920px+ screens the natural left
+     margin of the 1600px container clears the rail automatically. */
+  .page-home .warm-paper-sheet .container {
+    padding-left: max(1rem, calc(176px - (100vw - min(92vw, 1600px)) / 2));
   }
 }
 
