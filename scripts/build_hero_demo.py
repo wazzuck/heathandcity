@@ -78,16 +78,16 @@ MOB_W, MOB_H = 540, 960
 
 # Measured inner monitor screen rectangles, device boxes, and LED
 # coordinates, in the 1344x756 (desktop) and 756x1344 (mobile) logical
-# space. city-office values were measured by pixel analysis on the v20
-# plates (scratch/city_v20/geometry.json, 30 December 2026) and divided
-# by the plate's own scale: 5440/1344 = 4.0476 for desktop and
-# 1530/756 = 2.0238 for mobile (the mobile plates are 2K, not 4K).
-DESK_SCR = (511.4, 378.5, 832.1, 561.5)
-DESK_BOX = (894.1, 530.7, 1187.1, 632.2)
-DESK_LED = (949.0, 599.9)
-MOB_SCR = (238.7, 863.7, 517.8, 1044.6)
-MOB_BOX = (531.2, 1014.9, 736.7, 1117.7)
-MOB_LED = (569.7, 1091.0)
+# space. city-office values were measured by pixel analysis on the v21
+# plates (30 December 2026): St Paul's skyline backdrop, OpenAI image
+# model, then Real-ESRGAN upscale; divided by the plate's own scale:
+# 5440/1344 = 4.0476 for desktop and 1530/756 = 2.0238 for mobile.
+DESK_SCR = (516.35, 398.75, 826.91, 581.58)
+DESK_BOX = (899.54, 544.02, 1173.04, 640.87)
+DESK_LED = (954.64, 609.0)
+MOB_SCR = (213.95, 862.73, 511.41, 1024.8)
+MOB_BOX = (522.78, 1009.48, 735.25, 1101.39)
+MOB_LED = (565.27, 1074.21)
 
 # Optional panoramic Wes Anderson lateral-pan master for city-office.
 CITY_PANO_NAME = "city_office_pano_4x.png"
@@ -109,18 +109,18 @@ TWO_SHOT_SCENES = {
     "city-office": {
         "hw_base": "city_office_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (516.8, 551.7, 827.6, 669.3),
-        "hw_led": (548.5, 632.4),
+        "hw_box": (466.45, 543.04, 876.81, 658.66),
+        "hw_led": (507.95, 609.74),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (336.0, 1008.0),
         # Native 9:16 portrait Act-1 hero removes blurred letterbox bands.
         "mob_hw_base": "city_office_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (231.7, 1054.9, 525.2, 1205.6),
-        "mob_hw_led": (261.9, 1167.1),
+        "mob_hw_box": (241.13, 1016.4, 511.41, 1124.61),
+        "mob_hw_led": (268.31, 1091.51),
         "act1_breath": 0.0,
         "cue_tone": "light",
-        # v20: a light scrim and blur so the cue never hides the skyline.
+        # v20/v21: a light scrim and blur so the cue never hides the skyline.
         "cue_scrim": 115,
         "cue_blur": 3.0,
         "desk_crf": 24,

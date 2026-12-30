@@ -1768,6 +1768,20 @@
        build took `39 s`. Rebuilt desktop and mobile assets, bumped
        `?v=19` to `?v=20` (`js/app.js?v=20261230i`), and updated
        `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 36).
+124. **`city-office` `?v=21` elevated-skyline regeneration (30
+     December 2026):**
+     - Replaced the ground-level skyline with an elevated St Paul's
+       Cathedral photograph (LittleRoamingChief, `CC BY 2.0`), trimmed
+       to remove low-rise foreground.
+     - Generated four new office plates with
+       `openai/gpt-5.4-image-2` via OpenRouter using the trimmed photo
+       as backdrop, upscaled with Real-ESRGAN, remeasured screen,
+       appliance and LED coordinates, and updated
+       `scripts/build_hero_demo.py`.
+     - Rebuilt `1854.6 KB` desktop and `823.6 KB` mobile assets
+       (`38 s`), bumped `?v=20` to `?v=21`
+       (`js/app.js?v=20261230j`), updated footer attribution and
+       `docs/HERO_VIDEO_PIPELINE.md` (Section 7 item 37).
 
 ## 2. Next
 

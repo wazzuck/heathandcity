@@ -675,3 +675,19 @@ All 5 hero scenarios were regenerated and re-encoded with:
     (`540x960`, `42.0 KB` poster), `24` fps, `10.375 s`, built in
     `39 s`; `?v=20`, `js/app.js?v=20261230i`; other four scenes
     untouched.
+37. **`city-office` `?v=21` elevated-skyline regeneration (30
+    December 2026):**
+    Replaced the ground-level skyline with an elevated view from St
+    Paul's Cathedral's gallery (LittleRoamingChief, `CC BY 2.0`,
+    `5472x3648`), trimmed at `y=3137` to remove the low-rise
+    foreground. Generated four new office plates with
+    `openai/gpt-5.4-image-2` through OpenRouter (about `$0.17`
+    total) using the trimmed photograph as backdrop, then upscaled
+    with tiled Real-ESRGAN to `5440x3060` desktop and `1530x2720`
+    mobile. Measured new screen, appliance and LED coordinates and
+    updated `scripts/build_hero_demo.py`. Production assets:
+    `1854.6 KB` desktop (`2560x1440`, `224.8 KB` poster) and
+    `823.6 KB` mobile (`540x960`, `60.3 KB` poster), `24` fps,
+    `10.375 s`, built in `38 s`; `?v=21`,
+    `js/app.js?v=20261230j`; footer attribution updated; other four
+    scenes untouched.
