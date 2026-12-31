@@ -1092,3 +1092,108 @@ All 5 hero scenarios were regenerated and re-encoded with:
     and negative controls run. The `STATUS.md`
     close-out is recorded on `main`, with no specific
     item number cited.
+47. **Mobile headline fixed near box through Act 2 and faded before UI
+    interaction (31 December 2026):**
+    Operator feedback, in sequence: the mobile Act 1
+    headline at the top of the viewport sat too high,
+    leaving two focal points with the appliance box at
+    the bottom; the operator then directed keeping the
+    same headline text in the same place through Act 2
+    so the eye never shifts, as an overlay that
+    disappears before the interaction animation.
+
+    Pure overlay change with zero video or poster
+    binary changes: no MPEG-4 Part 14 (MP4) or poster
+    was re-encoded. Only `css/styles.css?v=49` (from
+    48) and `js/app.js?v=20261231d` (from
+    `?v=20261231c`) moved in `index.html`; media URLs
+    are unchanged (`city-office` `?v=29`, the four
+    other mobile scenes `?v=15`, desktop `?v=14`).
+
+    Geometry, in `initCinemaOpener` in `js/app.js`:
+    `ACT1_MOBILE_BOX_TOP_MP4` holds box tops in 540x960
+    MP4 pixels (`city-office` 680.9,
+    `canary-wharf-night` 747.11, `hampstead-garden`
+    786.11, `mayfair-evening` 657.09,
+    `harley-street-clinic` 545.54), each equal to
+    `TWO_SHOT_SCENES[sid]["mob_hw_box"][1] * (960.0 /`
+    `1344.0)` rounded to two decimals.
+    `CALLOUT_CAP_OFFSET_MP4 = 75` is the `LOCAL AI`
+    capital-top offset above the box top (12 stem
+    anchor + 36 stem + 11 gap + 16 capital height in
+    `_apply_device_cue`), and
+    `HEADLINE_CALLOUT_GAP_PX = 10` Cascading Style
+    Sheets (CSS) pixels separates the headline foot
+    from that capital top.
+    `.page-home .cinema-headline.act1-near-box` applies
+    `transform: translate3d(0, var(--act1-headline-dy,`
+    `0px), 0)` with `transition: opacity 0.24s linear,`
+    `transform 0.45s ease`.
+    `syncAct1HeadlinePosition` maps the fixed box top
+    through the video `object-fit` and
+    `object-position` display mapping, then subtracts
+    the actually rendered `translateY` values read
+    from the computed transform matrices. Subtracting
+    the rendered value, not the target shift, stops a
+    transition still in flight feeding back and
+    oscillating; writes need a move over 0.5 CSS
+    pixels, and a 40 CSS pixel minimum text-top clamp
+    guards short viewports.
+
+    Fade windows derive from `activeTimings.z`:
+    `hideEnd = z - 0.2` with a 0.5-second smoothstep
+    fade before it, so `city-office` (`z = 6.25`)
+    fades 5.55 to 6.05 seconds and the other four
+    scenes (`z = 5.5`) fade 4.80 to 5.30 seconds.
+    These windows end strictly before every later cue
+    on all five scenes: `city-office` zoom ends 6.21
+    seconds, handover 6.25 seconds, typing 6.5
+    seconds; the other four zoom ends 5.375 seconds,
+    the user interface cursor 5.417 seconds, typing
+    5.667 seconds. Mobile `syncHeadline` keeps beat 0,
+    clears `is-hidden` and `is-zoomed`, and sets
+    opacity purely from `currentTime` (1 before the
+    fade, 0 at and after `hideEnd`, 1 in poster
+    fallback), so seeking and replay restore cleanly
+    with no class latching.
+
+    Desktop is deliberately unchanged pending operator
+    review: the desktop branch clears the inline
+    opacity and `--act1-headline-dy`, then runs the
+    original timed beat 0/1/2 logic at `b1` and `b2`.
+
+    Measured in Chromium (identical on two runs): at
+    mobile 390x664 and `t=1.5 s`, headline-foot to
+    `LOCAL AI` capital-top gaps were 10.04 CSS pixels
+    (`city-office`), 9.96 (`canary-wharf-night`), 9.96
+    (`hampstead-garden`), 10.04 (`mayfair-evening`)
+    and 10.03 (`harley-street-clinic`). Text-top
+    difference between `t=1.5 s` and Act 2 wake at
+    `t=4.3 s` was 0.00 pixels on all five scenes, with
+    beat 0 and the text `"Local private AI on your
+    desk."` unchanged. Opacity was 1 at `t=4.4 s`, 0
+    at `hideEnd` and at `hideEnd + 0.35 s`, restored
+    to 1 with 0.00 pixels shift on seeking back to
+    `t=1.0 s`; horizontal overflow 0 pixels on all
+    scenes, with zero page errors and zero console
+    errors. Desktop 1920x930 (`city-office`,
+    `mayfair-evening`): `act1-near-box` absent, inline
+    opacity empty, beat 0 then beat 1 at the top
+    (20.45 CSS pixels), so the cadence is unchanged.
+    The `mayfair-evening` desktop file could not seek
+    on the local no-Range server, so it was verified
+    by natural playback paused past the beat
+    timestamps instead.
+
+    Enforcement added in the same change:
+    `docs/HERO_IMAGE_CONSISTENCY_RULES.md` section 5.3
+    states the single-focal-point, position-lock,
+    disappearance, desktop and constant-sync rules;
+    `scripts/verify_hero_image_consistency.py` gains
+    `check_headline_map_sync`, which parses the
+    `js/app.js` map relative to the checker file and
+    fails on any box top drifting over 0.05 MP4 pixels
+    from `mob_hw_box[1] * (960 / 1344)`, or on either
+    scalar (75 and 10) drifting. The `STATUS.md`
+    close-out is recorded on `main`, with no specific
+    item number cited.

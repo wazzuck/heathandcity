@@ -17,8 +17,10 @@ the skyline, the cross-scene native portrait box gates
 hold for every scene with a native master, and every
 native portrait master is sharp full-bleed imagery and
 not a blurred backdrop, measured by the mean absolute
-error (MAE) gate on its top strip. It exits 0 on pass
-and 1 on any hard failure.
+error (MAE) gate on its top strip, and the mobile
+headline box-top map in `js/app.js` still mirrors the
+builder `mob_hw_box` tops. It exits 0 on pass and 1 on
+any hard failure.
 
 WHAT IT IS DELIBERATELY NOT FOR:
 1. It does not rebuild films, posters or masters. Rebuilding
@@ -51,8 +53,15 @@ INVARIANTS RELIED ON:
    is the builder blurred-backdrop recipe at 540x960:
    Lanczos resize, Gaussian blur radius 4.5 pixels, then
    a (14, 15, 18, 84) scrim composited over it.
+6. `js/app.js` is located relative to this checker file
+   as `Path(__file__).resolve().parent.parent / "js" /
+   "app.js"`, so the check reads the same checkout the
+   checker belongs to. The headline constants are
+   declared inside `initCinemaOpener`, not at module
+   level, so the checker parses the file text with
+   regular expressions rather than importing it.
 
-NARRATIVE WALKTHROUGH (execution order, steps 1 to 10):
+NARRATIVE WALKTHROUGH (execution order, steps 1 to 11):
 1. Parse the optional `--assets-dir` command line argument.
 2. Resolve the assets directory: argument first, then the
    `HERO_ASSETS_DIR` environment variable, then the default
@@ -90,7 +99,12 @@ NARRATIVE WALKTHROUGH (execution order, steps 1 to 10):
    master are present. An absent file in a staging
    directory prints an `[INFO]` skip for that check; the
    default assets directory holds every file.
-10. Print one `[PASS]`, `[FAIL]` or `[INFO]` line per check,
+10. Run the mobile headline map sync: read `js/app.js`
+   from this checker file's repository root, parse the
+   `ACT1_MOBILE_BOX_TOP_MP4` map and the two scalar
+   constants with regular expressions, and compare each
+   box top with the builder value scaled by 960/1344.
+11. Print one `[PASS]`, `[FAIL]` or `[INFO]` line per check,
    with the measured value, so failures explain themselves,
    then print a summary and return 0 if all hard checks
    passed, else 1. The caller maps this to the exit code.
@@ -99,6 +113,7 @@ NARRATIVE WALKTHROUGH (execution order, steps 1 to 10):
 
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -204,6 +219,31 @@ SKY_ROW_FRACTION = 0.05
 SKY_SUSTAINED_ROWS = 3
 # Hard limit: detected onset at or below 12% of height.
 SKY_ONSET_LIMIT_PCT = 12.0
+# Mobile headline map sync constants (rulebook section
+# 5.3, rule 5). The map `ACT1_MOBILE_BOX_TOP_MP4` in
+# `js/app.js` holds appliance box tops in finished
+# 540x960 mobile video pixels. Each value is the builder
+# `mob_hw_box[1]` logical top, measured in the
+# 1344-pixel-tall mobile master, scaled by 960/1344 into
+# video pixels. The 0.05-pixel tolerance absorbs the
+# rounding of the tabulated values to two decimals.
+HEADLINE_MAP_VIDEO_HEIGHT = 960.0
+HEADLINE_MAP_MASTER_HEIGHT = 1344.0
+HEADLINE_MAP_TOLERANCE_PX = 0.05
+# Scalar tolerance: the two headline scalars in
+# `js/app.js` are whole numbers, so 0.01 allows only
+# exact equality in practice while keeping one rule
+# for both comparisons.
+HEADLINE_SCALAR_TOLERANCE = 0.01
+# Expected callout offset in video pixels. The builder
+# helper `_apply_device_cue` draws the `LOCAL AI` capital
+# top 75 video pixels above the box top on mobile:
+# 12 stem anchor + 36 stem + 11 gap + 16 capital height.
+# The checker asserts the simple numeric value 75.
+EXPECTED_CALLOUT_CAP_OFFSET_MP4 = 75.0
+# Expected gap in Cascading Style Sheets (CSS) pixels
+# between the headline foot and the callout capital top.
+EXPECTED_HEADLINE_CALLOUT_GAP_PX = 10.0
 
 
 def point_in_box(point, box):
@@ -724,6 +764,150 @@ def check_native_mobile_master_pixels(
     return ok
 
 
+def check_headline_map_sync(text: str) -> list[str]:
+    """Verify the mobile headline map against the builder.
+
+    Purpose: enforce rulebook section 5.3, rule 5. The
+    mobile overlay headline rests above the baked-in
+    `LOCAL AI` callout, whose position derives from the
+    appliance box top. That box top is tabulated twice:
+    once as `mob_hw_box` in the builder, and once as
+    `ACT1_MOBILE_BOX_TOP_MP4` in `js/app.js`. This helper
+    fails when the two copies disagree, so a builder
+    constant change cannot silently strand the overlay.
+    Args:
+        text: full text of `js/app.js` as a string. The
+            caller reads the file located relative to
+            this checker; tests may pass altered text.
+    Returns:
+        List of failure label strings (empty on pass).
+        Each scene label contains the scene identifier,
+        for example `"headline map city-office"`.
+    Raises:
+        Nothing. A missing block, a missing scene, an
+        unparsable number or a wrong scalar is reported
+        as a failure label with a printed `[FAIL]` line,
+        never as an exception, so one run reports every
+        defect at once.
+    Side effects: prints one `[PASS]`, `[FAIL]` or
+        `[INFO]` line per scene and per scalar. Reads
+        builder constants only; touches no files.
+    """
+    # Step 1: locate the map block. The constants live
+    # inside `initCinemaOpener`, so plain text parsing
+    # with a regular expression is the robust route.
+    failures = []
+    block_match = re.search(
+        r"const ACT1_MOBILE_BOX_TOP_MP4\s*=\s*\{(.*?)\};",
+        text,
+        re.S,
+    )
+    if block_match is None:
+        print(
+            "[FAIL] headline map block: "
+            "ACT1_MOBILE_BOX_TOP_MP4 not found in js/app.js"
+        )
+        failures.append("headline map block missing")
+        return failures
+    # Step 2: parse every `"scene": number` entry in the
+    # block into floats. A malformed number (the pattern
+    # admits dots) is a recorded failure, not a crash.
+    parsed = {}
+    for scene_key, raw_value in re.findall(
+        r'"([a-z0-9-]+)"\s*:\s*([0-9.]+)', block_match.group(1)
+    ):
+        try:
+            parsed[scene_key] = float(raw_value)
+        except ValueError:
+            print(
+                f"[FAIL] headline map {scene_key}: "
+                f"unparsable value {raw_value!r}"
+            )
+            failures.append(f"headline map {scene_key}")
+    # Step 3: compare each expected scene (every key in
+    # `TWO_SHOT_SCENES`, five scenes today) with the
+    # builder value scaled from the 1344-pixel-tall
+    # master into 540x960 video pixels by 960/1344.
+    scale = HEADLINE_MAP_VIDEO_HEIGHT / HEADLINE_MAP_MASTER_HEIGHT
+    expected_scenes = sorted(builder.TWO_SHOT_SCENES)
+    for scene_id in expected_scenes:
+        cfg = builder.TWO_SHOT_SCENES[scene_id]
+        expected = cfg["mob_hw_box"][1] * scale
+        label = f"headline map {scene_id}"
+        if scene_id not in parsed:
+            print(
+                f"[FAIL] {label}: missing from "
+                f"ACT1_MOBILE_BOX_TOP_MP4 "
+                f"(expected {expected:.2f})"
+            )
+            failures.append(label)
+            continue
+        found = parsed[scene_id]
+        diff = abs(found - expected)
+        ok = diff <= HEADLINE_MAP_TOLERANCE_PX
+        status = "PASS" if ok else "FAIL"
+        print(
+            f"[{status}] {label}: "
+            f"expected {expected:.2f}, found {found:.2f} "
+            f"(diff {diff:.2f})"
+        )
+        if not ok:
+            failures.append(label)
+    # Step 4: report unknown extra keys as information
+    # only. The five expected scenes are the hard gate;
+    # an extra key cannot misplace the overlay.
+    extras = sorted(set(parsed) - set(expected_scenes))
+    if extras:
+        print(
+            "[INFO] headline map extra keys ignored: "
+            + ", ".join(extras)
+        )
+    # Step 5: parse and compare the two scalars. The
+    # offset 75 is the builder `_apply_device_cue`
+    # mobile geometry (12 + 36 + 11 + 16, documented at
+    # `EXPECTED_CALLOUT_CAP_OFFSET_MP4`); assert it as the
+    # simple number 75. The gap 10 is the headline foot
+    # clearance above the callout capital top.
+    scalar_checks = (
+        (
+            "CALLOUT_CAP_OFFSET_MP4",
+            r"const CALLOUT_CAP_OFFSET_MP4\s*=\s*([0-9.]+)\s*;",
+            EXPECTED_CALLOUT_CAP_OFFSET_MP4,
+        ),
+        (
+            "HEADLINE_CALLOUT_GAP_PX",
+            r"const HEADLINE_CALLOUT_GAP_PX\s*=\s*([0-9.]+)\s*;",
+            EXPECTED_HEADLINE_CALLOUT_GAP_PX,
+        ),
+    )
+    for name, pattern, expected in scalar_checks:
+        match = re.search(pattern, text)
+        label = f"headline scalar {name}"
+        if match is None:
+            print(f"[FAIL] {label}: constant not found")
+            failures.append(label)
+            continue
+        try:
+            found = float(match.group(1))
+        except ValueError:
+            print(
+                f"[FAIL] {label}: "
+                f"unparsable value {match.group(1)!r}"
+            )
+            failures.append(label)
+            continue
+        ok = abs(found - expected) <= HEADLINE_SCALAR_TOLERANCE
+        status = "PASS" if ok else "FAIL"
+        print(
+            f"[{status}] {label}: "
+            f"expected {expected:.2f}, found {found:.2f}"
+        )
+        if not ok:
+            failures.append(label)
+    # Step 6: return every failure label found above.
+    return failures
+
+
 def resolve_assets_dir(argument_value):
     """Resolve which assets directory to verify against.
 
@@ -752,7 +936,7 @@ def main(argv=None):
     """Run all hero consistency checks and print a summary.
 
     Purpose: entry point implementing walkthrough steps 1
-    to 10 in the file header. Gathers every hard failure so
+    to 11 in the file header. Gathers every hard failure so
     one run reports all defects, not only the first.
     Args:
         argv: optional argument list (without program name);
@@ -1014,7 +1198,26 @@ def main(argv=None):
             assets_dir,
             enforce_size=scene_id != "city-office",
         )
-    # Step 10: summary, then return 0 only when the
+    # Step 10: mobile headline map sync (rulebook
+    # section 5.3, rule 5). Locate `js/app.js` relative
+    # to this checker file, so the check reads the same
+    # checkout the checker belongs to, never a fixed
+    # absolute path. An unreadable file is one failure;
+    # otherwise the helper prints its own verdicts and
+    # returns its failure labels for the summary below.
+    app_js_path = (
+        Path(__file__).resolve().parent.parent
+        / "js"
+        / "app.js"
+    )
+    try:
+        app_js_text = app_js_path.read_text(encoding="utf-8")
+    except OSError as error:
+        print(f"[FAIL] headline map readable: {error}")
+        failures.append("headline map readable")
+    else:
+        failures.extend(check_headline_map_sync(app_js_text))
+    # Step 11: summary, then return 0 only when the
     # failure list is empty. Every failure was already
     # printed with its measurement; list labels once more.
     if failures:
@@ -1027,5 +1230,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    # Step 10 (process): map the verdict to the exit code.
+    # Step 11 (process): map the verdict to the exit code.
     raise SystemExit(main())

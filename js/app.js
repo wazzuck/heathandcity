@@ -293,6 +293,54 @@ function initCinemaOpener() {
     "(max-width: 720px), (max-aspect-ratio: 3/4)"
   );
 
+  // Mobile Act 1 headline grouping applies on phone viewports only.
+  // Step 1: The media query below repeats the portrait query used
+  // for the video source swap. It must stay in step with the
+  // stylesheet rule that applies object-fit: contain and anchors
+  // the video at the top on narrow or tall viewports, because the
+  // geometry in syncAct1HeadlinePosition assumes that fitting.
+  const headlineNearMq = window.matchMedia(
+    "(max-width: 720px), (max-aspect-ratio: 3/4)"
+  );
+
+  // Step 2: Appliance box tops in finished mobile video pixels.
+  // Each value is mob_hw_box[1] from TWO_SHOT_SCENES in
+  // scripts/build_hero_demo.py, measured in the 1344-pixel-tall
+  // mobile master and converted with 960 / 1344 into the finished
+  // 540 by 960 mobile video. Keeping these numbers here and in
+  // the builder in step matters: the consistency checker at
+  // scripts/verify_hero_image_consistency.py verifies that the
+  // two copies describe the same pixels.
+  const ACT1_MOBILE_BOX_TOP_MP4 = {
+    "city-office": 680.9,
+    "canary-wharf-night": 747.11,
+    "hampstead-garden": 786.11,
+    "mayfair-evening": 657.09,
+    "harley-street-clinic": 545.54
+  };
+
+  // Step 3: The baked-in LOCAL AI callout sits above the box top.
+  // Its capital top is 75 finished-video pixels above the box
+  // top: a 12-pixel stem anchor, plus a 36-pixel stem, plus an
+  // 11-pixel gap below the rule, plus 16 pixels of capital
+  // height, as drawn by _apply_device_cue in the hero builder.
+  const CALLOUT_CAP_OFFSET_MP4 = 75;
+
+  // Step 4: A ten-pixel breathing gap, in Cascading Style Sheets
+  // (CSS) pixels, between the foot of the headline text and the
+  // top of the LOCAL AI capitals. Ten keeps the two lines clearly
+  // separate without leaving the headline stranded away from the
+  // appliance box below.
+  const HEADLINE_CALLOUT_GAP_PX = 10;
+
+  // Step 5: Remember the last applied shift. The shift starts
+  // at zero (the headline at its stylesheet place at the top)
+  // and is only written again when it moves by more than half a
+  // CSS pixel, so repeated timeupdate events cannot keep
+  // restarting the transform transition defined for the grouped
+  // headline in the stylesheet.
+  let lastAct1Dy = 0;
+
   const fallbackScene = {
     id: "city-office",
     desktopPoster: "img/hero-office-poster-desktop.webp?v=29",
@@ -368,14 +416,323 @@ function initCinemaOpener() {
     });
   }
 
+  // Read the vertical translation that the browser is actually
+  // rendering on an element right now, in CSS pixels. The computed
+  // transform is reported as a matrix: value six of a two-
+  // dimensional matrix, or value fourteen of a three-dimensional
+  // matrix, is the vertical translation. A value of "none", or an
+  // unrecognised form, reads as zero shift.
+  function readRenderedTranslateY(element) {
+    if (!element) return 0;
+    const computed = window.getComputedStyle(element).transform;
+    if (!computed || computed === "none") return 0;
+    const matrix3dMatch = computed.match(/matrix3d\(([^)]*)\)/);
+    if (matrix3dMatch) {
+      const parts3d = matrix3dMatch[1]
+        .split(",")
+        .map((part) => parseFloat(part));
+      return Number.isFinite(parts3d[13]) ? parts3d[13] : 0;
+    }
+    const matrixMatch = computed.match(/matrix\(([^)]*)\)/);
+    if (matrixMatch) {
+      const parts = matrixMatch[1]
+        .split(",")
+        .map((part) => parseFloat(part));
+      return Number.isFinite(parts[5]) ? parts[5] : 0;
+    }
+    return 0;
+  }
+
+  // Hold the single opening headline in one fixed spot just above
+  // the appliance box on phones, for the whole mobile film. The
+  // spot depends only on the scene box top and on where the video
+  // picture sits in the viewport: never on the beat, the current
+  // time, or any playback state, so the text cannot move between
+  // Act 1 and Act 2. On mobile the visible text is always beat
+  // zero, measured below. The function takes no arguments and has
+  // no return value. Its side effects are limited to the
+  // act1-near-box class and the --act1-headline-dy custom property
+  // on headlineEl, plus the remembered last shift declared
+  // above. It is a function declaration, so it hoists within
+  // initCinemaOpener and every caller may use it freely.
+  function syncAct1HeadlinePosition() {
+    // Step 1: Without a headline element there is nothing to hold.
+    if (!headlineEl) return;
+
+    // Step 2: Find the beat-zero text, the one message shown on
+    // phones. All beats share one stacked grid cell, and beat
+    // zero is the active beat throughout the mobile film.
+    const beatEl = headlineBeats && headlineBeats[0]
+      ? headlineBeats[0]
+      : null;
+    const textEl = beatEl
+      ? beatEl.querySelector(".cinema-headline__text")
+      : null;
+
+    // Step 3: Grouping applies only in the phone media query, only
+    // while the headline is shown and the poster fallback is
+    // inactive, and only for a scene whose box top is tabulated
+    // above. The poster fallback is handled in step 4: then the
+    // moving video sits hidden behind a still poster, so fresh
+    // video geometry would describe nothing on screen.
+    const sceneId = currentScene && currentScene.id
+      ? currentScene.id
+      : "";
+    const boxTopMp4 = ACT1_MOBILE_BOX_TOP_MP4[sceneId];
+    const applyNear = Boolean(
+      headlineNearMq.matches &&
+        !headlineEl.classList.contains("is-hidden") &&
+        !posterFallbackActive &&
+        textEl &&
+        boxTopMp4 !== undefined
+    );
+
+    // Step 4: When grouping does not apply, restore the stylesheet
+    // place at the top, exactly once. Guarding on remembered state
+    // means later timeupdate events write nothing, so the return
+    // journey animates smoothly one time only. The one exception
+    // is the phone poster fallback: the video is then hidden, so
+    // its rectangle is meaningless, and the already-applied fixed
+    // spot is simply kept until the film returns.
+    if (!applyNear) {
+      if (
+        headlineNearMq.matches &&
+        posterFallbackActive &&
+        lastAct1Dy !== 0
+      ) {
+        return;
+      }
+      if (
+        lastAct1Dy !== 0 ||
+        headlineEl.classList.contains("act1-near-box")
+      ) {
+        headlineEl.classList.remove("act1-near-box");
+        headlineEl.style.setProperty("--act1-headline-dy", "0px");
+        lastAct1Dy = 0;
+      }
+      return;
+    }
+
+    // Step 5: Measure where the video picture actually sits inside
+    // its element box. The cover fit scales by the larger axis
+    // ratio and crops the overflow; any other fitting (contain on
+    // phones) scales by the smaller ratio and letterboxes. The
+    // natural size is the finished mobile video, 540 by 960,
+    // until the video element reports its own dimensions.
+    const vRect = video.getBoundingClientRect();
+    const cs = window.getComputedStyle(video);
+    const naturalW = video.videoWidth || 540;
+    const naturalH = video.videoHeight || 960;
+    const fitScale =
+      cs.objectFit === "cover"
+        ? Math.max(vRect.width / naturalW, vRect.height / naturalH)
+        : Math.min(vRect.width / naturalW, vRect.height / naturalH);
+    const dispW = naturalW * fitScale;
+    const dispH = naturalH * fitScale;
+    if (!(dispW > 0) || !(dispH > 0)) {
+      // A zero-sized picture has no meaningful mapping, so leave
+      // the headline in its stylesheet place at the top.
+      return;
+    }
+
+    // Step 6: Read the vertical anchor of object-position. The
+    // browser commonly reports percentages such as "50% 0%" for a
+    // centre-top anchor, but keyword forms and pixel strings are
+    // handled too. The exact keyword values quoted in code below
+    // are external stylesheet values, reproduced verbatim. The
+    // resulting fraction is clamped to the range 0 to 1. dispTop
+    // is the offset of the picture top inside the element box.
+    const posTokens = (cs.objectPosition || "")
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    const verticalToken =
+      posTokens.length >= 2 ? posTokens[1] : posTokens[0] || "";
+    let verticalFraction = 0;
+    if (verticalToken === "bottom") {
+      verticalFraction = 1;
+    } else if (verticalToken === "center") {
+      verticalFraction = 0.5;
+    } else if (verticalToken.endsWith("%")) {
+      const pct = parseFloat(verticalToken);
+      verticalFraction = Number.isFinite(pct) ? pct / 100 : 0;
+    } else if (verticalToken.endsWith("px")) {
+      const px = parseFloat(verticalToken);
+      const usable = Number.isFinite(px) && vRect.height > 0;
+      verticalFraction = usable ? px / vRect.height : 0;
+    }
+    verticalFraction = Math.min(1, Math.max(0, verticalFraction));
+    const dispTop = (vRect.height - dispH) * verticalFraction;
+
+    // Step 7: Place the callout capital top on screen, then aim
+    // the headline foot HEADLINE_CALLOUT_GAP_PX above it. The
+    // mapping is linear: a finished-video pixel row becomes the
+    // same fraction of the displayed picture height, offset by
+    // the element top plus dispTop.
+    const localAiTopCss =
+      vRect.top +
+      dispTop +
+      ((boxTopMp4 - CALLOUT_CAP_OFFSET_MP4) / naturalH) * dispH;
+    const targetBottomCss = localAiTopCss - HEADLINE_CALLOUT_GAP_PX;
+
+    // Step 8: Measure the beat-zero text now. Its rectangle already
+    // includes the shifts being rendered at this instant: this
+    // headline's own grouped translation, which may still be
+    // travelling towards its target during the transform
+    // transition, and the beat's own small entrance shift.
+    // Subtracting the target shift lastAct1Dy would misread the
+    // foot while a transition is in flight and the next write
+    // would chase (and overshoot) the previous one. So subtract
+    // the actually rendered translations, read from the computed
+    // transforms, to recover the unshifted foot and top at every
+    // instant; repeated measurements then cannot accumulate error.
+    const priorShiftCss =
+      readRenderedTranslateY(headlineEl) +
+      readRenderedTranslateY(beatEl);
+    const textRect = textEl.getBoundingClientRect();
+    const baseBottomCss = textRect.bottom - priorShiftCss;
+    let dy = targetBottomCss - baseBottomCss;
+
+    // Step 9: Safety floor of 40 CSS pixels from the viewport top,
+    // so the text can never be pushed off the top of a short
+    // phone even if a future scene places its box very high.
+    const minTextTopCss = 40;
+    const shiftedTopCss = textRect.top - priorShiftCss + dy;
+    if (shiftedTopCss < minTextTopCss) {
+      dy += minTextTopCss - shiftedTopCss;
+    }
+
+    // Step 10: Apply only on a real move. A tolerance of half a
+    // CSS pixel stops sub-pixel measuring jitter from restarting
+    // the transform transition on every timeupdate event (during
+    // playback the fixed spot never moves, so nothing is written
+    // again), while the class check guarantees the grouped place
+    // is entered on the first qualifying call.
+    const needsClass = !headlineEl.classList.contains("act1-near-box");
+    const movedEnough = Math.abs(dy - lastAct1Dy) > 0.5;
+    if (needsClass || movedEnough) {
+      headlineEl.style.setProperty(
+        "--act1-headline-dy",
+        dy.toFixed(1) + "px"
+      );
+      headlineEl.classList.add("act1-near-box");
+      lastAct1Dy = dy;
+    }
+  }
+
   function setActiveBeat(beatIndex) {
+    // Toggling with an explicit force value is idempotent: asking
+    // for the already-active beat again changes no class list and
+    // starts no transition, which matters on phones where beat
+    // zero is requested on every timeupdate event.
     headlineBeats.forEach((beat, idx) => {
       beat.classList.toggle("is-active", idx === beatIndex);
     });
+    // Keep the fixed grouping in step with the beat change. This
+    // one call covers the timed video path, the direct calls made
+    // during setup, and (through the mobile branch of
+    // syncHeadline) the whole phone film, where the beat never
+    // changes but the spot must still be held.
+    syncAct1HeadlinePosition();
+  }
+
+  // Re-run the fixed grouping after a viewport resize. The resize
+  // listener is passive because it never prevents the default
+  // scrolling behaviour.
+  function syncAct1FromActiveBeat() {
+    syncAct1HeadlinePosition();
+  }
+  window.addEventListener("resize", syncAct1FromActiveBeat, {
+    passive: true
+  });
+
+  // When the phone media query itself flips, recompute everything
+  // deterministically from the current film time. Entering phone
+  // viewports runs syncHeadline, which sets beat zero, opacity,
+  // and the fixed spot. Leaving them clears the mobile inline
+  // opacity and grouped spot first, then runs the ordinary
+  // desktop logic from the same film time.
+  function handleHeadlineNearChange() {
+    if (!headlineNearMq.matches && headlineEl) {
+      headlineEl.style.removeProperty("opacity");
+      headlineEl.classList.remove("act1-near-box");
+      headlineEl.style.removeProperty("--act1-headline-dy");
+      lastAct1Dy = 0;
+    }
+    syncHeadline(video.currentTime, Boolean(video.ended));
+  }
+  if (typeof headlineNearMq.addEventListener === "function") {
+    headlineNearMq.addEventListener("change", handleHeadlineNearChange);
   }
 
   function syncHeadline(currentTime, isEnded) {
     if (!headlineEl || !headlineBeats.length) return;
+
+    // Phone behaviour: ONE message in ONE fixed near-box spot for
+    // the whole film, fading out before the interaction animation.
+    // Step 1: Show beat zero ("Local private AI on your desk.")
+    // throughout, and clear the hidden and zoomed states so they
+    // can never fight the inline opacity set in step 3.
+    if (headlineNearMq.matches) {
+      headlineEl.classList.remove("is-hidden");
+      headlineEl.classList.remove("is-zoomed");
+      setActiveBeat(0);
+
+      // Step 2: Derive the fade window from the zoom completion
+      // time z for this scene. The text is fully hidden 0.2
+      // seconds before z (the zoom is still finishing, and the
+      // typing and cursor interaction begin only after z), and
+      // the fade itself takes the preceding 0.5 seconds, which
+      // sits strictly inside the zoom.
+      const hideEnd = activeTimings.z - 0.2;
+      const fadeStart = hideEnd - 0.5;
+
+      // Step 3: Compute opacity purely from the film time, so
+      // seeking or replaying re-derives the same answer with no
+      // remembered state to desynchronise. Before the fade the
+      // text is fully shown; at and after the fade end (or once
+      // the film has ended) it is fully hidden; inside the fade
+      // a smoothstep curve eases between the two. The poster
+      // fallback keeps the text fully shown, because there the
+      // film time does not describe what is on screen.
+      let opacity;
+      if (posterFallbackActive) {
+        opacity = 1;
+      } else if (isEnded || currentTime >= hideEnd) {
+        opacity = 0;
+      } else if (currentTime <= fadeStart) {
+        opacity = 1;
+      } else {
+        const rawU = (currentTime - fadeStart) / (hideEnd - fadeStart);
+        const fadeU = Math.min(1, Math.max(0, rawU));
+        opacity = 1 - fadeU * fadeU * (3 - 2 * fadeU);
+      }
+      headlineEl.style.opacity = opacity.toFixed(3);
+
+      // Step 4: Hold the fixed near-box spot. setActiveBeat above
+      // already applied it; applying it again here makes the
+      // phone contract explicit at this call site, and the half-
+      // pixel tolerance in the helper means the second call
+      // writes nothing during ordinary playback.
+      syncAct1HeadlinePosition();
+      return;
+    }
+
+    // Desktop and other wide viewports: clear any mobile inline
+    // styles left over from a media-query change, exactly once,
+    // then run the original timed-beat behaviour unchanged.
+    if (headlineEl.style.opacity) {
+      headlineEl.style.removeProperty("opacity");
+    }
+    if (
+      lastAct1Dy !== 0 ||
+      headlineEl.classList.contains("act1-near-box")
+    ) {
+      headlineEl.classList.remove("act1-near-box");
+      headlineEl.style.removeProperty("--act1-headline-dy");
+      lastAct1Dy = 0;
+    }
     headlineEl.classList.remove("is-hidden");
     let beatIndex = 0;
     if (isEnded || currentTime >= activeTimings.b2) {
@@ -404,6 +761,17 @@ function initCinemaOpener() {
     let step = 0;
     headlineEl.classList.remove("is-hidden");
     headlineEl.classList.remove("is-zoomed");
+    // On phones the poster fallback keeps the single fixed
+    // message in its fixed spot (the grouping helper keeps the
+    // remembered shift while the video stays hidden), so no
+    // beat cycling takes place there. Cycling the beats would
+    // move the reader's eye between focal points for no gain.
+    if (headlineNearMq.matches) {
+      headlineEl.style.opacity = "1";
+      setActiveBeat(0);
+      syncAct1HeadlinePosition();
+      return;
+    }
     setActiveBeat(step);
     posterCycleTimer = window.setInterval(() => {
       step = (step + 1) % headlineBeats.length;

@@ -417,6 +417,89 @@ no-blur gate.
    to include side props that the desktop hero shows
    at its edges.
 
+### 5.3 Mobile Act 1 and Act 2 overlay headline: one focal point
+
+This subsection governs the film overlay headline on
+mobile only. It applies under the media query
+`(max-width: 720px), (max-aspect-ratio: 3/4)` and in
+no other viewport. The overlay is the single beat-0
+line, `"Local private AI on your desk."`, set by
+`syncHeadline` in `js/app.js`. It is not the
+`LOCAL AI · OFFLINE` callout baked into the film by
+`_apply_device_cue`.
+
+1. Single focal point. On mobile, MUST NOT pin the
+   headline at the top of the viewport while the
+   appliance box sits at the bottom: two separated
+   focal points compete and the eye must shuttle
+   between them. MUST place the headline foot
+   `HEADLINE_CALLOUT_GAP_PX = 10` Cascading Style
+   Sheets (CSS) pixels above the capital top of the
+   baked-in `LOCAL AI · OFFLINE` callout. The callout
+   capital top is `CALLOUT_CAP_OFFSET_MP4 = 75` MP4
+   pixels above the box top in 540x960 MP4 space
+   (12 stem anchor + 36 stem + 11 gap + 16 capital
+   height, as drawn by `_apply_device_cue`). The
+   grouped place is applied by the
+   `.page-home .cinema-headline.act1-near-box` rule,
+   which translates by `var(--act1-headline-dy, 0px)`
+   over a 0.45-second transform transition.
+2. Position lock through Act 2. MUST keep the same
+   headline text and the same pixel position from
+   Act 1 into Act 2. MUST NOT slide the headline back
+   to the top at Act 2, and MUST NOT swap to beat 1
+   or beat 2 on mobile. Measured gate: the text top
+   difference between `t=1.5 s` and `t=4.3 s` MUST be
+   at most 1 CSS pixel; all five scenes measured
+   0.00 pixels on 31 December 2026. The helper
+   `syncAct1HeadlinePosition` subtracts the actually
+   rendered `translateY` values from the computed
+   transform matrices, so a transition in flight
+   cannot feed back and oscillate; it writes only on
+   a move greater than 0.5 CSS pixels and clamps the
+   text top at least 40 CSS pixels below the viewport
+   top.
+3. Disappearance before interaction. The overlay MUST
+   fade over 0.5 seconds ending at
+   `hideEnd = activeTimings.z - 0.2`: 6.05 seconds for
+   `city-office` (`z = 6.25`; fade 5.55 to 6.05
+   seconds) and 5.30 seconds for the other four
+   scenes (`z = 5.5`; fade 4.80 to 5.30 seconds).
+   Opacity MUST reach 0 strictly before zoom
+   completion handover and before the user interface
+   cursor and query typing (6.5 seconds for
+   `city-office`; 5.417 and 5.667 seconds for the
+   other four). Opacity MUST be a pure deterministic
+   function of `currentTime` (1 before the fade, a
+   smoothstep fade inside it, 0 at and after
+   `hideEnd`, and 1 while the poster fallback is
+   active), set through `headlineEl.style.opacity`,
+   with no state-machine class latching, so seeking
+   and replay restore cleanly.
+4. Desktop unchanged. Desktop MUST keep its existing
+   timed top headline beat cadence (beats 0, 1 and 2
+   at `b1` and `b2`); the operator has not yet
+   reviewed desktop grouping, so no near-box place
+   applies there. Switching media queries MUST clear
+   mobile inline styles cleanly: the desktop branch
+   removes the inline `style.opacity` and the
+   `--act1-headline-dy` custom property and the
+   `act1-near-box` class.
+5. Constant sync and cache versions.
+   `ACT1_MOBILE_BOX_TOP_MP4` in `js/app.js` mirrors
+   `TWO_SHOT_SCENES[sid]["mob_hw_box"][1] * (960 / 1344)`
+   for every scene, within 0.05 MP4 pixels. MUST
+   update that map in the same commit as any
+   `mob_hw_box` change; the checker in section 11
+   enforces the match and MUST pass before
+   committing. MUST bump the `?v=` query of
+   `css/styles.css` or `js/app.js` in `index.html` for
+   any change to either file, even when every video
+   and poster binary is unchanged (so
+   `css/styles.css?v=49` and `js/app.js?v=20261231d`
+   moved while media stayed at `?v=29`, `?v=15` and
+   `?v=14`).
+
 ---
 
 ## 6. Mobile Act 2 workstation room plate
@@ -671,7 +754,11 @@ and `STATUS.md` in the same change.
    Locator (URL) in `index.html` and `js/app.js`, and
    MUST increment the `js/app.js?v=` script tag value
    in `index.html`, so no visitor or proxy serves the
-   previous film.
+   previous film. MUST likewise bump the
+   `css/styles.css?v=` stylesheet value and the
+   `js/app.js?v=` script value for any change to either
+   file, even when no video or poster binary changed
+   (section 5.3, rule 5).
 4. Run the consistency checker:
    `python3 scripts/verify_hero_image_consistency.py`.
    It MUST pass before committing. It checks LED
@@ -679,8 +766,9 @@ and `STATUS.md` in the same change.
    pixel sizes, the mobile Act 1 skyline onset, the
    cross-scene native portrait box gates (width, height,
    centre, LED inside) for every scene with
-   `mob_hw_base`, and the no-blur MAE gate in section
-   5.1, rule 15. Geometry gates read the builder
+   `mob_hw_base`, the mobile headline map sync in
+   section 5.3, rule 5, and the no-blur MAE gate in
+   section 5.1, rule 15. Geometry gates read the builder
    constants on every run; file-based pixel gates run
    whenever the master is staged and print an `[INFO]`
    skip when it is not.
@@ -698,7 +786,10 @@ and `STATUS.md` in the same change.
    LED glow sits on the physical LED point; the
    callout sits above the lid of its box; the UI sits
    inside the rounded bezel groove; and horizontal
-   overflow is 0 pixels.
+   overflow is 0 pixels. On mobile, also measure the
+   section 5.3 gates: headline foot above the callout
+   capital top, unchanged text top into Act 2, and
+   opacity 0 by `hideEnd`.
 8. Inspect the plates at 100% magnification along all
    edges and in the Act 1 appliance zone (section 7,
    rule 7). Record the inspection outcome.

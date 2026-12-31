@@ -1912,6 +1912,20 @@ details.faq-item p {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
+/* Mobile grouping: the script sets --act1-headline-dy so the    */
+/* single opening headline rests just above the baked-in callout */
+/* and box, in the same spot through Act 1 and Act 2, then fades  */
+/* out before the interaction animation. The quick opacity       */
+/* transition interpolates smoothly between timeupdate events;   */
+/* the transform transition only ever runs on a viewport resize, */
+/* because the script never rewrites the shift during playback.  */
+/* This rule sits before .is-hidden so the hidden state still    */
+/* wins if both classes were ever present together.              */
+.page-home .cinema-headline.act1-near-box {
+  transform: translate3d(0, var(--act1-headline-dy, 0px), 0);
+  transition: opacity 0.24s linear, transform 0.45s ease;
+}
+
 .page-home .cinema-headline.is-hidden {
   opacity: 0;
   transform: translateY(-10px);
