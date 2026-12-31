@@ -1863,6 +1863,20 @@
        pre-existing environment failures on clean `main` because
        `~/practice-vault/` is absent on this host).
 
+131. **Google AI credits to OpenCode handover document
+     (31 December 2026):**
+     - Added `docs/GOOGLE_CREDITS_OPENCODE_HANDOVER.md`, a
+       self-contained handover for the next Artificial
+       Intelligence (AI) session: the Welcome credit is
+       excluded from Gemini API and Vertex AI, the Google
+       Developer Program monthly credit (£7.63) is eligible
+       for paid keys, both existing keys are Free tier, and
+       the steps are to upgrade one project to paid Tier 1,
+       load the minimum Prepay balance, and connect the paid
+       key in OpenCode. No full API key or payment detail
+       is recorded (key suffixes and project names only);
+       the operator instructed the commit of this document.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
