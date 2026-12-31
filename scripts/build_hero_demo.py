@@ -109,9 +109,15 @@ TWO_SHOT_SCENES = {
     "city-office": {
         "hw_base": "city_office_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (466.45, 543.04, 876.81, 658.66),
-        "hw_led": (507.95, 609.74),
+        "hw_box": (435.97, 511.02, 908.03, 644.02),
+        "hw_led": (483.71, 587.75),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
+        # Desktop dead-space trim (31 December 2026): cropped
+        # (354, 400, 5083, 3060) from the 5440x3060 hero
+        # master (exact 16:9, centred on the box, bottom edge
+        # kept; the tallest tower peak near row 650 stays
+        # clear of the new top), resized back to 5440x3060,
+        # with hw_box and hw_led mapped by that exact crop.
         "mob_hw_x": (336.0, 1008.0),
         # Mobile Act 1 was sky-trimmed on 31 December 2026 to a
         # closer hardware-hero framing: crop
@@ -141,10 +147,15 @@ TWO_SHOT_SCENES = {
         "mob_hw_x": (392.0, 952.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
         # blurred top and bottom band backdrop. `mob_hw_x` fallback only.
+        # Dead-space trim (31 December 2026): cropped
+        # (197, 700, 1333, 2720) from the 1530x2720 master
+        # (exact 9:16, centred on the box, bottom edge kept),
+        # resized back to 1530x2720; mob_hw_box and mob_hw_led
+        # remapped by that exact crop.
         "mob_hw_base": "canary_wharf_night_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (167.12, 1045.96, 588.88, 1304.64),
-        "mob_hw_led": (409.13, 1212.56),
+        "mob_hw_box": (93.98, 942.68, 662.02, 1291.0),
+        "mob_hw_led": (419.93, 1167.01),
         "act1_breath": 0.0,
         "cue_tone": "light",
         "cue_scrim": 225,
@@ -155,16 +166,26 @@ TWO_SHOT_SCENES = {
     "hampstead-garden": {
         "hw_base": "hampstead_garden_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (522.0, 542.0, 824.0, 658.0),
-        "hw_led": (806.0, 604.0),
+        # Desktop dead-space trim (31 December 2026): cropped
+        # (360, 400, 5025, 3024) from the 5376x3024 hero
+        # master (exact 16:9, centred on the box, bottom edge
+        # kept), resized back to 5376x3024, with hw_box and
+        # hw_led mapped by that exact crop.
+        "hw_box": (497.84, 509.38, 845.87, 643.06),
+        "hw_led": (825.13, 580.83),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (412.0, 934.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
         # blurred top and bottom band backdrop. `mob_hw_x` fallback only.
+        # Dead-space trim (31 December 2026): cropped
+        # (223, 790, 1309, 2720) from the 1530x2720 master
+        # (exact 9:16, centred on the box, bottom edge kept),
+        # resized back to 1530x2720; mob_hw_box and mob_hw_led
+        # remapped by that exact crop.
         "mob_hw_base": "hampstead_garden_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (169.56, 1100.55, 587.55, 1288.42),
-        "mob_hw_led": (559.84, 1201.69),
+        "mob_hw_box": (83.65, 1000.9, 672.53, 1265.67),
+        "mob_hw_led": (633.49, 1143.44),
         "act1_breath": 0.0,
         "cue_tone": "light",
         "cue_scrim": 185,
@@ -182,10 +203,15 @@ TWO_SHOT_SCENES = {
         "mob_hw_x": (300.0, 1058.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
         # blurred top and bottom band backdrop. `mob_hw_x` fallback only.
+        # Dead-space trim (31 December 2026): cropped
+        # (81, 300, 1442, 2720) from the 1530x2720 master
+        # (exact 9:16, centred on the box, bottom edge kept),
+        # resized back to 1530x2720; mob_hw_box and mob_hw_led
+        # remapped by that exact crop.
         "mob_hw_base": "mayfair_evening_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (115.4, 919.92, 637.34, 1185.24),
-        "mob_hw_led": (569.22, 1042.09),
+        "mob_hw_box": (84.74, 867.35, 671.49, 1165.56),
+        "mob_hw_led": (594.91, 1004.66),
         "cue_tone": "light",
         "cue_scrim": 115,
         "cue_blur": 4.0,
@@ -201,10 +227,17 @@ TWO_SHOT_SCENES = {
         "mob_hw_x": (431.0, 911.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
         # blurred top and bottom band backdrop. `mob_hw_x` fallback only.
+        # Dead-space trim (31 December 2026): cropped
+        # (59, 110, 1527, 2720) from the 1530x2720 master
+        # (exact 9:16, centred on the box, bottom edge kept),
+        # resized back to 1530x2720; mob_hw_box and mob_hw_led
+        # remapped by that exact crop. Minimal by design: the
+        # box is already tall, and a deeper crop would breach
+        # the native height gate.
         "mob_hw_base": "harley_street_clinic_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (240.36, 763.76, 543.71, 1215.54),
-        "mob_hw_led": (446.19, 1142.89),
+        "mob_hw_box": (220.13, 739.31, 536.29, 1210.13),
+        "mob_hw_led": (434.65, 1134.41),
         "cue_tone": "dark",
         "cue_scrim": 0,
         "cue_blur": 0.0,
@@ -3857,7 +3890,8 @@ def _build_two_shot_scene_videos(
                 bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
                 tone=str(hw_cfg.get("cue_tone", "light")),
                 static_bg_key=(
-                    "city_hw_desk" if hw_desk_static is not None else None
+                    f"{cfg['slug']}_hw_desk"
+                    if hw_desk_cache is not None else None
                 ),
             )
         return crop.convert("RGB")

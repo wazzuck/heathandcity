@@ -165,6 +165,20 @@ MOB_HW_BOTTOM_RANGE = (78.0, 88.0)
 NATIVE_MOB_HW_WIDTH_RANGE = (35.0, 80.0)
 NATIVE_MOB_HW_HEIGHT_RANGE = (13.0, 36.0)
 NATIVE_MOB_HW_CENTRE_RANGE = (45.0, 55.0)
+# Dead-space top gate for native mobile Act 1 boxes
+# (rulebook section 5.3, rule 13). The preferred band
+# after trimming is a box top at 55% to 70% of frame
+# height. The hard gate sits at 76% because the width
+# gate above binds first on wide low boxes: trimming
+# hampstead-garden deeper than a 74.5% top would push
+# its width past the 80% gate, so 76% is the tightest
+# feasible hard bound across all five scenes.
+NATIVE_MOB_HW_TOP_RANGE = (0.0, 76.0)
+# Desktop Act 1 box-top hard gate (same rule). Desktop
+# preferred band after trimming is 58% to 68% where the
+# scenery allows; 72% is the hard ceiling, which the
+# untrimmed city-office plate (71.83%) already meets.
+HW_TOP_MAX_PCT = 72.0
 # No-blur gate constants (rulebook section 5.1, rule
 # 15). The reference backdrop and the Act 1 master are
 # both compared at the 540x960 mobile output size.
@@ -1004,7 +1018,8 @@ def check_critique_presence(app_js_text, css_text, index_text):
     Purpose: keep the mobile headline critique fixes from
     silently unravelling. The script must carry the Harley
     Street dark variant class, the stylesheet must carry
-    its rule and the grouped transform without an opacity
+    its rule with no pill fill behind the text, the
+    grouped transform without an opacity
     transition (the script smoothstep drives opacity, so a
     stylesheet transition could trail past the wake fade),
     and the page must carry the visually hidden film
@@ -1064,7 +1079,31 @@ def check_critique_presence(app_js_text, css_text, index_text):
         print(f"[{status}] {label}")
         if not ok:
             failures.append(label)
-    # Step 3: return every failure label found above.
+    # Step 3: the Harley Street dark rule must carry no
+    # pill fill. A pale fill there read as a stray white
+    # box beside the white appliance (operator-flagged),
+    # so the rule must set a transparent background and
+    # must not contain the old pale fill colour.
+    dark_match = re.search(
+        r"\.act1-headline-dark[^{]*\{(.*?)\}",
+        css_text,
+        re.S,
+    )
+    label = "critique presence css harley no pill fill"
+    if dark_match is None:
+        print(f"[FAIL] {label}: rule not found")
+        failures.append(label)
+    else:
+        dark_body = dark_match.group(1)
+        ok = (
+            "background: transparent" in dark_body
+            and "rgba(248, 246, 240" not in dark_body
+        )
+        status = "PASS" if ok else "FAIL"
+        print(f"[{status}] {label}")
+        if not ok:
+            failures.append(label)
+    # Step 4: return every failure label found above.
     return failures
 
 
@@ -1154,6 +1193,13 @@ def main(argv=None):
             shares["height_pct"],
             MIN_BOX_SHARE_PCT,
             100.0,
+        )
+        check_range(
+            failures,
+            f"{prefix} top",
+            shares["top_pct"],
+            0.0,
+            HW_TOP_MAX_PCT,
         )
         bounds_ok = rect_inside_frame(cfg["hw_box"], size)
         status = "PASS" if bounds_ok else "FAIL"
@@ -1257,7 +1303,8 @@ def main(argv=None):
             f"{scene_id} mob_hw_box shares: "
             f"width={shares['width_pct']:.2f}% "
             f"height={shares['height_pct']:.2f}% "
-            f"centre={shares['centre_pct']:.2f}%"
+            f"centre={shares['centre_pct']:.2f}% "
+            f"top={shares['top_pct']:.2f}%"
         )
         prefix = f"{scene_id} mob_hw_box"
         check_range(
@@ -1271,6 +1318,10 @@ def main(argv=None):
         check_range(
             failures, f"{prefix} centre",
             shares["centre_pct"], *NATIVE_MOB_HW_CENTRE_RANGE,
+        )
+        check_range(
+            failures, f"{prefix} top",
+            shares["top_pct"], *NATIVE_MOB_HW_TOP_RANGE,
         )
         check_led(
             failures,

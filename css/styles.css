@@ -1943,16 +1943,23 @@ details.faq-item p {
 
 /* Harley Street dark variant: the white headline on that pale   */
 /* cream wall was illegible and inverted against the dark-ink    */
-/* baked-in callout, so this scene alone uses dark ink on a pale */
-/* pill that matches the callout ink. The script adds the class  */
-/* only in mobile near-box mode for this scene. This rule comes  */
-/* after the pill rule so its colours win at equal specificity.  */
+/* baked-in callout, so this scene alone uses dark ink matching  */
+/* the callout ink. It deliberately has NO pill fill at all      */
+/* (transparent background): a pale fill read as a stray white   */
+/* box against the white tower and wall, inconsistent with the   */
+/* subtle dark pills elsewhere and with this scene's own         */
+/* scrim-0 baked cue (dark ink, no box). Legibility without a    */
+/* fill comes from the dark ink plus a soft pale halo shadow.    */
+/* The script adds the class only in mobile near-box mode for    */
+/* this scene. This rule comes after the pill rule so its        */
+/* colours win at equal specificity.                             */
 .page-home .cinema-headline.act1-headline-dark .cinema-headline__text {
   color: #0f172a;
-  background: rgba(248, 246, 240, 0.88);
+  background: transparent;
   text-shadow:
     0 1px 0 rgba(255, 255, 255, 0.75),
-    0 2px 12px rgba(255, 255, 255, 0.5);
+    0 2px 12px rgba(255, 255, 255, 0.5),
+    0 0 18px rgba(255, 255, 255, 0.85);
 }
 
 /* Visually hidden film summary. The visible headline and the    */

@@ -331,10 +331,10 @@ function initCinemaOpener() {
   // two copies describe the same pixels.
   const ACT1_MOBILE_BOX_TOP_MP4 = {
     "city-office": 680.9,
-    "canary-wharf-night": 747.11,
-    "hampstead-garden": 786.11,
-    "mayfair-evening": 657.09,
-    "harley-street-clinic": 545.54
+    "canary-wharf-night": 673.34,
+    "hampstead-garden": 714.93,
+    "mayfair-evening": 619.54,
+    "harley-street-clinic": 528.08
   };
 
   // Step 3: Wake-fade windows in film seconds, each a
@@ -383,9 +383,9 @@ function initCinemaOpener() {
 
   const fallbackScene = {
     id: "city-office",
-    desktopPoster: "img/hero-office-poster-desktop.webp?v=29",
+    desktopPoster: "img/hero-office-poster-desktop.webp?v=30",
     mobilePoster: "img/hero-office-poster-mobile.webp?v=29",
-    desktopVideo: "img/hero-office-desktop.mp4?v=29",
+    desktopVideo: "img/hero-office-desktop.mp4?v=30",
     mobileVideo: "img/hero-office-mobile.mp4?v=29",
     alt:
       "Sunlit City of London executive office with a bespoke " +

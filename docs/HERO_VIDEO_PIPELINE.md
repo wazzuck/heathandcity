@@ -1347,3 +1347,130 @@ All 5 hero scenarios were regenerated and re-encoded with:
     gap to the poster-geometry callout top. The
     `STATUS.md` close-out is recorded on `main`, with
     no specific item number cited.
+49. **Act 1 dead-space trim: mobile crops on four scenes,**
+    **desktop crops on city-office and hampstead-garden**
+    **(31 December 2026):** Operator feedback: on mobile
+    there is too much dead space above the focal point,
+    distracting from the appliance box and its grouped
+    headline; desktop was also to be reviewed. All ten
+    Act 1 masters were backed up first to
+    `~/.cache/heathandcity-hero-assets/`
+    `upscaled_4x_bak_v30_pre_deadspace/` (hash-verified
+    identical). Deterministic crops only; no generated
+    imagery, no OpenRouter spend.
+
+    Mobile crops (exact 9:16 windows from the
+    1530x2720 masters, bottom edge kept, centred on
+    the box, resized back to 1530x2720; box shares are
+    width/height/top/centre percentages before and
+    after): `canary-wharf-night` crop
+    (197, 700, 1333, 2720): 55.79/19.25/77.82/50.00 to
+    75.14/25.92/70.14/50.00. `hampstead-garden` crop
+    (223, 790, 1309, 2720): 55.29/13.98/81.89/50.07 to
+    77.89/19.70/74.47/50.01; the width gate binds
+    here, since a deeper crop would breach the 80%
+    native width gate before reaching a 70% top.
+    `mayfair-evening` crop (81, 300, 1442, 2720):
+    69.04/19.74/68.45/49.78 to 77.61/22.19/64.53/50.02.
+    `harley-street-clinic` crop (59, 110, 1527, 2720):
+    40.13/33.61/56.83/51.86 to 41.82/35.03/55.01/50.03;
+    minimal by design, since the box is already tall
+    and a deeper crop would breach the 36% native
+    height gate. Operator amendment recorded here: the
+    pale pill fill behind the Harley Street headline
+    was flagged as a conspicuous white box beside the
+    white appliance and has been removed entirely
+    (transparent background; dark ink and soft pale
+    halo only), matching its scrim-0 baked callout and
+    the subtler dark-pill treatment elsewhere.
+    `city-office` mobile deliberately
+    uncropped: it was already sky-trimmed in v29, its
+    tower peak sits about 4% below the top so any
+    further top crop decapitates 22 Bishopsgate, and
+    its centre-pane edges (x 326 and 1196) leave no
+    legal wider window; the skyline scenery fills the
+    frame to the top edge, so there is no dead expanse
+    to remove. Remapped builder constants
+    (`mob_hw_box`/`mob_hw_led`): canary (93.98, 942.68,
+    662.02, 1291.0)/(419.93, 1167.01); hampstead
+    (83.65, 1000.9, 672.53, 1265.67)/(633.49, 1143.44);
+    mayfair (84.74, 867.35, 671.49, 1165.56)/(594.91,
+    1004.66); harley (220.13, 739.31, 536.29, 1210.13)/
+    (434.65, 1134.41). The JavaScript box-top map
+    follows: canary 747.11 to 673.34, hampstead 786.11
+    to 714.93, mayfair 657.09 to 619.54, harley 545.54
+    to 528.08 MP4 pixels; city-office stays 680.9.
+    Mobile URLs for the four recropped scenes moved
+    `?v=15` to `?v=16` (8 lines, asserted); city-office
+    mobile stays `?v=29`, and no desktop URL of those
+    four scenes changed for the mobile crops.
+
+    Desktop review, measured from `hw_box` shares and
+    full-frame previews: `city-office` cropped (354,
+    400, 5083, 3060) from the 5440x3060 hero master
+    (exact 16:9, bottom kept, resized back): shares
+    30.53/15.29/71.83/49.97 to 35.12/17.59/67.60/50.00;
+    the tallest tower peak near master row 650 keeps
+    about 250 pixels of sky below the megacrop top, so
+    no peak is decapitated. `hampstead-garden`
+    cropped (360, 400, 5025, 3024) from the 5376x3024
+    hero master: 22.47/15.34/71.69/50.07 to
+    25.90/17.68/67.38/49.99. Remapped constants:
+    city `hw_box` (435.97, 511.02, 908.03, 644.02),
+    `hw_led` (483.71, 587.75); hampstead `hw_box`
+    (497.84, 509.38, 845.87, 643.06), `hw_led`
+    (825.13, 580.83). Desktop URLs: city-office
+    desktop poster and film `?v=29` to `?v=30` (4 lines
+    in `index.html`, plus 2 in the `js/app.js` fallback
+    scene; city mobile unchanged at `?v=29`);
+    hampstead desktop `?v=14` to `?v=16` (2 lines).
+    Deliberately left uncropped, with measurements:
+    canary-wharf-night desktop (top 60.85%, height
+    26.46%: the night glass office and skyline already
+    fill the upper frame and the box sits prominently
+    central); mayfair-evening desktop (top 54.50%,
+    width 37.65%, height 28.57%: already a close
+    framing); harley-street-clinic desktop (top
+    46.96%, height 38.49%: the tall box is itself the
+    focal mass, and the pale wall above it is the
+    room setting, not dead space at this framing).
+
+    Rebuilds (only affected assets; pre-change specs
+    recorded with ffprobe first): mobile
+    `--mobile-only` for canary-wharf-night (649829 to
+    669507 bytes, duration 9.791667 seconds preserved),
+    hampstead-garden (1002148 to 991865, 9.5), mayfair-
+    evening (764349 to 761954, 9.5) and harley-street-
+    clinic (576905 to 576984, 9.5); desktop
+    `--desktop-only` for city-office (2489398 to
+    2523185, 10.375) and hampstead-garden (3315063 to
+    3428716, 9.833333). Posters regenerated with each
+    film. Every rebuilt file kept its exact frame size
+    (540x960 mobile, 2560x1440 desktop) and 24/1 frame
+    rate and duration; `git status` shows exactly
+    those twelve binaries changed and every untouched
+    scene asset byte-identical. One pre-existing
+    builder defect was fixed to unblock the hampstead
+    desktop rebuild: the new-scenes desktop helper
+    referenced the city path variable `hw_desk_static`
+    instead of its own `hw_desk_cache` (present since
+    f8adb3a, untouched by this change).
+
+    Enforcement: rulebook section 5.3 rule 13 states
+    the dead-space framing gates and trim procedure;
+    the checker gains a native mobile box-top hard
+    gate at 76% and a desktop `hw_box` top gate at
+    72% (preferred bands 55% to 70% mobile and 58% to
+    68% desktop in the rule text), with no existing
+    gate weakened. Measured in Chromium at mobile
+    390x664 and `t=1.5 s` after the rebuilds: headline
+    foot to `LOCAL AI` capital-top gaps (recomputed
+    from the new box tops through the displayed-picture
+    mapping) within the agreed 4 to 18 CSS pixel band
+    on all five scenes, 0 pixels horizontal overflow
+    and zero page errors; desktop spot checks show the
+    Light-Emitting Diode glow on the physical LED with
+    the callout stem anchored above the lid on both
+    recropped desktop scenes. The `STATUS.md`
+    close-out is recorded on `main`, with no specific
+    item number cited.

@@ -528,8 +528,15 @@ line, `"Local private AI on your desk."`, set by
    the dark-ink baked-in callout. On
    `harley-street-clinic` only, and only in mobile
    near-box mode, the headline MUST use dark ink
-   (`#0f172a`) on a pale pill via the
-   `act1-headline-dark` class. The class MUST be set
+   (`#0f172a`) with a soft pale halo only and NO pill
+   or box background (`background: transparent`) via
+   the `act1-headline-dark` class. The operator
+   flagged the earlier pale fill as a conspicuous
+   white box beside the white appliance, inconsistent
+   with the other scenes' subtle dark pills and with
+   this scene's own scrim-0 baked callout (dark ink,
+   no box); the other scenes keep their dark
+   translucent pill. The class MUST be set
    from the current scene on every qualifying grouping
    call and removed with the near-box class on every
    cleanup path (media-query change, desktop branch,
@@ -585,6 +592,31 @@ line, `"Local private AI on your desk."`, set by
     supersedes the earlier city-skyline-only note.
     The `city-office` alternative text MUST likewise
     describe a generated skyline visualisation.
+13. Dead-space framing. Act 1 masters MUST NOT leave
+    a large low-detail expanse (blank wall, dark
+    ceiling, empty sky or patio) above the focal group
+    where a crop can remove it without decapitating
+    landmarks or breaching the box gates. Preferred
+    after trimming: mobile box top at 55% to 70% of
+    frame height; desktop `hw_box` top at 58% to 68%
+    where the scenery allows. Hard checker gates: the
+    native mobile box top MUST be at most 76% (the
+    80% width gate binds first on wide low boxes, so
+    a tighter top bound is infeasible there) and the
+    desktop `hw_box` top MUST be at most 72%. A scene
+    MAY be left untrimmed only with measured evidence
+    recorded in the pipeline item (for example a tower
+    peak too near the top to crop past, or a box that
+    already fills the frame). Trim procedure MUST:
+    back up every affected master into a named backup
+    directory first; crop an exact-aspect window
+    keeping the bottom edge, centred on the box centre
+    and clamped inside the master; resize back to the
+    native pixel size; remap box and Light-Emitting
+    Diode (LED) constants by the exact integer crop
+    rectangle used, recorded in the builder comment;
+    rebuild only the affected form factor and bump
+    only its URLs.
 
 ---
 
