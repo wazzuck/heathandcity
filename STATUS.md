@@ -2245,6 +2245,34 @@
        `docs/HERO_VIDEO_PIPELINE.md` item `55.`. Site,
        private-data and consistency checks pass.
 
+     142. **Act 1 scale matched to Act 2 on four scenes and canary focus
+     bokeh
+     (31 December 2026):**
+     -  Operator approved city-office (`?v=31`/`?v=32`) and reported
+     oversized Act 1 boxes on Lease Archive (`hampstead-garden`),
+     Morning Briefing (`mayfair-evening`), Medical Reporting
+     (`harley-street-clinic`) and earlier Canary Wharf, plus
+     lumpy canary window blobs in the zoomed background; ordered
+     immediate push to `main` for review later.
+     -  Eight new Act 1 masters generated with Nano Banana locked to
+     Act 2 camera/desk scale (spend USD 1.1409, final balance
+     USD 8.6304), replacing the four non-city pairs. Frame-0
+     box width ratios versus Act 2 are now `0.75–1.12x` (was
+     `2.4–5x`), with per-scene push-in after a 0.42 s hold growing
+     each box into a prominent view and the headline tracking
+     above the callout. City-office untouched (`?v=32`).
+     -  Canary focus-pull bokeh defocuses only the exterior outside
+     the monitor bezel during zoom and push-in (`zoom` 0
+     unchanged), with CRF tuned so all eight non-city videos sit
+     below strict size caps (all `3,485,770` B or smaller desktop
+     and `1,349,772` B or smaller mobile) with durations kept.
+     Non-city URLs bumped to `?v=33`, script `?v=20261231k`.
+     -  Rulebook scale-ratio and bokeh rules and checker gates
+     updated (scale ratios vs Act 2, per-scene breath/centre map
+     sync, master sizes from Act 2 room sizes), pipeline item `56`.
+     Checker, site and private-data checks pass; pushed to `main`
+     for operator review on port 9098 (now serving `main`).
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

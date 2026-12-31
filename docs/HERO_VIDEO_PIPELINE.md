@@ -2047,8 +2047,8 @@ All 5 hero scenarios were regenerated and re-encoded with:
     `js/app.js?v=20261231k` moved, while
     `css/styles.css?v=53` is unchanged. The consistency
     checker reports `RESULT: PASS`, `verify_site.py`
-    passes and `verify_no_private_data.py` is clean. A
-    preview was served on port 9098 for operator review
-    before merge; the `STATUS.md` close-out lands on
-    `main` after merge approval, with no item number
-    cited.
+    passes and `verify_no_private_data.py` is clean.
+    Previewed on port `9098`; the operator instructed an
+    immediate push to `main` for later review, recorded
+    in `STATUS.md` item `142.` (port `9098` now serves
+    `main`).
