@@ -1947,6 +1947,42 @@
        `verify_no_private_data.py` and checker pass; task worktree and
        branch removed at close-out.
 
+134. **Mobile Act 1 blur bands removed on other four scenes (31
+     December 2026):**
+     - Operator asked to remove the distracting blur bands at
+       the tops and bottoms of the other four examples' mobile
+       Act 1 frames. Root cause: those scenes had no native
+       portrait Act 1 plate, so the builder feathered a desktop
+       slice over a blurred, darkened room backdrop.
+     - Generated four native `9:16` portrait plates with Nano
+       Banana (`google/gemini-nano-banana-3`, `$0.2568` total
+       spend, final balance `$9.7713`), then removed Nano
+       Banana's remaining dark desk-lip rows via exact `9:16`
+       deterministic crops (zero stretch, zero extra cost) and
+       hand-verified `mob_hw_box` and `mob_hw_led` overlays.
+       Wired `mob_hw_base` and measured coordinates for the four
+       scenes in `scripts/build_hero_demo.py` (fixing a
+       pre-existing latent `mob_hw_static` `NameError` and making
+       cue bokeh cache keys scene-unique).
+     - Rebuilt mobile only (`634.6 KB` canary, `978.7 KB`
+       hampstead, `746.4 KB` mayfair, `563.4 KB` harley, all
+       `540x960` at 24 frames per second, durations unchanged
+       from prior cuts); `city-office` and all desktop files
+       unchanged. Bumped only the eight mobile URLs from
+       `?v=14` to `?v=15` in `index.html`.
+     - Updated `docs/HERO_IMAGE_CONSISTENCY_RULES.md` (native
+       full-bleed portraits mandatory for all five scenes;
+       top/bottom blur and lip bands prohibited), extended
+       `scripts/verify_hero_image_consistency.py` with
+       cross-scene box gates and a blurred-backdrop
+       mean-absolute-difference gate (`>= 20.0`), and logged
+       `docs/HERO_VIDEO_PIPELINE.md` item `46.`. Checker
+       passes all five scenes and fails both negative
+       controls; Chromium checks confirm sharp tops and
+       bottoms, light-emitting diode (LED) glow on physical
+       LEDs, legible callouts and `0 px` overflow.
+       `STATUS.md` updated on `main` at close-out.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
