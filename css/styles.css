@@ -1914,10 +1914,13 @@ details.faq-item p {
 
 /* Mobile grouping: the script sets --act1-headline-dy so the    */
 /* single opening headline rests just above the baked-in callout */
-/* and box, in the same spot through Act 1 and Act 2, then fades  */
-/* during the Act 2 wake. Only the transform transitions here,   */
-/* and only ever on a viewport resize, because the script never  */
-/* rewrites the shift during playback. Opacity carries NO        */
+/* and box, tracking it during the Act 1 push-in and then in     */
+/* the same spot through Act 2, then fades during the Act 2      */
+/* wake. Only the transform transitions here. While the push-in  */
+/* runs the script adds act1-pushing, and the rule below drops   */
+/* the transition so each tracking write lands without lag; at   */
+/* the hold the class is removed and a resize animates again.    */
+/* Opacity carries NO                                            */
 /* transition in this rule: the script smoothstep already drives */
 /* it on every timeupdate event, and a trailing stylesheet       */
 /* transition could still be catching up after the fade ended.   */
@@ -1930,6 +1933,17 @@ details.faq-item p {
   transform: translate3d(0, var(--act1-headline-dy, 0px), 0);
   transition: transform 0.45s ease;
   background: none;
+}
+
+/* Act 1 push-in tracking: while the baked crop pushes in,   */
+/* the script rewrites --act1-headline-dy every animation    */
+/* frame to follow the rising box top. The 0.45-second       */
+/* transform transition above would chase each write and     */
+/* lag behind the box, so it is dropped for exactly the      */
+/* pushing window. The script removes this class at the      */
+/* hold, restoring the transition for resizes.               */
+.page-home .cinema-headline.act1-near-box.act1-pushing {
+  transition: none;
 }
 
 /* Localized pill behind the grouped text only, so legibility    */
