@@ -12,8 +12,13 @@ the installed hero masters: every Light-Emitting Diode (LED)
 point sits inside its box, every box has the prominence the
 rules require, every screen rectangle keeps its aspect, the
 four `city-office` masters exist at their exact pixel sizes,
-and the native mobile Act 1 master has no excess sky above
-the skyline. It exits 0 on pass and 1 on any hard failure.
+the native mobile Act 1 master has no excess sky above
+the skyline, the cross-scene native portrait box gates
+hold for every scene with a native master, and every
+native portrait master is sharp full-bleed imagery and
+not a blurred backdrop, measured by the mean absolute
+error (MAE) gate on its top strip. It exits 0 on pass
+and 1 on any hard failure.
 
 WHAT IT IS DELIBERATELY NOT FOR:
 1. It does not rebuild films, posters or masters. Rebuilding
@@ -27,8 +32,8 @@ WHAT IT IS DELIBERATELY NOT FOR:
 
 INVARIANTS RELIED ON:
 1. `build_hero_demo` is importable from this script's folder
-   and exposes `TWO_SHOT_SCENES`, `DESK_SCR`, `DESK_BOX`,
-   `DESK_LED`, `MOB_SCR`, `MOB_BOX`, `MOB_LED`,
+   and exposes `TWO_SHOT_SCENES`, `NEW_SCENES`, `DESK_SCR`,
+   `DESK_BOX`, `DESK_LED`, `MOB_SCR`, `MOB_BOX`, `MOB_LED`,
    `DESK_BASE_NAME` and `MOB_BASE_NAME`.
 2. All box, LED and screen coordinates are in logical
    units: 1344x756 for desktop plates, 756x1344 for mobile
@@ -39,8 +44,15 @@ INVARIANTS RELIED ON:
 4. The sky gate applies only to the `city-office` native
    mobile Act 1 master, the one plate trimmed in `?v=29`.
    Red-Green-Blue (RGB) values are 0 to 255 per channel.
+5. The no-blur MAE reference for a scene is built from
+   that scene mobile Act 2 room master: `MOB_BASE_NAME`
+   for `city-office`, which has no `NEW_SCENES` entry,
+   otherwise `NEW_SCENES[scene]["mob_base"]`. The formula
+   is the builder blurred-backdrop recipe at 540x960:
+   Lanczos resize, Gaussian blur radius 4.5 pixels, then
+   a (14, 15, 18, 84) scrim composited over it.
 
-NARRATIVE WALKTHROUGH (execution order, steps 1 to 9):
+NARRATIVE WALKTHROUGH (execution order, steps 1 to 10):
 1. Parse the optional `--assets-dir` command line argument.
 2. Resolve the assets directory: argument first, then the
    `HERO_ASSETS_DIR` environment variable, then the default
@@ -52,21 +64,36 @@ NARRATIVE WALKTHROUGH (execution order, steps 1 to 9):
 4. Run `city-office` geometry checks: LED containment for
    the desktop, mobile and native mobile pairs, and screen
    rectangle bounds plus aspect for desktop and mobile.
-5. Run native mobile Act 1 box rules on `mob_hw_box`:
-   width, height, centre, top and bottom share ranges.
-6. Verify the four `city-office` master files exist and
+5. Run the `city-office` native mobile Act 1 box rules on
+   `mob_hw_box`: the tighter width, height, centre, top
+   and bottom share ranges.
+6. Run cross-scene native mobile Act 1 geometry for each
+   other scene with `mob_hw_base`, from builder constants
+   on every run: width 35% to 80%, height 13% to 36%,
+   centre 50% plus or minus 5%, and LED inside box. The
+   city tighter ranges are a subset, so city is not
+   repeated here.
+7. Verify the four `city-office` master files exist and
    match their exact pixel sizes; report other scenes'
    desktop hero masters as information only, never a fail,
    so the checker works on a partially staged directory.
-7. Run the sky gate on the native mobile master: downscale
+8. Run the sky gate on the native mobile master: downscale
    it to one third size, take the sky colour baseline from
    the top rows, then find the first row where skyline
    pixels occupy enough of the centre glass strip. The
    detected onset must lie within the top 12% of height.
-8. Print one `[PASS]`, `[FAIL]` or `[INFO]` line per check,
-   with the measured value, so failures explain themselves.
-9. Print a summary and return 0 if all hard checks passed,
-   else 1. The caller maps this to the process exit code.
+9. Run native portrait pixel checks for every scene with
+   `mob_hw_base`: exact 1530x2720 size for the non-city
+   masters when present (the city size is already a hard
+   gate in step 7), and the blurred-backdrop MAE gate at
+   or above 20.0 whenever the master and its mobile room
+   master are present. An absent file in a staging
+   directory prints an `[INFO]` skip for that check; the
+   default assets directory holds every file.
+10. Print one `[PASS]`, `[FAIL]` or `[INFO]` line per check,
+   with the measured value, so failures explain themselves,
+   then print a summary and return 0 if all hard checks
+   passed, else 1. The caller maps this to the exit code.
 ==============================================================================
 """
 
@@ -76,7 +103,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 # Step 0 (setup): put this script's own folder on the import
 # path. When the script runs as
@@ -107,13 +134,45 @@ MIN_BOX_SHARE_PCT = 14.0
 # allowed for bezel groove measurement variation.
 MIN_SCREEN_ASPECT = 1.5
 MAX_SCREEN_ASPECT = 2.05
-# Native mobile Act 1 box gates (rulebook section 5.1), as
-# (low, high) percentage ranges against the logical frame.
+# City-office native mobile Act 1 tighter gates
+# (rulebook section 5.1, rule 5), as (low, high)
+# percentage ranges against the logical frame. These
+# ranges are a subset of the cross-scene ranges below.
 MOB_HW_WIDTH_RANGE = (55.0, 80.0)
 MOB_HW_HEIGHT_RANGE = (13.0, 24.0)
 MOB_HW_CENTRE_RANGE = (49.0, 51.0)
 MOB_HW_TOP_RANGE = (60.0, 74.0)
 MOB_HW_BOTTOM_RANGE = (78.0, 88.0)
+# Cross-scene native portrait gates (rulebook section
+# 5.1, rules 1 to 3), applied to every non-city scene
+# with `mob_hw_base`. The centre range is 50% plus or
+# minus 5% of frame width.
+NATIVE_MOB_HW_WIDTH_RANGE = (35.0, 80.0)
+NATIVE_MOB_HW_HEIGHT_RANGE = (13.0, 36.0)
+NATIVE_MOB_HW_CENTRE_RANGE = (45.0, 55.0)
+# No-blur gate constants (rulebook section 5.1, rule
+# 15). The reference backdrop and the Act 1 master are
+# both compared at the 540x960 mobile output size.
+MAE_REFERENCE_SIZE = (540, 960)
+# Gaussian blur radius in pixels at that size; this is
+# the builder helper radius for the legacy backdrop.
+MAE_BLUR_RADIUS = 4.5
+# Dim scrim composited over the blurred reference, as
+# an (red, green, blue, alpha) tuple at alpha 84.
+MAE_SCRIM_RGBA = (14, 15, 18, 84)
+# Top strip slice bounds as a Python slice [10:120]:
+# rows 10 to 119 inclusive, 110 rows, clear of any
+# one-pixel top edge artefact in either image.
+MAE_TOP_STRIP_START = 10
+MAE_TOP_STRIP_STOP = 120
+# Hard minimum: a native master must differ from the
+# blurred backdrop by at least this mean absolute RGB
+# difference over the top strip. Measured calibration,
+# 31 December 2026: legacy blurred-band frames 1.3 to
+# 8.7 (fail by more than a factor of two); the five
+# native masters 35.1 to 77.0 (pass by more than 1.7
+# times the threshold; city-office measures 71.49).
+MAE_MINIMUM = 20.0
 # Sky gate geometry. The master is downscaled to exactly
 # one third (510x907) with Lanczos resampling, which keeps
 # the check fast and light while preserving the skyline.
@@ -281,6 +340,42 @@ def check_range(failures, label, value, low, high, unit="%"):
     return ok
 
 
+def check_minimum(failures, label, value, minimum, unit=""):
+    """Record one minimum-only gate with its measurement.
+
+    Purpose: gates with a floor but no ceiling, such as
+    the no-blur MAE gate in rulebook section 5.1, rule
+    15. The printed line always shows the measured
+    value and the required floor, so a failure explains
+    itself without opening this file.
+    Args:
+        failures: list of failed labels, appended in place.
+        label: short check name printed with the result.
+        value: measured float being gated.
+        minimum: inclusive lower bound (same unit).
+        unit: unit suffix printed after each number.
+    Returns:
+        True when value is at or above minimum.
+    Raises: nothing.
+    Side effects: prints one line; appends to `failures`
+        on failure, by the same deliberate shared
+        mutation as `check_range`.
+    """
+    # Step 1: decide pass or fail from the inclusive floor.
+    ok = value >= minimum
+    # Step 2: print the measured value and the floor.
+    status = "PASS" if ok else "FAIL"
+    print(
+        f"[{status}] {label}: {value:.2f}{unit} "
+        f"(required >= {minimum:.2f}{unit})"
+    )
+    # Step 3: record the failure label when the gate fails.
+    if not ok:
+        failures.append(label)
+    # Step 4: return the verdict for caller convenience.
+    return ok
+
+
 def check_led(failures, label, led, box):
     """Record one LED containment check with both values.
 
@@ -387,6 +482,248 @@ def master_pixel_size(path):
         return image.size
 
 
+def mobile_room_master_name(scene_id):
+    """Resolve a scene mobile Act 2 room master filename.
+
+    Purpose: the no-blur MAE reference image is built
+    from the scene room master, and the filename lives
+    in two different places depending on the scene.
+    Args:
+        scene_id: scene identifier string, for example
+            `"city-office"` or `"canary-wharf-night"`.
+    Returns:
+        The room master filename, or None when the scene
+        has no room master entry. `city-office` has no
+        `NEW_SCENES` entry, so its module constant
+        `MOB_BASE_NAME` is returned for that scene; every
+        other scene returns its
+        `NEW_SCENES[scene_id]["mob_base"]` value.
+    Raises: nothing.
+    Side effects: none. This reads builder constants
+        only and touches no files.
+    """
+    # Step 1: city-office is the special case. It is not
+    # in `NEW_SCENES`; its mobile room master is held by
+    # the `MOB_BASE_NAME` module constant instead.
+    if scene_id == "city-office":
+        return builder.MOB_BASE_NAME
+    # Step 2: look the scene up in `NEW_SCENES`, treating
+    # a missing scene as an empty configuration.
+    room_cfg = builder.NEW_SCENES.get(scene_id) or {}
+    # Step 3: return its `mob_base` filename, or None
+    # when the configuration does not name one.
+    return room_cfg.get("mob_base")
+
+
+def make_blurred_room_backdrop(room_path):
+    """Build the blurred reference backdrop for the MAE gate.
+
+    Purpose: reproduce, step for step, the legacy
+    builder backdrop that the no-blur gate exists to
+    exclude: the builder helper
+    `_make_blurred_room_backdrop` in
+    `scripts/build_hero_demo.py`, at the 540x960 mobile
+    output size, with Gaussian blur radius 4.5 pixels
+    and a scrim at alpha 84. A native full-bleed master
+    must differ strongly from this reference in its top
+    strip; a master built from this backdrop differs
+    hardly at all.
+    Args:
+        room_path: `Path` to the scene mobile Act 2 room
+            master PNG (1530x2720 or 3024x5376 pixels).
+    Returns:
+        A Red-Green-Blue (RGB) PIL image of 540x960
+        pixels holding the blurred, scrim-dimmed room.
+    Raises:
+        OSError from PIL when the file cannot be opened;
+        the caller converts that into a recorded failure.
+    Side effects: reads the room master file. No writes.
+    """
+    # Step 1: load the room master as RGB, resize it to
+    # mobile output size with Lanczos resampling, then
+    # apply the legacy Gaussian blur radius.
+    with Image.open(room_path) as image:
+        blurred = (
+            image.convert("RGB")
+            .resize(MAE_REFERENCE_SIZE, Image.LANCZOS)
+            .filter(ImageFilter.GaussianBlur(MAE_BLUR_RADIUS))
+        )
+    # Step 2: promote the blurred image to RGBA and make
+    # the dark scrim panel at the identical size.
+    backdrop = blurred.convert("RGBA")
+    scrim = Image.new("RGBA", MAE_REFERENCE_SIZE, MAE_SCRIM_RGBA)
+    # Step 3: composite scrim over backdrop, then flatten
+    # back to plain RGB for the numeric comparison.
+    return Image.alpha_composite(backdrop, scrim).convert("RGB")
+
+
+def top_strip_mae(master_path, reference_image):
+    """Measure top-strip difference from the blurred reference.
+
+    Purpose: the numeric heart of the no-blur gate in
+    rulebook section 5.1, rule 15. A sharp native master
+    differs from the blurred reference by a large mean
+    absolute error (MAE) in the top strip; a blurred-band
+    frame differs by almost nothing there.
+    Args:
+        master_path: `Path` to the native mobile Act 1
+            master PNG under test (1530x2720 pixels).
+        reference_image: RGB PIL image of 540x960 pixels
+            from `make_blurred_room_backdrop`.
+    Returns:
+        Float mean absolute RGB difference over rows
+        [10:120] at 540x960, on the 0 to 255 scale.
+    Raises:
+        OSError from PIL when the master cannot be read;
+        the caller records that as a gate failure.
+    Side effects: reads the master file. No writes.
+    """
+    # Step 1: load the master as RGB and resize it to the
+    # same 540x960 mobile output size, Lanczos resampling.
+    with Image.open(master_path) as image:
+        small = image.convert("RGB").resize(
+            MAE_REFERENCE_SIZE, Image.LANCZOS
+        )
+    # Step 2: convert both images to float arrays. Pixel
+    # values stay on the 0 to 255 scale, so the result is
+    # directly comparable with the 20.0 threshold.
+    master_array = np.asarray(small).astype(np.float64)
+    reference_array = np.asarray(reference_image).astype(
+        np.float64
+    )
+    # Step 3: slice the top strip rows from both arrays.
+    # The slice is [10:120], rows 10 to 119 inclusive.
+    master_strip = master_array[
+        MAE_TOP_STRIP_START:MAE_TOP_STRIP_STOP
+    ]
+    reference_strip = reference_array[
+        MAE_TOP_STRIP_START:MAE_TOP_STRIP_STOP
+    ]
+    # Step 4: mean absolute difference over every pixel
+    # and colour channel in the strip. Return it as a
+    # plain float for the gate and the printed report.
+    difference = np.abs(master_strip - reference_strip)
+    return float(np.mean(difference))
+
+
+def check_native_mobile_master_pixels(
+    failures, scene_id, master_name, room_name, assets_dir,
+    enforce_size,
+):
+    """Run the file-based gates on one native Act 1 master.
+
+    Purpose: the pixel half of rulebook section 5.1 for
+    one scene: exact 1530x2720 master size where this
+    call enforces it, plus the no-blur MAE gate against
+    the blurred room reference. Geometry gates run from
+    constants in `main` whether or not files are staged;
+    these pixel gates run only when the files are
+    present, and an absent file in a staging directory
+    is an `[INFO]` skip, never a failure. The default
+    assets directory holds every file, so on a default
+    run every gate here runs and must pass.
+    Args:
+        failures: list of failed labels, appended in place.
+        scene_id: scene identifier, used in every label.
+        master_name: native Act 1 master filename inside
+            `assets_dir`, for example
+            `"canary_wharf_night_hw_mob_4x.png"`.
+        room_name: mobile Act 2 room master filename for
+            the MAE reference, or None when unresolved.
+        assets_dir: `Path` of the directory holding the
+            master files.
+        enforce_size: True to enforce the exact master
+            size here (the four non-city scenes). False
+            for `city-office`, whose size is already a
+            hard gate in `main` step 7, so enforcing it
+            again would only duplicate the verdict; the
+            MAE gate still runs for city-office.
+    Returns:
+        True when this call recorded no failure (an
+        `[INFO]` skip counts as no failure), else False.
+    Raises:
+        Nothing. PIL `OSError` on unreadable files is
+        caught here and recorded as a labelled failure.
+    Side effects: prints one line per gate or skip;
+        appends failure labels; reads master files.
+    """
+    # Step 1: resolve both file paths. A missing room
+    # name is kept as None and handled at step 4 below.
+    master_path = assets_dir / master_name
+    room_path = assets_dir / room_name if room_name else None
+    ok = True
+    # Step 2: an absent master skips both pixel checks.
+    # This is the staging-directory case: report it as
+    # information and record no failure.
+    if not master_path.is_file():
+        print(
+            f"[INFO] {scene_id} native pixel checks skipped: "
+            f"master not staged: {master_name}"
+        )
+        return True
+    # Step 3: exact pixel size, where this call enforces
+    # it. A wrong size fails here; the MAE gate below
+    # still runs, because it resizes before comparing
+    # and its measured value aids diagnosis.
+    if enforce_size:
+        try:
+            actual = master_pixel_size(master_path)
+        except OSError as error:
+            print(
+                f"[FAIL] master readable {scene_id}: {error}"
+            )
+            failures.append(f"master readable {scene_id}")
+            return False
+        size_ok = actual == MOBILE_MASTER_SIZE
+        status = "PASS" if size_ok else "FAIL"
+        print(
+            f"[{status}] master size {master_name}: "
+            f"{actual[0]}x{actual[1]} "
+            f"(expected {MOBILE_MASTER_SIZE[0]}x"
+            f"{MOBILE_MASTER_SIZE[1]})"
+        )
+        if not size_ok:
+            failures.append(f"master size {master_name}")
+            ok = False
+    # Step 4: the MAE gate needs the room reference. An
+    # unresolved name or an absent room file in a staging
+    # directory is an information skip, not a failure.
+    if room_name is None:
+        print(
+            f"[INFO] {scene_id} blurred-backdrop MAE skipped: "
+            f"no mobile room master resolved"
+        )
+        return ok
+    if not room_path.is_file():
+        print(
+            f"[INFO] {scene_id} blurred-backdrop MAE skipped: "
+            f"room master not staged: {room_name}"
+        )
+        return ok
+    # Step 5: build the blurred reference from the room
+    # master, then measure the top-strip difference.
+    try:
+        reference = make_blurred_room_backdrop(room_path)
+        mae = top_strip_mae(master_path, reference)
+    except OSError as error:
+        print(f"[FAIL] {scene_id} MAE readable: {error}")
+        failures.append(f"{scene_id} MAE readable")
+        return False
+    # Step 6: apply the minimum gate at 20.0. Legacy
+    # blurred bands measure far below it; native masters
+    # measure far above it (see `MAE_MINIMUM`).
+    if not check_minimum(
+        failures,
+        f"{scene_id} blurred-backdrop MAE",
+        mae,
+        MAE_MINIMUM,
+    ):
+        ok = False
+    # Step 7: report this scene pixel verdict, including
+    # any size failure recorded at step 3.
+    return ok
+
+
 def resolve_assets_dir(argument_value):
     """Resolve which assets directory to verify against.
 
@@ -415,7 +752,7 @@ def main(argv=None):
     """Run all hero consistency checks and print a summary.
 
     Purpose: entry point implementing walkthrough steps 1
-    to 9 in the file header. Gathers every hard failure so
+    to 10 in the file header. Gathers every hard failure so
     one run reports all defects, not only the first.
     Args:
         argv: optional argument list (without program name);
@@ -518,7 +855,8 @@ def main(argv=None):
             MAX_SCREEN_ASPECT,
             unit="",
         )
-    # Step 5: native mobile Act 1 box gates (section 5.1).
+    # Step 5: city-office native mobile Act 1 tighter
+    # box gates (rulebook section 5.1, rule 5).
     mob_hw_size = city.get(
         "orig_mob_hw_size", (756.0, 1344.0)
     )
@@ -551,7 +889,52 @@ def main(argv=None):
         failures, "mob_hw_box bottom",
         mob_shares["bottom_pct"], *MOB_HW_BOTTOM_RANGE,
     )
-    # Step 6: master existence and exact pixel sizes.
+    # Step 6: cross-scene native mobile Act 1 geometry
+    # for the four converted scenes (rulebook section
+    # 5.1, rules 1 to 4). These gates read builder
+    # constants directly, so they run on every invocation
+    # even when a staging directory holds no master
+    # files. `city-office` is skipped here: its tighter
+    # Step 5 ranges are a subset of the cross-scene
+    # ranges (55-80 inside 35-80, 13-24 inside 13-36 and
+    # 49-51 inside 45-55) and its LED containment ran in
+    # Step 4, so wider city gates would add nothing.
+    for scene_id in sorted(builder.TWO_SHOT_SCENES):
+        if scene_id == "city-office":
+            continue
+        cfg = builder.TWO_SHOT_SCENES[scene_id]
+        if not cfg.get("mob_hw_base"):
+            continue
+        native_size = cfg.get(
+            "orig_mob_hw_size", (756.0, 1344.0)
+        )
+        shares = box_shares(cfg["mob_hw_box"], native_size)
+        print(
+            f"{scene_id} mob_hw_box shares: "
+            f"width={shares['width_pct']:.2f}% "
+            f"height={shares['height_pct']:.2f}% "
+            f"centre={shares['centre_pct']:.2f}%"
+        )
+        prefix = f"{scene_id} mob_hw_box"
+        check_range(
+            failures, f"{prefix} width",
+            shares["width_pct"], *NATIVE_MOB_HW_WIDTH_RANGE,
+        )
+        check_range(
+            failures, f"{prefix} height",
+            shares["height_pct"], *NATIVE_MOB_HW_HEIGHT_RANGE,
+        )
+        check_range(
+            failures, f"{prefix} centre",
+            shares["centre_pct"], *NATIVE_MOB_HW_CENTRE_RANGE,
+        )
+        check_led(
+            failures,
+            f"{scene_id} mob_hw_led in mob_hw_box",
+            cfg["mob_hw_led"],
+            cfg["mob_hw_box"],
+        )
+    # Step 7: master existence and exact pixel sizes.
     # The four `city-office` files are hard requirements.
     required = {
         city["hw_base"]: DESKTOP_MASTER_SIZE,
@@ -591,7 +974,7 @@ def main(argv=None):
             print(f"[INFO] master present: {filename}")
         else:
             print(f"[INFO] master not staged: {filename}")
-    # Step 7: sky gate on the native mobile Act 1 master.
+    # Step 8: sky gate on the native mobile Act 1 master.
     mob_hw_path = assets_dir / city["mob_hw_base"]
     if mob_hw_path.is_file():
         try:
@@ -610,9 +993,30 @@ def main(argv=None):
     else:
         print("[FAIL] sky gate: native mobile master missing")
         failures.append("sky gate master missing")
-    # Step 8: summary. Every failure was already printed
-    # with its measurement; list the labels once more.
-    # Step 9: return 0 only when the failure list is empty.
+    # Step 9: native portrait pixel checks for every
+    # scene with `mob_hw_base` (all five scenes today):
+    # exact master size for the non-city masters, whose
+    # size no earlier step enforces, and the no-blur MAE
+    # gate for all five, city-office included. Absent
+    # files in a staging directory print an `[INFO]`
+    # skip inside the helper; the default directory
+    # holds every file, so all gates run there.
+    for scene_id in sorted(builder.TWO_SHOT_SCENES):
+        cfg = builder.TWO_SHOT_SCENES[scene_id]
+        master_name = cfg.get("mob_hw_base")
+        if not master_name:
+            continue
+        check_native_mobile_master_pixels(
+            failures,
+            scene_id,
+            master_name,
+            mobile_room_master_name(scene_id),
+            assets_dir,
+            enforce_size=scene_id != "city-office",
+        )
+    # Step 10: summary, then return 0 only when the
+    # failure list is empty. Every failure was already
+    # printed with its measurement; list labels once more.
     if failures:
         print(f"RESULT: FAIL ({len(failures)} hard failure(s))")
         for label in failures:
@@ -623,5 +1027,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    # Step 9 (process): map the verdict to the exit code.
+    # Step 10 (process): map the verdict to the exit code.
     raise SystemExit(main())

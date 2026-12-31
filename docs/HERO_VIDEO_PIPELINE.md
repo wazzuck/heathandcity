@@ -1003,3 +1003,92 @@ All 5 hero scenarios were regenerated and re-encoded with:
     Act 2 composition matching the set grammar, so the
     desktop image was left unchanged. The `STATUS.md`
     close-out entry is added on `main`.
+46. **Other four scenes' mobile Act 1 blur bands removed; native portraits
+    (`?v=15` mobile) (31 December 2026):**
+    Operator request: remove the distracting blur at
+    the tops and bottoms of the other four examples'
+    mobile Act 1 images. Root cause: those scenes had
+    no `mob_hw_base`, so `_build_two_shot_scene_videos`
+    pasted a `mob_hw_x` slice of the desktop Act 1
+    plate over `_make_blurred_room_backdrop`
+    (`GaussianBlur(4.5)` plus a dark scrim at alpha
+    84), feathered over 68 pixels, leaving blurred
+    dark top and bottom bands on every mobile Act 1
+    frame.
+
+    Generation: four native 9:16 `2K` portrait plates
+    were generated with `google/gemini-nano-banana-3`
+    via OpenRouter, using each scene desktop hardware
+    hero and mobile room masters as references. Costs
+    reported by the provider: $0.0595 (canary-wharf),
+    $0.0689 (hampstead), $0.0652 (mayfair) and $0.0631
+    (harley), total $0.2568, with a final verified
+    balance of $9.7713. First-pass plates still had
+    dark desk-lip and bottom bands on three plates,
+    with loose automated box measurements. The main
+    session removed the lip bands deterministically
+    with exact 9:16 crops from `y=0` to bottom rows
+    `2390` (canary), `2418` (hampstead), `2472`
+    (mayfair) and `2490` (harley) of the generated
+    plates (`cw = vy1 * 1530/2720`, horizontally
+    centred, Lanczos resize to 1530x2720: zero
+    stretch, zero extra Artificial Intelligence (AI)
+    cost), and verified the box and Light-Emitting
+    Diode (LED) overlays visually. Installed as NEW
+    master files `<scene>_hw_mob_4x.png` (1530x2720)
+    in `upscaled_4x/`; no existing masters overwritten.
+
+    Builder changes in `scripts/build_hero_demo.py`:
+    added `mob_hw_base`, measured `mob_hw_box` and
+    `mob_hw_led`, and `orig_mob_hw_size=(756.0, 1344.0)`
+    to the four `TWO_SHOT_SCENES` entries (`mob_hw_x`
+    retained as fallback only); fixed a pre-existing
+    latent `NameError` (`mob_hw_static` undefined in
+    `_build_two_shot_scene_videos`, now `mob_hw_img`);
+    and made `static_bg_key` scene-unique
+    (`f"{cfg['slug']}_hw_mob"`) so scene cue bokeh
+    caches can never collide. The `city-office`
+    builder path and all desktop constants are
+    untouched.
+
+    Rebuilt mobile only, via `--scene <id>
+    --mobile-only` for each of the four scenes:
+    canary-wharf 634.6 kilobytes (KB) (649,829 bytes;
+    poster 51.7 KB), hampstead-garden 978.7 KB
+    (1,002,148 bytes; poster 124.7 KB), mayfair-evening
+    746.4 KB (764,349 bytes; poster 56.0 KB) and
+    harley-street-clinic 563.4 KB (576,905 bytes;
+    poster 25.3 KB). Every file is 540x960, 24 frames
+    per second (fps), H.264 MPEG-4 Part 14 (MP4) and
+    under 1.5 megabytes (MB). Durations verified
+    identical to the previous cuts: 9.791667 s for
+    canary-wharf and 9.5 s for the other three, so
+    pacing and headline cadence are unchanged. All
+    `city-office` MP4s and posters are byte-identical
+    to before, and every desktop MP4 and poster is
+    byte-identical too.
+
+    Cache bump: only the eight mobile Uniform Resource
+    Locators (URLs) of the four scenes in `index.html`
+    moved from `?v=14` to `?v=15`; `desktopPoster` and
+    `desktopVideo` stay at `?v=14`, `city-office` stays
+    at `?v=29`, and `js/app.js` is unchanged at
+    `?v=20261231c`.
+
+    Verified in Chromium at 390x664 against the served
+    `?v=15` MP4 bytes for all four scenes. The local
+    test server had no Hypertext Transfer Protocol
+    (HTTP) Range support, so the test harness loaded
+    the served bytes into a blob URL to seek cleanly;
+    production GitHub Pages supports Range. Exact
+    seeks to `t=1.5 s` (Act 1) and `t=4.5 s` (Act 2)
+    showed 0 px horizontal overflow, legible callouts
+    above the lids, LED glow on the physical LED dots,
+    and sharp full-bleed tops and bottoms with zero
+    blurred bands and zero lip bands. The rulebook was
+    updated and the checker extended with the native
+    portrait box gates and the no-blur mean absolute
+    error (MAE) gate at or above 20.0, with positive
+    and negative controls run. The `STATUS.md`
+    close-out is recorded on `main`, with no specific
+    item number cited.

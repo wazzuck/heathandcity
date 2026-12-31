@@ -56,6 +56,7 @@ to named builder constants in one logical space.
 | `*_hw_hero_4x.png` (other scenes) | `hw_box`, `hw_led` | 1344x756 |
 | `*_desktop_4x.png` (other scenes) | `desk_scr/box/led` | 1344x756 |
 | `*_mobile_4x.png` (other scenes) | `mob_scr/box/led` | 756x1344 |
+| `*_hw_mob_4x.png` (other scenes) | `mob_hw_box`, `mob_hw_led` | 756x1344 |
 
 1. Desktop Act 1 hardware hero: `hw_base` per scene, with
    `hw_box`, `hw_led` and `orig_hw_size` (1344.0, 756.0).
@@ -64,8 +65,11 @@ to named builder constants in one logical space.
    `DESK_SCR`, `DESK_BOX`, `DESK_LED`, `ORIG_DESK_W` and
    `ORIG_DESK_H`. Other scenes use the `desk_*` constants
    in their scene configuration in `scripts/hero_scenes.py`.
-3. Mobile Act 1 hardware hero: section 5 splits this role
-   into a native portrait plate and a band-derived crop.
+3. Mobile Act 1 hardware hero: the standard is a native
+   full-bleed 9:16 portrait plate (`mob_hw_base`) for
+   all five scenes. The band-derived form (`mob_hw_x`)
+   is only a code fallback if a native master file is
+   absent; it is not a shipped standard (section 5).
 4. Mobile Act 2 workstation room: for `city-office`,
    `MOB_BASE_NAME` is `city_office_mobile_4x.png`, with
    `MOB_SCR`, `MOB_BOX`, `MOB_LED`, `ORIG_MOB_W` and
@@ -73,7 +77,11 @@ to named builder constants in one logical space.
 5. Master pixel sizes are exact. Desktop masters are
    5440x3060 Portable Network Graphics (PNG) files. Mobile
    masters are 1530x2720 PNG files. The checker verifies
-   the four `city-office` masters by name and pixel size.
+   the four `city-office` masters by name and pixel size,
+   and verifies each other scene native mobile Act 1
+   master at 1530x2720 whenever that file is present; in
+   a custom staging directory where it is absent, the
+   checker prints an `[INFO]` skip instead (section 11).
 6. Logical coordinates are builder units, not master
    pixels. Desktop logical space is 1344x756; mobile
    logical space is 756x1344. Never mix the two spaces.
@@ -212,89 +220,202 @@ City-office reference values (logical units):
 
 ## 5. Mobile Act 1 hardware hero plate
 
-Mobile Act 1 has two forms. Only `city-office` uses the
-native portrait form. The other four scenes use the
-band-derived form cropped from the desktop hero plate.
+Mobile Act 1 has one shipped standard: a native
+full-bleed 9:16 portrait plate (`mob_hw_base`), now used
+by all five scenes (`city-office`, `canary-wharf-night`,
+`hampstead-garden`, `mayfair-evening` and
+`harley-street-clinic`). The band-derived form
+(`mob_hw_x`, section 5.2) is retained only as a code
+fallback if a native master file is absent. Blurred or
+scrim-dimmed bands at the top or bottom of a shipped
+mobile Act 1 frame are prohibited (section 5.1, rules
+13 to 15).
 
 ### 5.1 Native portrait plate (`mob_hw_base`)
 
-Applies only where a scene sets `mob_hw_base`. At the
-time of writing that is `city-office` alone, with master
-`city_office_hw_mob_4x.png` (1530x2720), constants
-`mob_hw_box` and `mob_hw_led`, and `orig_mob_hw_size`
-(756.0, 1344.0). When `mob_hw_base` is present, the
-builder must not use `mob_hw_x` for that scene.
+Applies to every scene that sets `mob_hw_base`. At the
+time of writing all five scenes set it: `city-office`
+with `city_office_hw_mob_4x.png`, plus
+`canary-wharf-night`, `hampstead-garden`,
+`mayfair-evening` and `harley-street-clinic` with their
+`*_hw_mob_4x.png` masters. Every such master is
+1530x2720, with constants `mob_hw_box` and
+`mob_hw_led`, and `orig_mob_hw_size` (756.0, 1344.0).
+When `mob_hw_base` is present and its file is installed,
+the builder must not use `mob_hw_x` for that scene.
+`mob_hw_x` remains only a code fallback path for a
+missing native master file (section 5.2).
 
 All shares below are fractions of the logical frame
 (756 wide by 1344 high), expressed as percentages.
 
-1. MUST keep box width between 55% and 80% of width.
-2. MUST keep box height between 13% and 24% of height.
-3. MUST centre the box horizontally at 50% plus or minus
-   1% of width.
-4. MUST keep the box top between 60% and 74% of height.
-5. MUST keep the box bottom between 78% and 88% of
-   height.
-6. MUST keep `mob_hw_led` strictly inside `mob_hw_box`.
-7. MUST trim excess sky. The tallest tower top inside
-   the centre glass pane must sit at or above 12% of
-   frame height measured from the top; that is, within
-   the top 12% strip. Blank sky above the skyline is a
-   defect because it shrinks the box into insignificance.
-8. MUST keep the bottom desk share between 20% and 32%
-   of height, so the desk anchors the portrait frame.
-9. MUST crop on clean glass edges. No half-sliced
+1. MUST keep the box width between 35% and 80% of
+   frame width. This cross-scene gate applies to every
+   scene with `mob_hw_base`.
+2. MUST keep the box height between 13% and 36% of
+   frame height, on the same cross-scene basis.
+3. MUST centre the box horizontally at 50% plus or
+   minus 5% of frame width (45% to 55%).
+4. MUST keep `mob_hw_led` strictly inside `mob_hw_box`.
+5. `city-office` MUST also pass its tighter retained
+   gates, which are a subset of rules 1 to 3: width
+   55% to 80%, height 13% to 24%, centre 50% plus or
+   minus 1%, box top 60% to 74% of height, and box
+   bottom 78% to 88% of height. The checker enforces
+   the tighter city ranges directly. The four other
+   scenes are gated by rules 1 to 4 only, because
+   their true chassis proportions (for example the
+   tall `harley-street-clinic` tower and the low
+   `hampstead-garden` appliance) sit outside the city
+   top and bottom bands by design.
+6. `city-office` MUST trim excess sky. The tallest
+   tower top inside the centre glass pane must sit
+   within the top 12% strip of frame height measured
+   from the top. Blank sky above the skyline is a
+   defect because it shrinks the box into
+   insignificance. The checker enforces this onset
+   limit on the city master (section 11).
+7. `city-office` MUST keep the bottom desk share
+   between 20% and 32% of height, so the desk anchors
+   the portrait frame. For the four other scenes,
+   rule 14 governs the bottom edge instead.
+8. MUST crop on clean glass edges. No half-sliced
    mullion may touch either side edge of the frame.
-10. MUST exclude peripheral props from the crop. A mug
-    or other side prop outside the centre pane must not
-    appear, sliced or whole, in the trimmed master.
-11. MUST remap constants by the exact affine transform
+9. MUST exclude peripheral props from the crop. A mug
+   or other side prop outside the centre pane must not
+   appear, sliced or whole, in the trimmed master.
+10. MUST remap constants by the exact affine transform
     in section 8 when cropping. Estimated or eyeballed
     constants are a defect.
-12. MUST verify the rendered result: LED glow on the
+11. MUST verify the rendered result: LED glow on the
     physical LED and callout above the lid, checked in
-    a live screenshot under section 10.
-13. MUST NOT use mirror-fill, cross-plate patching or a
+    a live screenshot under section 11.
+12. MUST NOT use mirror-fill, cross-plate patching or a
     rectangle pasted from another plate to remove any
     object from the master. See section 7, rule 6.
+13. MUST NOT ship blurred or scrim-dimmed letterbox
+    bands at the top or bottom of mobile Act 1. In
+    particular, MUST NOT paste a narrow desktop band
+    over a blurred room backdrop (the builder helper
+    `_make_blurred_room_backdrop`: Gaussian blur radius
+    4.5 pixels plus a dark scrim at alpha 84, with a
+    68-pixel alpha feather at the join) and release
+    the result as a shipped frame. `mob_hw_x` remains
+    only a code fallback if a native master file is
+    absent; a build that exercises that fallback does
+    not meet this standard and must not be released
+    as mobile Act 1.
+14. MUST NOT present a dark desk-front lip, apron or
+    floor band at the bottom border. The desk surface
+    MUST run cleanly to the bottom border of the
+    frame, with no dark horizontal lip strip.
+15. MUST pass the no-blur mean absolute error (MAE)
+    gate on the top strip, at or above 20.0. The
+    checker builds the reference backdrop by resizing
+    the scene mobile Act 2 room master to 540x960 with
+    Lanczos resampling, applying a Gaussian blur of
+    radius 4.5 pixels, compositing a (14, 15, 18, 84)
+    scrim over it with alpha compositing, and converting
+    to Red-Green-Blue (RGB). For `city-office` the room
+    master is `MOB_BASE_NAME`; for each other scene it
+    is `NEW_SCENES[scene]["mob_base"]`. The checker
+    resizes the Act 1 master to 540x960 the same way,
+    computes the mean absolute RGB difference over
+    rows 10 to 119 (the slice [10:120]), and requires
+    MAE at or above 20.0. It also requires the exact
+    1530x2720 master size whenever the master file is
+    present. Calibration, 31 December 2026: legacy
+    blurred-band frames measured MAE 1.3 to 8.7, while
+    the five native masters measure 35.1 to 77.0, so
+    the threshold sits between the two populations.
+    When either file is absent from a custom staging
+    directory, the checker prints an `[INFO]` skip for
+    that file-based check; the default assets directory
+    holds every file, so every gate runs there.
 
-City-office measured values after the `?v=29` trim:
+City-office measured values after the `?v=29` trim,
+taken directly from the current constants:
 
 - `mob_hw_box` (140.77, 953.26, 616.09, 1143.56).
 - `mob_hw_led` (188.57, 1085.35), inside `mob_hw_box`.
-- Box width 62.83%, height 14.15%, centre 50.04%.
-- Box top 70.9%, bottom 85.1% of height.
+- Box width 62.87%, height 14.16%, centre 50.06%.
+- Box top 70.93%, bottom 85.09% of height.
 - Tallest tower top at about 4.2% of height.
 - Desk back edge at about 76.9%; desk share 23.1%.
 
-### 5.2 Band-derived mobile Act 1 (`mob_hw_x`)
+The four converted scenes (mobile `?v=15`, 31 December
+2026), measured from the installed constants. All five
+scenes pass the cross-scene gates in rules 1 to 4 (the
+city tighter gates in rules 5 to 7 are a subset, so
+`city-office` passes both regimes):
 
-Applies to `canary-wharf-night`, `hampstead-garden`,
-`mayfair-evening` and `harley-street-clinic`, which set
-no `mob_hw_base`. The builder crops a vertical slice
-`mob_hw_x` from the desktop hero image, scales it to
-the mobile width, and feathers the top and bottom over
-a blurred room backdrop.
+- `canary-wharf-night`: `mob_hw_box` (167.12, 1045.96,
+  588.88, 1304.64); `mob_hw_led` (409.13, 1212.56);
+  width 55.79%, height 19.25%, centre 50.00%.
+- `hampstead-garden`: `mob_hw_box` (169.56, 1100.55,
+  587.55, 1288.42); `mob_hw_led` (559.84, 1201.69);
+  width 55.29%, height 13.98%, centre 50.07%.
+- `mayfair-evening`: `mob_hw_box` (115.4, 919.92,
+  637.34, 1185.24); `mob_hw_led` (569.22, 1042.09);
+  width 69.04%, height 19.74%, centre 49.78%.
+- `harley-street-clinic`: `mob_hw_box` (240.36,
+  763.76, 543.71, 1215.54); `mob_hw_led` (446.19,
+  1142.89); width 40.13%, height 33.61%, centre 51.86%.
 
-1. MUST deliver a rendered box height of at least 14%
-   of mobile frame height. The band height is chosen
-   to make the cropped box dominate the portrait, as
-   in the installed reference scenes (about 15% to 22%).
-2. MUST keep the slice centred on the box. The slice
-   edges must fall in clean scenery, never through the
-   box, the LED, or a mullion that will show a seam.
-3. MUST feather the blend. No hard horizontal band seam,
-   step in brightness, or doubled edge may be visible
-   where the slice meets the blurred backdrop.
-4. MUST keep the callout anchored to the mapped LED
-   position of the cropped box, not to the desktop
-   position. A callout floating off the lid is a fail.
-5. Installed slice values for reference: canary-wharf
-   (392, 952); hampstead (412, 934); mayfair (300, 1058);
-   harley-street (431, 911), in desktop logical units.
-6. MUST NOT widen the slice to include side props that
-   the desktop hero shows at its edges. Scenery filling
-   the glass, with little blank sky, is the target feel.
+No-blur MAE measured values (rule 15, top strip rows
+10 to 119, threshold 20.0): `city-office` 71.49,
+`canary-wharf-night` 36.95, `hampstead-garden` 76.99,
+`mayfair-evening` 35.11, `harley-street-clinic` 52.91.
+The four converted scenes therefore span 35.11 to
+76.99, inside the calibration range in rule 15.
+
+Generation and lip-trim record: the four portrait
+plates were generated via OpenRouter with the model
+`google/gemini-nano-banana-3`, at a total cost of
+$0.2568 for the four plates, leaving a verified
+balance of $9.7713 after the calls. The first-pass
+Nano Banana plates still carried dark desk-lip and
+bottom bands. Those bands were removed
+deterministically, at zero extra AI cost, with exact
+9:16 crops from
+`y=0` to bottom rows `vy1=2390` (canary-wharf-night),
+`2418` (hampstead-garden), `2472` (mayfair-evening)
+and `2490` (harley-street-clinic) of each generated
+plate, where `cw = vy1 * 1530/2720`, horizontally
+centred and resized to 1530x2720 with Lanczos
+resampling (zero stretch). The cropped plates were
+installed as new master files; no existing master
+was overwritten.
+
+### 5.2 Band-derived mobile Act 1 (`mob_hw_x`): fallback only
+
+This form is NOT a shipped standard for any scene. It
+is retained only as a code fallback for the case where
+a native `mob_hw_base` master file is absent when the
+builder runs. Historically, the builder cropped a
+vertical slice `mob_hw_x` from the desktop hero image,
+scaled it to the mobile width, and feathered it over
+`_make_blurred_room_backdrop` (Gaussian blur radius
+4.5 plus a scrim at alpha 84, feathered over 68 pixels
+at each join), leaving blurred dark bands at the top
+and bottom of the frame. Legacy frames built that way
+measured MAE 1.3 to 8.7 under rule 15 and fail the
+no-blur gate.
+
+1. MUST NOT release a shipped mobile Act 1 frame made
+   by pasting a desktop slice over the blurred room
+   backdrop, however cleanly feathered (rule 13).
+2. Historical slice values, retained for the fallback
+   mapping only: canary-wharf (392, 952); hampstead
+   (412, 934); mayfair (300, 1058); harley-street
+   (431, 911), in desktop logical units.
+3. In the fallback path only, the callout MUST remain
+   anchored to the mapped LED position of the cropped
+   box, not to the desktop position. A callout
+   floating off the lid is a fail in any path.
+4. In the fallback path only, MUST NOT widen the slice
+   to include side props that the desktop hero shows
+   at its edges.
 
 ---
 
@@ -473,7 +594,7 @@ After the trim (remapped by the section 8 transform):
 
 - `mob_hw_box` (140.77, 953.26, 616.09, 1143.56).
 - `mob_hw_led` (188.57, 1085.35), inside the box.
-- Width 62.83%, height 14.15%, centre 50.04%.
+- Width 62.87%, height 14.16%, centre 50.06%.
 - Top 70.9%, bottom 85.1% of height.
 - Desk back edge at about 76.9%; desk share 23.1%.
 - Tallest tower: peak at master y about 1025 before
@@ -482,9 +603,9 @@ After the trim (remapped by the section 8 transform):
   a 4% sky strip remains above the tower peaks,
   against about 38% before.
 
-Check against section 5.1: width 62.83% is inside 55%
-to 80%; height 14.15% is inside 13% to 24%; centre
-50.04% is inside 50% plus or minus 1%; top and bottom
+Check against section 5.1: width 62.87% is inside 55%
+to 80%; height 14.16% is inside 13% to 24%; centre
+50.06% is inside 50% plus or minus 1%; top and bottom
 are inside their bands; the skyline onset detected by
 the checker is about 4.3% of height, inside the top
 12% limit. The pre-trim master detects at about 25%,
@@ -555,7 +676,14 @@ and `STATUS.md` in the same change.
    `python3 scripts/verify_hero_image_consistency.py`.
    It MUST pass before committing. It checks LED
    containment, box shares, screen aspect, exact master
-   pixel sizes and the mobile Act 1 skyline onset.
+   pixel sizes, the mobile Act 1 skyline onset, the
+   cross-scene native portrait box gates (width, height,
+   centre, LED inside) for every scene with
+   `mob_hw_base`, and the no-blur MAE gate in section
+   5.1, rule 15. Geometry gates read the builder
+   constants on every run; file-based pixel gates run
+   whenever the master is staged and print an `[INFO]`
+   skip when it is not.
 5. Run the site guards:
    `python3 scripts/verify_site.py` and
    `python3 scripts/verify_no_private_data.py`.
@@ -591,7 +719,7 @@ and `STATUS.md` in the same change.
    left seams and duplicated shapes. Gate: section 7,
    rules 6 and 7.
 4. `?v=28` mobile Act 1 — excess sky shrank the box to
-   8.0% of height. Gate: section 5.1, rules 2 and 7;
+   8.0% of height. Gate: section 5.1, rules 2, 5 and 6;
    fixed by the section 9 trim in `?v=29`.
 5. Paid generation — $0.6812 balance blocked every
    call at HTTP 402. Gate: section 10, rules 4 to 6.

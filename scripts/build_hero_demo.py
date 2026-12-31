@@ -139,6 +139,12 @@ TWO_SHOT_SCENES = {
         "hw_led": (695.0, 589.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (392.0, 952.0),
+        # Native full-bleed 9:16 portrait Act-1 plate: removes the
+        # blurred top and bottom band backdrop. `mob_hw_x` fallback only.
+        "mob_hw_base": "canary_wharf_night_hw_mob_4x.png",
+        "orig_mob_hw_size": (756.0, 1344.0),
+        "mob_hw_box": (167.12, 1045.96, 588.88, 1304.64),
+        "mob_hw_led": (409.13, 1212.56),
         "act1_breath": 0.0,
         "cue_tone": "light",
         "cue_scrim": 225,
@@ -153,6 +159,12 @@ TWO_SHOT_SCENES = {
         "hw_led": (806.0, 604.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (412.0, 934.0),
+        # Native full-bleed 9:16 portrait Act-1 plate: removes the
+        # blurred top and bottom band backdrop. `mob_hw_x` fallback only.
+        "mob_hw_base": "hampstead_garden_hw_mob_4x.png",
+        "orig_mob_hw_size": (756.0, 1344.0),
+        "mob_hw_box": (169.56, 1100.55, 587.55, 1288.42),
+        "mob_hw_led": (559.84, 1201.69),
         "act1_breath": 0.0,
         "cue_tone": "light",
         "cue_scrim": 185,
@@ -168,6 +180,12 @@ TWO_SHOT_SCENES = {
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         # Mobile full-width sculptural crop (x0, x1) feathered into room.
         "mob_hw_x": (300.0, 1058.0),
+        # Native full-bleed 9:16 portrait Act-1 plate: removes the
+        # blurred top and bottom band backdrop. `mob_hw_x` fallback only.
+        "mob_hw_base": "mayfair_evening_hw_mob_4x.png",
+        "orig_mob_hw_size": (756.0, 1344.0),
+        "mob_hw_box": (115.4, 919.92, 637.34, 1185.24),
+        "mob_hw_led": (569.22, 1042.09),
         "cue_tone": "light",
         "cue_scrim": 115,
         "cue_blur": 4.0,
@@ -181,6 +199,12 @@ TWO_SHOT_SCENES = {
         "hw_led": (756.0, 602.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (431.0, 911.0),
+        # Native full-bleed 9:16 portrait Act-1 plate: removes the
+        # blurred top and bottom band backdrop. `mob_hw_x` fallback only.
+        "mob_hw_base": "harley_street_clinic_hw_mob_4x.png",
+        "orig_mob_hw_size": (756.0, 1344.0),
+        "mob_hw_box": (240.36, 763.76, 543.71, 1215.54),
+        "mob_hw_led": (446.19, 1142.89),
         "cue_tone": "dark",
         "cue_scrim": 0,
         "cue_blur": 0.0,
@@ -4094,7 +4118,8 @@ def _build_two_shot_scene_videos(
                 bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
                 tone=str(hw_cfg.get("cue_tone", "light")),
                 static_bg_key=(
-                    "city_hw_mob" if mob_hw_static is not None else None
+                    f"{cfg['slug']}_hw_mob"
+                    if mob_hw_img is not None else None
                 ),
             )
         return canvas.convert("RGB")
