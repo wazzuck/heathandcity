@@ -2057,6 +2057,49 @@
        `verify_no_private_data.py` and the consistency checker
        pass.
 
+137. **Act 1 dead space trimmed on mobile and reviewed scenes on desktop
+     (31 December 2026):**
+     - Operator reported too much dead space above the
+       focal point on mobile and asked for less
+       distraction plus a desktop review; separately
+       flagged the pale white pill behind the Harley
+       headline as a distracting white text box
+       inconsistent with the rest.
+     - Mobile Act 1 masters trimmed with exact `9:16`
+       crops centred on each box (canary `y0=700`,
+       hampstead `790`, mayfair `300`, harley `110`;
+       city-office deliberately uncropped as already
+       sky-trimmed with tower peak ~4% from top),
+       resized back to `1530x2720` with
+       `mob_hw_box`/`mob_hw_led` and the script box-top
+       map remapped by the crop transform. Box tops
+       now `55.0-74.5%` (was up to `81.9%`) with heights
+       `19.7-35.0%`; only mobile videos rebuilt for
+       those four scenes.
+     - Desktop review across all five Act 1 plates:
+       cropped only city-office and hampstead-garden
+       desktop masters (box tops were `71.8%`/`71.7%`,
+       now `67.6%`/`67.4%`); canary-wharf, mayfair and
+       harley left uncropped with measurements recorded
+       (tops `60.9%`/`54.5%`/`47.0%`, frames already
+       filled). Desktop videos rebuilt only for the two
+       cropped scenes; all durations preserved and
+       untouched assets byte-identical. Also fixed a
+       latent desktop cue-cache variable bug and made
+       its key scene-unique (single-scene rebuild
+       hash-identical).
+     - Harley headline pale pill fill removed entirely
+       (dark ink with soft pale halo only, transparent
+       background confirmed live) for consistency with
+       its scrim-0 baked cue; other scenes keep subtle
+       dark pills. Checker gained dead-space top gates
+       and harley no-fill assertions; rules/pipeline
+       item `49` updated. Independent main-session
+       Chromium spot checks pass (headline gaps ~10
+       pixels, Harley transparent background, `0`
+       pixels overflow); site, private-data and
+       consistency checks pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
