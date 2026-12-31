@@ -769,3 +769,92 @@ All 5 hero scenarios were regenerated and re-encoded with:
     fit. Rebuilt assets: `2012.7 KB` desktop (`179.4 KB` poster) and
     `656.4 KB` mobile (`36.2 KB` poster), `24` fps, `10.375 s`;
     `?v=26`, `js/app.js?v=20261230o`; other four scenes untouched.
+43. **`city-office` `?v=27` eye-level horizon and plumb-vertical fix (31
+    December 2026):**
+    In `?v=26` the background photograph's true distant horizon sat
+    at `77.5%` of frame height against Plate B's `48.9%` desk
+    vanishing point (VP), about a `29%` conflict, with `+9.88°`
+    upward camera tilt leaning `22 Bishopsgate` beside dead-plumb
+    window mullions.
+
+    Strategy: Option A, an elevated real photograph. The initially
+    calibrated Horizon 22 candidate (`cand5_h22_stpauls`) was set
+    aside because the source panorama had a twin-spire stitch
+    ghost on The Shard and flat milky haze needing a synthetic
+    blue-sky grade. Selected instead was Martin Pettitt's `The
+    Shard, The View From The Viewing Platform` (`File:The Shard,
+    The View From The Viewing Platform (9329576286).jpg`,
+    `6000x4000`, Creative Commons Attribution 2.0 (`CC BY 2.0`)),
+    shot from The Shard viewing platform at about `244 m`
+    elevation with natural blue sky and white cumulus. Zero
+    Artificial Intelligence (AI) over the photograph, `$0`
+    OpenRouter spend, and fully offline deterministic Pillow and
+    NumPy compositing (`composite_v27.py` and `verify_v27.py`
+    stored outside the repository in
+    `~/.cache/heathandcity-hero-assets/scratch/city_v20/`). Active
+    `?v=26` masters backed up to
+    `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_v26/`.
+
+    Reused the exact `?v=25` clean foreground plates
+    (`A_v25_hw_4k.jpg`, `B_v25_desk_4k.jpg`,
+    `C_v25_mob_desk_2k.jpg`, and the clean pre-`v26` mobile
+    hardware plate from
+    `upscaled_4x_bak_v25/city_office_hw_mob_4x.png`) with the
+    exact `?v=26` foreground alpha masks (recovered by
+    background inversion and verified to reproduce `?v=26`
+    foregrounds with `0` max diff on the eroded interior core).
+    Consequently `DESK_SCR`, `DESK_BOX`, `DESK_LED`, `MOB_SCR`,
+    `MOB_BOX`, `MOB_LED` and `TWO_SHOT_SCENES["city-office"]` in
+    `scripts/build_hero_demo.py` are unchanged (zero diff in the
+    builder); foreground desk geometry matches `?v=25` and
+    `?v=26` exactly.
+
+    Calibration used roll levelling (about `0.12°`) plus exact
+    vertical VP rectification (the VP placed below the frame
+    from pinhole `24 mm` geometry, `vy` positive, verified by
+    the `3.64e-12 px` rectification spread identity), placing
+    the true distant horizon at `y_H = 1497` (`48.92%`) on
+    desktop and `1333` (`49.01%`) on mobile, with identical
+    background placement within each Act 1 and Act 2 pair so
+    the skyline never jumps on the 8-frame whip-pan. Gherkin
+    (`30 St Mary Axe`) is framed wholly inside the left desktop
+    pane; the left construction crane jib is excluded by the
+    source-window bounds (`min x_src` desktop `1239` versus the
+    hazard minimum `1200`); the mobile red crane mast is
+    occluded behind the right mullion (measured column `1209`
+    inside mullion `1196-1230`).
+
+    Grade applied a hue-preserving highlight shoulder and a
+    `2.5%` cool glazing veil, plus a gentle Gaussian blur
+    (`radius=1.0` desktop, `0.8` mobile), identical within
+    each act pair.
+
+    Verified measurements: `y_horizon_bg` desktop `1488 px`
+    (`48.63%`, centre corroboration `1512` = `49.41%`) and
+    mobile `1369 px` (`50.33%`, right `1362` = `50.07%`); the
+    horizon-to-Act-2-desk-VP gap is `14 px` = `0.47%` (gate
+    `<= 4%`, down from `29%`); `vy_desk_act2` is programmatic
+    `(2708, 1502)` (`49.1%`); mullion mean lean is `0.070°`
+    versus the rectangular white-tower vertical median lean of
+    `0.584°` (difference `0.514°`, gate `<= 1°`); glass `p98`
+    in Red-Green-Blue (RGB) is `[162, 164, 190]` desktop and
+    `[157, 162, 179]` mobile (gate `<= 210`); foreground
+    preservation max abs diff is `0` on all four plates.
+    `verify_v27.py` re-run independently by the main session
+    passed with exit code `0`.
+
+    Rebuilt assets with
+    `python3 scripts/build_hero_demo.py --scene city-office`
+    in `43.5 s`: desktop `2333.4 KB` (`2560x1440`, `24` frames
+    per second (fps), `10.375 s`, poster `237.6 KB`) and mobile
+    `725.2 KB` (`540x960`, `24` fps, `10.375 s`, poster
+    `41.3 KB`), within the `<= 3.5 MB` and `<= 1.5 MB` gates.
+    Bumped `?v=26` to `?v=27` in `index.html` and `js/app.js`
+    (`js/app.js?v=20261231a`); footer attribution updated to
+    Martin Pettitt (`CC BY 2.0`) with a change note; the other
+    four scenes are untouched. Live browser inspection at
+    `1920x930` desktop and `390x664` mobile loaded the `?v=27`
+    video URLs and verified the Act 1 `LOCAL AI · OFFLINE`
+    callout, the whip-pan midpoint, Act 2 and the zoomed final
+    frame, with `0 px` horizontal overflow and a clean
+    rounded-corner bezel User Interface (UI) fit.

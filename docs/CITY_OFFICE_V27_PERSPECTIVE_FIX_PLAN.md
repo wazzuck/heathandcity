@@ -277,3 +277,19 @@ Run a Python check script on all four composited masters and print:
   `~/.cache/heathandcity-hero-assets/scratch/city_stock/candidates/`.
 - Earlier single-camera aesthetic reference:
   `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_bespoke_aisky/`.
+
+---
+
+## 6. Execution Outcome (31 December 2026)
+
+Option A was completed as `?v=27` with Martin Pettitt's
+`The Shard, The View From The Viewing Platform` photograph
+(Creative Commons Attribution 2.0 (`CC BY 2.0`)). The final
+horizon gap is `0.47%` and the rectangular white-tower
+vertical median lean is `0.584°`; the glass 98th-percentile
+(`p98`) is `[162, 164, 190]` desktop and `[157, 162, 179]`
+mobile. Rebuilt assets are `2333.4 KB` desktop and
+`725.2 KB` mobile, at `24` frames per second (fps) for
+`10.375 s`. `STATUS.md` Done item 130 is recorded on
+`main` at close-out. This record prevents a future session
+from re-running this completed handover plan.
