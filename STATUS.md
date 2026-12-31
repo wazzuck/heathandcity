@@ -1983,6 +1983,38 @@
        LEDs, legible callouts and `0 px` overflow.
        `STATUS.md` updated on `main` at close-out.
 
+135. **Mobile headline fixed near box through Act 2 (31 December 2026):**
+     - Operator noted the top-pinned mobile headline created a
+       second focal point far from the box at the bottom, then
+       asked to keep the text in the same place through Act 2
+       as an overlay that disappears before the interaction
+       animation, so the reader's eyes never shift.
+     - Pure overlay change (`js/app.js`, `css/styles.css`; zero
+       video or poster files changed): on portrait and mobile
+       viewports the opening headline "Local private AI on your
+       desk." sits 10 pixels above `LOCAL AI · OFFLINE` and stays
+       at the exact same pixel position through Act 2 (measured
+       0.00 px drift, no beat swaps), then fades over 0.5 s
+       ending at `activeTimings.z - 0.2` (6.05 s city-office,
+       5.30 s others), invisible before the screen cursor and
+       query typing. Opacity is derived purely from
+       `currentTime`, so replay and scrubbing behave
+       deterministically.
+     - Desktop cadence unchanged pending operator review;
+       stylesheet and script cache tags bumped to
+       `styles.css?v=49` and `js/app.js?v=20261231d` in
+       `index.html`, while all media version tags stay
+       unchanged.
+     - Added headline map and offset sync gates to
+       `scripts/verify_hero_image_consistency.py` (positive
+       and negative tests pass), updated
+       `docs/HERO_IMAGE_CONSISTENCY_RULES.md` and
+       `docs/HERO_VIDEO_PIPELINE.md` item `47.`. Independent
+       main-session Chromium checks on all five mobile scenes
+       passed (0.00 px position drift, opacity 0 at fade end,
+       0 px overflow, zero page errors), and `verify_site.py`
+       and `verify_no_private_data.py` pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
