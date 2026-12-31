@@ -121,6 +121,25 @@ supplies them. Renumbering below is local to this file.
      appliance code lives in its own repository (`datavault`) and
      carries the same mandate as its `AGENTS.local.md` policy 4.
 
+5. **Hero film plate consistency rules (binding).**
+   - Any session adding, replacing, cropping, upscaling or
+     compositing any hero film plate (an `upscaled_4x/`
+     master or hero geometry in `scripts/build_hero_demo.py`)
+     must read and follow
+     `docs/HERO_IMAGE_CONSISTENCY_RULES.md` in full before
+     editing, and must follow its MUST rules without
+     exception.
+   - The session must remeasure the builder constants in
+     the same commit as any master change, so constants
+     never go stale against the pixels they describe.
+   - The session must run
+     `python3 scripts/verify_hero_image_consistency.py`
+     and pass it before committing. A failing checker
+     blocks the commit; fix the cause, not the checker.
+   - The session must record the rebuild and verification
+     evidence in `docs/HERO_VIDEO_PIPELINE.md` and in
+     `STATUS.md` in the same change.
+
 ---
 
 ## 2. Project facts (Heath & City)

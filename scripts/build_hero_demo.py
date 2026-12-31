@@ -113,11 +113,17 @@ TWO_SHOT_SCENES = {
         "hw_led": (507.95, 609.74),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (336.0, 1008.0),
-        # Native 9:16 portrait Act-1 hero removes blurred letterbox bands.
+        # Mobile Act 1 was sky-trimmed on 31 December 2026 to a
+        # closer hardware-hero framing: crop
+        # (326.0, 960.0, 1196.0, 2506.67) from the 1530x2720
+        # master (exact centre glass pane width 870 px, removing
+        # excess sky above the towers and the side mug), resized
+        # to 1530x2720, with mob_hw_box and mob_hw_led mapped by
+        # that exact crop.
         "mob_hw_base": "city_office_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (241.13, 1016.4, 511.41, 1124.61),
-        "mob_hw_led": (268.31, 1091.51),
+        "mob_hw_box": (140.77, 953.26, 616.09, 1143.56),
+        "mob_hw_led": (188.57, 1085.35),
         "act1_breath": 0.0,
         "cue_tone": "light",
         # v20/v21: a light scrim and blur so the cue never hides the skyline.

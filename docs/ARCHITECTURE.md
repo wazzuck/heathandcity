@@ -528,6 +528,8 @@ The public static site centres on `index.html` and runs sequentially:
 | `~/practice-vault/frontend/` | Dashboard interface. |
 | `~/practice-vault/scripts/` | Host setup and CLI. |
 | `scripts/verify_site.py` | Site verifier. |
+| `docs/HERO_IMAGE_CONSISTENCY_RULES.md` | Hero plate rules. |
+| `scripts/verify_hero_image_consistency.py` | Hero checker. |
 
 ---
 

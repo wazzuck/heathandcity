@@ -938,3 +938,68 @@ All 5 hero scenarios were regenerated and re-encoded with:
     and `390x664` loaded `?v=28` URLs and verified Act 1
     callout, the whip-pan, Act 2 and the final zoom, with
     `0 px` horizontal overflow.
+45. **`city-office` `?v=29` mobile Act 1 sky-trim and
+    consistency rules (31 December 2026):**
+    Operator critique: the mobile Act 1 box looked too
+    small and insignificant under too much sky, compared
+    with the other examples' mobile Act 1 images, where
+    the box dominates and scenery fills the glass. The
+    operator directed "Trim out the sky" and asked for
+    documented consistency rules for every hero image
+    and a desktop consistency check.
+
+    Mobile Act 1 fix: cropped `city_office_hw_mob_4x.png`
+    (`1530x2720`) to the exact centre glass pane
+    `(vx0=326.0, vy0=960.0, cw=870.0, ch=1546.67)`, giving
+    `(326.0, 960.0, 1196.0, 2506.67)` — clean glass edges,
+    no half-mullions, side mug excluded, tallest tower
+    top now about `4.2%` below the top instead of about
+    `37.7%` pure-sky height before — resized via Lanczos
+    to `1530x2720`. `mob_hw_box` changed from
+    `(241.13, 1016.4, 511.41, 1124.61)` to
+    `(140.77, 953.26, 616.09, 1143.56)` and `mob_hw_led`
+    from `(268.31, 1091.51)` to `(188.57, 1085.35)` by
+    exact affine remap in `scripts/build_hero_demo.py`
+    (only the mobile Act 1 `city-office` constants
+    changed; all `DESK_*`, `MOB_*` and desktop `hw_*`
+    constants unchanged). Box width `35.7%` to `62.8%`,
+    height `8.0%` to `14.1%`, horizontal centre `50.04%`,
+    box top and bottom `70.9%` to `85.1%`, walnut desk
+    share about `23.1%`. Pre-trim `?v=28` masters backed
+    up at `upscaled_4x_bak_v28_pre_trim/`.
+
+    Rebuilt only the mobile assets via
+    `python3 scripts/build_hero_demo.py --scene city-office
+    --mobile-only` in `9.1 s`; the desktop MP4 and desktop
+    poster bytes are untouched (`git status` shows no
+    desktop binary changes). Mobile MP4 `879.2 KB`
+    (`540x960`, `24` frames per second (fps), `10.375 s`,
+    within the `<= 1.5 MB` gate), mobile poster `66.8 KB`.
+    Bumped all `city-office` URLs from `?v=28` to `?v=29`
+    in `index.html` and `js/app.js`, and
+    `js/app.js?v=20261231c`. Live Chromium checks at
+    `1920x930` and `390x664` loaded `?v=29` on both
+    profiles with `0 px` horizontal overflow, and verified
+    the LED glow on the physical left-front LED, the
+    callout cleanly above the lid and a clean whip-pan
+    into Act 2. Note the desktop MP4 and poster URLs were
+    also bumped to `?v=29` for uniform cache-busting,
+    while desktop binary content is unchanged from `?v=28`.
+
+    Consistency documentation and enforcement added in
+    this same change: `docs/HERO_IMAGE_CONSISTENCY_RULES.md`
+    (per-image-role rules, desktop cross-scene benchmark,
+    anti-patterns, constant sync and release gates);
+    executable `scripts/verify_hero_image_consistency.py`
+    (positive control pass on the trimmed master, skyline
+    onset `4.30%`; negative control fail on the pre-trim
+    master, skyline onset `25.03%` against the `12%` gate;
+    main session re-ran both controls);
+    `AGENTS.local.md` binding policy 5; and
+    `docs/ARCHITECTURE.md` module rows. The desktop
+    cross-scene comparison found the desktop Act 1 box
+    (`15.3%` height) consistent with the
+    `hampstead-garden` low-profile hero, and desktop
+    Act 2 composition matching the set grammar, so the
+    desktop image was left unchanged. The `STATUS.md`
+    close-out entry is added on `main`.
