@@ -293,3 +293,8 @@ mobile. Rebuilt assets are `2333.4 KB` desktop and
 `10.375 s`. `STATUS.md` Done item 130 is recorded on
 `main` at close-out. This record prevents a future session
 from re-running this completed handover plan.
+
+Subsequent supersession (31 December 2026): `?v=27` was
+subsequently superseded on operator direction by the Nano
+Banana close-skyline `?v=28`; see `docs/HERO_VIDEO_PIPELINE.md`
+item 44 and `STATUS.md` item 131 on `main`.

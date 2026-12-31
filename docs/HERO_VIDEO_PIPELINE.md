@@ -858,3 +858,83 @@ All 5 hero scenarios were regenerated and re-encoded with:
     callout, the whip-pan midpoint, Act 2 and the zoomed final
     frame, with `0 px` horizontal overflow and a clean
     rounded-corner bezel User Interface (UI) fit.
+44. **`city-office` `?v=28` Nano Banana close City skyline (31 December
+    2026):**
+    The operator rejected `?v=27`'s real-photo backdrop as too
+    zoomed out and directed a new City of London skyline via Nano
+    Banana on OpenRouter, then asked that it look consistent with
+    the other four scenes rather than standing out. Supersedes
+    `?v=27`.
+
+    Model and generation: `google/gemini-nano-banana-3` via
+    OpenRouter `/api/v1/images`. Before the operator top-up,
+    seven attempts at balance `$0.6812` returned HTTP `402`
+    pre-authorisation rejections at `$0` charge (estimate
+    ~`$0.98+`). After the operator top-up to `$10.6812`, office
+    anchors and hardware variants were generated (`4K` desktop
+    `B`/`A`, `2K` mobile `C` retry/`D`; total `$0.4698` for five
+    calls including rejected mobile `C` attempt 1), followed by
+    two dedicated pure unobstructed skyline plates
+    `S_v28_sky_desk_4k.jpg` (`5440x3060`, `$0.1237`) and
+    `S_v28_sky_mob_2k.jpg` (`1530x2720`, `$0.0596`) derived from
+    the accepted close skyline. Total OpenRouter spend was
+    `$0.6531`, with final balance `$10.0281` verified. The key
+    was never printed or committed; scripts `gen_v28.py`,
+    `composite_v28.py` and `verify_v28.py` are in
+    `~/.cache/heathandcity-hero-assets/scratch/city_v20/`
+    (outside the repository).
+
+    Composition without patching: early patching of
+    monitor/appliance boxes into backgrounds left visible seams
+    above Act 1 appliances and was removed entirely. Final
+    `composite_v28.py` uses the pure unobstructed skyline plates
+    alone as background (Lanczos resize, pure vertical horizon
+    lock with top sky reflection fill inside uniform blue sky,
+    seam-free at the `100%` check, the same hue-preserving
+    highlight grade and `2.5%` veil and Gaussian blur `1.0`/`0.8`),
+    composited with exact `?v=25` clean foregrounds and exact
+    `?v=26` foreground alpha masks. Identical background for
+    desktop `A` and `B` and for mobile `C` and `D` (pair
+    identity max diff `0` outside mask unions), so the skyline
+    never jumps on the whip-pan. Close City cluster: 22
+    Bishopsgate, Gherkin, Cheesegrater/Scalpel, Walkie-Talkie,
+    church spire, rooftops and blue sky with cumulus.
+    `DESK_SCR/BOX/LED`, `MOB_*` and
+    `TWO_SHOT_SCENES["city-office"]` in
+    `scripts/build_hero_demo.py` unchanged (zero builder diff);
+    `?v=27` masters backed up at `upscaled_4x_bak_v27/`;
+    `?v=26` backup at `upscaled_4x_bak_v26/`.
+
+    Verified gates (`verify_v28.py` independently re-run by the
+    main session, exit `0`): horizon `y1497` (`48.92%`) desktop
+    and `y1333` (`49.01%`) mobile; horizon-to-Act-2-desk
+    vanishing point (VP) gap `5 px` = `0.17%` (gate `<= 4%`,
+    `vy_desk_act2` programmatic `(2708, 1502)`); mullion leans
+    `0.025°` and `0.043°` (mean `0.034°`, clean-sky region of
+    interest (ROI)); rectangular tower vertical median lean
+    `0.000°` and `0.363°` (gate `<= 1°`); glass `p98`
+    Red-Green-Blue (RGB) `[188, 188, 207]` desktop and
+    `[184, 184, 200]` mobile (`<= 210`); upper sky `B > G > R`;
+    foreground preservation max diff `0` on all four plates.
+    Checked visually against `canary-wharf-night`,
+    `hampstead-garden` and `harley-street-clinic`
+    (`compare_four_scenes.jpg`) and at `100%` zoom around Act 1
+    appliances (`act1_patch_zones_zoom.png`, zero seams, posts
+    or ghosts).
+
+    Rebuilt `city-office` assets only:
+    `python3 scripts/build_hero_demo.py --scene city-office`
+    in `42.2 s`: desktop `2431.1 KB` (`2560x1440`, poster
+    `274.1 KB`) and mobile `857.7 KB` (`540x960`, poster
+    `54.4 KB`), `24` frames per second (fps), `10.375 s`
+    (within `<= 3.5 MB` and `<= 1.5 MB`). Bumped `?v=27` to
+    `?v=28` in `index.html` and `js/app.js`
+    (`js/app.js?v=20261231b`); replaced the footer Creative
+    Commons Attribution (`CC BY`) 2.0 photo credit with a
+    concise Artificial Intelligence (AI) architectural
+    visualisation note and updated the `city-office` `alt`
+    text to remove the "real" skyline claim; the other four
+    scenes are untouched. Live Chromium checks at `1920x930`
+    and `390x664` loaded `?v=28` URLs and verified Act 1
+    callout, the whip-pan, Act 2 and the final zoom, with
+    `0 px` horizontal overflow.
