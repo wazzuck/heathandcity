@@ -959,6 +959,17 @@ step 1.
    `--mobile-only` or `--desktop-only` where only one
    form factor changed. MUST NOT regenerate every
    scene for a one-scene plate change.
+   Full-rebuild parallelism. Before a full rebuild
+   (`--scene all` or `--scene new`), check host
+   resources (`nproc`, `free -h`, load average). The
+   builder `--jobs` option defaults to 0 (auto): scene
+   encodes then run concurrently (at most 2 workers)
+   only when the host has at least 4 cores, load below
+   75% of cores, and at least 6 GiB of RAM available;
+   otherwise they run sequentially, and the decision
+   is printed. `--jobs 1` forces sequential execution
+   for debugging or bit-identical reruns.
+   Single-scene builds are unaffected.
 2. Sync constants. Remeasure and commit any constant
    change with the master change (section 8).
 3. Bump cache versions. MUST increment the `?v=` query

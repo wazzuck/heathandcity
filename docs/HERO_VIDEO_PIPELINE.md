@@ -1773,3 +1773,61 @@ All 5 hero scenarios were regenerated and re-encoded with:
     passed, including the 80-column and British English
     checks), and a line-length scan of the added lines found
     no line over 80 columns.
+55. **Resource-aware parallel scene builds (`--jobs`)**
+    **(31 December 2026):** Operator request following a
+    live resource inspection during a sequential full
+    rebuild: the host has 4 cores, about 8 GiB of RAM
+    available and a load near 2.0, so a second concurrent
+    scene build fits comfortably instead of always
+    encoding scenes one after another. `main()` in
+    `scripts/build_hero_demo.py` now builds an ordered
+    scene task list (city-office first, then the new
+    scenes in declaration order) and runs it through
+    `_run_scene_tasks`: with one worker the in-process
+    sequential path is exactly as before, and with more
+    workers a forked `ProcessPoolExecutor` runs scene
+    builds concurrently (per-scene outputs are disjoint
+    `hero-<scene>-*` files; module globals are set before
+    the pool forks). Any parallel failure cancels pending
+    tasks, prints the traceback, shuts the pool down and
+    exits non-zero — never a silent partial success.
+
+    Decision logic: `--jobs` defaults to 0 (auto).
+    `_decide_workers` is pure (no I/O): one task always
+    means one worker; an explicit value of 1 or more is
+    honoured capped by the task count; auto allows 2
+    workers only with at least 4 cores, load below 75%
+    of the core count and at least 6 GiB available
+    memory (unreadable memory reads as 0, so auto falls
+    back to sequential). The cap of 2 in auto mode
+    exists because each scene build already uses internal
+    4-way thread pools plus x264 encoder threads, so
+    more workers would oversubscribe a 4-core host
+    during burst phases. Negative `--jobs` values are a
+    parser error, single-scene builds always run
+    sequentially with one info line, and every full
+    rebuild prints its decision (for example, on this
+    host: `[jobs] auto: cpu=4 load1=2.17
+    mem_available=9.4GiB -> workers=2 (tasks=5)`).
+    Rulebook section 11 records the pre-rebuild resource
+    check and the `--jobs 1` sequential override.
+
+    Verification: the decision table passes all six
+    specified cases (auto pass to 2; low memory, high
+    load and 2-core hosts to 1; explicit override to 3;
+    single task to 1). A smoke test against a scratch
+    image directory (shipped `img/` untouched) built
+    harley-street-clinic and mayfair-evening mobile-only
+    through the real task runner: sequential wall time
+    48.6 seconds versus parallel 28.8 seconds (1.69x),
+    with both outputs at 540x960, 24/1 fps, 9.5 seconds
+    and byte-identical sizes to the shipped files
+    (576984 and 761954 bytes). `python3 -m py_compile`
+    and `--help` show the new option, and negative
+    `--jobs` exits with a parser error. Note: item
+    numbers in this file may land out of order at merge
+    (items 52 to 54 exist or are in flight on other
+    branches); this item is appended at the end of this
+    branch numbered 55. The `STATUS.md` close-out is
+    recorded on `main`, with no specific item number
+    cited.

@@ -31,14 +31,18 @@ INVARIANTS:
 
 import argparse
 from collections import OrderedDict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import math
+import multiprocessing
 import os
 from pathlib import Path
 import queue
 import shutil
 import subprocess
+import sys
 import threading
+import time
+import traceback
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -64,6 +68,19 @@ DEFAULT_SCRATCH_DIR = Path.home() / ".cache/heathandcity-hero-assets/scratch"
 ASSETS_DIR = DEFAULT_ASSETS_DIR
 SCRATCH_DIR = DEFAULT_SCRATCH_DIR
 FAST_ENCODE = False
+
+# Scene-level parallel build gates (see _decide_workers).
+# Auto mode allows two scene workers only on hosts with
+# at least four cores, a 1-minute load average below
+# 75 per cent of the core count, and at least 6 GiB of
+# available memory.  The cap of two exists because each
+# scene build already runs internal thread pools plus
+# x264 encoder threads, so more workers would
+# oversubscribe the cores during burst phases.
+PAR_JOBS_MAX_AUTO = 2
+PAR_MIN_CPU = 4
+PAR_LOAD_FRAC = 0.75
+PAR_MIN_MEM_KB = 6 * 1024 * 1024
 
 DESK_BASE_NAME = "city_office_desktop_4x.png"
 MOB_BASE_NAME = "city_office_mobile_4x.png"
@@ -4656,6 +4673,238 @@ def build_new_scene_videos(
     )
 
 
+def _decide_workers(cpu_count, load1, mem_available_kb,
+                    requested, task_count):
+    """Decide the scene-level worker count (pure, no I/O).
+
+    Rules, in order: a single task always runs
+    sequentially; an explicit ``requested`` count of 1
+    or more is honoured as an operator override, capped
+    by the task count; otherwise (``requested`` 0, the
+    auto default) two workers are allowed only when the
+    host has at least ``PAR_MIN_CPU`` cores, the load
+    average is below ``PAR_LOAD_FRAC`` of the core
+    count, and at least ``PAR_MIN_MEM_KB`` of memory is
+    available, capped at ``PAR_JOBS_MAX_AUTO``.
+
+    Args:
+        cpu_count: Logical CPU count, or None/0 when
+            unknown (treated as 0, so auto stays safe).
+        load1: 1-minute load average.
+        mem_available_kb: Available memory in kibibytes;
+            0 when unreadable (auto then stays sequential).
+        requested: Operator ``--jobs`` value (0 = auto).
+        task_count: Number of scene tasks to run.
+
+    Returns:
+        Worker count between 1 and ``task_count``.
+    """
+    # Step 1: one task can never parallelise.
+    if task_count <= 1:
+        return 1
+    # Step 2: explicit operator override, capped.
+    if requested >= 1:
+        return min(requested, task_count)
+    # Step 3: auto gate on cores, load and memory.
+    cpu = cpu_count or 0
+    if (
+        cpu >= PAR_MIN_CPU
+        and load1 < cpu * PAR_LOAD_FRAC
+        and mem_available_kb >= PAR_MIN_MEM_KB
+    ):
+        return min(PAR_JOBS_MAX_AUTO, task_count)
+    return 1
+
+
+def _read_mem_available_kb():
+    """Read MemAvailable from /proc/meminfo, in kibibytes.
+
+    Returns:
+        Available memory in kibibytes, or 0 when the
+        file or the field is missing or unparsable, so
+        auto mode falls back to sequential work.
+    """
+    # Step 1: read the kernel memory summary.
+    try:
+        lines = Path("/proc/meminfo").read_text(
+            encoding="utf-8"
+        ).splitlines()
+    except OSError:
+        return 0
+    # Step 2: find and parse the MemAvailable field.
+    for line in lines:
+        if line.startswith("MemAvailable:"):
+            parts = line.split()
+            if len(parts) >= 2:
+                try:
+                    return int(parts[1])
+                except ValueError:
+                    return 0
+    return 0
+
+
+def _scene_jobs(requested, task_count):
+    """Read host resources and decide the worker count.
+
+    This is the I/O wrapper around ``_decide_workers``:
+    it samples CPU count, load average and available
+    memory, applies the pure decision, and prints one
+    decision line so operators can see why a full
+    rebuild ran parallel or sequential.
+
+    Args:
+        requested: Operator ``--jobs`` value (0 = auto,
+            1 or more = explicit worker override).
+        task_count: Number of scene tasks to run.
+
+    Returns:
+        Worker count from ``_decide_workers``.
+    """
+    # Step 1: sample the host (guarding platforms
+    # without load averages, treated as zero load).
+    cpu = os.cpu_count() or 0
+    try:
+        load1 = os.getloadavg()[0]
+    except (AttributeError, OSError):
+        load1 = 0.0
+    mem_kb = _read_mem_available_kb()
+    # Step 2: decide and report with the live numbers.
+    workers = _decide_workers(
+        cpu, load1, mem_kb, requested, task_count
+    )
+    mem_gib = mem_kb / (1024 * 1024)
+    if requested >= 1:
+        print(
+            f"[jobs] requested={requested} cpu={cpu} "
+            f"load1={load1:.2f} "
+            f"mem_available={mem_gib:.1f}GiB -> "
+            f"workers={workers} (tasks={task_count})"
+        )
+    else:
+        print(
+            f"[jobs] auto: cpu={cpu} load1={load1:.2f} "
+            f"mem_available={mem_gib:.1f}GiB -> "
+            f"workers={workers} (tasks={task_count})"
+        )
+    return workers
+
+
+def _build_scene_task(task, desktop_only, mobile_only):
+    """Run one scene build (top-level, fork-picklable).
+
+    Args:
+        task: ``("city-office",)`` for the city scene
+            (identical calls to the sequential path), or
+            ``("new", scene_id)`` for a NEW_SCENES scene.
+        desktop_only: Encode desktop outputs only.
+        mobile_only: Encode mobile outputs only.
+
+    Returns:
+        None.  Raises whatever the build raises, for
+        the parallel runner (or the caller, sequential)
+        to report.
+    """
+    # Step 1: the city scene uses the city dispatchers,
+    # which switch to the two-shot builder when its
+    # hardware master exists (as in sequential runs).
+    if task == ("city-office",):
+        if not mobile_only:
+            build_desktop_video()
+        if not desktop_only:
+            build_mobile_video()
+        return
+    # Step 2: a new-scene task encodes that one scene.
+    build_new_scene_videos(
+        task[1],
+        desktop_only=desktop_only,
+        mobile_only=mobile_only,
+    )
+
+
+def _run_scene_tasks(tasks, workers, desktop_only,
+                     mobile_only):
+    """Execute scene tasks in order, optionally in parallel.
+
+    Sequential execution (``workers`` 1) calls the same
+    in-process builders exactly as before.  Parallel
+    execution forks a process pool whose workers inherit
+    the already-set module globals (ASSETS_DIR,
+    SCRATCH_DIR, FAST_ENCODE, IMG_DIR); that is safe
+    because per-scene outputs are disjoint files
+    (``hero-<prefix>-*``), so concurrent writes never
+    touch the same path.  Two workers already
+    oversubscribe the cores during burst phases because
+    each scene internally uses 4-way thread pools plus
+    x264 encoder threads; that trade-off is accepted
+    and capped by ``_decide_workers``.
+
+    Args:
+        tasks: Ordered scene task tuples (see
+            ``_build_scene_task``).
+        workers: Scene-level worker count (1 = sequential).
+        desktop_only: Encode desktop outputs only.
+        mobile_only: Encode mobile outputs only.
+
+    Returns:
+        None on success.
+
+    Exit behaviour:
+        On any parallel task failure, pending futures
+        are cancelled, the traceback is printed, the
+        pool is shut down, and the process exits with
+        status 1 — never a silent partial success.
+        Sequential failures simply propagate, as before.
+    """
+    # Step 1: sequential path, identical to the
+    # pre-parallel build order and calls.
+    if workers <= 1:
+        for task in tasks:
+            started = time.time()
+            _build_scene_task(
+                task, desktop_only, mobile_only
+            )
+            elapsed = time.time() - started
+            print(f"[jobs] done {task} in {elapsed:.1f}s")
+        return
+    # Step 2: fork the pool (globals already set by
+    # main before this call, and inherited on fork).
+    ctx = multiprocessing.get_context("fork")
+    pool = ProcessPoolExecutor(
+        max_workers=workers, mp_context=ctx
+    )
+    futures = []
+    failed = False
+    try:
+        # Step 3: submit every task up front, then
+        # collect results in submission order.
+        for task in tasks:
+            started = time.time()
+            fut = pool.submit(
+                _build_scene_task, task,
+                desktop_only, mobile_only,
+            )
+            futures.append((fut, task, started))
+        for fut, task, started in futures:
+            fut.result()
+            elapsed = time.time() - started
+            print(f"[jobs] done {task} in {elapsed:.1f}s")
+    except Exception:
+        # Step 4: report, cancel what is still pending,
+        # and remember to exit after shutdown below.
+        traceback.print_exc()
+        failed = True
+        for fut, _task, _started in futures:
+            fut.cancel()
+        print("[jobs] FAILED: cancelling pending tasks",
+              file=sys.stderr)
+    finally:
+        # Step 5: always shut the pool down cleanly
+        # before any exit takes effect.
+        pool.shutdown(wait=True, cancel_futures=True)
+    if failed:
+        sys.exit(1)
+
+
 def main() -> None:
     """Build requested desktop 16:9 and mobile 9:16 hero MP4 openers."""
     global ASSETS_DIR, SCRATCH_DIR, FAST_ENCODE  # pylint: disable=global-statement
@@ -4693,30 +4942,53 @@ def main() -> None:
         action="store_true",
         help="Use Intel VA-API hardware encoder (or veryfast) for drafts",
     )
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=0,
+        help="Scene-level parallelism for full rebuilds: "
+        "0=auto (resource-checked, max 2), 1=sequential "
+        "(default: 0)",
+    )
     args = parser.parse_args()
+    if args.jobs < 0:
+        parser.error(
+            "--jobs must be >= 0 (0=auto, 1=sequential)"
+        )
     ASSETS_DIR = args.assets_dir.expanduser()
     SCRATCH_DIR = args.scratch_dir.expanduser()
     FAST_ENCODE = bool(args.fast)
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    # Step 1: build the ordered scene task list,
+    # preserving the historic output order (city first,
+    # then the new scenes in declaration order).
+    tasks = []
     if args.scene in ("all", "city-office"):
-        if not args.mobile_only:
-            build_desktop_video()
-        if not args.desktop_only:
-            build_mobile_video()
+        tasks.append(("city-office",))
     if args.scene in ("all", "new"):
         for sid in NEW_SCENES:
-            build_new_scene_videos(
-                sid,
-                desktop_only=args.desktop_only,
-                mobile_only=args.mobile_only,
-            )
+            tasks.append(("new", sid))
     elif args.scene in NEW_SCENES:
-        build_new_scene_videos(
-            args.scene,
-            desktop_only=args.desktop_only,
-            mobile_only=args.mobile_only,
+        tasks.append(("new", args.scene))
+    # Step 2: decide workers.  A single scene always
+    # runs sequentially, whatever --jobs says; a full
+    # rebuild asks the resource-checked decider.
+    if len(tasks) == 1:
+        print(
+            f"[jobs] single scene ({args.scene}): "
+            "sequential"
         )
+        workers = 1
+    else:
+        workers = _scene_jobs(args.jobs, len(tasks))
+    # Step 3: run the tasks (globals above are set
+    # before any fork, so pool workers inherit them).
+    _run_scene_tasks(
+        tasks, workers,
+        desktop_only=args.desktop_only,
+        mobile_only=args.mobile_only,
+    )
 
 
 if __name__ == "__main__":
