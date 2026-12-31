@@ -2175,6 +2175,51 @@
        page errors) and site, private-data and
        consistency checks pass.
 
+140. **City-office background warm saturation regrade (`?v=31`) (31 December
+     2026):**
+     - Operator reported that the city and St Paul's
+       background lighting looked bleached out and
+       colourless against the warm, vibrant foreground,
+       and asked for it to look better while keeping
+       high resolution.
+     - Deterministic native-resolution regrade of the
+       existing pure skyline plates (zero Artificial
+       Intelligence (AI) regeneration or network spend;
+       script `regrade_city_v31.py` in the hero-assets
+       scratch): zoned grade with the sky at x1.00 and rooftops
+       x1.30 saturation (luminance preserved),
+       warm balance
+       (Red x1.06, Blue x0.93, stronger below horizon),
+       gentle rooftop contrast, softer highlight
+       shoulder with
+       a per-form exposure ladder (desktop x0.81,
+       mobile x0.84) holding glass 98th percentile at
+       or below 205, a warm-neutral veil replacing the
+       cool veil, and mild clarity before the standard
+       gentle blur. Same horizon lock (y1497 desktop,
+       y1333 mobile), pair identity and foreground
+       pixels unchanged.
+     - Measured warmth restored where it was missing:
+       desktop rooftops saturation 0.152 to 0.281 (now
+       Red-Green-Blue (RGB) ordering R>G>B, warm) and
+       mobile rooftops 0.149 to 0.249, with skies kept
+       pale so towers stay separated from them (checker
+       skyline onset restored to 4.30%); final glass
+       p98 desktop [190,185,199] and mobile
+       [193,184,191]. Pre-grade masters backed up at
+       `upscaled_4x_bak_v31_pre_grade/`.
+     - Rebuilt city-office only (desktop 2,637.4
+       kilobytes, mobile 978.0 kilobytes, both 24
+       frames per second for 10.375 s); bumped city
+       desktop and mobile addresses to `?v=31` in
+       `index.html` and `js/app.js` with script cache
+       tag `js/app.js?v=20261231i`; the other four
+       scenes were untouched. Documented in
+       `docs/HERO_IMAGE_CONSISTENCY_RULES.md` section 7
+       rule 4 and `docs/HERO_VIDEO_PIPELINE.md` item
+       `52.`. Site, private-data and consistency
+       checks pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
