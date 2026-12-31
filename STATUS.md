@@ -2100,6 +2100,39 @@
        pixels overflow); site, private-data and
        consistency checks pass.
 
+138. **All headline text one colour in every scene
+     (31 December 2026):**
+     - Operator instructed that all headline text be
+       the same colour, noting the recently changed
+       Harley box had black text when the others are
+       white.
+     - Retired the Harley dark-ink headline variant
+       entirely (script class and stylesheet rule
+       removed): every scene's HTML headline is now
+       the shared near-white (`#f8f7f3`) on the shared
+       dark translucent pill, so Harley stays legible
+       on its cream wall from the pill behind white
+       text with no pale fill returning. Baked
+       `LOCAL AI - OFFLINE` caption tone may still
+       adapt per scene for legibility; the one-colour
+       rule governs the HTML headline (recorded in
+       `docs/HERO_IMAGE_CONSISTENCY_RULES.md` section
+       5.3).
+     - Pure overlay change with zero media binaries
+       changed (cache tags `styles.css?v=52` and
+       `js/app.js?v=20261231g` only); desktop cadence
+       and colours unchanged. Checker now fails if
+       the dark variant returns or the shared
+       pill/base colour changes (positive and
+       negative tests pass); independent main-session
+       Chromium spot checks confirm identical
+       computed colour and pill background on
+       city-office and harley-street-clinic with
+       `0 px` overflow. `verify_site.py`,
+       `verify_no_private_data.py` and the consistency
+       checker pass; logged in
+       `docs/HERO_VIDEO_PIPELINE.md` item `50.`.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
