@@ -2219,6 +2219,31 @@
        rule 4 and `docs/HERO_VIDEO_PIPELINE.md` item
        `52.`. Site, private-data and consistency
        checks pass.
+141. **Resource-aware parallel scene builds in the hero builder (31 December
+     2026):**
+     - Full hero rebuilds ran scenes strictly sequentially
+       even with idle host capacity (operator resource
+       inspection during a rebuild: 4 cores, load about
+       2.0, about 8 gibibytes of memory available).
+     - `scripts/build_hero_demo.py` gains `--jobs` (default
+       0 = auto): full rebuilds run up to two scene builds
+       concurrently only when at least 4 cores, load below
+       75 per cent of cores and at least 6 gibibytes of
+       memory are available; a replayed log line records
+       the decision; `--jobs 1` forces the previous
+       sequential path and single-scene builds are
+       unaffected. The cap rationale is recorded
+       (per-scene thread pools and encoder threads already
+       parallelise internally).
+     - Verified: decision-table unit cases pass (auto pass,
+       low-memory, high-load, two-core and single-task
+       cases, plus explicit override); a smoke test of the
+       harley-street and mayfair mobile builds ran 48.6 s
+       sequential versus 28.8 s parallel (1.69 times), with
+       identical dimensions and durations. Documented in
+       `docs/HERO_IMAGE_CONSISTENCY_RULES.md` section 11 and
+       `docs/HERO_VIDEO_PIPELINE.md` item `55.`. Site,
+       private-data and consistency checks pass.
 
 ## 2. Next
 
