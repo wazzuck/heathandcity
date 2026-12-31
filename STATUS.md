@@ -1913,6 +1913,40 @@
        (`0 px` horizontal overflow); `verify_site.py` and
        `verify_no_private_data.py` pass.
 
+133. **`city-office` `?v=29` mobile Act 1 sky-trim and image consistency rules
+     (31 December 2026):**
+     - Operator noted mobile Act 1 Artificial Intelligence (AI)
+       appliance box looked small (`8%` height, `35.7%` width) under
+       too much blank sky compared with other examples, and
+       instructed to trim out the sky and document per-image
+       consistency rules. Cropped mobile Act 1 master to its clean
+       centre glass pane (`x=326..1196`, top `y=960`) to `1530x2720`;
+       `mob_hw_box` and `mob_hw_led` remapped exactly (`(140.77,
+       953.26, 616.09, 1143.56)` and `(188.57, 1085.35)`).
+     - Resulting box prominence: width `62.8%`, height `14.1%`,
+       dead-centred (`50.06%`), skyline onset `4.30%` from top instead
+       of `25.03%` sky field; `LOCAL AI · OFFLINE` callout and
+       light-emitting diode glow verified aligned in live Chromium
+       frames. Rebuilt mobile only (`--mobile-only`, `9.1 s`) so desktop
+       video and poster bytes are unchanged; mobile MP4 `879.2 KB`
+       (`540x960`, 24 frames per second, `10.375 s`). Bumped
+       `city-office` URLs to `?v=29` (`js/app.js?v=20261231c`).
+     - Desktop consistency check across all five installed desktop
+       MP4s (`t=1.5 s` and `t=4.72 s` frames): desktop Act 1 `hw_box`
+       height `15.3%` matches `hampstead-garden`'s low-profile hero and
+       desktop Act 2 matches set grammar, so desktop image deliberately
+       unchanged (full-height glazed suite recorded as allowed scene
+       signature in rulebook).
+     - Added `docs/HERO_IMAGE_CONSISTENCY_RULES.md` (four image roles,
+       cross-pair and constant-sync rules, failure register),
+       executable `scripts/verify_hero_image_consistency.py`
+       (positive control pass on trimmed master, negative control
+       exit `1` on pre-trim master), binding policy 5 in
+       `AGENTS.local.md`, `docs/ARCHITECTURE.md` inventory rows and
+       `docs/HERO_VIDEO_PIPELINE.md` item `45.`. `verify_site.py`,
+       `verify_no_private_data.py` and checker pass; task worktree and
+       branch removed at close-out.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
