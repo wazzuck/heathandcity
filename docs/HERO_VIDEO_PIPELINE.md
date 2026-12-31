@@ -1617,3 +1617,68 @@ All 5 hero scenarios were regenerated and re-encoded with:
     desktop presentation is unchanged. The `STATUS.md`
     close-out is recorded on `main`, with no specific
     item number cited.
+52. **City-office background warm saturation regrade (`?v=31`) (31 December
+    2026):** Operator complaint: the city and St Paul's
+    background looked bleached out and colourless
+    against the warm, vibrant foreground, and the
+    operator asked for it to be improved while
+    keeping the high resolution. The regrade is
+    deterministic, from the existing native pure
+    skyline plates (`S_v28_sky_desk_4k.jpg`,
+    5440x3060, and `S_v28_sky_mob_2k.jpg`,
+    1530x2720): no regeneration, no network use
+    and zero Artificial Intelligence (AI) spend.
+    Script:
+    `~/.cache/heathandcity-hero-assets/scratch/city_v20/regrade_city_v31.py`;
+    report:
+    `~/.cache/heathandcity-hero-assets/composited_v31_city/grade_report.txt`.
+
+    Grade, in order: luminance-preserving saturation
+    (sky x1.45, rooftops x1.30, smoothstep blend over
+    `y` in [0.42H, 0.52H]); warm balance R x1.06,
+    G x1.015, B x0.93, full strength below the horizon
+    and half strength above it; linear contrast x1.10
+    about 0.5; hue-preserving highlight shoulder (knee
+    0.72, slope 0.55); exposure ladder per form factor
+    (desktop x0.81, mobile x0.84), extended beyond the
+    originally planned 0.94 floor because blue p98 was
+    still 236 at x0.94, so the p98 gate was prioritised
+    (p98 <= 205 per RGB channel for this grade; the
+    rulebook gate remains <= 210); warm-neutral veil
+    1.0% [0.97, 0.94, 0.89], replacing the previous
+    2.5% cool veil; and `UnsharpMask(radius=2,`
+    `percent=35, threshold=3)` before the standard
+    Gaussian blur (1.0 desktop, 0.8 mobile).
+
+    Measured on mask-0 glass pixels (before to after,
+    Hue-Saturation-Value (HSV) saturation): desktop sky
+    0.367 to 0.475 and desktop rooftops 0.152 to 0.281,
+    with mean R > G > B; mobile sky 0.321 to 0.414 and
+    mobile rooftops 0.149 to 0.249, with mean red and
+    green within 0.003 of each other and both above
+    blue. Final background glass p98 is desktop
+    Red-Green-Blue (RGB) [182, 180, 204] and mobile
+    [192, 183, 204].
+
+    Verification: the same horizon lock (+171 desktop
+    to `y1497`, +65 mobile to `y1333`), the same clean
+    `?v=25` foregrounds and `?v=26` masks, identical
+    background within each act pair (pair identity max
+    diff 0), foreground cores max diff 0 and exact
+    dimensions (5440x3060 desktop, 1530x2720 mobile).
+    Pre-grade `?v=30`-era city masters are backed up at
+    `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_v31_pre_grade/`.
+
+    Rebuilt with `python3 scripts/build_hero_demo.py
+    --scene city-office`: desktop 2642.5 KB (poster
+    307.1 KB) and mobile 962.8 KB (poster 61.6 KB),
+    both `24` frames per second (fps), `10.375 s`, at
+    2560x1440 desktop and 540x960 mobile. City desktop
+    and mobile URLs are both bumped to `?v=31` in
+    `index.html` and the `js/app.js` `fallbackScene`
+    (desktop was `?v=30`, mobile was `?v=29`); the
+    script cache tag is `js/app.js?v=20261231i`. The
+    other four scenes are untouched. Rulebook section
+    7, rule 4 now records the `?v=31` constants and
+    targets. The `STATUS.md` close-out is recorded on
+    `main`, with no specific item number cited.

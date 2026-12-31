@@ -730,6 +730,38 @@ scenes. Each pair must read as one continuous space.
    channel greater than green greater than red (B > G > R
    in Red-Green-Blue (RGB) order), so the sky reads
    blue and not grey or green.
+   City-office background grade (`?v=31`, 31 December
+   2026): a deterministic regrade from the native pure
+   skyline plates (`S_v28_sky_desk_4k.jpg`,
+   `S_v28_sky_mob_2k.jpg`) applies, in order,
+   luminance-preserving saturation (sky x1.45,
+   rooftops x1.30, with a smoothstep blend over `y`
+   in [0.42H, 0.52H], where `H` is the master height);
+   a warm balance (R x1.06, G x1.015, B x0.93 at full
+   strength below the horizon and half strength above
+   it); linear contrast x1.10 about 0.5; a
+   hue-preserving highlight shoulder (knee 0.72,
+   slope 0.55); an exposure ladder chosen per form
+   factor (desktop x0.81, mobile x0.84); a warm-neutral
+   veil of 1.0% [0.97, 0.94, 0.89], replacing the
+   previous 2.5% cool veil; and
+   `UnsharpMask(radius=2, percent=35, threshold=3)`
+   before the standard Gaussian blur (1.0 desktop,
+   0.8 mobile). The exposure ladder MAY deepen below
+   the originally planned 0.94 floor to meet the p98
+   gate for this grade: blue p98 was still 236 at
+   x0.94, so the p98 gate is prioritised, at p98
+   <= 205 per RGB channel for this grade (the
+   rulebook gate above remains <= 210). Saturation
+   and warmth targets, measured as
+   Hue-Saturation-Value (HSV) saturation on mask-0
+   glass pixels, are desktop sky >= 0.40 and desktop
+   rooftops >= 0.22; measured `?v=31` values are
+   desktop sky 0.475 and rooftops 0.281 (mean
+   R > G > B), and mobile sky 0.414 and rooftops
+   0.249 (mean R and G equal within 0.003, both
+   above B). Final background glass p98 is desktop
+   RGB [182, 180, 204] and mobile [192, 183, 204].
 5. Gentle blur only. Any depth blur applied to a hero
    plate MUST NOT exceed 1.2 pixels at logical scale.
    Heavy blur hides geometry errors and is a defect.
