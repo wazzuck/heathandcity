@@ -337,7 +337,36 @@ function initCinemaOpener() {
     "harley-street-clinic": 528.08
   };
 
-  // Step 3: Wake-fade windows in film seconds, each a
+  // Step 3: Appliance box tops in finished desktop video
+  // pixels. Each value is hw_box[1] from TWO_SHOT_SCENES in
+  // the builder, measured in the 756-pixel-tall desktop
+  // logical frame and converted with 1440 / 756 into the
+  // finished 2560 by 1440 desktop video. The city-office
+  // and hampstead-garden values use the dead-space-trimmed
+  // desktop boxes (31 December 2026). The consistency
+  // checker asserts every value against the builder again.
+  const ACT1_DESKTOP_BOX_TOP_MP4 = {
+    "city-office": 973.37,
+    "canary-wharf-night": 876.19,
+    "hampstead-garden": 970.25,
+    "mayfair-evening": 784.76,
+    "harley-street-clinic": 676.19
+  };
+
+  // Step 4: Desktop callout capital offset, in finished
+  // desktop video pixels. In _apply_device_cue the lone-
+  // appliance desktop layout anchors the stem 10 scaled
+  // units above the box top, draws a 38-unit stem up to
+  // the rule, then leaves a 10-unit gap below the rule
+  // before the capitals: 58 scaled units in total. One
+  // scaled unit is 2560 / 1440 finished pixels, and the
+  // capital height measured with the builder font at a
+  // 29-pixel size is 21 pixels, so the capital top sits
+  // 58 * (2560 / 1440) + 21 = 124.11 pixels above the box
+  // top, as drawn for the 2560 by 1440 desktop output.
+  const DESKTOP_CALLOUT_CAP_OFFSET_MP4 = 124.11;
+
+  // Step 5: Wake-fade windows in film seconds, each a
   // [fade start, fade end] pair. The held headline fades DURING
   // the Act 2 wake, while the monitor is still waking, so it
   // never sits white on white over the lit monitor, and it is
@@ -359,21 +388,22 @@ function initCinemaOpener() {
     "harley-street-clinic": [3.79, 4.29]
   };
 
-  // Step 4: The baked-in LOCAL AI callout sits above the box top.
+  // Step 6: The baked-in mobile LOCAL AI callout sits above
+  // the box top.
   // Its capital top is 75 finished-video pixels above the box
   // top: a 12-pixel stem anchor, plus a 36-pixel stem, plus an
   // 11-pixel gap below the rule, plus 16 pixels of capital
   // height, as drawn by _apply_device_cue in the hero builder.
   const CALLOUT_CAP_OFFSET_MP4 = 75;
 
-  // Step 5: A ten-pixel breathing gap, in Cascading Style Sheets
+  // Step 7: A ten-pixel breathing gap, in Cascading Style Sheets
   // (CSS) pixels, between the foot of the headline text and the
   // top of the LOCAL AI capitals. Ten keeps the two lines clearly
   // separate without leaving the headline stranded away from the
   // appliance box below.
   const HEADLINE_CALLOUT_GAP_PX = 10;
 
-  // Step 6: Remember the last applied shift. The shift starts
+  // Step 8: Remember the last applied shift. The shift starts
   // at zero (the headline at its stylesheet place at the top)
   // and is only written again when it moves by more than half a
   // CSS pixel, so repeated timeupdate events cannot keep
@@ -496,11 +526,12 @@ function initCinemaOpener() {
   }
 
   // Hold the single opening headline in one fixed spot just above
-  // the appliance box on phones, for the whole mobile film. The
-  // spot depends only on the scene box top and on where the video
-  // picture sits in the viewport: never on the beat, the current
-  // time, or any playback state, so the text cannot move between
-  // Act 1 and Act 2. On mobile the visible text is always beat
+  // the appliance box: on phones for the whole film, and on
+  // wider viewports through Act 1 until the wake fade ends. The
+  // spot depends only on the scene box top and on where the
+  // reference picture sits in the viewport: never on the beat,
+  // so the text cannot move between Act 1 and Act 2 while
+  // grouped. The visible text while grouped is always beat
   // zero, measured below. The function takes no arguments and has
   // no return value. Its side effects are limited to the
   // act1-near-box class and the --act1-headline-dy custom
@@ -522,22 +553,39 @@ function initCinemaOpener() {
       ? beatEl.querySelector(".cinema-headline__text")
       : null;
 
-    // Step 3: Grouping applies only in the phone media query,
-    // only while the headline is shown, and only for a scene
-    // whose box top is tabulated above. The reference element
-    // whose rectangle and fitting styles drive the geometry is
-    // the video normally, but the poster img while the poster
-    // fallback is active: then the video is hidden, so its
-    // rectangle is meaningless, while the poster plate shares
-    // the same stylesheet box and fitting rules and groups the
-    // headline correctly even on a cold poster-only load.
+    // Step 3: Choose the grouping mode. Phone viewports group
+    // for the whole film using the mobile map. Wider viewports
+    // group only inside the desktop Act 1 window: while the
+    // poster fallback is active (then there is no film time
+    // and the poster plate is what is on screen), or from the
+    // film start until this scene's wake fade end. The
+    // reference element whose rectangle and fitting styles
+    // drive the geometry is the video normally, but the poster
+    // img while the poster fallback is active: then the video
+    // is hidden, so its rectangle is meaningless, while the
+    // poster plate shares the same stylesheet box and fitting
+    // rules (cover anchored at centre 46% on desktop, contain
+    // anchored at the top on phones) and groups the headline
+    // correctly even on a cold poster-only load.
     const sceneId = currentScene && currentScene.id
       ? currentScene.id
       : "";
-    const boxTopMp4 = ACT1_MOBILE_BOX_TOP_MP4[sceneId];
+    const isMobileMode = headlineNearMq.matches;
+    const fadeWindow =
+      ACT1_WAKE_FADE[sceneId] || ACT1_WAKE_FADE["canary-wharf-night"];
+    const inDesktopWindow =
+      !isMobileMode &&
+      (posterFallbackActive ||
+        (!video.ended && video.currentTime < fadeWindow[1]));
+    const boxTopMp4 = isMobileMode
+      ? ACT1_MOBILE_BOX_TOP_MP4[sceneId]
+      : ACT1_DESKTOP_BOX_TOP_MP4[sceneId];
+    const calloutOffsetMp4 = isMobileMode
+      ? CALLOUT_CAP_OFFSET_MP4
+      : DESKTOP_CALLOUT_CAP_OFFSET_MP4;
     const refEl = posterFallbackActive ? posterEl : video;
     const applyNear = Boolean(
-      headlineNearMq.matches &&
+      (isMobileMode || inDesktopWindow) &&
         !headlineEl.classList.contains("is-hidden") &&
         refEl &&
         textEl &&
@@ -548,15 +596,11 @@ function initCinemaOpener() {
     // place at the top, exactly once. Guarding on remembered state
     // means later timeupdate events write nothing, so the return
     // journey animates smoothly one time only. The one exception
-    // is the phone poster fallback with no usable poster geometry
+    // is the poster fallback with no usable poster geometry
     // (step 3 then declines): the already-applied fixed spot is
     // simply kept until usable geometry returns.
     if (!applyNear) {
-      if (
-        headlineNearMq.matches &&
-        posterFallbackActive &&
-        lastAct1Dy !== 0
-      ) {
+      if (posterFallbackActive && lastAct1Dy !== 0) {
         return;
       }
       if (
@@ -575,16 +619,21 @@ function initCinemaOpener() {
     // axis ratio and crops the overflow; any other fitting
     // (contain on phones) scales by the smaller ratio and
     // letterboxes. The coordinate space stays the finished
-    // mobile video, 540 by 960, because the box top tabulated
+    // video for the active mode (540 by 960 on phones, 2560 by
+    // 1440 on wider viewports), because the box top tabulated
     // above lives in that space: for the video element its own
     // reported dimensions are used when available, and for the
-    // poster plate the same 540 by 960 space is used, which the
-    // mobile poster shares, so the fraction mapping below is
-    // identical either way.
+    // poster plate the same finished-video space is used,
+    // which each poster shares, so the fraction mapping below
+    // is identical either way.
     const vRect = refEl.getBoundingClientRect();
     const cs = window.getComputedStyle(refEl);
-    const naturalW = refEl === video ? video.videoWidth || 540 : 540;
-    const naturalH = refEl === video ? video.videoHeight || 960 : 960;
+    const fallbackNW = isMobileMode ? 540 : 2560;
+    const fallbackNH = isMobileMode ? 960 : 1440;
+    const naturalW =
+      refEl === video ? video.videoWidth || fallbackNW : fallbackNW;
+    const naturalH =
+      refEl === video ? video.videoHeight || fallbackNH : fallbackNH;
     const fitScale =
       cs.objectFit === "cover"
         ? Math.max(vRect.width / naturalW, vRect.height / naturalH)
@@ -636,7 +685,7 @@ function initCinemaOpener() {
     const localAiTopCss =
       vRect.top +
       dispTop +
-      ((boxTopMp4 - CALLOUT_CAP_OFFSET_MP4) / naturalH) * dispH;
+      ((boxTopMp4 - calloutOffsetMp4) / naturalH) * dispH;
     const targetBottomCss = localAiTopCss - HEADLINE_CALLOUT_GAP_PX;
 
     // Step 8: Measure the beat-zero text now. Its rectangle already
@@ -694,9 +743,9 @@ function initCinemaOpener() {
     });
     // Keep the fixed grouping in step with the beat change. This
     // one call covers the timed video path, the direct calls made
-    // during setup, and (through the mobile branch of
-    // syncHeadline) the whole phone film, where the beat never
-    // changes but the spot must still be held.
+    // during setup, and (through the branches of syncHeadline)
+    // the grouped windows on phones and in desktop Act 1, where
+    // beat zero never changes but the spot must still be held.
     syncAct1HeadlinePosition();
   }
 
@@ -713,9 +762,10 @@ function initCinemaOpener() {
   // When the phone media query itself flips, recompute everything
   // deterministically from the current film time. Entering phone
   // viewports runs syncHeadline, which sets beat zero, opacity,
-  // and the fixed spot. Leaving them clears the mobile inline
-  // opacity and grouped spot first, then runs the ordinary
-  // desktop logic from the same film time.
+  // and the fixed spot. Leaving them clears the phone inline
+  // opacity and grouped spot first, then runs the desktop
+  // logic from the same film time, which re-groups beat zero
+  // inside its Act 1 window with desktop geometry.
   function handleHeadlineNearChange() {
     if (!headlineNearMq.matches && headlineEl) {
       headlineEl.style.removeProperty("opacity");
@@ -789,6 +839,62 @@ function initCinemaOpener() {
       return;
     }
 
+    // Desktop behaviour: beat zero grouped near the box through
+    // Act 1, fading during the wake; the timed top beats resume
+    // at the fade end (step 3 below).
+    // Step 1 (desktop): the poster fallback keeps beat zero
+    // static in its grouped spot with full opacity. A poster
+    // has no film time to derive a fade from, and the cycle
+    // starter below declines to cycle beats while the fallback
+    // is active, so the grouped headline simply rests over the
+    // still Act 1 plate until the film can play.
+    if (posterFallbackActive) {
+      headlineEl.classList.remove("is-hidden");
+      headlineEl.classList.remove("is-zoomed");
+      setActiveBeat(0);
+      headlineEl.style.opacity = "1.000";
+      syncAct1HeadlinePosition();
+      return;
+    }
+
+    // Step 2 (desktop): inside the wake fade window, hold beat
+    // zero grouped near the box and fade it with the same
+    // smoothstep the phone branch uses, over the same
+    // ACT1_WAKE_FADE windows (see the frame evidence at that
+    // map). The fade end is after b1 on every scene (city
+    // 3.75 before 4.71; the other four 3.7 before 4.29), so at
+    // the fade end step 3 still lands on beat 1, never beat 0.
+    const deskFade =
+      ACT1_WAKE_FADE[currentScene.id] ||
+      ACT1_WAKE_FADE["canary-wharf-night"];
+    const deskFadeStart = deskFade[0];
+    const deskFadeEnd = deskFade[1];
+    if (!isEnded && currentTime < deskFadeEnd) {
+      headlineEl.classList.remove("is-hidden");
+      headlineEl.classList.remove("is-zoomed");
+      setActiveBeat(0);
+      let deskOpacity;
+      if (currentTime <= deskFadeStart) {
+        deskOpacity = 1;
+      } else {
+        const deskRawU =
+          (currentTime - deskFadeStart) /
+          (deskFadeEnd - deskFadeStart);
+        const deskU = Math.min(1, Math.max(0, deskRawU));
+        deskOpacity = 1 - deskU * deskU * (3 - 2 * deskU);
+      }
+      headlineEl.style.opacity = deskOpacity.toFixed(3);
+      syncAct1HeadlinePosition();
+      return;
+    }
+
+    // Step 3 (desktop): at or after the fade end, run the
+    // original timed top-beat behaviour below. This is a
+    // deliberate timing shift from the pre-grouping desktop
+    // cadence: beat 1 previously appeared at b1 during the
+    // wake; now beat 0 holds and fades through the wake, and
+    // beat 1 takes over at the top for the zoom, with beat 2
+    // after b2 as before.
     // Desktop and other wide viewports: clear any mobile inline
     // styles left over from a media-query change, exactly once,
     // then run the original timed-beat behaviour unchanged.
@@ -831,13 +937,17 @@ function initCinemaOpener() {
     let step = 0;
     headlineEl.classList.remove("is-hidden");
     headlineEl.classList.remove("is-zoomed");
-    // On phones the poster fallback keeps the single fixed
-    // message in its fixed spot (the grouping helper measures
-    // the poster plate geometry while the video stays hidden),
-    // so no beat cycling takes place there. Cycling the beats
-    // would move the reader's eye between focal points for no
-    // gain.
-    if (headlineNearMq.matches) {
+    // Whenever grouping is active over a poster — every phone
+    // fallback, and the desktop fallback whose static Act 1
+    // plate carries the grouped beat zero — keep the single
+    // fixed message static in its spot (the grouping helper
+    // measures the poster plate geometry while the video
+    // stays hidden), so no beat cycling takes place. Cycling
+    // beats over a still plate would move the reader's eye
+    // between focal points for no gain, and on desktop it
+    // would show later beats at the near-box spot over a
+    // plate that depicts only the opening beat's moment.
+    if (headlineNearMq.matches || posterFallbackActive) {
       headlineEl.style.opacity = "1";
       setActiveBeat(0);
       syncAct1HeadlinePosition();

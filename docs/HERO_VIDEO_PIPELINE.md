@@ -1474,6 +1474,94 @@ All 5 hero scenarios were regenerated and re-encoded with:
     recropped desktop scenes. The `STATUS.md`
     close-out is recorded on `main`, with no specific
     item number cited.
+51. **Desktop Act 1 headline brought into the centre view**
+    **(31 December 2026):** Operator feedback: the
+    desktop images also need the text brought into the
+    centre view, the desktop headline having been
+    pinned at the top of the frame far above the
+    appliance box — the same split focal point mobile
+    had before item 47. Desktop grouping was
+    previously left unchanged pending this review
+    (items 47 and 48); it is now implemented by
+    generalising the mobile helper rather than by any
+    stylesheet change: the existing near-box transform
+    and pill rules already apply at desktop sizes, and
+    `css/styles.css` is untouched in this change.
+
+    Geometry, in `initCinemaOpener` in `js/app.js`:
+    `ACT1_DESKTOP_BOX_TOP_MP4` holds box tops in
+    2560x1440 MP4 pixels (city-office 973.37,
+    canary-wharf-night 876.19, hampstead-garden
+    970.25, mayfair-evening 784.76, harley-street-
+    clinic 676.19), each recomputed from the live
+    builder `hw_box[1] * (1440 / 756)` constants and
+    matching the agreed values exactly (the city and
+    hampstead values use the item 49 dead-space-
+    trimmed desktop boxes). The desktop callout
+    capital offset is 124.11 MP4 pixels:
+    `58 * (2560 / 1440) + 21`, being the builder stem
+    anchor (10 scaled units), stem (38) and rule gap
+    (10) in the lone-appliance desktop layout of
+    `_apply_device_cue`, plus the 21-pixel capital
+    height measured with the builder font at 29 pixels.
+
+    Behaviour timeline on desktop: beat 0 sits grouped
+    10 CSS pixels above the callout capital through
+    Act 1, fades during the wake over the same
+    `ACT1_WAKE_FADE` windows as mobile, and at the fade
+    end the grouped inline styles clear exactly once
+    and the timed top beats resume — beat 1 from the
+    fade end until `b2`, beat 2 after `b2`. That
+    handover is a deliberate timing shift: beat 1
+    previously appeared at `b1` during the wake; now
+    beat 0 holds and fades through the wake and beat 1
+    takes over at the top for the zoom. In the poster
+    fallback desktop keeps beat 0 static grouped over
+    the still plate at full opacity, with no beat
+    cycling while the fallback is active. The helper
+    chooses mobile or desktop mode from the phone media
+    query, poster state and film time, keeping the
+    rendered-transform subtraction, half-pixel write
+    tolerance and safety floor identical; mobile
+    behaviour is unchanged. Only `js/app.js?v=`
+    `20261231h` (from `?v=20261231g`) moved in
+    `index.html`; the stylesheet tag (`?v=52`) and
+    every media URL are unchanged, with zero media
+    binary changes. Enforcement: rulebook section 3
+    rule 9 and section 5.3 rules 1 to 5 now state the
+    desktop grouping, offsets and handover; the
+    checker asserts the desktop map against
+    `hw_box[1] * (1440 / 756)` within 0.05 MP4 pixels
+    and the 124.11 offset within 0.01, and both
+    negative mutations (one desktop box top moved,
+    the offset moved) fail as required.
+
+    Measured in Chromium at desktop 1920x930 (served
+    film URLs asserted before the blob swap): at
+    `t=1.5 s` the headline foot to `LOCAL AI` capital-
+    top gaps were 10.02 CSS pixels (`city-office`, text
+    top 448.55), 10.03 (`canary-wharf-night`, top
+    375.65) and 10.03 (`harley-street-clinic`, top
+    225.65) — centred above each box, never top-
+    pinned — with opacity 1 and the one-colour white
+    text on the shared pill. Just before each fade end
+    (4.5 seconds city-office, 4.0 seconds for the other
+    two) the text top was unchanged within 0.00 pixels
+    while opacity fell to 0.381 (city-office) and 0.619
+    (others). At the fade end plus 0.3 seconds (5.0 and
+    4.6 seconds) the grouped class and inline opacity
+    were cleared and beat 1 sat at the top (20.45 CSS
+    pixels: "Instant answers.", "On-premises. Zero
+    cloud.", "Customised to your needs."); at
+    `t=10.2 s` city-office showed beat 2 at the top for
+    the final zoom. Resizing across the breakpoint at
+    `t=1.5 s` flipped the geometry cleanly in both
+    directions (mobile gap 9.96 CSS pixels, desktop gap
+    10.02, mobile again 9.96, measured 800 ms after each
+    resize and again after reseeking), with 0 pixels
+    horizontal overflow and zero page errors throughout.
+    The `STATUS.md` close-out is recorded on `main`,
+    with no specific item number cited.
 50. **Headline one-colour rule: per-scene dark variant retired**
     **(31 December 2026):** Operator instruction: "The
     text should all be the same colour. Make this a

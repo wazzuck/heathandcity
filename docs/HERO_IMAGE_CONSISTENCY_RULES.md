@@ -115,6 +115,11 @@ Applies to every scene `hw_base` master.
    the constants are wrong; fix the cause, not the glow.
 8. MUST NOT letterbox, pillarbox or blur-band this plate.
    The desktop hero fills a 1344x756 logical frame.
+9. MUST bring the Act 1 overlay headline into the
+   centre view grouped just above the baked-in
+   callout of this plate (section 5.3), rather than
+   pinning it at the top of the frame far above the
+   box at the bottom.
 
 City-office reference values (logical units):
 
@@ -417,12 +422,17 @@ no-blur gate.
    to include side props that the desktop hero shows
    at its edges.
 
-### 5.3 Mobile Act 1 and Act 2 overlay headline: one focal point
+### 5.3 Act 1 overlay headline: one focal point (mobile
+### throughout, desktop Act 1)
 
-This subsection governs the film overlay headline on
-mobile only. It applies under the media query
-`(max-width: 720px), (max-aspect-ratio: 3/4)` and in
-no other viewport. The overlay is the single beat-0
+This subsection governs the grouped film overlay
+headline: on mobile for the whole film under the
+media query `(max-width: 720px), (max-aspect-ratio:
+3/4)`, and on wider viewports from the film start
+until the wake fade ends (the poster fallback
+grouped window included). Outside those windows the
+desktop timed top-beat cadence applies unchanged
+(rule 4). The grouped overlay is the single beat-0
 line, `"Local private AI on your desk."`, set by
 `syncHeadline` in `js/app.js`. It is not the
 `LOCAL AI · OFFLINE` callout baked into the film by
@@ -439,7 +449,13 @@ line, `"Local private AI on your desk."`, set by
    capital top is `CALLOUT_CAP_OFFSET_MP4 = 75` MP4
    pixels above the box top in 540x960 MP4 space
    (12 stem anchor + 36 stem + 11 gap + 16 capital
-   height, as drawn by `_apply_device_cue`). The
+   height, as drawn by `_apply_device_cue`). On
+   desktop the same 10 CSS pixel gap applies above a
+   capital top that is
+   `DESKTOP_CALLOUT_CAP_OFFSET_MP4 = 124.11` MP4
+   pixels above the box top in 2560x1440 MP4 space
+   (58 scaled units at 2560/1440 plus a measured
+   21-pixel capital height). The
    grouped place is applied by the
    `.page-home .cinema-headline.act1-near-box` rule,
    which translates by `var(--act1-headline-dy, 0px)`
@@ -454,11 +470,14 @@ line, `"Local private AI on your desk."`, set by
    scene behind it. The grouped rule MUST NOT carry an
    opacity transition; the script smoothstep alone
    drives opacity (rule 3).
-2. Position lock through Act 2. MUST keep the same
+2. Position lock while grouped. MUST keep the same
    headline text and the same pixel position from
-   Act 1 into Act 2. MUST NOT slide the headline back
-   to the top at Act 2, and MUST NOT swap to beat 1
-   or beat 2 on mobile. Measured gate: the text top
+   Act 1 into Act 2 while grouped: on mobile for the
+   whole film, and on desktop from the film start
+   through the wake until the fade ends. MUST NOT
+   slide the headline back to the top while grouped,
+   and MUST NOT swap to beat 1 or beat 2 inside a
+   grouped window. Measured gate (mobile): the text top
    difference between `t=1.5 s` and the last full-opacity
    wake moment before the fade (`t=4.1 s` for
    `city-office`; `t=3.7 s` for the other four scenes)
@@ -498,24 +517,46 @@ line, `"Local private AI on your desk."`, set by
    opacity transition on the grouped rule and no
    state-machine class latching, so seeking and replay
    restore cleanly and nothing trails past the fade
-   end. The checker asserts the exact windows.
-4. Desktop unchanged. Desktop MUST keep its existing
-   timed top headline beat cadence (beats 0, 1 and 2
-   at `b1` and `b2`); the operator has not yet
-   reviewed desktop grouping, so no near-box place
-   applies there. Switching media queries MUST clear
-   mobile inline styles cleanly: the desktop branch
-   removes the inline `style.opacity` and the
+   end. On desktop the fade end hands over to the
+   timed top beats (rule 4) at the same windows. The
+   checker asserts the exact windows.
+4. Desktop Act 1 grouping, then top beats. On desktop
+   the operator has now reviewed the frame and asked
+   for the text to be brought into the centre view:
+   desktop was previously left at the top pending that
+   review, with the same split-focal-point defect
+   mobile had. Beat 0 MUST therefore sit grouped just
+   above the callout through Act 1 (rule 1, desktop
+   offset), fading during the wake at the same windows
+   as mobile (rule 3), under the same pill and
+   one-colour rule (rule 6). At the fade end the
+   desktop branch MUST clear the grouped inline styles
+   exactly once (inline `style.opacity`, the
    `--act1-headline-dy` custom property and the
-   `act1-near-box` class.
+   `act1-near-box` class) and run the timed top-beat
+   cadence: beat 1 from the fade end until `b2`, beat 2
+   after `b2`. That handover is a deliberate timing
+   shift — beat 1 previously appeared at `b1` during
+   the wake; now beat 0 holds and fades through the
+   wake and beat 1 takes over at the top for the zoom.
+   In the poster fallback desktop MUST likewise keep
+   beat 0 static grouped over the still plate at full
+   opacity, with no beat cycling (rule 8). Switching
+   media queries MUST clear and re-apply cleanly with
+   no stale grouped class or shift surviving a
+   breakpoint crossing.
 5. Constant sync and cache versions.
    `ACT1_MOBILE_BOX_TOP_MP4` in `js/app.js` mirrors
    `TWO_SHOT_SCENES[sid]["mob_hw_box"][1] * (960 / 1344)`
-   for every scene, within 0.05 MP4 pixels. MUST
-   update that map in the same commit as any
-   `mob_hw_box` change; the checker in section 11
-   enforces the match and MUST pass before
-   committing. MUST bump the `?v=` query of
+   for every scene, within 0.05 MP4 pixels.
+   `ACT1_DESKTOP_BOX_TOP_MP4` likewise mirrors
+   `TWO_SHOT_SCENES[sid]["hw_box"][1] * (1440 / 756)`
+   within 0.05 MP4 pixels, and
+   `DESKTOP_CALLOUT_CAP_OFFSET_MP4` MUST equal 124.11
+   within 0.01. MUST update those maps in the same
+   commit as any `mob_hw_box` or `hw_box` change; the
+   checker in section 11 enforces the matches and MUST
+   pass before committing. MUST bump the `?v=` query of
    `css/styles.css` or `js/app.js` in `index.html` for
    any change to either file, even when every video
    and poster binary is unchanged (in the critique-fix

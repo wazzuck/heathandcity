@@ -258,6 +258,23 @@ EXPECTED_CALLOUT_CAP_OFFSET_MP4 = 75.0
 # Expected gap in Cascading Style Sheets (CSS) pixels
 # between the headline foot and the callout capital top.
 EXPECTED_HEADLINE_CALLOUT_GAP_PX = 10.0
+# Desktop headline map sync constants. Desktop box tops
+# tabulated in `js/app.js` are the builder `hw_box[1]`
+# logical tops, measured in the 756-pixel-tall desktop
+# logical frame, scaled by 1440/756 into finished
+# 2560x1440 video pixels. The 0.05-pixel tolerance is
+# the same rounding allowance as the mobile map.
+DESKTOP_HEADLINE_VIDEO_HEIGHT = 1440.0
+DESKTOP_HEADLINE_MASTER_HEIGHT = 756.0
+# Expected desktop callout offset in finished video
+# pixels. The builder helper `_apply_device_cue` draws
+# the desktop `LOCAL AI` capital top above the box top
+# by a 10-unit stem anchor, a 38-unit stem and a 10-unit
+# gap below the rule (58 scaled units at 2560/1440 =
+# 103.11 pixels), plus a measured capital height of 21
+# pixels at the 29-pixel builder font size: 124.11 in
+# total. The checker asserts that simple numeric value.
+EXPECTED_DESKTOP_CALLOUT_CAP_OFFSET_MP4 = 124.11
 # Expected wake-fade windows in film seconds, each a
 # [fade start, fade end] pair for the mobile headline. The
 # fade runs during the Act 2 wake and ends strictly before
@@ -802,15 +819,17 @@ def check_native_mobile_master_pixels(
 
 
 def check_headline_map_sync(text: str) -> list[str]:
-    """Verify the mobile headline map against the builder.
+    """Verify the headline maps against the builder.
 
     Purpose: enforce rulebook section 5.3, rule 5. The
-    mobile overlay headline rests above the baked-in
-    `LOCAL AI` callout, whose position derives from the
-    appliance box top. That box top is tabulated twice:
-    once as `mob_hw_box` in the builder, and once as
-    `ACT1_MOBILE_BOX_TOP_MP4` in `js/app.js`. This helper
-    fails when the two copies disagree, so a builder
+    grouped overlay headline (mobile throughout, desktop
+    through Act 1) rests above the baked-in `LOCAL AI`
+    callout, whose position derives from the appliance
+    box top. That box top is tabulated twice for each
+    form factor: as `mob_hw_box` / `hw_box` in the
+    builder, and as `ACT1_MOBILE_BOX_TOP_MP4` /
+    `ACT1_DESKTOP_BOX_TOP_MP4` in `js/app.js`. This
+    helper fails when the copies disagree, so a builder
     constant change cannot silently strand the overlay.
     Args:
         text: full text of `js/app.js` as a string. The
@@ -1008,7 +1027,101 @@ def check_headline_map_sync(text: str) -> list[str]:
         )
         if not ok:
             failures.append(label)
-    # Step 7: return every failure label found above.
+    # Step 7: parse and compare the desktop headline
+    # map and offset. The desktop grouped headline rests
+    # above the same baked-in callout through Act 1, so
+    # its box tops must track `hw_box[1]` scaled by
+    # 1440/756 exactly as the mobile map tracks
+    # `mob_hw_box[1]` at step 3.
+    desk_match = re.search(
+        r"const ACT1_DESKTOP_BOX_TOP_MP4\s*=\s*\{(.*?)\};",
+        text,
+        re.S,
+    )
+    if desk_match is None:
+        print(
+            "[FAIL] headline desktop map block: "
+            "ACT1_DESKTOP_BOX_TOP_MP4 not found in js/app.js"
+        )
+        failures.append("headline desktop map block missing")
+        return failures
+    parsed_desk = {}
+    for scene_key, raw_value in re.findall(
+        r'"([a-z0-9-]+)"\s*:\s*([0-9.]+)',
+        desk_match.group(1),
+    ):
+        try:
+            parsed_desk[scene_key] = float(raw_value)
+        except ValueError:
+            print(
+                f"[FAIL] headline desktop map {scene_key}: "
+                f"unparsable value {raw_value!r}"
+            )
+            failures.append(f"headline desktop map {scene_key}")
+    desk_scale = (
+        DESKTOP_HEADLINE_VIDEO_HEIGHT
+        / DESKTOP_HEADLINE_MASTER_HEIGHT
+    )
+    for scene_id in expected_scenes:
+        cfg = builder.TWO_SHOT_SCENES[scene_id]
+        expected = cfg["hw_box"][1] * desk_scale
+        label = f"headline desktop map {scene_id}"
+        if scene_id not in parsed_desk:
+            print(
+                f"[FAIL] {label}: missing from "
+                f"ACT1_DESKTOP_BOX_TOP_MP4 "
+                f"(expected {expected:.2f})"
+            )
+            failures.append(label)
+            continue
+        found = parsed_desk[scene_id]
+        diff = abs(found - expected)
+        ok = diff <= HEADLINE_MAP_TOLERANCE_PX
+        status = "PASS" if ok else "FAIL"
+        print(
+            f"[{status}] {label}: "
+            f"expected {expected:.2f}, found {found:.2f} "
+            f"(diff {diff:.2f})"
+        )
+        if not ok:
+            failures.append(label)
+    # Step 8: parse and compare the desktop callout
+    # offset scalar against its derivation constant.
+    offset_match = re.search(
+        r"const DESKTOP_CALLOUT_CAP_OFFSET_MP4\s*=\s*"
+        r"([0-9.]+)\s*;",
+        text,
+    )
+    label = "headline desktop scalar DESKTOP_CALLOUT_CAP_OFFSET_MP4"
+    if offset_match is None:
+        print(f"[FAIL] {label}: constant not found")
+        failures.append(label)
+    else:
+        try:
+            found_offset = float(offset_match.group(1))
+        except ValueError:
+            print(
+                f"[FAIL] {label}: unparsable value "
+                f"{offset_match.group(1)!r}"
+            )
+            failures.append(label)
+        else:
+            ok = (
+                abs(
+                    found_offset
+                    - EXPECTED_DESKTOP_CALLOUT_CAP_OFFSET_MP4
+                )
+                <= HEADLINE_SCALAR_TOLERANCE
+            )
+            status = "PASS" if ok else "FAIL"
+            print(
+                f"[{status}] {label}: expected "
+                f"{EXPECTED_DESKTOP_CALLOUT_CAP_OFFSET_MP4:.2f}"
+                f", found {found_offset:.2f}"
+            )
+            if not ok:
+                failures.append(label)
+    # Step 9: return every failure label found above.
     return failures
 
 
