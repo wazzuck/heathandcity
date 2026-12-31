@@ -1682,3 +1682,76 @@ All 5 hero scenarios were regenerated and re-encoded with:
     7, rule 4 now records the `?v=31` constants and
     targets. The `STATUS.md` close-out is recorded on
     `main`, with no specific item number cited.
+54. **Image generation, grading and scale rules documented (31 December
+    2026):** Operator request: codify the generation, grading
+    and scale lessons from the recent hero changes as binding
+    rules, so a future session does not have to re-derive them
+    from pipeline history alone. This change adds section 13,
+    `Image generation, grading and scale rules`, to
+    `docs/HERO_IMAGE_CONSISTENCY_RULES.md`, after the failure
+    register in section 12, and adds one cross-reference
+    sentence in section 11 of that rulebook pointing a
+    generation, grading or scale change to section 13 before
+    the release steps. No code or media changed in this docs
+    change: the builder, the checker, every master and every
+    film or poster binary are untouched, and the only files
+    edited are this rulebook and this pipeline record.
+
+    Section 13 summary, in order: source, licence and honesty
+    (real photographs only under Creative Commons Attribution
+    (CC BY) 2.0 or 4.0, with the exact licence fields recorded
+    from source metadata before use, footer attribution and a
+    modification note; Artificial Intelligence (AI)-generated
+    scenes disclosed as visualisations covering every
+    generated scene, geographic plausibility for identifiable
+    landmarks, and no AI regeneration over a real photograph
+    claimed as untouched); generation workflow and cost
+    hygiene (a deterministic offline compositing and grading
+    counterpart in the same change, the $1.50 credit-balance
+    floor before every paid image call, per-call cost logging,
+    reference images resized before upload at at most 1536
+    pixels wide on desktop and 864 pixels in portrait, pure
+    background plates preferred over patching, and a backup
+    of every master before change); native resolution
+    preservation (highest-resolution source plates, Lanczos
+    resampling, established master sizes, and the blur and
+    highlight gates still binding after grading); colour and
+    light coherence (background graded to the foreground and
+    measured on mask-0 glass pixels by Hue-Saturation-Value
+    (HSV) saturation and mean Red-Green-Blue (RGB) ordering,
+    zoned sky and rooftop treatment with a smooth horizon
+    blend, binding tower and sky separation, every grade
+    constant documented, and mandatory before-and-after
+    sheets); scale coherence between the acts (anchor
+    measurements in both acts, correct scale in the
+    establishing framing with emphasis from the 1.15x
+    box-centred push-in, and rescale anchoring with remapped
+    constants in the same commit); and constant sync and
+    verification (builder constants, JavaScript maps and
+    checker expectations updated as one system, with release
+    evidence beyond section 11 for generation and grading
+    changes).
+
+    Cross-references and owning gates: licence, credit floor
+    and key hygiene stay owned by section 10, rules 1, 4 and 5;
+    grade constants and targets, the highlight gate, gentle
+    blur and the ban on patch artefacts stay owned by section
+    7, rules 4 to 6; the skyline-onset gate and the no-blur
+    gate stay owned by section 5.1, rules 6 and 15; box,
+    prominence and headline gates stay owned by sections 3
+    and 5, as updated by the push-in change; exact affine
+    remapping and same-commit remeasurement stay owned by
+    section 8; and the release procedure, including the
+    checker gates for Light-Emitting Diode (LED) containment,
+    box shares, screen aspect, skyline onset, the no-blur
+    mean absolute error (MAE) gate, and headline map sync,
+    stays owned by section 11 and
+    `scripts/verify_hero_image_consistency.py`. Section 13
+    states the new generation, grading and scale rules
+    without duplicating the numeric gates owned above.
+
+    Verified in this docs change: `python3
+    scripts/verify_site.py` passes (all verification checks
+    passed, including the 80-column and British English
+    checks), and a line-length scan of the added lines found
+    no line over 80 columns.

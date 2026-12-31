@@ -935,7 +935,9 @@ and fails. Both values were measured, not estimated.
 
 Follow these steps in order for any hero plate change.
 Record the evidence in `docs/HERO_VIDEO_PIPELINE.md`
-and `STATUS.md` in the same change.
+and `STATUS.md` in the same change. For a generation,
+grading or scale change, also follow section 13 before
+step 1.
 
 1. Rebuild only the affected scene. Use the builder
    `--scene` option for that scene identifier, with
@@ -1010,3 +1012,173 @@ and `STATUS.md` in the same change.
    fixed by the section 9 trim in `?v=29`.
 5. Paid generation — $0.6812 balance blocked every
    call at HTTP 402. Gate: section 10, rules 4 to 6.
+
+---
+
+## 13. Image generation, grading and scale rules
+
+This section governs how hero imagery is sourced, generated,
+graded and scaled. It supplements sections 3 to 12 and does not
+replace their numeric gates: where a number lives in an owning
+section, this section cross-refers to that section instead of
+repeating the number.
+
+### 13.1 Source, licence and honesty
+
+1. Real photographs MUST be used only under Creative Commons
+   Attribution (CC BY) 2.0 or 4.0 (section 10, rule 1), and
+   MUST NOT carry a ShareAlike (SA), NonCommercial (NC) or
+   NoDerivatives (ND) condition. Before any real photograph
+   is used, the exact licence fields MUST be recorded from the
+   source metadata: author, title, licence version and variant,
+   and source Uniform Resource Locator (URL). The footer MUST
+   carry author, title and source URL attribution, plus a
+   modification note stating what was changed, because Creative
+   Commons Attribution requires indicating changes.
+2. Artificial Intelligence (AI)-generated scenes MUST be
+   disclosed in the footer as visualisations, covering every
+   generated scene and not only the city skyline (section 5.3,
+   rule 12). A generated scene MUST NOT be described as real,
+   or as a real skyline, view or place, in alternative text,
+   captions, headlines or structured data (section 10, rule 2).
+3. Identifiable landmarks in generated imagery MUST be
+   geographically plausible from one viewpoint, or MUST be
+   deliberately abstract or defocused. A compressed, impossible
+   panorama MUST NOT be presented as a real office view: lesson
+   `?v=28`, where that presentation failed the brand-trust rule.
+4. AI generation MUST NOT be applied over a real photograph
+   while the result is claimed to be untouched, unaltered or
+   not regenerated. Any such regeneration or compositing MUST
+   be recorded honestly in the pipeline item, with the footer
+   modification note updated where section 10, rule 1 applies.
+
+### 13.2 Generation workflow and cost hygiene
+
+1. Online generation, for example Nano Banana via OpenRouter,
+   MUST always be paired in the same change with a deterministic
+   offline compositing and grading counterpart, so the film can
+   rebuild with no network (section 10, rule 3). An online-only
+   master with no offline path MUST NOT be shipped.
+2. The credit balance MUST be checked before every paid call,
+   and MUST be at least $1.50 before an image call, because the
+   provider pre-authorises about $0.98 or more regardless of
+   tier or reference size (section 10, rule 4). Lesson: a
+   $0.6812 balance produced seven $0 Hypertext Transfer Protocol
+   (HTTP) 402 attempts. On any HTTP 402 or balance error, work
+   MUST stop and MUST NOT resume paid calls until the floor is
+   met again. The per-call cost and the balance after each call
+   MUST be logged in the pipeline item (section 10, rule 6).
+   The key MUST live outside the repository and MUST NOT be
+   printed, logged, committed or pasted into any repository
+   file; refer to it by path only (section 10, rule 5).
+3. Reference images MUST be resized before upload: desktop
+   references to at most 1536 pixels wide, and portrait
+   references to at most 864 pixels wide. Prompts MUST state
+   the native resolution and aspect ratio explicitly.
+4. Compositing MUST prefer pure, unobstructed background
+   plates over patching object boxes out of finished plates.
+   Mirror-fill and clone-stamp object removal are prohibited
+   (section 7, rule 6; section 5.1, rule 12):
+   lesson `?v=28`, where patching left seams and duplicated
+   shapes behind the Act 1 appliance.
+5. Every new or replaced master MUST be backed up before the
+   change, into a directory named
+   `upscaled_4x_bak_<version>_pre_<change>/` in the master
+   assets location. A master MUST NOT be overwritten with no
+   backup of the prior version.
+
+### 13.3 Native resolution preservation
+
+1. Grading and compositing MUST start from the highest
+   resolution source plate available, for example a 5440x3060
+   pure skyline plate. Any resize MUST use Lanczos resampling.
+   A low-resolution generation MUST NOT be upscaled and then
+   claimed to carry native detail. Masters MUST be kept at
+   their established sizes: desktop 5440x3060, or 5376x3024
+   where a scene master was established at that size, and
+   mobile 1530x2720 (section 2, rule 5, for the exact gates).
+2. The gentle-blur limit in section 7, rule 5 MUST still be
+   respected after any grade, and the highlight gate in
+   section 7, rule 4 MUST still pass after grading: the
+   98th-percentile (p98) luminance gate remains binding, and a
+   grade MUST NOT be accepted by waiving it.
+
+### 13.4 Colour and light coherence
+
+1. The background MUST be graded to the foreground warmth and
+   saturation, measured on mask-0 glass pixels by
+   Hue-Saturation-Value (HSV) saturation and mean
+   Red-Green-Blue (RGB) channel ordering. A bleached or
+   colourless background fails this section even if its
+   geometry passes: lesson `?v=31`, where the skyline read as
+   bleached against a warm, vibrant foreground.
+2. Zoned treatment is allowed and expected: the sky zone and
+   the rooftops zone MAY take different saturation and
+   exposure, provided the join blends smoothly across the
+   horizon with no visible band or step.
+3. Tower and sky separation is binding. A saturated sky MUST
+   NOT converge to the tower-glass colour: lesson `?v=31`,
+   where the first grade failed the skyline-onset gate at
+   23.48% for exactly this reason and was corrected zonally.
+   Measured separation and the checker skyline-onset gate in
+   section 7, rule 4 and section 5.1, rule 6 govern, and MUST
+   be remeasured after any saturation increase.
+4. Every grade MUST be documented in the pipeline item for the
+   change and in the rulebook section that owns the scene,
+   with every constant recorded: saturation factors, warm
+   balance, contrast, highlight-shoulder knee and slope,
+   exposure-ladder outcome, veil, and unsharp-mask and blur
+   settings. An exposure ladder MAY deepen below its planned
+   floor to meet the p98 gate, but the deviation MUST be
+   recorded, with the planned and final values stated.
+5. Before-and-after sheets are mandatory evidence for any
+   grade change: the full frame and a 100% crop MUST both be
+   produced, and their location MUST be recorded in the
+   pipeline item.
+
+### 13.5 Scale coherence between Act 1 and Act 2
+
+1. Appliance apparent size MUST be measured against its scale
+   anchors in both acts, and the measurements MUST be recorded
+   in the pipeline item. The anchor set is the mug where a mug
+   is present (the city-office scenes), and lamp, chair, vase,
+   notebook and window mullions elsewhere. An unexplained 2x
+   to 5x device shrink across the whip-pan is a defect to fix,
+   not a styling choice: the relative scale MUST NOT change
+   between acts without a recorded reason.
+2. The establishing framing, at frame 0 and in the poster,
+   MUST carry the correct relative scale. Emphasis MUST come
+   from the slow, box-centred push-in at 1.15x (sections 3
+   and 5, as updated by the push-in change), rather than from
+   an overscaled static hero. All scale gates are measured at
+   scale 1.0, at frame 0. Edge scale cues, such as the mug or
+   lamp, MUST NOT be sliced by a crop or by the push-in.
+3. Any master rescale MUST anchor at the box centre-x and the
+   bottom contact point, MUST rebuild the contact shadow and
+   reflection for that scene light, and MUST remap the box and
+   Light-Emitting Diode (LED) constants (`hw_box`, `hw_led`,
+   `mob_hw_box` and `mob_hw_led`), together with the JavaScript
+   headline maps, in the same commit (section 8). The rescaled
+   plate MUST then pass 100% inspection of the appliance zone,
+   with no seams, ghosts or duplicated shapes (section 7,
+   rules 6 and 7).
+
+### 13.6 Constant sync and verification
+
+1. Builder constants, JavaScript maps
+   (`ACT1_MOBILE_BOX_TOP_MP4`, `ACT1_DESKTOP_BOX_TOP_MP4`, the
+   callout offsets, and the wake and push-in timings) and
+   checker expectations are one system. A change to any one of
+   them without the others is incomplete work: all affected
+   constants, maps and checker expectations MUST be updated
+   together in the same change (section 8; section 5.3,
+   rule 5; section 11, rule 4).
+2. Release evidence MUST follow section 11 and, for any
+   generation or grading change, MUST also include: the
+   before-and-after sheets from section 13.4, rule 5;
+   saturation, p98 and tower-sky separation measurements on
+   mask-0 glass pixels; the `ffprobe` size and duration gates
+   for the finished MPEG-4 Part 14 (MP4) files (section 11,
+   rule 6); and browser frames at the Act 1 start, at the
+   push-in end where a push-in applies, at the wake, and at
+   the final zoom.
