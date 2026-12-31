@@ -522,26 +522,30 @@ line, `"Local private AI on your desk."`, set by
    change `css/styles.css?v=50` and
    `js/app.js?v=20261231e` moved while media stayed at
    `?v=29`, `?v=15` and `?v=14`).
-6. Harley Street dark variant. That one scene sets
-   the headline against a pale cream wall, where the
-   white treatment was illegible and inverted against
-   the dark-ink baked-in callout. On
-   `harley-street-clinic` only, and only in mobile
-   near-box mode, the headline MUST use dark ink
-   (`#0f172a`) with a soft pale halo only and NO pill
-   or box background (`background: transparent`) via
-   the `act1-headline-dark` class. The operator
-   flagged the earlier pale fill as a conspicuous
-   white box beside the white appliance, inconsistent
-   with the other scenes' subtle dark pills and with
-   this scene's own scrim-0 baked callout (dark ink,
-   no box); the other scenes keep their dark
-   translucent pill. The class MUST be set
-   from the current scene on every qualifying grouping
-   call and removed with the near-box class on every
-   cleanup path (media-query change, desktop branch,
-   grouping-off path), so it can never leak onto
-   another scene or viewport.
+6. One headline colour. Headline text colour is ONE
+   colour in every scene and viewport: the stylesheet
+   base colour (`#f8f7f3`, near-white). No per-scene
+   colour inversion is permitted for
+   `.cinema-headline__text`. Distinguish carefully:
+   this rule governs the HTML overlay headline only;
+   the baked-in `LOCAL AI · OFFLINE` caption ink may
+   still adapt per scene (`cue_tone`) for legibility
+   on its background. Legibility on bright scenes
+   (`harley-street-clinic` cream wall) is provided by
+   the shared dark translucent pill behind the grouped
+   text (`rgba(11, 17, 29, 0.42)`), never by darkening
+   the text and never by a pale fill (which read as a
+   stray white box — operator-flagged and removed
+   31 December 2026). History: a per-scene dark
+   variant for Harley Street was introduced in the
+   critique fixes earlier on 31 December 2026 and
+   retired the same day on operator instruction for
+   consistency, after being observed rendering black
+   text while every other scene rendered white. The
+   checker asserts that no dark-variant class remains
+   in the script or stylesheet, that the shared pill
+   background is intact, and that the base near-white
+   colour is intact.
 7. Reduced motion. Under
    `(prefers-reduced-motion: reduce)` the opener MUST
    remain displayed as a static hero: the poster plate

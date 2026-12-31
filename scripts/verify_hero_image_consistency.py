@@ -1016,15 +1016,18 @@ def check_critique_presence(app_js_text, css_text, index_text):
     """Verify the critique-fix markers across the three files.
 
     Purpose: keep the mobile headline critique fixes from
-    silently unravelling. The script must carry the Harley
-    Street dark variant class, the stylesheet must carry
-    its rule with no pill fill behind the text, the
-    grouped transform without an opacity
-    transition (the script smoothstep drives opacity, so a
-    stylesheet transition could trail past the wake fade),
-    and the page must carry the visually hidden film
-    summary that assistive technology reaches instead of
-    the aria-hidden headline and video.
+    silently unravelling, under the one-colour rule
+    (rulebook section 5.3, rule 6). No per-scene dark
+    variant class may appear in the script or the
+    stylesheet; the grouped transform must carry no
+    opacity transition (the script smoothstep drives
+    opacity, so a stylesheet transition could trail
+    past the wake fade); every scene must share the
+    same dark translucent pill behind the grouped text
+    over the same near-white base colour; and the page
+    must carry the visually hidden film summary that
+    assistive technology reaches instead of the
+    aria-hidden headline and video.
     Args:
         app_js_text: full text of `js/app.js`.
         css_text: full text of `css/styles.css`.
@@ -1041,12 +1044,12 @@ def check_critique_presence(app_js_text, css_text, index_text):
     failures = []
     presence_checks = (
         (
-            "critique presence js harley dark class",
-            "act1-headline-dark" in app_js_text,
+            "critique presence js no dark variant class",
+            "act1-headline-dark" not in app_js_text,
         ),
         (
-            "critique presence css harley dark rule",
-            ".act1-headline-dark" in css_text,
+            "critique presence css no dark variant class",
+            "act1-headline-dark" not in css_text,
         ),
         (
             "critique presence index sr summary",
@@ -1079,31 +1082,48 @@ def check_critique_presence(app_js_text, css_text, index_text):
         print(f"[{status}] {label}")
         if not ok:
             failures.append(label)
-    # Step 3: the Harley Street dark rule must carry no
-    # pill fill. A pale fill there read as a stray white
-    # box beside the white appliance (operator-flagged),
-    # so the rule must set a transparent background and
-    # must not contain the old pale fill colour.
-    dark_match = re.search(
-        r"\.act1-headline-dark[^{]*\{(.*?)\}",
+    # Step 3: the shared pill behind the grouped text
+    # must keep its dark translucent background in every
+    # scene. Legibility on bright scenes comes from this
+    # pill over the one near-white text colour, never
+    # from inverting the text colour per scene.
+    pill_match = re.search(
+        r"\.cinema-headline\.act1-near-box\s+"
+        r"\.cinema-headline__text\s*\{(.*?)\}",
         css_text,
         re.S,
     )
-    label = "critique presence css harley no pill fill"
-    if dark_match is None:
+    label = "critique presence css shared pill background"
+    if pill_match is None:
         print(f"[FAIL] {label}: rule not found")
         failures.append(label)
     else:
-        dark_body = dark_match.group(1)
-        ok = (
-            "background: transparent" in dark_body
-            and "rgba(248, 246, 240" not in dark_body
-        )
+        ok = "rgba(11, 17, 29, 0.42)" in pill_match.group(1)
         status = "PASS" if ok else "FAIL"
         print(f"[{status}] {label}")
         if not ok:
             failures.append(label)
-    # Step 4: return every failure label found above.
+    # Step 4: the base headline text colour must remain
+    # the one near-white shared by every scene. The
+    # pattern anchors at a line start so the grouped
+    # pill selector (which begins a longer selector on
+    # its own line) cannot be mistaken for the base rule.
+    base_match = re.search(
+        r"(?m)^\.cinema-headline__text\s*\{(.*?)\}",
+        css_text,
+        re.S,
+    )
+    label = "critique presence css base headline colour"
+    if base_match is None:
+        print(f"[FAIL] {label}: rule not found")
+        failures.append(label)
+    else:
+        ok = "color: #f8f7f3" in base_match.group(1)
+        status = "PASS" if ok else "FAIL"
+        print(f"[{status}] {label}")
+        if not ok:
+            failures.append(label)
+    # Step 5: return every failure label found above.
     return failures
 
 

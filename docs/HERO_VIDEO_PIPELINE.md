@@ -1474,3 +1474,58 @@ All 5 hero scenarios were regenerated and re-encoded with:
     recropped desktop scenes. The `STATUS.md`
     close-out is recorded on `main`, with no specific
     item number cited.
+50. **Headline one-colour rule: per-scene dark variant retired**
+    **(31 December 2026):** Operator instruction: "The
+    text should all be the same colour. Make this a
+    rule as the recently changed box has black text
+    when the others are white." The Harley Street
+    mobile headline had been rendering dark navy
+    through the per-scene dark variant introduced in
+    the critique fixes earlier the same day, while the
+    other four scenes rendered near-white. That
+    variant is now retired entirely: every script
+    toggle and check for it is removed from `js/app.js`
+    and its stylesheet rule is deleted from
+    `css/styles.css`, so no code path can add it. All
+    five scenes now render the one base near-white
+    (`#f8f7f3`) over the same shared dark translucent
+    pill (`rgba(11, 17, 29, 0.42)`) in near-box mode;
+    legibility on the Harley Street cream wall comes
+    from that pill behind the white text, and the pale
+    fill removed in item 49 does not return (no white
+    box). The baked-in `LOCAL AI · OFFLINE` caption
+    ink may still adapt per scene through `cue_tone`;
+    that governs the film caption only, never the HTML
+    overlay headline. Cache tags only in `index.html`:
+    `css/styles.css?v=52` (from 51) and
+    `js/app.js?v=20261231g` (from `?v=20261231f`), with
+    zero media changes.
+
+    Enforcement: rulebook section 5.3 rule 6 is now
+    the binding one-colour rule, recording the dark
+    variant's same-day introduction and retirement;
+    `check_critique_presence` in the checker now
+    asserts the dark-variant class appears nowhere in
+    `js/app.js` or `css/styles.css`, that the shared
+    pill background is intact, and that the base
+    near-white colour is intact. Both negative
+    mutations fail as required: injecting the dark
+    class into the script text, and altering the pill
+    background value in the stylesheet text.
+
+    Measured in Chromium at mobile 390x664 and
+    `t=1.5 s`: computed text colour
+    `rgb(248, 247, 243)` and computed text background
+    `rgba(11, 17, 29, 0.42)` on all five scenes, the
+    dark-variant class absent everywhere, headline-foot
+    to `LOCAL AI` capital-top gaps of 9.96 CSS pixels
+    (`city-office`), 9.98 (`canary-wharf-night`), 10.05
+    (`hampstead-garden`), 9.99 (`mayfair-evening`) and
+    9.96 (`harley-street-clinic`), horizontal overflow
+    0 pixels and zero page errors. Desktop spot checks
+    (`city-office`, `harley-street-clinic` at
+    1920x930): the same white text colour, no dark
+    class, beat zero at the top (20.45 CSS pixels), so
+    desktop presentation is unchanged. The `STATUS.md`
+    close-out is recorded on `main`, with no specific
+    item number cited.

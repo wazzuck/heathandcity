@@ -503,9 +503,9 @@ function initCinemaOpener() {
   // Act 1 and Act 2. On mobile the visible text is always beat
   // zero, measured below. The function takes no arguments and has
   // no return value. Its side effects are limited to the
-  // act1-near-box and act1-headline-dark classes and the
-  // --act1-headline-dy custom property on headlineEl, plus the
-  // remembered last shift declared above. It is a function
+  // act1-near-box class and the --act1-headline-dy custom
+  // property on headlineEl, plus the remembered last shift
+  // declared above. It is a function
   // declaration, so it hoists within
   // initCinemaOpener and every caller may use it freely.
   function syncAct1HeadlinePosition() {
@@ -561,11 +561,9 @@ function initCinemaOpener() {
       }
       if (
         lastAct1Dy !== 0 ||
-        headlineEl.classList.contains("act1-near-box") ||
-        headlineEl.classList.contains("act1-headline-dark")
+        headlineEl.classList.contains("act1-near-box")
       ) {
         headlineEl.classList.remove("act1-near-box");
-        headlineEl.classList.remove("act1-headline-dark");
         headlineEl.style.setProperty("--act1-headline-dy", "0px");
         lastAct1Dy = 0;
       }
@@ -676,18 +674,6 @@ function initCinemaOpener() {
     // is entered on the first qualifying call.
     const needsClass = !headlineEl.classList.contains("act1-near-box");
     const movedEnough = Math.abs(dy - lastAct1Dy) > 0.5;
-    // Harley Street dark variant: that one scene sets the white
-    // headline against a pale cream wall, where it was illegible
-    // and clashed with the dark-ink baked-in callout below it.
-    // The dark class (dark ink on a pale pill, in the stylesheet)
-    // is toggled on every qualifying call, above the move guard,
-    // so a scene switch can never leak the variant onto another
-    // scene or lose it on Harley Street; toggling a class to the
-    // value it already holds changes nothing.
-    headlineEl.classList.toggle(
-      "act1-headline-dark",
-      sceneId === "harley-street-clinic"
-    );
     if (needsClass || movedEnough) {
       headlineEl.style.setProperty(
         "--act1-headline-dy",
@@ -734,7 +720,6 @@ function initCinemaOpener() {
     if (!headlineNearMq.matches && headlineEl) {
       headlineEl.style.removeProperty("opacity");
       headlineEl.classList.remove("act1-near-box");
-      headlineEl.classList.remove("act1-headline-dark");
       headlineEl.style.removeProperty("--act1-headline-dy");
       lastAct1Dy = 0;
     }
@@ -812,11 +797,9 @@ function initCinemaOpener() {
     }
     if (
       lastAct1Dy !== 0 ||
-      headlineEl.classList.contains("act1-near-box") ||
-      headlineEl.classList.contains("act1-headline-dark")
+      headlineEl.classList.contains("act1-near-box")
     ) {
       headlineEl.classList.remove("act1-near-box");
-      headlineEl.classList.remove("act1-headline-dark");
       headlineEl.style.removeProperty("--act1-headline-dy");
       lastAct1Dy = 0;
     }
