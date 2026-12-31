@@ -20,24 +20,30 @@
 
 ## 1. How the hero film is assembled
 
-1. Each scene follows Two-Shot Architectural Cinema at 24
-   frames per second (fps).
-2. Act 1 is a hardware hero plate with a boxless callout
-   reading `LOCAL AI · OFFLINE`, the Artificial
-   Intelligence (AI) offline label, anchored to the
-   hardware box and LED constants for that plate. The
-   camera pushes in slowly, box-centred, from
-   magnification 1.00 to 1.15 over frames 0 to 68
-   (section 5.3, rule 14), then holds through the
-   baked callout fade and the whip-pan.
-3. An eight-frame whip-pan at frames 88 to 95 moves to the
-   workstation room.
-4. Act 2 wakes the monitor at frames 96 to 113, then zooms
-   to the 60% sweet spot at frames 114 to 149.
-5. The User Interface (UI) sequence runs to 10.375 seconds.
-6. Final outputs are desktop MPEG-4 Part 14 (MP4) at
-   2560x1440, limited to 3.5 megabytes (MB), and mobile MP4
-   at 540x960, limited to 1.5 MB.
+1. Each scene follows Two-Shot Architectural Cinema at 24 frames per
+second (fps). 2. Act 1 is a hardware hero plate with a boxless callout
+reading `LOCAL AI · OFFLINE`, the Artificial Intelligence (AI) offline
+label, anchored to the hardware box and LED constants for that plate. The
+camera pushes in slowly, box-centred, from per-scene push magnification
+(see builder breath constants) over frames 10 to 68 (section 5.3, rule
+14), then holds through the baked callout fade and the whip-pan. 3. An
+eight-frame whip-pan at frames 88 to 95 moves to the workstation room. 4.
+Act 2 wakes the monitor at frames 96 to 113, then zooms to the 60% sweet
+spot at frames 114 to 149. 5. The User Interface (UI) sequence runs to
+10.375 seconds. 6. Final outputs are desktop MPEG-4 Part 14 (MP4) at
+2560x1440, limited to 3.5 megabytes (MB), and mobile MP4 at 540x960,
+limited to 1.5 MB.
+
+   Per-scene breaths: desktop `act1_breath` city 0.1304, canary 0.54,
+   hampstead 0.56, mayfair 0.50, harley 0.50; mobile `mob_act1_breath`
+   city 0.1304, canary 0.65, hampstead 0.65, mayfair 0.68, harley 0.75.
+   Push runs over frames 10 to 68 after a 0.42 s
+   establishing hold. Height ratios allow front-on
+   perspective down to 0.55: on the locked desk camera a
+   front-on box hides its lid depth, so silhouette height
+   reads lower at matched physical width. The width ratio
+   and the ground-contact row are the primary physical
+   scale anchors; height is the secondary check.
 
 Normative words: MUST and MUST NOT are hard gates. SHOULD
 is a strong default; departures need a recorded reason.
@@ -78,14 +84,16 @@ to named builder constants in one logical space.
    `MOB_BASE_NAME` is `city_office_mobile_4x.png`, with
    `MOB_SCR`, `MOB_BOX`, `MOB_LED`, `ORIG_MOB_W` and
    `ORIG_MOB_H`. Other scenes use `mob_*` scene constants.
-5. Master pixel sizes are exact. Desktop masters are
-   5440x3060 Portable Network Graphics (PNG) files. Mobile
-   masters are 1530x2720 PNG files. The checker verifies
-   the four `city-office` masters by name and pixel size,
-   and verifies each other scene native mobile Act 1
-   master at 1530x2720 whenever that file is present; in
-   a custom staging directory where it is absent, the
-   checker prints an `[INFO]` skip instead (section 11).
+ 5. Master pixel sizes are exact. City-office masters
+    are `5440x3060` desktop and `1530x2720` mobile
+    Portable Network Graphics (PNG) files; the four
+    scale-matched scenes use `5376x3024` desktop and
+    `3024x5376` mobile matching their Act 2 masters.
+    The checker verifies the four `city-office`
+    masters and each other native mobile Act 1 master
+    against its expected size (equal to its Act 2 room
+    master size) whenever present; absent staging files
+    print `[INFO]` skips (section 11).
 6. Logical coordinates are builder units, not master
    pixels. Desktop logical space is 1344x756; mobile
    logical space is 756x1344. Never mix the two spaces.
@@ -96,41 +104,42 @@ to named builder constants in one logical space.
 
 Applies to every scene `hw_base` master.
 
-1. MUST centre `hw_box` horizontally at 50% plus or minus
-   1.5% of `orig_hw_size` width. Measured reference across
-   the five installed scenes: centre 49.9% to 50.5%.
-2. MUST keep box width at least 14% of frame width and box
-   height at least 14% of frame height. Measured
-   reference: width 15.0% to 37.6%, height 15.3% to 38.5%.
-3. SHOULD keep the box bottom in the measured band of
-   83.1% to 87.3% of frame height unless the scene design
-   records a reason in the pipeline document.
-4. MUST keep `hw_led` strictly inside `hw_box`, and both
-   inside the logical bounds 0 to 1344 by 0 to 756 (or the
-   scene `orig_hw_size` where a scene ever differs).
-5. MUST anchor the boxless `LOCAL AI · OFFLINE` callout to
-   `hw_box` and `hw_led`, so the callout sits above the
-   lid of the physical box it names.
-6. MUST present one sculptural hero object: the box is
-   the subject, near centre frame, with no competing
-   workstation, monitor or second appliance in frame.
-7. MUST render the LED glow on the physical LED point at
-   build time. If the glow misses the box, the plate or
-   the constants are wrong; fix the cause, not the glow.
-8. MUST NOT letterbox, pillarbox or blur-band this plate.
-   The desktop hero fills a 1344x756 logical frame.
-9. MUST bring the Act 1 overlay headline into the
-   centre view grouped just above the baked-in
-   callout of this plate (section 5.3), rather than
-   pinning it at the top of the frame far above the
-   box at the bottom.
-10. MUST push in on this plate during Act 1 exactly as
-    section 5.3, rule 14 defines: box-centred crop,
-    magnification 1.00 to 1.15 over frames 0 to 68,
-    holding at full magnification before the whip-pan.
-    Hero gates in this section are measured at frame 0,
-    where the scale factor is 1.0, so they are unchanged
-    by the push-in.
+1. `city-office` (retained): MUST centre `hw_box` horizontally at 50% plus
+or minus 1.5% of `orig_hw_size` width. The four rescaled scenes are
+exempt: rule 11 governs them instead, and no centre-near-50% gate may
+apply to a scale-matched box, which sits on the right of the desk. 2.
+`city-office` (retained): MUST keep box width at least 14% of frame width
+and box height at least 14% of frame height. The four rescaled scenes are
+exempt: rule 11 governs them instead. 3. SHOULD keep the box bottom in the
+measured band of 83.1% to 87.3% of frame height unless the scene design
+records a reason in the pipeline document. 4. MUST keep `hw_led` strictly
+inside `hw_box`, and both inside the logical bounds 0 to 1344 by 0 to 756
+(or the scene `orig_hw_size` where a scene ever differs). 5. MUST anchor
+the boxless `LOCAL AI · OFFLINE` callout to `hw_box` and `hw_led`, so the
+callout sits above the lid of the physical box it names. 6. MUST present
+one sculptural hero object: the box is the subject, near centre frame,
+with no competing workstation, monitor or second appliance in frame. 7.
+MUST render the LED glow on the physical LED point at build time. If the
+glow misses the box, the plate or the constants are wrong; fix the cause,
+not the glow. 8. MUST NOT letterbox, pillarbox or blur-band this plate.
+The desktop hero fills a 1344x756 logical frame. 9. MUST bring the Act 1
+overlay headline into the centre view grouped just above the baked-in
+callout of this plate (section 5.3), rather than pinning it at the top of
+the frame far above the box at the bottom. 10. MUST push in on this plate
+during Act 1 exactly as section 5.3, rule 14 defines: box-centred crop,
+per-scene push magnification (see builder breath constants) over frames 10
+to 68, holding at full magnification before the whip-pan. Hero gates in
+this section are measured at frame 0, where the scale factor is 1.0, so
+they are unchanged by the push-in. 11. The four rescaled scenes (`canary-
+wharf-night`, `hampstead-garden`, `mayfair-evening` and `harley-street-
+clinic`): MUST match Act 2 scale. At frame 0, the `hw_box` height share
+divided by the Act 2 `desk_box` height share (`desk_box` over
+`orig_desk_size` in `NEW_SCENES`) MUST lie between 0.55 and 1.40, and the
+width-share ratio MUST lie between 0.65 and 1.50. A ratio of 1.0 keeps
+exactly the Act 2 apparent size. These ratios replace the absolute centre,
+minimum-size and top gates of rules 1 to 3 for these four scenes; `hw_led`
+inside `hw_box` and `hw_box` inside the frame still MUST hold. `city-
+office` retains rules 1 to 3 unchanged.
 
 City-office reference values (logical units):
 
@@ -159,9 +168,13 @@ MP4s, compared side by side. Desktop Act 1 box shares:
    merely to chase cube-shaped box areas. MUST preserve
    each appliance's true chassis proportions (the tall
    `harley-street-clinic` tower appliance is a scene
-   signature) while meeting the cross-scene gates:
-   centre 50% plus or minus 1.5%, bottom 78% to 89%,
-   height at least 14%, width at least 14%.
+   signature) while meeting the governing gates:
+   `city-office` keeps centre 50% plus or minus 1.5%,
+   bottom 78% to 89%, height at least 14% and width at
+   least 14%; the four rescaled scenes meet the
+   Act 1-to-Act 2 scale-ratio gates in section 3,
+   rule 11 instead (the pre-rescale benchmark table
+   above is retained as measured history).
 3. Allowed scene signatures, explicitly NOT defects:
    `city-office` is a full-height glazed City suite,
    glass to the top of frame with Portland stone piers
@@ -265,13 +278,17 @@ missing native master file (section 5.2).
 All shares below are fractions of the logical frame
 (756 wide by 1344 high), expressed as percentages.
 
-1. MUST keep the box width between 35% and 80% of
-   frame width. This cross-scene gate applies to every
-   scene with `mob_hw_base`.
-2. MUST keep the box height between 13% and 36% of
-   frame height, on the same cross-scene basis.
-3. MUST centre the box horizontally at 50% plus or
-   minus 5% of frame width (45% to 55%).
+1. `city-office` (retained): MUST keep the box width
+   between 35% and 80% of frame width. The four
+   rescaled scenes are exempt; rule 16 governs them.
+2. `city-office` (retained): MUST keep the box height
+   between 13% and 36% of frame height. The four
+   rescaled scenes are exempt; rule 16 governs them.
+3. `city-office` (retained): MUST centre the box
+   horizontally at 50% plus or minus 5% of frame width
+   (45% to 55%). The four rescaled scenes are exempt:
+   a scale-matched box sits on the right of the desk,
+   and no centre gate may apply to it (rule 16).
 4. MUST keep `mob_hw_led` strictly inside `mob_hw_box`.
 5. `city-office` MUST also pass its tighter retained
    gates, which are a subset of rules 1 to 3: width
@@ -279,11 +296,12 @@ All shares below are fractions of the logical frame
    minus 1%, box top 60% to 74% of height, and box
    bottom 78% to 88% of height. The checker enforces
    the tighter city ranges directly. The four other
-   scenes are gated by rules 1 to 4 only, because
-   their true chassis proportions (for example the
-   tall `harley-street-clinic` tower and the low
-   `hampstead-garden` appliance) sit outside the city
-   top and bottom bands by design.
+   scenes are gated by rule 16 (scale ratio), rule 4
+   (LED inside box) and rule 15 (no-blur MAE) only,
+   because their true chassis proportions (for
+   example the tall `harley-street-clinic` tower and
+   the low `hampstead-garden` appliance) sit outside
+   the city top and bottom bands by design.
 6. `city-office` MUST trim excess sky. The tallest
    tower top inside the centre glass pane must sit
    within the top 12% strip of frame height measured
@@ -348,6 +366,22 @@ All shares below are fractions of the logical frame
     directory, the checker prints an `[INFO]` skip for
     that file-based check; the default assets directory
     holds every file, so every gate runs there.
+16. The four rescaled scenes (`canary-wharf-night`,
+    `hampstead-garden`, `mayfair-evening` and
+    `harley-street-clinic`): MUST match Act 2 scale.
+    At frame 0, the `mob_hw_box` height share divided
+    by the Act 2 `mob_box` height share (`mob_box` over
+    `orig_mob_size` in `NEW_SCENES`) MUST lie between
+    0.55 and 1.40, and the width-share ratio MUST lie
+    between 0.65 and 1.50. These ratios replace rules
+    1 to 3 for these four scenes (operator instruction:
+    Act 1 apparent size must match Act 2 across the
+    whip-pan). In place of any centre gate, `mob_hw_box`
+    MUST lie inside the logical frame
+    (`0 <= x0 < x1 <= width`, likewise for height), and
+    rule 4 (`mob_hw_led` inside `mob_hw_box`) and rule
+    15 (no-blur MAE at or above 20.0) still MUST hold.
+    `city-office` retains rules 1 to 8 unchanged.
 
 City-office measured values after the `?v=29` trim,
 taken directly from the current constants:
@@ -360,10 +394,12 @@ taken directly from the current constants:
 - Desk back edge at about 76.9%; desk share 23.1%.
 
 The four converted scenes (mobile `?v=15`, 31 December
-2026), measured from the installed constants. All five
-scenes pass the cross-scene gates in rules 1 to 4 (the
-city tighter gates in rules 5 to 7 are a subset, so
-`city-office` passes both regimes):
+2026), measured from the installed constants. These
+pre-rescale values are retained as history: after the
+scale rescale, the four scenes are governed by rule 16
+instead of rules 1 to 3, while `city-office` passes
+both its retained gates and the tighter city gates in
+rules 5 to 7:
 
 - `canary-wharf-night`: `mob_hw_box` (167.12, 1045.96,
   588.88, 1304.64); `mob_hw_led` (409.13, 1212.56);
@@ -575,10 +611,15 @@ line, `"Local private AI on your desk."`, set by
    `DESKTOP_CALLOUT_CAP_OFFSET_MP4` MUST equal 124.11
    within 0.01. The push-in constants MUST likewise agree
    in both files: builder `ACT1_PUSH_START_FRAME` and
-   `ACT1_PUSH_END_FRAME`, every per-scene `act1_breath`
-   and `mob_act1_breath` (0.1304), and script
-   `ACT1_PUSH_BREATH`, `ACT1_PUSH_START_FRAME`,
-   `ACT1_PUSH_END_FRAME` and `ACT1_PUSH_FPS` (rule 14).
+   `ACT1_PUSH_END_FRAME`, and the per-scene breath maps.
+   The script MUST hold `ACT1_PUSH_BREATH_DESKTOP`
+   (mirroring each builder `act1_breath`) and
+   `ACT1_PUSH_BREATH_MOBILE` (mirroring each builder
+   `mob_act1_breath`), every entry equal to its builder
+   constant within 0.001 for all five scenes, alongside
+   script `ACT1_PUSH_START_FRAME`, `ACT1_PUSH_END_FRAME`
+   and `ACT1_PUSH_FPS` (rule 14). The former scalar
+   `ACT1_PUSH_BREATH` is retired.
    MUST update those maps in the same
    commit as any `mob_hw_box` or `hw_box` change; the
    checker in section 11 enforces the matches and MUST
@@ -670,7 +711,9 @@ line, `"Local private AI on your desk."`, set by
     landmarks or breaching the box gates. Preferred
     after trimming: mobile box top at 55% to 70% of
     frame height; desktop `hw_box` top at 58% to 68%
-    where the scenery allows. Hard checker gates: the
+    where the scenery allows. Hard checker gates
+    (`city-office` only; the four rescaled scenes are
+    governed by their scale ratios instead): the
     native mobile box top MUST be at most 76% (the
     80% width gate binds first on wide low boxes, so
     a tighter top bound is infeasible there) and the
@@ -692,10 +735,16 @@ line, `"Local private AI on your desk."`, set by
     2026). Every scene MUST push in during Act 1 in both
     form factors: a box-centred clamped crop
     (`_act1_crop` in the builder) from magnification 1.00
-    to 1.15, driven by per-scene breath 0.1304
-    (`act1_breath` desktop, `mob_act1_breath` mobile) and
-    eased by `_act1_push_zoom` over frames 0 to 68 at 24
-    frames per second (0 to 2.833 seconds). The push MUST
+    to a per-scene magnification of `1 / (1 - breath)`
+    (1.15 at the initial breath of 0.1304, larger for the
+    rescaled scenes at their final breaths in section 1),
+    driven by the per-scene breath (`act1_breath`
+    desktop, `mob_act1_breath` mobile; both maps started
+    at 0.1304 for every scene and now differ per scene,
+    with builder and script maps moving together, rule
+    5) and eased by `_act1_push_zoom` over frames 10 to
+    68 at 24 frames per second (a 0.42 s establishing
+    hold, then 0.417 to 2.833 seconds). The push MUST
     complete before the baked callout fade begins (frame
     72 on desktop and city mobile; frame 68 on generic
     mobile, where completion coincides with the fade
@@ -707,15 +756,22 @@ line, `"Local private AI on your desk."`, set by
     tracking below assumes the bottom-anchored case,
     which MUST hold for every scene and form factor:
     box centre fraction at least
-    `1 - (1 - 0.1304) / 2` = 56.52% of frame height
-    (measured centres span 66.20% to 84.32%). The grouped
+    `1 - (1 - breath) / 2`, computed per scene and form
+    factor from that scene breath (56.52% at the initial
+    breath of 0.1304; measured centres span 66.20% to
+    84.32%). At push end the box height share MUST lie
+    between 8% and 75% of frame height and the pushed
+    box MUST stay inside the frame. The grouped
     headline MUST track the moving callout with the same
     easing: at film time `t` the progress is the builder
-    smootherstep of `t * 24` over frames 0 to 68 (0 in
+    smootherstep of `t * 24` over frames 10 to 68 (0 in
     the poster fallback, whose plate is frame 0), the
     pushed box top fraction is the frame 0 top fraction
     minus `(1 - scale)` divided by `scale`, with
-    `scale = 1 - 0.1304 * progress`, and the foot then
+    `scale = 1 - breath * progress` for the active scene
+    and form factor (mobile map on phones, desktop map
+    elsewhere, falling back to 0 if undefined), and the
+    foot then
     rests `HEADLINE_CALLOUT_GAP_PX` above the capital top
     at the unscaled callout offset (the callout is drawn
     in finished-video pixels after the crop resize). The
@@ -735,10 +791,44 @@ line, `"Local private AI on your desk."`, set by
     class MUST be cleared wherever the grouped place is
     cleared (grouping window exit, media-query change,
     desktop handover to the timed top beats). The
-    checker asserts the breath, window and frame-rate
-    constants in both files, the helper and class toggle
-    in the script, the pushing stylesheet rule, and the
-    bottom-anchor precondition per scene (section 11).
+    checker asserts both breath maps against the builder
+    within 0.001, the window and frame-rate constants in
+    both files, the helper and class toggle in the
+    script, the pushing stylesheet rule, the
+    bottom-anchor precondition per scene (from its own
+    breath), and the push-end height and inside-frame
+    gates (section 11).
+15. Canary-wharf focus-pull background bokeh. Only
+    `canary-wharf-night` MUST set `act3_bokeh` to true;
+    every other scene MUST leave it absent or false.
+    The builder helper `_apply_focus_bokeh` MUST return
+    its input unchanged when the radius is at or below
+    0.05 pixels, so the zoomed-out frame and the Act 1
+    poster stay pixel-identical to the unblurred plate.
+    Outside a sharp rectangle it MUST composite a
+    Gaussian blur, feathered over 2 pixels outside a
+    pad of 0.2% of frame width (at least 2 pixels)
+    beyond the rectangle. In Act 2 and Act 3
+    the sharp rectangle MUST be the monitor screen box
+    (`dx0, dy0, dx1, dy1`), keeping screen and inner
+    bezel razor sharp, with maximum radius 5.5 pixels
+    at 2560x1440 desktop output and 3.2 pixels at
+    540x960 mobile output, ramped by smootherstep zoom.
+    In Act 1 the sharp rectangle MUST be the appliance
+    box expanded by 4 pixels, with maximum radius 2.0
+    desktop and 1.2 mobile, ramped by push progress.
+    This is a compositor focus effect on the finished
+    frame, not a blur applied to any master plate
+    (section 7, rule 5). Finding: AI-upscaled night
+    skylines contain lumpy window blobs that are
+    invisible at the wide view but glaring at the 60%
+    zoom, so this exterior bokeh outside the monitor
+    bezel exists to fix zoom artefacts without altering
+    the liked zoomed-out image. A higher Constant Rate
+    Factor (CRF) value (25 on canary desktop) worsened
+    blob and block visibility, so the canary `desk_crf`
+    is tuned back down to 24 within the size caps; the
+    rebuild MUST verify the 3.5 MB cap holds.
 
 ---
 
@@ -857,6 +947,11 @@ scenes. Each pair must read as one continuous space.
 5. Gentle blur only. Any depth blur applied to a hero
    plate MUST NOT exceed 1.2 pixels at logical scale.
    Heavy blur hides geometry errors and is a defect.
+   Narrow exception: the canary-wharf focus-pull bokeh
+   in section 5.3, rule 15 is a compositor effect on
+   finished frames outside a sharp rectangle, applied
+   only as the camera moves, never to a master plate
+   and never at zoom 0.
 6. No patch artefacts. MUST NOT remove object
    silhouettes by mirror-fill or by pasting a rectangle
    from another plate. Lesson `?v=28`: patching the
@@ -1064,14 +1159,19 @@ step 1.
    It MUST pass before committing. It checks LED
    containment, box shares, screen aspect, exact master
    pixel sizes, the mobile Act 1 skyline onset, the
-   cross-scene native portrait box gates (width, height,
-   centre, LED inside) for every scene with
-   `mob_hw_base`, the mobile headline map sync in
+   Act 1-to-Act 2 scale-ratio gates (height 0.55 to
+   1.40, width 0.65 to 1.50, LED inside, inside-frame
+   bounds) for the four rescaled scenes in both form
+   factors with `city-office` retaining its absolute
+   hero gates, the mobile headline map sync in
    section 5.3, rule 5 with its wake-fade windows and
    critique presence markers, the Act 1 push-in sync in
-   section 5.3, rule 14 (breath, window, helper, pushing
-   rule and bottom-anchor precondition), and the no-blur MAE gate in
-   section 5.1, rule 15. Geometry gates read the builder
+   section 5.3, rule 14 (both breath maps, window,
+   helper, pushing rule, per-scene bottom-anchor
+   precondition and push-end gates), the canary bokeh
+   configuration in section 5.3, rule 15, and the
+   no-blur MAE gate in section 5.1, rule 15. Geometry
+   gates read the builder
    constants on every run; file-based pixel gates run
    whenever the master is staged and print an `[INFO]`
    skip when it is not.
@@ -1263,8 +1363,9 @@ repeating the number.
    between acts without a recorded reason.
 2. The establishing framing, at frame 0 and in the poster,
    MUST carry the correct relative scale. Emphasis MUST come
-   from the slow, box-centred push-in at 1.15x (sections 3
-   and 5, as updated by the push-in change), rather than from
+   from the slow, box-centred per-scene push-in of rule
+   14 (1.15x only at the initial breath of 0.1304),
+   rather than from
    an overscaled static hero. All scale gates are measured at
    scale 1.0, at frame 0. Edge scale cues, such as the mug or
    lamp, MUST NOT be sliced by a crop or by the push-in.
@@ -1277,6 +1378,13 @@ repeating the number.
    plate MUST then pass 100% inspection of the appliance zone,
    with no seams, ghosts or duplicated shapes (section 7,
    rules 6 and 7).
+4. For the four rescaled scenes, the governing scale
+   measurement is the Act 1-to-Act 2 share ratio in
+   section 3, rule 11 (desktop) and section 5.1, rule 16
+   (mobile). A rescaled Act 1 box MUST sit where its
+   Act 2 counterpart sits, on the right of the desk;
+   no centre-near-50% expectation applies. `city-office`
+   is exempt and keeps its absolute hero gates.
 
 ### 13.6 Constant sync and verification
 

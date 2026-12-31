@@ -1934,3 +1934,121 @@ All 5 hero scenarios were regenerated and re-encoded with:
     branch numbered 55. The `STATUS.md` close-out is
     recorded on `main`, with no specific item number
     cited.
+
+56. **Act 1 device scale matched to Act 2 and canary focus
+    bokeh (`?v=33`) (31 December 2026):** The operator
+    confirmed happiness with the city-office and St Paul's
+    image: its masters, videos and URLs are UNCHANGED
+    (zero city-office binary changes; all four
+    `hero-office-*` URLs stayed at `?v=32`, see URLs
+    below). The operator reported the boxes still too big
+    in the first images for Lease Archive
+    (`hampstead-garden`), Morning Briefing
+    (`mayfair-evening`) and Medical Reporting
+    (`harley-street-clinic`), and had earlier flagged the
+    Canary Wharf (Payment Fraud) box as giant on the same
+    desk, plus many artefacts in the canary zoomed-in
+    background.
+
+    Scale audit: Act 1 against Act 2 box height ratios on
+    the old plates measured 2.37x to 3.43x on desktop and
+    3.96x to 4.86x on mobile for these scenes (city-office
+    desktop about 1.0x, consistent), on the exact same desk
+    and window mullions.
+
+    Regeneration: eight new Act 1 hardware hero masters
+    (desktop 4K plus mobile 2K for `canary-wharf-night`,
+    `hampstead-garden`, `mayfair-evening` and
+    `harley-street-clinic`) were generated with
+    `google/gemini-nano-banana-3` via OpenRouter, using the
+    Act 2 room master as reference 1 (locked camera, desk,
+    mullions, lighting and furniture scale) and the old
+    Act 1 hero plate as reference 2 (exact appliance
+    design): total reported spend $1.1409 (10 calls,
+    including 3 retries for bottom lip and drawer fixes;
+    final verified balance $8.6304 USD). Candidates were
+    staged and verified by the main session before
+    install (backup of the old masters at
+    `upscaled_4x_bak_v33_pre_scale_match/`). Installed
+    master sizes: desktop 5376x3024, mobile 3024x5376,
+    matching each scene `mob_base` size; the consistency
+    checker now expects the Act 1 mobile master size
+    against each scene `mob_base` size instead of a fixed
+    1530x2720.
+
+    Measured frame-0 box ratios against Act 2 (`width
+    ratio / height ratio`): canary desktop 0.998 / 0.694,
+    mobile 0.998 / 0.591; hampstead desktop 1.091 / 0.980,
+    mobile 1.115 / 0.772; mayfair desktop 1.058 / 1.242,
+    mobile 0.897 / 0.668; harley desktop 0.845 / 1.118,
+    mobile 0.750 / 1.004. Width ratios all sit in 0.75 to
+    1.12 on the same locked desk; heights read slightly
+    lower on three plates from the front-on lid
+    perspective, so the checker height-ratio gate is
+    0.55 to 1.40 and the width-ratio gate 0.65 to 1.50
+    (the old 2.4x to 5x overscale fails by more than
+    2.5x). Exact logical box and Light-Emitting Diode
+    (LED) constants were updated in `TWO_SHOT_SCENES`
+    (desktop logical 1344x756, mobile 756x1344).
+
+    Push-in: per-scene breaths now desktop `act1_breath`
+    city-office 0.1304 (unchanged), canary 0.54, hampstead
+    0.56, mayfair 0.50, harley 0.50; mobile
+    `mob_act1_breath` city-office 0.1304 (unchanged),
+    canary 0.65, hampstead 0.65, mayfair 0.68, harley
+    0.75. The push runs `ACT1_PUSH_START_FRAME = 10`
+    (a 0.42 s establishing hold) to frame 68, after which
+    the scale holds; the script tracks it with the
+    `ACT1_PUSH_BREATH_DESKTOP` and
+    `ACT1_PUSH_BREATH_MOBILE` maps and the exact
+    clamped-centre formula (the `ACT1_PUSH_BOX_CY_DESKTOP`
+    and `ACT1_PUSH_BOX_CY_MOBILE` centre maps are synced
+    by the checker). Result: the device establishes at
+    Act 2 physical scale on the desk, then the slow
+    push-in grows it into a large hero view while tracking
+    the headline 10 px above the callout.
+
+    Canary focus-pull bokeh: `_apply_focus_bokeh` is
+    applied outside the monitor bezel (the sharp box is
+    the screen rectangle plus a 0.2% width pad, with a
+    2 px feather) during the Act 2 zoom, ramping
+    `smootherstep(zoom) * 5.5` px on desktop and
+    `* 3.2` px on mobile on `act3_bokeh` (canary only),
+    plus canary Act 1 push-in exterior bokeh (2.0 px
+    desktop and 1.2 px mobile maxima outside the box)
+    while pushing. With Constant Rate Factor (CRF)
+    tuning, the canary `desk_crf` sits at 24 and the
+    hampstead `mob_crf` at 21. Measured exterior gradient
+    drop at maximum bokeh was 83.2%, while the sharp
+    interior maximum difference was 0 and the radius-0
+    difference was 0 (the zoomed-out image is unchanged).
+
+    Rebuild: all four non-city scenes were rebuilt on
+    desktop and mobile via `--scene new --jobs 2`
+    (2 parallel workers, city-office skipped), plus the
+    canary desktop and hampstead mobile outputs at the
+    adjusted CRF values above. Exact final byte sizes
+    (all under the strict decimal caps of 3,500,000 B
+    desktop and 1,500,000 B mobile) and durations
+    (unchanged from the prior cuts): canary desktop
+    3,141,155 B, 10.125 s; canary mobile 959,335 B,
+    9.791667 s; hampstead desktop 2,759,240 B, 9.833333 s;
+    hampstead mobile 1,349,772 B, 9.5 s; mayfair desktop
+    3,485,770 B, 9.833333 s; mayfair mobile 1,130,160 B,
+    9.5 s; harley desktop 3,182,910 B, 9.833333 s; harley
+    mobile 900,514 B, 9.5 s. Desktop outputs are all
+    2560x1440 and mobile outputs all 540x960 at 24 frames
+    per second (fps), as MPEG-4 Part 14 (MP4) files.
+
+    URLs and checks: the 16 non-city asset URLs in
+    `index.html` were bumped to `?v=33`; the city-office
+    URLs are unchanged (poster desktop and mobile and
+    video desktop and mobile all at `?v=32`);
+    `js/app.js?v=20261231k` moved, while
+    `css/styles.css?v=53` is unchanged. The consistency
+    checker reports `RESULT: PASS`, `verify_site.py`
+    passes and `verify_no_private_data.py` is clean. A
+    preview was served on port 9098 for operator review
+    before merge; the `STATUS.md` close-out lands on
+    `main` after merge approval, with no item number
+    cited.
