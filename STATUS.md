@@ -1830,6 +1830,38 @@
        assets (`2012.7 KB` desktop, `656.4 KB` mobile), bumped
        `?v=25` to `?v=26` (`js/app.js?v=20261230o`), updated footer
        attribution and `docs/HERO_VIDEO_PIPELINE.md` item 42.
+130. **`city-office` `?v=27` eye-level horizon and plumb-vertical fix (31
+     December 2026):**
+     - Selected Martin Pettitt's `The Shard, The View From The Viewing
+       Platform` photograph (`6000x4000`, Creative Commons
+       Attribution 2.0 (`CC BY 2.0`)), shot from The Shard viewing
+       platform at about `244 m` with natural blue sky and white
+       clouds, replacing the low-elevation St Paul's backdrop; zero
+       Artificial Intelligence (AI) regeneration over the photo and
+       `$0` OpenRouter spend (fully offline local compositing).
+       Rejected the Horizon 22 Shard candidate for its twin-spire
+       stitch ghost and hazy sky.
+     - Kept exact `?v=25` foreground office plates and `?v=26` alpha
+       masks so all monitor, appliance and light-emitting diode (LED)
+       overlay coordinates in `scripts/build_hero_demo.py` are
+       unchanged. Rectified roll and vertical vanishing point and
+       locked the distant horizon to `48.92%` desktop and `49.01%`
+       mobile.
+     - Measured horizon-to-desk vanishing-point gap fell from `29%`
+       to `0.47%` (gate `<= 4%`); rectangular tower vertical lean
+       `0.584°` (gate `<= 1°`); glass sky 98th percentile below
+       `190/255`; `verify_v27.py` passed independently.
+     - Rebuilt only `city-office` assets (`2333.4 KB` desktop
+       `2560x1440` and `725.2 KB` mobile `540x960`, 24 frames per
+       second, `10.375 s`); bumped `?v=26` to `?v=27`
+       (`js/app.js?v=20261231a`), updated footer photograph
+       attribution with change note and `docs/HERO_VIDEO_PIPELINE.md`
+       item 43; other four scenes untouched. Verified live browser
+       frames at `1920x930` and `390x664` with `0 px` horizontal
+       overflow; `verify_site.py` and `verify_no_private_data.py`
+       pass (legal compliance gates 1 and 4 pass; gates 2 and 3 are
+       pre-existing environment failures on clean `main` because
+       `~/practice-vault/` is absent on this host).
 
 ## 2. Next
 
