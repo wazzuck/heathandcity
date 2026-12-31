@@ -103,7 +103,13 @@ NARRATIVE WALKTHROUGH (execution order, steps 1 to 11):
    from this checker file's repository root, parse the
    `ACT1_MOBILE_BOX_TOP_MP4` map and the two scalar
    constants with regular expressions, and compare each
-   box top with the builder value scaled by 960/1344.
+   box top with the builder value scaled by 960/1344. The
+   same step asserts the Act 1 push-in sync: builder and
+   script breath, window frames and frame rate, the
+   script tracking helper and class toggle, and the
+   bottom-anchor precondition the mirrored formula needs.
+   The stylesheet pushing rule is asserted alongside the
+   critique presence markers.
 11. Print one `[PASS]`, `[FAIL]` or `[INFO]` line per check,
    with the measured value, so failures explain themselves,
    then print a summary and return 0 if all hard checks
@@ -298,6 +304,22 @@ EXPECTED_ACT1_WAKE_FADE = {
 # tabulated windows carry two decimals, so 0.01 seconds
 # allows only exact equality in practice.
 WAKE_FADE_TOLERANCE_S = 0.01
+# Act 1 push-in constants (31 December 2026). Every scene
+# carries act1_breath and mob_act1_breath of 0.1304 in the
+# builder, giving a box-centred crop from magnification
+# 1.00 to 1.15 (1 / (1 - 0.1304) = 1.1499) over frames 0 to
+# 68 at 24 frames per second. The same three numbers are
+# tabulated in `js/app.js` as ACT1_PUSH_BREATH,
+# ACT1_PUSH_START_FRAME, ACT1_PUSH_END_FRAME and
+# ACT1_PUSH_FPS, and the headline tracking there mirrors
+# the builder `_act1_crop` bottom-anchored transform. The
+# checker asserts the builder values, the script values
+# and the bottom-anchor precondition for every scene.
+EXPECTED_ACT1_PUSH_BREATH = 0.1304
+EXPECTED_ACT1_PUSH_START_FRAME = 0
+EXPECTED_ACT1_PUSH_END_FRAME = 68
+EXPECTED_ACT1_PUSH_FPS = 24
+ACT1_PUSH_BREATH_TOLERANCE = 0.0001
 
 
 def point_in_box(point, box):
@@ -1121,7 +1143,153 @@ def check_headline_map_sync(text: str) -> list[str]:
             )
             if not ok:
                 failures.append(label)
-    # Step 9: return every failure label found above.
+    # Step 9: Act 1 push-in sync. The builder crops a
+    # box-centred window of (1 - breath * progress) during
+    # frames 0 to 68, and the script headline tracking
+    # mirrors that crop, so the breath, window frames and
+    # frame rate must agree in both files. The script
+    # formula assumes the clamped crop is bottom-anchored,
+    # which holds exactly when the box centre fraction sits
+    # at or below the frame bottom minus half the smallest
+    # crop window: centre fraction at least
+    # 1 - (1 - breath) / 2. Both form factors of every scene
+    # are gated on that precondition.
+    push_scalars = (
+        (
+            "ACT1_PUSH_BREATH",
+            r"const ACT1_PUSH_BREATH\s*=\s*([0-9.]+)\s*;",
+            EXPECTED_ACT1_PUSH_BREATH,
+            ACT1_PUSH_BREATH_TOLERANCE,
+        ),
+        (
+            "ACT1_PUSH_START_FRAME",
+            r"const ACT1_PUSH_START_FRAME\s*=\s*([0-9.]+)\s*;",
+            float(EXPECTED_ACT1_PUSH_START_FRAME),
+            HEADLINE_SCALAR_TOLERANCE,
+        ),
+        (
+            "ACT1_PUSH_END_FRAME",
+            r"const ACT1_PUSH_END_FRAME\s*=\s*([0-9.]+)\s*;",
+            float(EXPECTED_ACT1_PUSH_END_FRAME),
+            HEADLINE_SCALAR_TOLERANCE,
+        ),
+        (
+            "ACT1_PUSH_FPS",
+            r"const ACT1_PUSH_FPS\s*=\s*([0-9.]+)\s*;",
+            float(EXPECTED_ACT1_PUSH_FPS),
+            HEADLINE_SCALAR_TOLERANCE,
+        ),
+    )
+    for name, pattern, expected, tolerance in push_scalars:
+        match = re.search(pattern, text)
+        label = f"headline push-in scalar {name}"
+        if match is None:
+            print(f"[FAIL] {label}: constant not found")
+            failures.append(label)
+            continue
+        try:
+            found = float(match.group(1))
+        except ValueError:
+            print(
+                f"[FAIL] {label}: unparsable value "
+                f"{match.group(1)!r}"
+            )
+            failures.append(label)
+            continue
+        ok = abs(found - expected) <= tolerance
+        status = "PASS" if ok else "FAIL"
+        print(
+            f"[{status}] {label}: "
+            f"expected {expected:.4f}, found {found:.4f}"
+        )
+        if not ok:
+            failures.append(label)
+    # The tracking helper and its transition-dropping class
+    # must both be present in the script.
+    for label, marker in (
+        (
+            "headline push-in progress helper",
+            "function act1PushProgressAt",
+        ),
+        (
+            "headline push-in class toggle",
+            'classList.toggle("act1-pushing"',
+        ),
+        (
+            "headline push-in pushed box top",
+            "pushedBoxTopMp4",
+        ),
+    ):
+        ok = marker in text
+        status = "PASS" if ok else "FAIL"
+        print(f"[{status}] {label}")
+        if not ok:
+            failures.append(label)
+    # Builder window frames must match the expected values
+    # the script scalars were just checked against.
+    builder_window_ok = (
+        builder.ACT1_PUSH_START_FRAME
+        == EXPECTED_ACT1_PUSH_START_FRAME
+        and builder.ACT1_PUSH_END_FRAME
+        == EXPECTED_ACT1_PUSH_END_FRAME
+    )
+    status = "PASS" if builder_window_ok else "FAIL"
+    print(
+        f"[{status}] builder push-in window: "
+        f"frames {builder.ACT1_PUSH_START_FRAME} to "
+        f"{builder.ACT1_PUSH_END_FRAME} "
+        f"(expected {EXPECTED_ACT1_PUSH_START_FRAME} to "
+        f"{EXPECTED_ACT1_PUSH_END_FRAME})"
+    )
+    if not builder_window_ok:
+        failures.append("builder push-in window")
+    # Per-scene breath values and the bottom-anchor
+    # precondition, in both form factors.
+    min_centre_frac = 1.0 - (1.0 - EXPECTED_ACT1_PUSH_BREATH) / 2.0
+    for scene_id in expected_scenes:
+        cfg = builder.TWO_SHOT_SCENES[scene_id]
+        for form_label, breath_key, box, size in (
+            (
+                "desktop",
+                "act1_breath",
+                cfg["hw_box"],
+                cfg.get("orig_hw_size", (1344.0, 756.0)),
+            ),
+            (
+                "mobile",
+                "mob_act1_breath",
+                cfg["mob_hw_box"],
+                cfg.get("orig_mob_hw_size", (756.0, 1344.0)),
+            ),
+        ):
+            breath = float(cfg.get(breath_key, 0.0))
+            label = f"push-in breath {scene_id} {form_label}"
+            ok = (
+                abs(breath - EXPECTED_ACT1_PUSH_BREATH)
+                <= ACT1_PUSH_BREATH_TOLERANCE
+            )
+            status = "PASS" if ok else "FAIL"
+            print(
+                f"[{status}] {label}: "
+                f"expected {EXPECTED_ACT1_PUSH_BREATH:.4f}, "
+                f"found {breath:.4f}"
+            )
+            if not ok:
+                failures.append(label)
+            centre_frac = (box[1] + box[3]) / 2.0 / size[1]
+            label = (
+                f"push-in bottom anchor {scene_id} {form_label}"
+            )
+            ok = centre_frac >= min_centre_frac
+            status = "PASS" if ok else "FAIL"
+            print(
+                f"[{status}] {label}: centre "
+                f"{centre_frac * 100.0:.2f}% "
+                f"(required >= {min_centre_frac * 100.0:.2f}%)"
+            )
+            if not ok:
+                failures.append(label)
+    # Step 10: return every failure label found above.
     return failures
 
 
@@ -1167,6 +1335,10 @@ def check_critique_presence(app_js_text, css_text, index_text):
         (
             "critique presence index sr summary",
             "cinema-headline-sr" in index_text,
+        ),
+        (
+            "critique presence js act1-pushing toggle",
+            'classList.toggle("act1-pushing"' in app_js_text,
         ),
     )
     for label, ok in presence_checks:
@@ -1236,7 +1408,31 @@ def check_critique_presence(app_js_text, css_text, index_text):
         print(f"[{status}] {label}")
         if not ok:
             failures.append(label)
-    # Step 5: return every failure label found above.
+    # Step 5: the pushing rule must drop the transform
+    # transition (and must not introduce an opacity
+    # transition), so tracked writes land without lag while
+    # the push-in runs.
+    push_match = re.search(
+        r"\.cinema-headline\.act1-near-box\.act1-pushing"
+        r"\s*\{(.*?)\}",
+        css_text,
+        re.S,
+    )
+    label = "critique presence css act1-pushing rule"
+    if push_match is None:
+        print(f"[FAIL] {label}: rule not found")
+        failures.append(label)
+    else:
+        rule_body = push_match.group(1)
+        ok = (
+            "transition: none" in rule_body
+            and "transition: opacity" not in rule_body
+        )
+        status = "PASS" if ok else "FAIL"
+        print(f"[{status}] {label}")
+        if not ok:
+            failures.append(label)
+    # Step 6: return every failure label found above.
     return failures
 
 

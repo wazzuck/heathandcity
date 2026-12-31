@@ -122,6 +122,19 @@ CITY_PANO_MOB_ACT2_X = 774.0
 
 # Optional dedicated sculptural Act-1 hardware hero plates for Two-Shot
 # Architectural Cinema (full-height hero -> whip-pan -> full room -> zoom).
+# Act 1 push-in (31 December 2026): every scene carries
+# explicit act1_breath (desktop) and mob_act1_breath
+# (mobile), both 0.1304, giving a box-centred slow
+# push-in from magnification 1.00 to 1.15 during Act 1
+# (see _act1_crop). Hero gates are measured at frame 0,
+# where the scale factor is exactly 1.0, so the static
+# gate values in the rulebook are unaffected. The push
+# runs frames 0 to 68 at 24 frames per second, so it
+# completes (2.833 seconds) exactly as the earliest
+# baked callout fade begins and then holds at full
+# magnification through that fade and the whip-pan.
+ACT1_PUSH_START_FRAME = 0
+ACT1_PUSH_END_FRAME = 68
 TWO_SHOT_SCENES = {
     "city-office": {
         "hw_base": "city_office_hw_hero_4x.png",
@@ -147,7 +160,8 @@ TWO_SHOT_SCENES = {
         "orig_mob_hw_size": (756.0, 1344.0),
         "mob_hw_box": (140.77, 953.26, 616.09, 1143.56),
         "mob_hw_led": (188.57, 1085.35),
-        "act1_breath": 0.0,
+        "act1_breath": 0.1304,
+        "mob_act1_breath": 0.1304,
         "cue_tone": "light",
         # v20/v21: a light scrim and blur so the cue never hides the skyline.
         "cue_scrim": 115,
@@ -173,11 +187,16 @@ TWO_SHOT_SCENES = {
         "orig_mob_hw_size": (756.0, 1344.0),
         "mob_hw_box": (93.98, 942.68, 662.02, 1291.0),
         "mob_hw_led": (419.93, 1167.01),
-        "act1_breath": 0.0,
+        "act1_breath": 0.1304,
+        "mob_act1_breath": 0.1304,
         "cue_tone": "light",
         "cue_scrim": 225,
         "cue_blur": 14.0,
-        "desk_crf": 21,
+        # Raised from 21 for the Act 1 push-in: the moving
+        # crop made every Act 1 frame differ, lifting the
+        # desktop MP4 from 3323.4 KB to 4820.9 KB at CRF 21,
+        # over the 3.5 MB cap. CRF 25 restores the cap.
+        "desk_crf": 25,
         "mob_crf": 20,
     },
     "hampstead-garden": {
@@ -203,11 +222,16 @@ TWO_SHOT_SCENES = {
         "orig_mob_hw_size": (756.0, 1344.0),
         "mob_hw_box": (83.65, 1000.9, 672.53, 1265.67),
         "mob_hw_led": (633.49, 1143.44),
-        "act1_breath": 0.0,
+        "act1_breath": 0.1304,
+        "mob_act1_breath": 0.1304,
         "cue_tone": "light",
         "cue_scrim": 185,
         "cue_blur": 11.0,
-        "desk_crf": 24,
+        # Raised from 24 for the Act 1 push-in: the moving
+        # crop lifted the desktop MP4 from 3348.4 KB to
+        # 4546.1 KB at CRF 24, over the 3.5 MB cap. CRF 28
+        # restores the cap.
+        "desk_crf": 28,
         "mob_crf": 20,
     },
     "mayfair-evening": {
@@ -229,6 +253,8 @@ TWO_SHOT_SCENES = {
         "orig_mob_hw_size": (756.0, 1344.0),
         "mob_hw_box": (84.74, 867.35, 671.49, 1165.56),
         "mob_hw_led": (594.91, 1004.66),
+        "act1_breath": 0.1304,
+        "mob_act1_breath": 0.1304,
         "cue_tone": "light",
         "cue_scrim": 115,
         "cue_blur": 4.0,
@@ -255,6 +281,8 @@ TWO_SHOT_SCENES = {
         "orig_mob_hw_size": (756.0, 1344.0),
         "mob_hw_box": (220.13, 739.31, 536.29, 1210.13),
         "mob_hw_led": (434.65, 1134.41),
+        "act1_breath": 0.1304,
+        "mob_act1_breath": 0.1304,
         "cue_tone": "dark",
         "cue_scrim": 0,
         "cue_blur": 0.0,
@@ -398,6 +426,69 @@ def smootherstep(t: float) -> float:
     """Quintic smootherstep (6t^5 - 15t^4 + 10t^3), zero end velocity."""
     x = max(0.0, min(1.0, t))
     return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+
+
+def _act1_crop(bw, bh, box_cx_frac, box_cy_frac, scale_factor):
+    """Return a box-centred clamped crop window for Act 1.
+
+    The window is ``scale_factor`` of the full frame in
+    each axis, centred as closely as the frame allows on
+    the appliance box centre.  The old frame-centre breath
+    centred on the image middle, but appliance centres sit
+    at 66 to 87 per cent of frame height, so a frame-centre
+    crop pushed the box off its intended centre and
+    drifted vertically.  Centring on the box keeps the
+    push-in on the subject; clamping to the frame edges
+    makes the crop bottom-anchored in the operating range
+    (box centres below the clamp limit), which the script
+    headline tracking mirrors exactly.
+
+    Args:
+        bw, bh: Master width and height in pixels.
+        box_cx_frac, box_cy_frac: Box centre as fractions
+            of master width and height (0 to 1).
+        scale_factor: Crop size as a fraction of the full
+            frame (1.0 is the whole frame; 0.8696 at the
+            end of the push-in).
+
+    Returns:
+        ``(vx0, vy0, cw, ch)`` crop origin and size in
+        master pixels, as floats for PIL cropping.
+    """
+    # Step 1: window size from the scale factor.
+    cw = bw * scale_factor
+    ch = bh * scale_factor
+    # Step 2: desired centre is the box centre, clamped
+    # so the window never leaves the master.
+    cx = max(cw / 2.0, min(bw - cw / 2.0, box_cx_frac * bw))
+    cy = max(ch / 2.0, min(bh - ch / 2.0, box_cy_frac * bh))
+    # Step 3: origin from centre minus half the window.
+    return cx - cw / 2.0, cy - ch / 2.0, cw, ch
+
+
+def _act1_push_zoom(frame_index, start_frame, end_frame):
+    """Return eased Act 1 push-in progress for a frame.
+
+    Progress is zero before ``start_frame``, one at and
+    after ``end_frame``, and smootherstep-eased between,
+    so the push starts and settles with zero velocity
+    and holds at full magnification through the cue fade
+    and whip-pan that follow.
+
+    Args:
+        frame_index: Act 1 frame number (0-based).
+        start_frame: First pushing frame.
+        end_frame: First fully pushed frame.
+
+    Returns:
+        Eased progress in the range 0 to 1.
+    """
+    # Step 1: a degenerate window means fully pushed.
+    if end_frame <= start_frame:
+        return 1.0
+    # Step 2: smootherstep clamps outside the window.
+    span = float(end_frame - start_frame)
+    return smootherstep((frame_index - start_frame) / span)
 
 
 def _draw_sparkle(
@@ -3221,6 +3312,7 @@ def _build_two_shot_city_videos(
     desk_idle = render_desktop_ui(desk_fonts, typed_chars=0, submitted=False)
     # Pre-resize static plates once instead of repeating 16MP LANCZOS passes.
     hw_breath = float(hw_cfg.get("act1_breath", 0.0))
+    mob_breath = float(hw_cfg.get("mob_act1_breath", 0.0))
     hw_desk_static = (
         hw_img.resize(
             (OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS
@@ -3228,11 +3320,14 @@ def _build_two_shot_city_videos(
         if hw_breath == 0.0
         else None
     )
+    # The static cache exists only when the mobile push-in
+    # is disabled; with breath above zero every Act 1 frame
+    # crops differently and must be rendered per frame.
     mob_hw_static = (
         mob_hw_img.resize((MOB_W, MOB_H), Image.Resampling.LANCZOS).convert(
             "RGBA"
         )
-        if mob_hw_img is not None
+        if mob_hw_img is not None and mob_breath == 0.0
         else None
     )
     room_desk_cache = {}
@@ -3285,10 +3380,13 @@ def _build_two_shot_city_videos(
             crop = hw_desk_static.copy()
         else:
             scale = 1.0 - hw_breath * zoom
-            cw, ch = bw * scale, bh * scale
-            cx = bw / 2.0
-            cy = bh * (0.50 + (0.015 * hw_breath / 0.04) * zoom)
-            vx0, vy0 = cx - cw / 2.0, cy - ch / 2.0
+            hb0 = hw_cfg["hw_box"]
+            vx0, vy0, cw, ch = _act1_crop(
+                bw, bh,
+                (hb0[0] + hb0[2]) / (2.0 * ow),
+                (hb0[1] + hb0[3]) / (2.0 * oh),
+                scale,
+            )
             crop = (
                 hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
                 .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
@@ -3414,17 +3512,20 @@ def _build_two_shot_city_videos(
         comp_hw_desk(0.5, 0.95, 1.0, 0.55, 1.0, 1.0, 1.0).save(
             SCRATCH_DIR / "city_ts_desk_cue.png"
         )
-        # Frames 0..83: locked Act-1 appliance hold across 4 CPU cores.
+        # Frames 0..83: box-centred Act-1 push-in across 4 CPU cores.
         def _act1_desk_task(i: int) -> Image.Image:
             glow = _opening_glow(i, 84)
             ca, pt, lp, bp, fa = _cue_curve(i, 84)
-            return comp_hw_desk(i / 83.0, glow, ca, pt, lp, bp, fa)
+            push = _act1_push_zoom(
+                i, ACT1_PUSH_START_FRAME, ACT1_PUSH_END_FRAME
+            )
+            return comp_hw_desk(push, glow, ca, pt, lp, bp, fa)
 
         last_a1 = f0
         with ThreadPoolExecutor(max_workers=4) as pool:
             for last_a1 in pool.map(_act1_desk_task, range(84)):
                 _write_frames(proc, last_a1, 1)
-        # Frames 84..87: quiet micro-breath hold on clean hardware plate.
+        # Frames 84..87: hold at full push-in magnification.
         last_a1.save(SCRATCH_DIR / "city_ts_desk_cut_before.png")
         _write_frames(proc, last_a1, 4)
         # Frames 88..95: 8-frame directional whip-pan into the desk room,
@@ -3552,21 +3653,40 @@ def _build_two_shot_city_videos(
         line_p: float = 1.0,
         border_p: float = 1.0,
         fill_a: float = 1.0,
+        zoom: float = 0.0,
     ) -> Image.Image:
-        if mob_hw_static is not None:
-            # Native full-bleed 9:16 portrait Act-1 plate (cached RGBA base).
-            canvas = mob_hw_static.copy()
+        if mob_hw_img is not None:
+            # Native full-bleed 9:16 portrait Act-1 plate with
+            # the box-centred push-in crop. At zoom 0 the
+            # window is the full frame, exactly as shipped
+            # before the push-in existed.
+            bw2, bh2 = mob_hw_img.size
             omw, omh = hw_cfg["orig_mob_hw_size"]
             mb = hw_cfg["mob_hw_box"]
-            box_px = (
-                mb[0] / omw * MOB_W,
-                mb[1] / omh * MOB_H,
-                mb[2] / omw * MOB_W,
-                mb[3] / omh * MOB_H,
+            msf = 1.0 - mob_breath * zoom
+            vx0, vy0, cw, ch = _act1_crop(
+                bw2, bh2,
+                (mb[0] + mb[2]) / (2.0 * omw),
+                (mb[1] + mb[3]) / (2.0 * omh),
+                msf,
             )
-            lx = hw_cfg["mob_hw_led"][0] / omw * MOB_W
-            ly = hw_cfg["mob_hw_led"][1] / omh * MOB_H
+            canvas = (
+                mob_hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
+                .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+                .convert("RGBA")
+            )
+            msx, msy = bw2 / omw, bh2 / omh
+            box_px = (
+                (mb[0] * msx - vx0) / cw * MOB_W,
+                (mb[1] * msy - vy0) / ch * MOB_H,
+                (mb[2] * msx - vx0) / cw * MOB_W,
+                (mb[3] * msy - vy0) / ch * MOB_H,
+            )
+            lx = (hw_cfg["mob_hw_led"][0] * msx - vx0) / cw * MOB_W
+            ly = (hw_cfg["mob_hw_led"][1] * msy - vy0) / ch * MOB_H
         else:
+            # Fallback slice-and-feather plate (not shipped):
+            # the push-in zoom is deliberately ignored here.
             bw, bh = hw_img.size
             ow, oh = hw_cfg["orig_hw_size"]
             sx, sy = bw / ow, bh / oh
@@ -3692,13 +3812,16 @@ def _build_two_shot_city_videos(
     def _act1_mob_task(i: int) -> Image.Image:
         glow = _opening_glow(i, 84)
         ca, pt, lp, bp, fa = _cue_curve(i, 84)
-        return comp_hw_mob(glow, ca, pt, lp, bp, fa)
+        push = _act1_push_zoom(
+            i, ACT1_PUSH_START_FRAME, ACT1_PUSH_END_FRAME
+        )
+        return comp_hw_mob(glow, ca, pt, lp, bp, fa, zoom=push)
 
     last_m1 = mf0
     with ThreadPoolExecutor(max_workers=4) as pool:
         for last_m1 in pool.map(_act1_mob_task, range(84)):
             _write_frames(proc, last_m1, 1)
-    # Frames 84..87: quiet micro-breath hold on clean portrait plate.
+    # Frames 84..87: hold at full push-in magnification.
     last_m1.save(SCRATCH_DIR / "city_ts_mob_cut_before.png")
     _write_frames(proc, last_m1, 4)
     # Frames 88..95: 8-frame directional whip-pan into the mobile room,
@@ -3846,6 +3969,7 @@ def _build_two_shot_scene_videos(
 
     # Helper: full-height sculptural Act-1 desktop frame (locked or breath).
     act1_breath = float(hw_cfg.get("act1_breath", 0.04))
+    mob_act1_breath = float(hw_cfg.get("mob_act1_breath", 0.0))
     hw_desk_cache = (
         hw_img.resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
         .convert("RGBA")
@@ -3871,9 +3995,13 @@ def _build_two_shot_scene_videos(
             crop = hw_desk_cache.copy()
         else:
             scale = 1.0 - act1_breath * zoom
-            cw, ch = bw * scale, bh * scale
-            cx, cy = bw / 2.0, bh * (0.50 + 0.015 * zoom)
-            vx0, vy0 = cx - cw / 2.0, cy - ch / 2.0
+            hb0 = hw_cfg["hw_box"]
+            vx0, vy0, cw, ch = _act1_crop(
+                bw, bh,
+                (hb0[0] + hb0[2]) / (2.0 * ow),
+                (hb0[1] + hb0[3]) / (2.0 * oh),
+                scale,
+            )
             crop = (
                 hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
                 .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
@@ -4004,12 +4132,15 @@ def _build_two_shot_scene_videos(
             SCRATCH_DIR / f"{cfg['slug']}_ts_desk_cue.png"
         )
 
-        # 1. Act 1 (84f, 0.00-3.50s): calm hardware linger + breath.
+        # 1. Act 1 (84f, 0.00-3.50s): calm hardware linger + push-in.
         last_act1 = f0
         for i in range(84):
             glow = _opening_glow(i, 84)
             ca, pt, lp, bp, fa = _cue_curve(i, 84)
-            last_act1 = comp_hw_desk(i / 83.0, glow, ca, pt, lp, bp, fa)
+            push = _act1_push_zoom(
+                i, ACT1_PUSH_START_FRAME, ACT1_PUSH_END_FRAME
+            )
+            last_act1 = comp_hw_desk(push, glow, ca, pt, lp, bp, fa)
             _write_frames(proc, last_act1, 1)
 
         # 2. Directional 8-frame whip-pan (2.00-2.33s) into full room.
@@ -4103,23 +4234,39 @@ def _build_two_shot_scene_videos(
         line_p: float = 1.0,
         border_p: float = 1.0,
         fill_a: float = 1.0,
+        zoom: float = 0.0,
     ) -> Image.Image:
         if mob_hw_img is not None:
-            # Native full-bleed 9:16 portrait Act-1 plate (zero blur bands).
-            canvas = mob_hw_img.resize(
-                (MOB_W, MOB_H), Image.Resampling.LANCZOS
-            ).convert("RGBA")
+            # Native full-bleed 9:16 portrait Act-1 plate
+            # (zero blur bands) with the box-centred push-in
+            # crop. At zoom 0 the window is the full frame.
+            bw2, bh2 = mob_hw_img.size
             omw, omh = hw_cfg["orig_mob_hw_size"]
             mb = hw_cfg["mob_hw_box"]
-            box_px = (
-                mb[0] / omw * MOB_W,
-                mb[1] / omh * MOB_H,
-                mb[2] / omw * MOB_W,
-                mb[3] / omh * MOB_H,
+            msf = 1.0 - mob_act1_breath * zoom
+            vx0, vy0, cw, ch = _act1_crop(
+                bw2, bh2,
+                (mb[0] + mb[2]) / (2.0 * omw),
+                (mb[1] + mb[3]) / (2.0 * omh),
+                msf,
             )
-            lx = hw_cfg["mob_hw_led"][0] / omw * MOB_W
-            ly = hw_cfg["mob_hw_led"][1] / omh * MOB_H
+            canvas = (
+                mob_hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
+                .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+                .convert("RGBA")
+            )
+            msx, msy = bw2 / omw, bh2 / omh
+            box_px = (
+                (mb[0] * msx - vx0) / cw * MOB_W,
+                (mb[1] * msy - vy0) / ch * MOB_H,
+                (mb[2] * msx - vx0) / cw * MOB_W,
+                (mb[3] * msy - vy0) / ch * MOB_H,
+            )
+            lx = (hw_cfg["mob_hw_led"][0] * msx - vx0) / cw * MOB_W
+            ly = (hw_cfg["mob_hw_led"][1] * msy - vy0) / ch * MOB_H
         else:
+            # Fallback slice-and-feather plate (not shipped):
+            # the push-in zoom is deliberately ignored here.
             bw, bh = hw_img.size
             ow, oh = hw_cfg["orig_hw_size"]
             sx, sy = bw / ow, bh / oh
@@ -4170,7 +4317,9 @@ def _build_two_shot_scene_videos(
                 tone=str(hw_cfg.get("cue_tone", "light")),
                 static_bg_key=(
                     f"{cfg['slug']}_hw_mob"
-                    if mob_hw_img is not None else None
+                    if mob_hw_img is not None
+                    and mob_act1_breath == 0.0
+                    else None
                 ),
             )
         return canvas.convert("RGB")
@@ -4222,7 +4371,10 @@ def _build_two_shot_scene_videos(
     for i in range(80):
         glow = _opening_glow(i, 80)
         ca, pt, lp, bp, fa = _cue_curve(i, 80)
-        last_m1 = comp_hw_mob(glow, ca, pt, lp, bp, fa)
+        push = _act1_push_zoom(
+            i, ACT1_PUSH_START_FRAME, ACT1_PUSH_END_FRAME
+        )
+        last_m1 = comp_hw_mob(glow, ca, pt, lp, bp, fa, zoom=push)
         _write_frames(proc, last_m1, 1)
 
     m_room_0 = comp_room_mob(0.0, 0.0)

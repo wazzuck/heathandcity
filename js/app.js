@@ -403,20 +403,45 @@ function initCinemaOpener() {
   // appliance box below.
   const HEADLINE_CALLOUT_GAP_PX = 10;
 
-  // Step 8: Remember the last applied shift. The shift starts
+  // Step 8: Act 1 push-in breath, copied from the per-scene
+  // act1_breath and mob_act1_breath constants in the builder
+  // (both 0.1304 for every scene). The builder crops a
+  // box-centred window of (1 - breath * progress) of the
+  // frame, so at full progress the magnification is
+  // 1 / (1 - 0.1304) = 1.15. The consistency checker asserts
+  // that every builder breath constant equals this value.
+  const ACT1_PUSH_BREATH = 0.1304;
+
+  // Step 9: Act 1 push-in window, copied from
+  // ACT1_PUSH_START_FRAME and ACT1_PUSH_END_FRAME in the
+  // builder: frames 0 to 68 at 24 frames per second, so the
+  // push completes at 2.833 seconds, exactly as the earliest
+  // baked callout fade begins, and then holds. The checker
+  // asserts both frame numbers against the builder.
+  const ACT1_PUSH_START_FRAME = 0;
+  const ACT1_PUSH_END_FRAME = 68;
+  const ACT1_PUSH_FPS = 24;
+
+  // Step 10: Remember the last applied shift. The shift starts
   // at zero (the headline at its stylesheet place at the top)
-  // and is only written again when it moves by more than half a
-  // CSS pixel, so repeated timeupdate events cannot keep
-  // restarting the transform transition defined for the grouped
-  // headline in the stylesheet.
+  // and is only written again when it moves by more than half
+  // a CSS pixel. While the push-in runs the stylesheet drops
+  // the transform transition (the act1-pushing class), so
+  // these writes track the moving box without lag; at the
+  // hold the transition returns for viewport resizes. The
+  // pending animation frame handle below drives those writes
+  // during the push (step 11 of the sync helper): the
+  // timeupdate event alone fires only a few times per
+  // second, which would let the headline trail the box.
   let lastAct1Dy = 0;
+  let act1PushRafId = null;
 
   const fallbackScene = {
     id: "city-office",
-    desktopPoster: "img/hero-office-poster-desktop.webp?v=31",
-    mobilePoster: "img/hero-office-poster-mobile.webp?v=31",
-    desktopVideo: "img/hero-office-desktop.mp4?v=31",
-    mobileVideo: "img/hero-office-mobile.mp4?v=31",
+    desktopPoster: "img/hero-office-poster-desktop.webp?v=32",
+    mobilePoster: "img/hero-office-poster-mobile.webp?v=32",
+    desktopVideo: "img/hero-office-desktop.mp4?v=32",
+    mobileVideo: "img/hero-office-mobile.mp4?v=32",
     alt:
       "Sunlit City of London executive office with a bespoke " +
       "dark-bronze and fluted smoked-walnut local AI appliance " +
@@ -525,19 +550,38 @@ function initCinemaOpener() {
     return 0;
   }
 
-  // Hold the single opening headline in one fixed spot just above
-  // the appliance box: on phones for the whole film, and on
-  // wider viewports through Act 1 until the wake fade ends. The
-  // spot depends only on the scene box top and on where the
-  // reference picture sits in the viewport: never on the beat,
-  // so the text cannot move between Act 1 and Act 2 while
-  // grouped. The visible text while grouped is always beat
-  // zero, measured below. The function takes no arguments and has
-  // no return value. Its side effects are limited to the
-  // act1-near-box class and the --act1-headline-dy custom
-  // property on headlineEl, plus the remembered last shift
-  // declared above. It is a function
-  // declaration, so it hoists within
+  // Return the eased Act 1 push-in progress at a film time.
+  // The argument filmTime is the video currentTime in
+  // seconds. The result is 0 before the window, 1 at and
+  // after the window end, and smootherstep-eased between,
+  // exactly as _act1_push_zoom does in the builder for
+  // frame index filmTime * 24, so the headline tracking
+  // below mirrors the baked crop frame for frame. A
+  // degenerate window would return 1, as in the builder.
+  function act1PushProgressAt(filmTime) {
+    if (ACT1_PUSH_END_FRAME <= ACT1_PUSH_START_FRAME) return 1;
+    const frame = filmTime * ACT1_PUSH_FPS;
+    const raw =
+      (frame - ACT1_PUSH_START_FRAME) /
+      (ACT1_PUSH_END_FRAME - ACT1_PUSH_START_FRAME);
+    const u = Math.min(1, Math.max(0, raw));
+    return u * u * u * (u * (u * 6 - 15) + 10);
+  }
+
+  // Hold the single opening headline just above the appliance
+  // box: on phones for the whole film, and on wider viewports
+  // through Act 1 until the wake fade ends. During the Act 1
+  // push-in the spot tracks the rising box top (step 7
+  // below); once the push completes it is one fixed spot
+  // through the wake, so the text cannot move between the
+  // end of Act 1 and Act 2 while grouped. The spot never
+  // depends on the beat. The visible text while grouped is
+  // always beat zero, measured below. The function takes no
+  // arguments and has no return value. Its side effects are
+  // limited to the act1-near-box and act1-pushing classes
+  // and the --act1-headline-dy custom property on
+  // headlineEl, plus the remembered last shift declared
+  // above. It is a function declaration, so it hoists within
   // initCinemaOpener and every caller may use it freely.
   function syncAct1HeadlinePosition() {
     // Step 1: Without a headline element there is nothing to hold.
@@ -592,6 +636,18 @@ function initCinemaOpener() {
         boxTopMp4 !== undefined
     );
 
+    // Step 3b: Act 1 push-in progress at this instant. The
+    // poster fallback shows the still frame 0 plate, so the
+    // progress there is 0 (no push-in in a still). Otherwise
+    // the progress is the builder easing of the current film
+    // time: moving while strictly between 0 and 1, and held
+    // at 1 from the push end through the whip-pan and wake.
+    const pushProgress = posterFallbackActive
+      ? 0
+      : act1PushProgressAt(video.currentTime || 0);
+    const isPushing = !posterFallbackActive && pushProgress > 0 &&
+      pushProgress < 1;
+
     // Step 4: When grouping does not apply, restore the stylesheet
     // place at the top, exactly once. Guarding on remembered state
     // means later timeupdate events write nothing, so the return
@@ -605,9 +661,11 @@ function initCinemaOpener() {
       }
       if (
         lastAct1Dy !== 0 ||
-        headlineEl.classList.contains("act1-near-box")
+        headlineEl.classList.contains("act1-near-box") ||
+        headlineEl.classList.contains("act1-pushing")
       ) {
         headlineEl.classList.remove("act1-near-box");
+        headlineEl.classList.remove("act1-pushing");
         headlineEl.style.setProperty("--act1-headline-dy", "0px");
         lastAct1Dy = 0;
       }
@@ -677,15 +735,30 @@ function initCinemaOpener() {
     verticalFraction = Math.min(1, Math.max(0, verticalFraction));
     const dispTop = (vRect.height - dispH) * verticalFraction;
 
-    // Step 7: Place the callout capital top on screen, then aim
-    // the headline foot HEADLINE_CALLOUT_GAP_PX above it. The
-    // mapping is linear: a finished-video pixel row becomes the
-    // same fraction of the displayed picture height, offset by
-    // the element top plus dispTop.
+    // Step 7: Move the tabulated frame 0 box top to this
+    // instant under the builder push-in crop, then place the
+    // callout capital top on screen and aim the headline foot
+    // HEADLINE_CALLOUT_GAP_PX above it. The builder crop is
+    // clamped inside the master; every scene box centre sits
+    // below the clamp limit throughout the push, so the crop
+    // is bottom-anchored: its top edge is (1 - scale) of the
+    // frame height, with scale = 1 - breath * progress. The
+    // pushed box top fraction is therefore the frame 0 top
+    // fraction minus (1 - scale), divided by scale. At
+    // progress 0 this returns the tabulated top unchanged.
+    // The callout offset itself is drawn in finished-video
+    // pixels after the crop resize, so it does not scale.
+    // The mapping to screen is then linear: a finished-video
+    // pixel row becomes the same fraction of the displayed
+    // picture height, offset by the element top plus dispTop.
+    const pushScale = 1 - ACT1_PUSH_BREATH * pushProgress;
+    const pushedBoxTopMp4 =
+      ((boxTopMp4 / naturalH - (1 - pushScale)) / pushScale) *
+      naturalH;
     const localAiTopCss =
       vRect.top +
       dispTop +
-      ((boxTopMp4 - calloutOffsetMp4) / naturalH) * dispH;
+      ((pushedBoxTopMp4 - calloutOffsetMp4) / naturalH) * dispH;
     const targetBottomCss = localAiTopCss - HEADLINE_CALLOUT_GAP_PX;
 
     // Step 8: Measure the beat-zero text now. Its rectangle already
@@ -715,21 +788,47 @@ function initCinemaOpener() {
       dy += minTextTopCss - shiftedTopCss;
     }
 
-    // Step 10: Apply only on a real move. A tolerance of half a
-    // CSS pixel stops sub-pixel measuring jitter from restarting
-    // the transform transition on every timeupdate event (during
-    // playback the fixed spot never moves, so nothing is written
-    // again), while the class check guarantees the grouped place
+    // Step 10: Apply on a real move, and always keep the
+    // pushing class in step. A tolerance of half a CSS pixel
+    // stops sub-pixel measuring jitter from rewriting the
+    // shift on every timeupdate event; during the push the
+    // target itself moves, so moves above the tolerance are
+    // written each time, and the act1-pushing class (which
+    // drops the transform transition in the stylesheet)
+    // keeps those writes lag-free. At the hold the class is
+    // removed and the transition returns, so a resize still
+    // animates. The class check guarantees the grouped place
     // is entered on the first qualifying call.
     const needsClass = !headlineEl.classList.contains("act1-near-box");
     const movedEnough = Math.abs(dy - lastAct1Dy) > 0.5;
-    if (needsClass || movedEnough) {
-      headlineEl.style.setProperty(
-        "--act1-headline-dy",
-        dy.toFixed(1) + "px"
-      );
+    const needsPushToggle =
+      headlineEl.classList.contains("act1-pushing") !== isPushing;
+    if (needsClass || movedEnough || needsPushToggle) {
+      if (needsClass || movedEnough) {
+        headlineEl.style.setProperty(
+          "--act1-headline-dy",
+          dy.toFixed(1) + "px"
+        );
+        lastAct1Dy = dy;
+      }
       headlineEl.classList.add("act1-near-box");
-      lastAct1Dy = dy;
+      headlineEl.classList.toggle("act1-pushing", isPushing);
+    }
+
+    // Step 11: While the push-in is moving and the film is
+    // playing, schedule the next animation frame so the
+    // tracking above runs once per frame instead of only on
+    // timeupdate events, which fire a few times per second
+    // and would let the headline trail the rising box by
+    // several pixels at peak push velocity. The loop stops
+    // by itself at the hold (isPushing false), and a paused
+    // film never starts it; playback, seeking and the
+    // timeupdate path restart it through this same step.
+    if (isPushing && !video.paused && act1PushRafId === null) {
+      act1PushRafId = window.requestAnimationFrame(() => {
+        act1PushRafId = null;
+        syncAct1HeadlinePosition();
+      });
     }
   }
 
@@ -770,6 +869,7 @@ function initCinemaOpener() {
     if (!headlineNearMq.matches && headlineEl) {
       headlineEl.style.removeProperty("opacity");
       headlineEl.classList.remove("act1-near-box");
+      headlineEl.classList.remove("act1-pushing");
       headlineEl.style.removeProperty("--act1-headline-dy");
       lastAct1Dy = 0;
     }
@@ -903,9 +1003,11 @@ function initCinemaOpener() {
     }
     if (
       lastAct1Dy !== 0 ||
-      headlineEl.classList.contains("act1-near-box")
+      headlineEl.classList.contains("act1-near-box") ||
+      headlineEl.classList.contains("act1-pushing")
     ) {
       headlineEl.classList.remove("act1-near-box");
+      headlineEl.classList.remove("act1-pushing");
       headlineEl.style.removeProperty("--act1-headline-dy");
       lastAct1Dy = 0;
     }

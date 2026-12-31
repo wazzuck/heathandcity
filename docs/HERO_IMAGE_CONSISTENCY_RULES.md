@@ -25,7 +25,11 @@
 2. Act 1 is a hardware hero plate with a boxless callout
    reading `LOCAL AI · OFFLINE`, the Artificial
    Intelligence (AI) offline label, anchored to the
-   hardware box and LED constants for that plate.
+   hardware box and LED constants for that plate. The
+   camera pushes in slowly, box-centred, from
+   magnification 1.00 to 1.15 over frames 0 to 68
+   (section 5.3, rule 14), then holds through the
+   baked callout fade and the whip-pan.
 3. An eight-frame whip-pan at frames 88 to 95 moves to the
    workstation room.
 4. Act 2 wakes the monitor at frames 96 to 113, then zooms
@@ -120,6 +124,13 @@ Applies to every scene `hw_base` master.
    callout of this plate (section 5.3), rather than
    pinning it at the top of the frame far above the
    box at the bottom.
+10. MUST push in on this plate during Act 1 exactly as
+    section 5.3, rule 14 defines: box-centred crop,
+    magnification 1.00 to 1.15 over frames 0 to 68,
+    holding at full magnification before the whip-pan.
+    Hero gates in this section are measured at frame 0,
+    where the scale factor is 1.0, so they are unchanged
+    by the push-in.
 
 City-office reference values (logical units):
 
@@ -442,7 +453,10 @@ line, `"Local private AI on your desk."`, set by
    headline at the top of the viewport while the
    appliance box sits at the bottom: two separated
    focal points compete and the eye must shuttle
-   between them. MUST place the headline foot
+   between them. During the Act 1 push-in (rule 14) the
+   grouped place tracks the rising box top, so the foot
+   stays the same distance above the moving callout
+   throughout. MUST place the headline foot
    `HEADLINE_CALLOUT_GAP_PX = 10` Cascading Style
    Sheets (CSS) pixels above the capital top of the
    baked-in `LOCAL AI · OFFLINE` callout. The callout
@@ -459,7 +473,8 @@ line, `"Local private AI on your desk."`, set by
    grouped place is applied by the
    `.page-home .cinema-headline.act1-near-box` rule,
    which translates by `var(--act1-headline-dy, 0px)`
-   over a 0.45-second transform transition.
+   over a 0.45-second transform transition, dropped
+   while the push-in runs (rule 14).
    Legibility MUST come from a localized pill on the
    text itself (a translucent dark background,
    fully-rounded corners and `0.14em 0.5em` padding on
@@ -471,20 +486,25 @@ line, `"Local private AI on your desk."`, set by
    opacity transition; the script smoothstep alone
    drives opacity (rule 3).
 2. Position lock while grouped. MUST keep the same
-   headline text and the same pixel position from
-   Act 1 into Act 2 while grouped: on mobile for the
-   whole film, and on desktop from the film start
-   through the wake until the fade ends. MUST NOT
-   slide the headline back to the top while grouped,
-   and MUST NOT swap to beat 1 or beat 2 inside a
-   grouped window. Measured gate (mobile): the text top
-   difference between `t=1.5 s` and the last full-opacity
-   wake moment before the fade (`t=4.1 s` for
-   `city-office`; `t=3.7 s` for the other four scenes)
-   MUST be at most 1 CSS pixel; all five scenes measured
-   0.00 pixels for this change, and the position was
-   still unchanged at `t=4.5 s` / `t=4.3 s` even while
-   opacity faded (rule 3). The helper
+   headline text while grouped, and the same pixel
+   position from the push-in completion (rule 14,
+   `t=2.833 s`) into Act 2: on mobile through the wake
+   until the fade, and on desktop from the film start
+   through the wake until the fade ends. During the
+   push-in itself the position tracks the box (rule 14)
+   and MUST rise monotonically with it. MUST NOT slide
+   the headline back to the top while grouped, and MUST
+   NOT swap to beat 1 or beat 2 inside a grouped window.
+   Measured gate (mobile): the text top difference
+   between `t=3.1 s` (push complete, held) and the last
+   full-opacity wake moment before the fade (`t=4.1 s`
+   for `city-office`; `t=3.7 s` for the other four scenes)
+   MUST be at most 1 CSS pixel, and the foot-to-callout
+   gap at `t=1.5 s` (mid-push) MUST be 10 CSS pixels
+   within 1 CSS pixel (the 0.5-pixel write tolerance
+   plus one frame of travel; rule 14). The
+   position was still unchanged at `t=4.5 s` / `t=4.3 s`
+   even while opacity faded (rule 3). The helper
    `syncAct1HeadlinePosition` subtracts the actually
    rendered `translateY` values from the computed
    transform matrices, so a transition in flight
@@ -553,7 +573,13 @@ line, `"Local private AI on your desk."`, set by
    `TWO_SHOT_SCENES[sid]["hw_box"][1] * (1440 / 756)`
    within 0.05 MP4 pixels, and
    `DESKTOP_CALLOUT_CAP_OFFSET_MP4` MUST equal 124.11
-   within 0.01. MUST update those maps in the same
+   within 0.01. The push-in constants MUST likewise agree
+   in both files: builder `ACT1_PUSH_START_FRAME` and
+   `ACT1_PUSH_END_FRAME`, every per-scene `act1_breath`
+   and `mob_act1_breath` (0.1304), and script
+   `ACT1_PUSH_BREATH`, `ACT1_PUSH_START_FRAME`,
+   `ACT1_PUSH_END_FRAME` and `ACT1_PUSH_FPS` (rule 14).
+   MUST update those maps in the same
    commit as any `mob_hw_box` or `hw_box` change; the
    checker in section 11 enforces the matches and MUST
    pass before committing. MUST bump the `?v=` query of
@@ -662,6 +688,57 @@ line, `"Local private AI on your desk."`, set by
     rectangle used, recorded in the builder comment;
     rebuild only the affected form factor and bump
     only its URLs.
+14. Act 1 push-in and headline tracking (31 December
+    2026). Every scene MUST push in during Act 1 in both
+    form factors: a box-centred clamped crop
+    (`_act1_crop` in the builder) from magnification 1.00
+    to 1.15, driven by per-scene breath 0.1304
+    (`act1_breath` desktop, `mob_act1_breath` mobile) and
+    eased by `_act1_push_zoom` over frames 0 to 68 at 24
+    frames per second (0 to 2.833 seconds). The push MUST
+    complete before the baked callout fade begins (frame
+    72 on desktop and city mobile; frame 68 on generic
+    mobile, where completion coincides with the fade
+    start) and MUST hold at full magnification through
+    that fade and the whip-pan. Frame 0 is the unpushed
+    plate (scale 1.0), so every static gate in sections
+    3 and 5.1 is measured there and is unchanged. The
+    crop is clamped inside the master; the script
+    tracking below assumes the bottom-anchored case,
+    which MUST hold for every scene and form factor:
+    box centre fraction at least
+    `1 - (1 - 0.1304) / 2` = 56.52% of frame height
+    (measured centres span 66.20% to 84.32%). The grouped
+    headline MUST track the moving callout with the same
+    easing: at film time `t` the progress is the builder
+    smootherstep of `t * 24` over frames 0 to 68 (0 in
+    the poster fallback, whose plate is frame 0), the
+    pushed box top fraction is the frame 0 top fraction
+    minus `(1 - scale)` divided by `scale`, with
+    `scale = 1 - 0.1304 * progress`, and the foot then
+    rests `HEADLINE_CALLOUT_GAP_PX` above the capital top
+    at the unscaled callout offset (the callout is drawn
+    in finished-video pixels after the crop resize). The
+    tracking MUST be driven once per animation frame while
+    the film is playing and the push is moving (the
+    `timeupdate` event alone fires only a few times per
+    second and trails the box by several pixels at peak
+    velocity); the loop MUST stop at the hold and MUST NOT
+    run while paused.
+    While `0 < progress < 1` the headline MUST carry the
+    `act1-pushing` class and the stylesheet rule
+    `.cinema-headline.act1-near-box.act1-pushing` MUST
+    drop the transform transition (`transition: none`,
+    and still no opacity transition) so tracking writes
+    land without lag; at the hold the class MUST be
+    removed, restoring the transition for resizes. The
+    class MUST be cleared wherever the grouped place is
+    cleared (grouping window exit, media-query change,
+    desktop handover to the timed top beats). The
+    checker asserts the breath, window and frame-rate
+    constants in both files, the helper and class toggle
+    in the script, the pushing stylesheet rule, and the
+    bottom-anchor precondition per scene (section 11).
 
 ---
 
@@ -991,7 +1068,9 @@ step 1.
    centre, LED inside) for every scene with
    `mob_hw_base`, the mobile headline map sync in
    section 5.3, rule 5 with its wake-fade windows and
-   critique presence markers, and the no-blur MAE gate in
+   critique presence markers, the Act 1 push-in sync in
+   section 5.3, rule 14 (breath, window, helper, pushing
+   rule and bottom-anchor precondition), and the no-blur MAE gate in
    section 5.1, rule 15. Geometry gates read the builder
    constants on every run; file-based pixel gates run
    whenever the master is staged and print an `[INFO]`
@@ -1001,7 +1080,12 @@ step 1.
    `python3 scripts/verify_no_private_data.py`.
 6. Probe the outputs with `ffprobe`: desktop MP4 MUST
    be 2560x1440 at or under 3.5 MB; mobile MP4 MUST be
-   540x960 at or under 1.5 MB; duration 10.375 seconds.
+   540x960 at or under 1.5 MB; duration 10.375 seconds
+   for `city-office`, with the other scenes retaining
+   their existing durations (desktop 9.833 seconds,
+   `canary-wharf-night` desktop 10.125 seconds, mobile
+   9.5 to 9.792 seconds), unchanged by any Act 1-only
+   change.
 7. Take live Chromium screenshots at 1920x930 and at
    390x664, capturing four moments in each form factor:
    `t=1.6 s` Act 1 callout cue; `t=3.81 s` whip-pan
@@ -1012,8 +1096,13 @@ step 1.
    inside the rounded bezel groove; and horizontal
    overflow is 0 pixels. On mobile, also measure the
    section 5.3 gates: headline foot above the callout
-   capital top, unchanged text top into the Act 2
-   wake, and opacity 0 by the wake-fade end.
+   capital top at the push-in midpoint (`t=1.6 s`, with
+   the `act1-pushing` class present and no transform
+   transition), the headline rising monotonically with
+   the box through the push, unchanged text top from
+   the push hold into the Act 2 wake, and opacity 0 by
+   the wake-fade end. On desktop, measure the same
+   tracking and hold gates through Act 1 (rule 14).
 8. Inspect the plates at 100% magnification along all
    edges and in the Act 1 appliance zone (section 7,
    rule 7). Record the inspection outcome.

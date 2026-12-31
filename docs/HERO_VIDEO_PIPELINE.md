@@ -1700,6 +1700,109 @@ All 5 hero scenarios were regenerated and re-encoded with:
     7, rule 4 now records the `?v=31` constants and
     targets. The `STATUS.md` close-out is recorded on
     `main`, with no specific item number cited.
+53. **Act 1 box-centred push-in with tracking headline
+    (31 December 2026):** Every scene now pushes in
+    during Act 1 in both form factors. The builder crop
+    (`_act1_crop`) is centred on the appliance box and
+    clamped inside the master; progress comes from
+    `_act1_push_zoom` (smootherstep) over frames 0 to 68
+    at 24 frames per second, with breath 0.1304
+    (`act1_breath` desktop, `mob_act1_breath` mobile) in
+    all five scenes, taking magnification from 1.00 to
+    1.15 by 2.833 seconds. The push therefore completes
+    before the baked callout fade (frame 72 desktop and
+    city mobile; frame 68 generic mobile) and holds
+    through that fade and the whip-pan. Frame 0 is
+    unpushed (scale 1.0), so posters and every static
+    hero gate are unchanged. Two wiring defects were
+    fixed on the way: the desktop loops used a linear
+    `i / 83` zoom and both mobile loops never passed
+    zoom at all, so mobile Act 1 was static.
+
+    Headline tracking: `act1PushProgressAt` in
+    `js/app.js` mirrors the builder easing, and the
+    pushed box top uses the bottom-anchored crop formula
+    (every box centre sits below the clamp limit; the
+    checker gates centres at or above 56.52%). The
+    poster fallback tracks at progress 0. While
+    `0 < progress < 1` the headline carries
+    `act1-pushing`, whose rule
+    (`.cinema-headline.act1-near-box.act1-pushing`)
+    drops the transform transition so tracking writes
+    land without lag; the class is removed at the hold
+    and cleared wherever grouping is cleared. Tracking
+    is driven per animation frame while playing: driven
+    by `timeupdate` alone (a few times per second) the
+    headline trailed the box by about 8 CSS pixels at
+    peak velocity on desktop city-office in measurement,
+    so a bounded requestAnimationFrame loop runs only
+    while pushing and playing, and stops at the hold.
+
+    Cap fix: the first `--scene all` rebuild breached
+    the 3.5 MB desktop cap on two scenes because every
+    Act 1 frame now differs (canary-wharf-night
+    4820.9 KB at CRF 21; hampstead-garden 4546.1 KB at
+    CRF 24). Their `desk_crf` values alone were raised
+    (canary-wharf-night 21 to 25; hampstead-garden 24
+    to 28, recorded at the constants) and those two
+    desktop cuts rebuilt with `--desktop-only`.
+
+    Rebuilt with `python3 scripts/build_hero_demo.py
+    --scene all` (then the two desktop-only cap-fix
+    rebuilds above). Sizes in KB (bytes / 1024):
+    city-office desktop 3364.6 (3,445,361 bytes), mobile
+    1317.8; canary-wharf-night desktop 3027.7, mobile
+    967.0; hampstead-garden desktop 2836.9, mobile
+    1454.4 (1,489,267 bytes); mayfair-evening desktop
+    3202.0, mobile 1017.0; harley-street-clinic desktop
+    2934.3, mobile 692.5. Every desktop MP4 is at most
+    3,445,361 bytes and every mobile MP4 at most
+    1,489,267 bytes, inside the 3.5 MB and 1.5 MB caps.
+    `ffprobe`: desktop 2560x1440 and mobile 540x960, all
+    at 24 frames per second; durations unchanged from
+    the base films (city-office 10.375 seconds both
+    forms; canary-wharf-night 10.125 desktop and
+    9.792 mobile; the other three 9.833 desktop and
+    9.5 mobile).
+
+    URLs bumped in `index.html` (and the city-office
+    `fallbackScene` in `js/app.js`): city-office to
+    `?v=32` (from `?v=31`); canary-wharf-night desktop
+    to `?v=15` and mobile to `?v=17`; hampstead-garden
+    both to `?v=17`; mayfair-evening and
+    harley-street-clinic desktop to `?v=15` and mobile
+    to `?v=17`; stylesheet to `css/styles.css?v=53`;
+    script tag to `js/app.js?v=20261231j`.
+
+    Enforcement: rulebook section 1 item 2, section 3
+    rule 10, section 5.3 rules 1, 2 and 5 amended and
+    new rule 14, and section 11 steps 4, 6 and 7. The
+    checker now asserts builder and script push-in
+    breath (0.1304), window frames (0 to 68) and frame
+    rate (24), the script helper, class toggle and
+    pushed-box-top formula, the stylesheet pushing rule,
+    and the bottom-anchor precondition for every scene
+    and form factor.
+
+    Measured in Chromium during natural playback
+    (mobile 390x664, all five scenes; desktop 1920x930,
+    city-office and harley-street-clinic): at about
+    `t=1.45 s` the `act1-pushing` class was present with
+    a 0 s transition duration and headline-foot to
+    callout-capital-top gaps of 9.77
+    (canary-wharf-night), 9.79 (city-office), 9.53
+    (hampstead-garden), 9.46 (harley-street-clinic) and
+    9.67 (mayfair-evening) CSS pixels on mobile, and
+    9.07 (city-office) and 9.61 (harley-street-clinic)
+    on desktop; the headline rose monotonically through
+    the push, the class was gone by `t=3.1 s`, the text
+    top at the wake matched the push-hold top to
+    0.00 CSS pixels in every measured case, and there
+    were zero page errors. Screenshots at the push
+    midpoint show the headline grouped just above the
+    baked callout with the LED glow on the box. The
+    `STATUS.md` close-out is recorded on `main`, with
+    no specific item number cited.
 54. **Image generation, grading and scale rules documented (31 December
     2026):** Operator request: codify the generation, grading
     and scale lessons from the recent hero changes as binding
