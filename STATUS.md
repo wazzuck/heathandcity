@@ -1877,6 +1877,42 @@
        is recorded (key suffixes and project names only);
        the operator instructed the commit of this document.
 
+132. **`city-office` `?v=28` Nano Banana close City skyline (31 December
+     2026):**
+     - Operator rejected item `130`'s `?v=27` real-photo backdrop as
+       too zoomed out; superseded by a new close City of London
+       skyline generated with Nano Banana
+       (`google/gemini-nano-banana-3` via OpenRouter), styled to sit
+       consistently alongside `canary-wharf-night`,
+       `hampstead-garden`, `mayfair-evening` and
+       `harley-street-clinic`.
+     - Generated two pure unobstructed skyline plates (`4K` desktop
+       `5440x3060`, `2K` mobile `1530x2720`) and composited the exact
+       `?v=25` clean foregrounds with `?v=26` alpha masks — no
+       object-box patching, identical background within each act pair
+       (maximum difference `0` outside masks), builder overlay
+       coordinates unchanged (`scripts/build_hero_demo.py`
+       untouched). Total OpenRouter generation cost for all
+       accepted and derivation plates plus the two pure skyline
+       plates was `$0.6531` after top-up (seven earlier
+       pre-authorisation `402` responses cost `$0`); final balance
+       `$10.0281`.
+     - Verified gates (`verify_v28.py` independent re-run pass):
+       horizon `48.92%` desktop and `49.01%` mobile, gap to Act 2
+       desk vanishing point `0.17%` (gate `<= 4%`), rectangular
+       tower vertical median lean `<= 0.37°` (mullions `~0.034°`),
+       glass sky 98th percentile `<= 207/255`.
+     - Rebuilt `city-office` only (`2431.1 KB` desktop `2560x1440`
+       and `857.7 KB` mobile `540x960`, 24 frames per second,
+       `10.375 s`); bumped to `?v=28` (`js/app.js?v=20261231b`),
+       updated `alt` text and the footer Artificial Intelligence
+       (AI) visualisation note, and logged
+       `docs/HERO_VIDEO_PIPELINE.md` item 44; the other four scenes
+       are untouched.
+     - Live Chromium checks at `1920x930` and `390x664` pass
+       (`0 px` horizontal overflow); `verify_site.py` and
+       `verify_no_private_data.py` pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
