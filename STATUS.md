@@ -2133,6 +2133,48 @@
        checker pass; logged in
        `docs/HERO_VIDEO_PIPELINE.md` item `50.`.
 
+139. **Desktop Act 1 headline brought into centre view near the box
+     (31 December 2026):**
+     - Operator asked for desktop images to have text
+       brought into the centre view as well; desktop
+       review found the same split focal problem as
+       mobile had (top-pinned headline far above the
+       appliance box at bottom), while desktop box
+       prominence itself already matched the other
+       scenes so no desktop images were recropped.
+     - Desktop beat 0 now sits ten pixels above the
+       baked `LOCAL AI - OFFLINE` capitals using
+       per-scene desktop box tops
+       (`ACT1_DESKTOP_BOX_TOP_MP4`, cap offset `124.11`
+       pixels) with the same one-colour white text and
+       shared dark pill as mobile. Position is held
+       pixel-fixed through the whip-pan and fades during
+       the monitor wake (ending `4.71 s` city-office and
+       `4.29 s` others); beats 1 and 2 then resume at
+       the top for the zoom and final answer, so desktop
+       selling-point cadence after the wake is unchanged
+       apart from beat 1 starting at fade end instead of
+       mid-wake.
+     - Pure script change with zero media binaries
+       changed (cache tag `js/app.js?v=20261231h` only;
+       stylesheet stays `styles.css?v=52`). Poster
+       fallback groups the headline over the static
+       plate, resize across the mobile/desktop
+       breakpoint recomputes cleanly with no stale
+       state, and mobile grouping/fade behaviour is
+       unchanged.
+     - Documented in
+       `docs/HERO_IMAGE_CONSISTENCY_RULES.md` and
+       `docs/HERO_VIDEO_PIPELINE.md` item `51.`, with
+       desktop map/offset sync gates added to
+       `scripts/verify_hero_image_consistency.py`.
+       Independent main-session Chromium checks pass
+       (desktop Act 1 headline centred above callout and
+       box, beat 1 clean at top after fade, mobile
+       regression unchanged, `0` pixels overflow, zero
+       page errors) and site, private-data and
+       consistency checks pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
