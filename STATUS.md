@@ -2015,6 +2015,48 @@
        0 px overflow, zero page errors), and `verify_site.py`
        and `verify_no_private_data.py` pass.
 
+136. **Critique fixes: mobile headline wake fade, Harley
+     contrast and disclosure (31 December 2026):**
+     - Four independent design critiques (brand trust, visual
+       hierarchy, mobile motion, accessibility) scored the
+       opener `5-6/10` and converged on a ship-blocking mobile
+       defect: the fixed near-box headline held through Act 2
+       sat white-on-white across the waking monitor in
+       canary-wharf/hampstead, while harley-street's white
+       headline was illegible on cream panelling and the
+       travelling gradient scrim read as a smudge band.
+       Operator approved P0+P1 fixes.
+     - Mobile overlay treatment now fades during the wake
+       (`5.55-6.05 s` replaced by wake windows ending `4.71 s`
+       city-office / `4.29 s` others) with position unchanged
+       (`0.00 px` measured drift Act 1 to wake probe), reaching
+       opacity `0` before zoom handover, cursor frames and
+       query typing. Localised pill scrim replaces the
+       travelling radial band; harley-street gets dark ink on a
+       pale pill matching its baked cue tone.
+     - Edge paths tidied in the same change: reduced-motion
+       visitors now see the static poster and opening headline
+       instead of no hero, poster fallback groups the headline
+       using poster geometry, a visually-hidden film-text
+       summary serves screen readers, short-landscape opener
+       height is capped so controls stay in frame, and the
+       headline may wrap instead of clipping under text zoom.
+       Footer disclosure now covers all generated office scenes
+       and city alt text says "generated ... visualisation".
+     - Pure overlay/docs change with zero video or poster
+       binaries changed (stylesheet and script cache tags
+       `styles.css?v=50` and `js/app.js?v=20261231e` only);
+       desktop cadence unchanged pending operator review.
+       Extended `scripts/verify_hero_image_consistency.py`
+       (wake-fade sync and presence checks with negative
+       controls), updated
+       `docs/HERO_IMAGE_CONSISTENCY_RULES.md` and
+       `docs/HERO_VIDEO_PIPELINE.md` item `48.`. Independent
+       main-session Chromium checks pass on all five scenes plus
+       reduced-motion and poster fallback; `verify_site.py`,
+       `verify_no_private_data.py` and the consistency checker
+       pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
