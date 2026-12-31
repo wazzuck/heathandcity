@@ -244,6 +244,29 @@ EXPECTED_CALLOUT_CAP_OFFSET_MP4 = 75.0
 # Expected gap in Cascading Style Sheets (CSS) pixels
 # between the headline foot and the callout capital top.
 EXPECTED_HEADLINE_CALLOUT_GAP_PX = 10.0
+# Expected wake-fade windows in film seconds, each a
+# [fade start, fade end] pair for the mobile headline. The
+# fade runs during the Act 2 wake and ends strictly before
+# the zoom starts: on city-office the wake runs frames 96
+# to 113 (4.00 to 4.75 seconds at 24 frames per second)
+# and the zoom starts at frame 114 (4.75 seconds), so the
+# city window ends at 4.71 seconds, inside the wake. On
+# each other scene the wake runs frames 88 to 103 (3.67 to
+# 4.33 seconds) and the zoom starts at frame 104 (4.33
+# seconds), so the shared window ends at 4.29 seconds,
+# likewise inside the wake and before every cursor and
+# typing frame. The checker asserts these exact pairs.
+EXPECTED_ACT1_WAKE_FADE = {
+    "city-office": (4.21, 4.71),
+    "canary-wharf-night": (3.79, 4.29),
+    "hampstead-garden": (3.79, 4.29),
+    "mayfair-evening": (3.79, 4.29),
+    "harley-street-clinic": (3.79, 4.29),
+}
+# Tolerance in seconds for wake-fade window endpoints. The
+# tabulated windows carry two decimals, so 0.01 seconds
+# allows only exact equality in practice.
+WAKE_FADE_TOLERANCE_S = 0.01
 
 
 def point_in_box(point, box):
@@ -790,8 +813,9 @@ def check_headline_map_sync(text: str) -> list[str]:
         never as an exception, so one run reports every
         defect at once.
     Side effects: prints one `[PASS]`, `[FAIL]` or
-        `[INFO]` line per scene and per scalar. Reads
-        builder constants only; touches no files.
+        `[INFO]` line per scene, per scalar and per
+        wake-fade window. Reads builder constants only;
+        touches no files.
     """
     # Step 1: locate the map block. The constants live
     # inside `initCinemaOpener`, so plain text parsing
@@ -904,7 +928,143 @@ def check_headline_map_sync(text: str) -> list[str]:
         )
         if not ok:
             failures.append(label)
-    # Step 6: return every failure label found above.
+    # Step 6: parse and compare the wake-fade windows.
+    # The map `ACT1_WAKE_FADE` in `js/app.js` holds one
+    # [fade start, fade end] pair per scene in film
+    # seconds. Exact expected pairs are tabulated at
+    # `EXPECTED_ACT1_WAKE_FADE` with their frame-range
+    # justification; each fade end must also sit strictly
+    # before its pair start plus the window length, which
+    # the exact pair comparison already guarantees.
+    fade_match = re.search(
+        r"const ACT1_WAKE_FADE\s*=\s*\{(.*?)\};",
+        text,
+        re.S,
+    )
+    if fade_match is None:
+        print(
+            "[FAIL] headline wake fade block: "
+            "ACT1_WAKE_FADE not found in js/app.js"
+        )
+        failures.append("headline wake fade block missing")
+        return failures
+    parsed_fade = {}
+    for scene_key, raw_start, raw_end in re.findall(
+        r'"([a-z0-9-]+)"\s*:\s*\[\s*([0-9.]+)\s*,'
+        r"\s*([0-9.]+)\s*\]",
+        fade_match.group(1),
+    ):
+        try:
+            parsed_fade[scene_key] = (
+                float(raw_start),
+                float(raw_end),
+            )
+        except ValueError:
+            print(
+                f"[FAIL] headline wake fade {scene_key}: "
+                f"unparsable window [{raw_start}, {raw_end}]"
+            )
+            failures.append(f"headline wake fade {scene_key}")
+    for scene_id in expected_scenes:
+        exp_start, exp_end = EXPECTED_ACT1_WAKE_FADE[
+            scene_id
+        ]
+        label = f"headline wake fade {scene_id}"
+        if scene_id not in parsed_fade:
+            print(
+                f"[FAIL] {label}: missing from "
+                f"ACT1_WAKE_FADE "
+                f"(expected [{exp_start:.2f}, {exp_end:.2f}])"
+            )
+            failures.append(label)
+            continue
+        found_start, found_end = parsed_fade[scene_id]
+        ok = (
+            abs(found_start - exp_start)
+            <= WAKE_FADE_TOLERANCE_S
+            and abs(found_end - exp_end)
+            <= WAKE_FADE_TOLERANCE_S
+            and found_start < found_end
+        )
+        status = "PASS" if ok else "FAIL"
+        print(
+            f"[{status}] {label}: "
+            f"expected [{exp_start:.2f}, {exp_end:.2f}], "
+            f"found [{found_start:.2f}, {found_end:.2f}]"
+        )
+        if not ok:
+            failures.append(label)
+    # Step 7: return every failure label found above.
+    return failures
+
+
+def check_critique_presence(app_js_text, css_text, index_text):
+    """Verify the critique-fix markers across the three files.
+
+    Purpose: keep the mobile headline critique fixes from
+    silently unravelling. The script must carry the Harley
+    Street dark variant class, the stylesheet must carry
+    its rule and the grouped transform without an opacity
+    transition (the script smoothstep drives opacity, so a
+    stylesheet transition could trail past the wake fade),
+    and the page must carry the visually hidden film
+    summary that assistive technology reaches instead of
+    the aria-hidden headline and video.
+    Args:
+        app_js_text: full text of `js/app.js`.
+        css_text: full text of `css/styles.css`.
+        index_text: full text of `index.html`.
+    Returns:
+        List of failure label strings (empty on pass).
+    Raises:
+        Nothing. A missing marker is reported as a
+        failure label with a printed `[FAIL]` line.
+    Side effects: prints one `[PASS]` or `[FAIL]` line
+        per marker. Reads nothing; touches no files.
+    """
+    # Step 1: simple presence markers in each file.
+    failures = []
+    presence_checks = (
+        (
+            "critique presence js harley dark class",
+            "act1-headline-dark" in app_js_text,
+        ),
+        (
+            "critique presence css harley dark rule",
+            ".act1-headline-dark" in css_text,
+        ),
+        (
+            "critique presence index sr summary",
+            "cinema-headline-sr" in index_text,
+        ),
+    )
+    for label, ok in presence_checks:
+        status = "PASS" if ok else "FAIL"
+        print(f"[{status}] {label}")
+        if not ok:
+            failures.append(label)
+    # Step 2: the grouped headline rule must translate by
+    # the custom property and must not transition opacity.
+    rule_match = re.search(
+        r"\.cinema-headline\.act1-near-box\s*\{(.*?)\}",
+        css_text,
+        re.S,
+    )
+    label = "critique presence css near-box rule"
+    if rule_match is None:
+        print(f"[FAIL] {label}: rule not found")
+        failures.append(label)
+    else:
+        rule_body = rule_match.group(1)
+        ok = (
+            "translate3d(0, var(--act1-headline-dy" in rule_body
+            and "transition: opacity" not in rule_body
+        )
+        status = "PASS" if ok else "FAIL"
+        print(f"[{status}] {label}")
+        if not ok:
+            failures.append(label)
+    # Step 3: return every failure label found above.
     return failures
 
 
@@ -1217,6 +1377,28 @@ def main(argv=None):
         failures.append("headline map readable")
     else:
         failures.extend(check_headline_map_sync(app_js_text))
+        # Step 10b: critique-fix presence markers. Read the
+        # stylesheet and the page from the same checkout,
+        # relative to this checker file, and verify the
+        # markers that keep the wake fade, pill, dark
+        # variant and screen-reader summary in place.
+        repo_root = Path(__file__).resolve().parent.parent
+        try:
+            css_text = (repo_root / "css" / "styles.css").read_text(
+                encoding="utf-8"
+            )
+            index_text = (repo_root / "index.html").read_text(
+                encoding="utf-8"
+            )
+        except OSError as error:
+            print(f"[FAIL] critique presence readable: {error}")
+            failures.append("critique presence readable")
+        else:
+            failures.extend(
+                check_critique_presence(
+                    app_js_text, css_text, index_text
+                )
+            )
     # Step 11: summary, then return 0 only when the
     # failure list is empty. Every failure was already
     # printed with its measurement; list labels once more.

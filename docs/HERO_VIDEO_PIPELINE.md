@@ -1197,3 +1197,153 @@ All 5 hero scenarios were regenerated and re-encoded with:
     scalar (75 and 10) drifting. The `STATUS.md`
     close-out is recorded on `main`, with no specific
     item number cited.
+48. **Mobile headline critique fixes: wake fade, pill scrim, dark**
+    **Harley Street variant, poster and accessibility tidy**
+    **(31 December 2026):** Four independent design
+    critiques of the item 47 held headline (each lens
+    scoring the design 5, 6, 5 and 5) reached a
+    ship-with-fixes consensus: the held text overlapped
+    the waking monitor white on white in some scenes,
+    the travelling radial scrim read as a grey smudge
+    band, the Harley Street headline was illegible on
+    its pale wall, and several smaller traps (trailing
+    opacity transition, reduced-motion and poster
+    fallback paths, silent screen-reader and short
+    landscape behaviour, clipped text under zoom, and a
+    city-only disclosure) needed tidying. The operator
+    chose the P0 and P1 fix set in full. Pure overlay
+    change with zero video or poster binary changes:
+    only `css/styles.css?v=50` (from 49) and
+    `js/app.js?v=20261231e` (from `?v=20261231d`)
+    moved in `index.html`; media URLs are unchanged.
+
+    Wake fade instead of zoom fade, in
+    `syncHeadline` in `js/app.js`: opacity now follows
+    `ACT1_WAKE_FADE` ([4.21, 4.71] seconds for
+    `city-office`, whose wake runs frames 96 to 113,
+    4.00 to 4.75 seconds, with the zoom starting at
+    frame 114; [3.79, 4.29] seconds for the other four,
+    whose wake runs frames 88 to 103, 3.67 to 4.33
+    seconds, with the zoom starting at frame 104). Each
+    fade completes inside the wake, before the zoom and
+    before every cursor and typing frame, with the same
+    deterministic smoothstep and poster-fallback
+    full-opacity rule. The grouped stylesheet rule no
+    longer transitions opacity at all (transform only),
+    so nothing can trail past the fade end.
+
+    Scrim and per-scene ink, in `css/styles.css`: the
+    grouped container switches its radial-gradient
+    background off, and legibility now comes from a
+    localized pill on the headline text itself
+    (translucent dark background, fully-rounded
+    corners, `0.14em 0.5em` padding). Harley Street
+    alone takes the dark variant (`act1-headline-dark`,
+    added by the script only for that scene in mobile
+    near-box mode and removed on every cleanup path):
+    dark ink `#0f172a` on a pale pill matching the
+    baked-in callout ink.
+
+    Poster fallback, reduced motion and transport, in
+    `js/app.js` and `css/styles.css`: on a cold load
+    where the film cannot play, grouping now measures
+    the poster plate geometry (the poster `img` shares
+    the video box and fitting rules and the mobile
+    poster shares the finished-video coordinate space)
+    instead of lapsing to the top, keeping the
+    already-applied shift only when no usable poster
+    geometry exists. Under reduced motion the opener
+    stays up as a static hero (poster shown, video
+    hidden, beat zero shown, no cycling): the
+    stylesheet no longer hides the opener wholesale,
+    the script already stops at setup, and the poster
+    cycle starter additionally declines to start its
+    interval. The pause button now stays visible
+    during the poster fallback, synchronised through
+    `syncButtonUI`: its handler retries `video.play()`
+    while paused, whose failure simply re-enters the
+    fallback idempotently, so the reader keeps a
+    working Play control instead of losing transport
+    while beats cycle.
+
+    Accessibility and small viewports: a visually
+    hidden summary (`#cinema-headline-sr`, class
+    `sr-only` in the stylesheet) now carries the three
+    scene headline lines plus the offline claim to
+    assistive technology, refreshed in
+    `applySceneHeadlines` for the selected scene,
+    because the visible headline and video are
+    aria-hidden. At viewport heights of at most 540
+    CSS pixels the opener drops its minimum height
+    and uses `100svh` at any width, keeping the
+    explore cue and pause controls above the fold on
+    short landscape phones. Headline text now wraps
+    (`white-space: normal`) instead of clipping under
+    text-only zoom, while still fitting one line at
+    design widths. The footer disclosure now states
+    that the office scenes in the film are generated
+    architectural visualisations composited with the
+    office foregrounds (every scene, superseding the
+    city-skyline-only note), and the `city-office`
+    alternative text in both markup places now says
+    "generated City of London skyline visualisation";
+    the other scenes' alternative texts make no
+    reality claim and are unchanged. The short-phone
+    `is-zoomed` stylesheet guard is now redundant on
+    mobile (the script clears it and the wake fade
+    precedes the zoom everywhere) but harmless, and
+    is retained pending desktop review.
+
+    Enforcement added in the same change:
+    `docs/HERO_IMAGE_CONSISTENCY_RULES.md` section 5.3
+    rules 6 to 12 state the dark variant, reduced
+    motion, poster geometry, screen-reader summary,
+    short-viewport, wrapping and disclosure rules,
+    with rules 1 to 3 and 5 updated for the pill,
+    wake windows and cache versions;
+    `scripts/verify_hero_image_consistency.py` gains
+    wake-fade window sync inside
+    `check_headline_map_sync` (exact pairs within
+    0.01 seconds) and a `check_critique_presence`
+    guard for the dark class, grouped transform rule
+    without an opacity transition, and the
+    screen-reader summary marker.
+
+    Measured in Chromium: at mobile 390x664,
+    headline-foot (pill foot) to `LOCAL AI` capital-top
+    gaps at `t=1.5 s` were 9.96 CSS pixels
+    (`city-office`), 9.98 (`canary-wharf-night`), 9.98
+    (`hampstead-garden`), 9.97 (`mayfair-evening`) and
+    9.96 (`harley-street-clinic`). Text-top drift into
+    the wake was 0.00 pixels on all five scenes (last
+    full-opacity wake moments `t=4.1 s` city-office and
+    `t=3.7 s` for the other four, opacity 1 in each;
+    position was still unchanged at the later probe
+    times `t=4.5 s` / `t=4.3 s`, by which the fade had
+    brought city-office to opacity 0.381 and the other
+    four to 0). Opacity was 0 at each fade end
+    (4.71 seconds city-office, 4.29 seconds for the
+    other four), restored to 1 at the same position on
+    seeking back to `t=1.0 s`; the Harley Street text
+    computed colour was `rgb(15, 23, 42)` against
+    `rgb(248, 247, 243)` elsewhere; horizontal overflow
+    was 0 pixels with zero page errors throughout.
+    Desktop 1920x930 (`city-office`,
+    `mayfair-evening`, verified by natural playback
+    paused past the beat timestamps as in item 47):
+    near-box and dark classes absent, inline opacity
+    empty, beat 0 then beat 1 at the top (20.45 CSS
+    pixels). Reduced motion (emulated): opener and
+    poster displayed (poster height 544 CSS pixels at
+    390px width), video hidden and paused, beat zero
+    visible and still beat zero after 6 seconds with
+    no cycling. Short landscape 844x390: explore cue
+    and pause button bottoms both at 375.61 CSS pixels,
+    inside the 390 CSS pixel viewport, opener height
+    390 CSS pixels. Poster fallback cold load (mobile
+    film requests blocked): the headline took the
+    near-box class over the static poster plate with
+    text top at 305.19 CSS pixels and a 9.96 CSS pixel
+    gap to the poster-geometry callout top. The
+    `STATUS.md` close-out is recorded on `main`, with
+    no specific item number cited.

@@ -444,14 +444,28 @@ line, `"Local private AI on your desk."`, set by
    `.page-home .cinema-headline.act1-near-box` rule,
    which translates by `var(--act1-headline-dy, 0px)`
    over a 0.45-second transform transition.
+   Legibility MUST come from a localized pill on the
+   text itself (a translucent dark background,
+   fully-rounded corners and `0.14em 0.5em` padding on
+   `.cinema-headline__text`), and the grouped container
+   MUST switch the travelling radial-gradient scrim off
+   (`background: none`): a scrim that travels with the
+   headline reads as a grey smudge band across the
+   scene behind it. The grouped rule MUST NOT carry an
+   opacity transition; the script smoothstep alone
+   drives opacity (rule 3).
 2. Position lock through Act 2. MUST keep the same
    headline text and the same pixel position from
    Act 1 into Act 2. MUST NOT slide the headline back
    to the top at Act 2, and MUST NOT swap to beat 1
    or beat 2 on mobile. Measured gate: the text top
-   difference between `t=1.5 s` and `t=4.3 s` MUST be
-   at most 1 CSS pixel; all five scenes measured
-   0.00 pixels on 31 December 2026. The helper
+   difference between `t=1.5 s` and the last full-opacity
+   wake moment before the fade (`t=4.1 s` for
+   `city-office`; `t=3.7 s` for the other four scenes)
+   MUST be at most 1 CSS pixel; all five scenes measured
+   0.00 pixels for this change, and the position was
+   still unchanged at `t=4.5 s` / `t=4.3 s` even while
+   opacity faded (rule 3). The helper
    `syncAct1HeadlinePosition` subtracts the actually
    rendered `translateY` values from the computed
    transform matrices, so a transition in flight
@@ -459,23 +473,32 @@ line, `"Local private AI on your desk."`, set by
    a move greater than 0.5 CSS pixels and clamps the
    text top at least 40 CSS pixels below the viewport
    top.
-3. Disappearance before interaction. The overlay MUST
-   fade over 0.5 seconds ending at
-   `hideEnd = activeTimings.z - 0.2`: 6.05 seconds for
-   `city-office` (`z = 6.25`; fade 5.55 to 6.05
-   seconds) and 5.30 seconds for the other four
-   scenes (`z = 5.5`; fade 4.80 to 5.30 seconds).
-   Opacity MUST reach 0 strictly before zoom
-   completion handover and before the user interface
-   cursor and query typing (6.5 seconds for
+3. Disappearance during the wake. The overlay MUST
+   fade over 0.5 seconds DURING the Act 2 wake, from
+   the windows tabulated in `ACT1_WAKE_FADE` in
+   `js/app.js`: [4.21, 4.71] seconds for
+   `city-office` (wake frames 96 to 113, 4.00 to 4.75
+   seconds at 24 frames per second; the zoom starts at
+   frame 114, 4.75 seconds) and [3.79, 4.29] seconds
+   for the other four scenes (wake frames 88 to 103,
+   3.67 to 4.33 seconds; the zoom starts at frame 104,
+   4.33 seconds). Each fade therefore completes
+   strictly before the zoom, and long before the user
+   interface cursor and query typing (6.5 seconds for
    `city-office`; 5.417 and 5.667 seconds for the
-   other four). Opacity MUST be a pure deterministic
-   function of `currentTime` (1 before the fade, a
-   smoothstep fade inside it, 0 at and after
-   `hideEnd`, and 1 while the poster fallback is
-   active), set through `headlineEl.style.opacity`,
-   with no state-machine class latching, so seeking
-   and replay restore cleanly.
+   other four). Fading during the wake, rather than
+   during the zoom, keeps the held headline from
+   sitting white on white over the waking monitor in
+   the scenes where it overlapped the lit screen.
+   Opacity MUST be a pure deterministic function of
+   `currentTime` (1 before the fade, a smoothstep fade
+   inside it, 0 at and after the fade end, and 1 while
+   the poster fallback is active), set through
+   `headlineEl.style.opacity` with no stylesheet
+   opacity transition on the grouped rule and no
+   state-machine class latching, so seeking and replay
+   restore cleanly and nothing trails past the fade
+   end. The checker asserts the exact windows.
 4. Desktop unchanged. Desktop MUST keep its existing
    timed top headline beat cadence (beats 0, 1 and 2
    at `b1` and `b2`); the operator has not yet
@@ -495,10 +518,73 @@ line, `"Local private AI on your desk."`, set by
    committing. MUST bump the `?v=` query of
    `css/styles.css` or `js/app.js` in `index.html` for
    any change to either file, even when every video
-   and poster binary is unchanged (so
-   `css/styles.css?v=49` and `js/app.js?v=20261231d`
-   moved while media stayed at `?v=29`, `?v=15` and
-   `?v=14`).
+   and poster binary is unchanged (in the critique-fix
+   change `css/styles.css?v=50` and
+   `js/app.js?v=20261231e` moved while media stayed at
+   `?v=29`, `?v=15` and `?v=14`).
+6. Harley Street dark variant. That one scene sets
+   the headline against a pale cream wall, where the
+   white treatment was illegible and inverted against
+   the dark-ink baked-in callout. On
+   `harley-street-clinic` only, and only in mobile
+   near-box mode, the headline MUST use dark ink
+   (`#0f172a`) on a pale pill via the
+   `act1-headline-dark` class. The class MUST be set
+   from the current scene on every qualifying grouping
+   call and removed with the near-box class on every
+   cleanup path (media-query change, desktop branch,
+   grouping-off path), so it can never leak onto
+   another scene or viewport.
+7. Reduced motion. Under
+   `(prefers-reduced-motion: reduce)` the opener MUST
+   remain displayed as a static hero: the poster plate
+   shown, the video hidden, the headline shown with
+   beat zero active and the explore cue reachable.
+   MUST NOT hide the opener wholesale, and MUST NOT
+   cycle headline beats. The script already stops at
+   setup under reduced motion, and the poster-cycle
+   starter MUST additionally decline to start its
+   interval when reduced motion is requested.
+8. Poster fallback grouping. When the video cannot
+   play and the poster fallback takes over, grouping
+   MUST NOT simply lapse to the top of the screen.
+   The helper MUST measure the poster plate geometry
+   instead (the poster `img` shares the video box and
+   fitting rules, and the mobile poster shares the
+   finished-video coordinate space), applying the same
+   near-box place over the still plate. Only when no
+   usable poster geometry exists MAY it keep the
+   already-applied shift. The pause button MUST stay
+   visible in this state as the retry control, with
+   its label and icon synchronised to the paused video.
+9. Screen-reader film summary. Because the visible
+   headline and the video are both hidden from
+   assistive technology, the page MUST carry a
+   visually hidden summary (`#cinema-headline-sr`,
+   class `sr-only`) stating the three beat lines for
+   the selected scene followed by the offline claim.
+   The script MUST refresh it in
+   `applySceneHeadlines` whenever the scene headlines
+   are applied; the markup default is the
+   `city-office` lines.
+10. Short viewports. At a viewport height of at most
+    540 CSS pixels the opener MUST drop its minimum
+    height and use the full small-viewport height, at
+    any width, so the explore cue and pause controls
+    stay above the fold on short landscape phones
+    instead of being pushed below it.
+11. Wrap, never clip. Headline text MUST wrap rather
+    than clip (`white-space: normal`): at design
+    widths the line still fits on one line, but under
+    text-only zoom the reader MUST receive a wrapped
+    line, never silently clipped words.
+12. Honest disclosure. The footer MUST state that
+    the office scenes in the film are generated
+    architectural visualisations composited with the
+    office foregrounds, covering every scene. This
+    supersedes the earlier city-skyline-only note.
+    The `city-office` alternative text MUST likewise
+    describe a generated skyline visualisation.
 
 ---
 
@@ -767,7 +853,8 @@ and `STATUS.md` in the same change.
    cross-scene native portrait box gates (width, height,
    centre, LED inside) for every scene with
    `mob_hw_base`, the mobile headline map sync in
-   section 5.3, rule 5, and the no-blur MAE gate in
+   section 5.3, rule 5 with its wake-fade windows and
+   critique presence markers, and the no-blur MAE gate in
    section 5.1, rule 15. Geometry gates read the builder
    constants on every run; file-based pixel gates run
    whenever the master is staged and print an `[INFO]`
@@ -788,8 +875,8 @@ and `STATUS.md` in the same change.
    inside the rounded bezel groove; and horizontal
    overflow is 0 pixels. On mobile, also measure the
    section 5.3 gates: headline foot above the callout
-   capital top, unchanged text top into Act 2, and
-   opacity 0 by `hideEnd`.
+   capital top, unchanged text top into the Act 2
+   wake, and opacity 0 by the wake-fade end.
 8. Inspect the plates at 100% magnification along all
    edges and in the Act 1 appliance zone (section 7,
    rule 7). Record the inspection outcome.

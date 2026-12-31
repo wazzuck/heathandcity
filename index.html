@@ -274,7 +274,7 @@ INVARIANTS:
   />
 
   <!-- Step 2: Load the bespoke stylesheet. -->
-  <link rel="stylesheet" href="css/styles.css?v=49" />
+  <link rel="stylesheet" href="css/styles.css?v=50" />
 </head>
 <body class="page-home">
   <!-- =======================================================================
@@ -295,7 +295,7 @@ INVARIANTS:
         />
         <img
           src="img/hero-office-poster-desktop.webp?v=29"
-          alt="Sunlit City of London executive office with a bespoke dark-bronze and fluted smoked-walnut local AI appliance on a walnut desk against a City of London skyline view"
+          alt="Sunlit City of London executive office with a bespoke dark-bronze and fluted smoked-walnut local AI appliance on a walnut desk against a generated City of London skyline visualisation"
           fetchpriority="high"
           decoding="sync"
           width="2560"
@@ -332,7 +332,7 @@ INVARIANTS:
               mobilePoster: "img/hero-office-poster-mobile.webp?v=29",
               desktopVideo: "img/hero-office-desktop.mp4?v=29",
               mobileVideo: "img/hero-office-mobile.mp4?v=29",
-              alt: "Sunlit City of London executive office with a bespoke dark-bronze and fluted smoked-walnut local AI appliance on a walnut desk against a City of London skyline view",
+              alt: "Sunlit City of London executive office with a bespoke dark-bronze and fluted smoked-walnut local AI appliance on a walnut desk against a generated City of London skyline visualisation",
               headlines: ["Local private AI on your desk.", "Instant answers.", "Nothing leaves your office."]
             },
             {
@@ -431,6 +431,14 @@ INVARIANTS:
         </div>
       </div>
     </div>
+    <!-- Film summary for assistive technology: the visible
+         headline and the video are aria-hidden, so this
+         visually hidden paragraph carries the film claims.
+         The script updates it for the selected scene. -->
+    <p id="cinema-headline-sr" class="sr-only">
+      Local private AI on your desk. Instant answers. Nothing
+      leaves your office. Local AI, offline.
+    </p>
     <script>
       (function () {
         var s = window.__HC_HERO_SCENE;
@@ -1750,15 +1758,15 @@ INVARIANTS:
           legal, medical, investment or insurance advice. Private by design.
         </p>
         <p class="site-footer__disclaimer">
-          Skyline in the City office film: an AI architectural
-          visualisation of the City of London, generated for this
-          site and composited with the office foreground.
+          Office scenes in this film are architectural visualisations
+          generated for this site, including the City skyline, and
+          composited with the office foregrounds.
         </p>
       </div>
     </div>
   </footer>
 
   <!-- Step 12: Boot the ES Module application controller. -->
-  <script type="module" src="js/app.js?v=20261231d"></script>
+  <script type="module" src="js/app.js?v=20261231e"></script>
 </body>
 </html>

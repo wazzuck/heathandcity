@@ -270,6 +270,19 @@ function initCinemaOpener() {
   }
 
   const stage = opener.querySelector(".cinema-opener__stage");
+  // Poster reference element for cold-load grouping geometry.
+  // The markup is picture.cinema-opener__poster holding one img,
+  // and the stylesheet gives the picture, its img, and the video
+  // the same box rules (absolute, inset 0, full size) and the
+  // same fitting rules (cover anchored at centre 46% normally,
+  // contain anchored at the top on phones). The img can therefore
+  // stand in for the video when the video is hidden by the
+  // poster fallback; the picture element is the backup lookup.
+  const posterImgEl = opener.querySelector(
+    ".cinema-opener__poster img"
+  );
+  const posterEl =
+    posterImgEl || opener.querySelector(".cinema-opener__poster");
   const pauseIcon = pauseBtn
     ? pauseBtn.querySelector(".cinema-icon-pause")
     : null;
@@ -284,6 +297,11 @@ function initCinemaOpener() {
   const headlineBeats = headlineEl
     ? headlineEl.querySelectorAll("[data-headline-beat]")
     : [];
+  // Visually hidden film summary for assistive technology. The
+  // visible headline and the video are both aria-hidden, so this
+  // paragraph is the only spoken route to the film claims; its
+  // text is kept in step with the scene in applySceneHeadlines.
+  const headlineSrEl = document.getElementById("cinema-headline-sr");
   const exploreCue = document.getElementById("cinema-explore-cue");
   const exploreCueLabel = exploreCue
     ? exploreCue.querySelector(".cinema-explore-cue__label")
@@ -319,21 +337,43 @@ function initCinemaOpener() {
     "harley-street-clinic": 545.54
   };
 
-  // Step 3: The baked-in LOCAL AI callout sits above the box top.
+  // Step 3: Wake-fade windows in film seconds, each a
+  // [fade start, fade end] pair. The held headline fades DURING
+  // the Act 2 wake, while the monitor is still waking, so it
+  // never sits white on white over the lit monitor, and it is
+  // fully gone before the zoom and before the cursor and typing
+  // interaction. Frame evidence at 24 frames per second in the
+  // builder: on city-office the wake runs frames 96 to 113
+  // (4.00 to 4.75 seconds) and the zoom starts at frame 114
+  // (4.75 seconds), so the city window [4.21, 4.71] ends inside
+  // the wake, before the zoom. On each other scene the wake
+  // runs frames 88 to 103 (3.67 to 4.33 seconds) and the zoom
+  // starts at frame 104 (4.33 seconds), so the shared window
+  // [3.79, 4.29] likewise ends inside the wake. The checker
+  // asserts these exact windows against this map.
+  const ACT1_WAKE_FADE = {
+    "city-office": [4.21, 4.71],
+    "canary-wharf-night": [3.79, 4.29],
+    "hampstead-garden": [3.79, 4.29],
+    "mayfair-evening": [3.79, 4.29],
+    "harley-street-clinic": [3.79, 4.29]
+  };
+
+  // Step 4: The baked-in LOCAL AI callout sits above the box top.
   // Its capital top is 75 finished-video pixels above the box
   // top: a 12-pixel stem anchor, plus a 36-pixel stem, plus an
   // 11-pixel gap below the rule, plus 16 pixels of capital
   // height, as drawn by _apply_device_cue in the hero builder.
   const CALLOUT_CAP_OFFSET_MP4 = 75;
 
-  // Step 4: A ten-pixel breathing gap, in Cascading Style Sheets
+  // Step 5: A ten-pixel breathing gap, in Cascading Style Sheets
   // (CSS) pixels, between the foot of the headline text and the
   // top of the LOCAL AI capitals. Ten keeps the two lines clearly
   // separate without leaving the headline stranded away from the
   // appliance box below.
   const HEADLINE_CALLOUT_GAP_PX = 10;
 
-  // Step 5: Remember the last applied shift. The shift starts
+  // Step 6: Remember the last applied shift. The shift starts
   // at zero (the headline at its stylesheet place at the top)
   // and is only written again when it moves by more than half a
   // CSS pixel, so repeated timeupdate events cannot keep
@@ -414,6 +454,18 @@ function initCinemaOpener() {
         textEl.textContent = lines[idx];
       }
     });
+    // Keep the visually hidden film summary in step with the
+    // scene, because the visible headline and the video are both
+    // hidden from assistive technology. Each line loses its
+    // trailing full stop before joining, so the sentence reads
+    // cleanly, then the offline claim in the film is appended.
+    if (headlineSrEl) {
+      const spokenLines = lines.map((line) =>
+        line.replace(/\.$/, "")
+      );
+      headlineSrEl.textContent =
+        spokenLines.join(". ") + ". Local AI, offline.";
+    }
   }
 
   // Read the vertical translation that the browser is actually
@@ -451,9 +503,10 @@ function initCinemaOpener() {
   // Act 1 and Act 2. On mobile the visible text is always beat
   // zero, measured below. The function takes no arguments and has
   // no return value. Its side effects are limited to the
-  // act1-near-box class and the --act1-headline-dy custom property
-  // on headlineEl, plus the remembered last shift declared
-  // above. It is a function declaration, so it hoists within
+  // act1-near-box and act1-headline-dark classes and the
+  // --act1-headline-dy custom property on headlineEl, plus the
+  // remembered last shift declared above. It is a function
+  // declaration, so it hoists within
   // initCinemaOpener and every caller may use it freely.
   function syncAct1HeadlinePosition() {
     // Step 1: Without a headline element there is nothing to hold.
@@ -469,20 +522,24 @@ function initCinemaOpener() {
       ? beatEl.querySelector(".cinema-headline__text")
       : null;
 
-    // Step 3: Grouping applies only in the phone media query, only
-    // while the headline is shown and the poster fallback is
-    // inactive, and only for a scene whose box top is tabulated
-    // above. The poster fallback is handled in step 4: then the
-    // moving video sits hidden behind a still poster, so fresh
-    // video geometry would describe nothing on screen.
+    // Step 3: Grouping applies only in the phone media query,
+    // only while the headline is shown, and only for a scene
+    // whose box top is tabulated above. The reference element
+    // whose rectangle and fitting styles drive the geometry is
+    // the video normally, but the poster img while the poster
+    // fallback is active: then the video is hidden, so its
+    // rectangle is meaningless, while the poster plate shares
+    // the same stylesheet box and fitting rules and groups the
+    // headline correctly even on a cold poster-only load.
     const sceneId = currentScene && currentScene.id
       ? currentScene.id
       : "";
     const boxTopMp4 = ACT1_MOBILE_BOX_TOP_MP4[sceneId];
+    const refEl = posterFallbackActive ? posterEl : video;
     const applyNear = Boolean(
       headlineNearMq.matches &&
         !headlineEl.classList.contains("is-hidden") &&
-        !posterFallbackActive &&
+        refEl &&
         textEl &&
         boxTopMp4 !== undefined
     );
@@ -491,9 +548,9 @@ function initCinemaOpener() {
     // place at the top, exactly once. Guarding on remembered state
     // means later timeupdate events write nothing, so the return
     // journey animates smoothly one time only. The one exception
-    // is the phone poster fallback: the video is then hidden, so
-    // its rectangle is meaningless, and the already-applied fixed
-    // spot is simply kept until the film returns.
+    // is the phone poster fallback with no usable poster geometry
+    // (step 3 then declines): the already-applied fixed spot is
+    // simply kept until usable geometry returns.
     if (!applyNear) {
       if (
         headlineNearMq.matches &&
@@ -504,25 +561,32 @@ function initCinemaOpener() {
       }
       if (
         lastAct1Dy !== 0 ||
-        headlineEl.classList.contains("act1-near-box")
+        headlineEl.classList.contains("act1-near-box") ||
+        headlineEl.classList.contains("act1-headline-dark")
       ) {
         headlineEl.classList.remove("act1-near-box");
+        headlineEl.classList.remove("act1-headline-dark");
         headlineEl.style.setProperty("--act1-headline-dy", "0px");
         lastAct1Dy = 0;
       }
       return;
     }
 
-    // Step 5: Measure where the video picture actually sits inside
-    // its element box. The cover fit scales by the larger axis
-    // ratio and crops the overflow; any other fitting (contain on
-    // phones) scales by the smaller ratio and letterboxes. The
-    // natural size is the finished mobile video, 540 by 960,
-    // until the video element reports its own dimensions.
-    const vRect = video.getBoundingClientRect();
-    const cs = window.getComputedStyle(video);
-    const naturalW = video.videoWidth || 540;
-    const naturalH = video.videoHeight || 960;
+    // Step 5: Measure where the reference picture actually sits
+    // inside its element box. The cover fit scales by the larger
+    // axis ratio and crops the overflow; any other fitting
+    // (contain on phones) scales by the smaller ratio and
+    // letterboxes. The coordinate space stays the finished
+    // mobile video, 540 by 960, because the box top tabulated
+    // above lives in that space: for the video element its own
+    // reported dimensions are used when available, and for the
+    // poster plate the same 540 by 960 space is used, which the
+    // mobile poster shares, so the fraction mapping below is
+    // identical either way.
+    const vRect = refEl.getBoundingClientRect();
+    const cs = window.getComputedStyle(refEl);
+    const naturalW = refEl === video ? video.videoWidth || 540 : 540;
+    const naturalH = refEl === video ? video.videoHeight || 960 : 960;
     const fitScale =
       cs.objectFit === "cover"
         ? Math.max(vRect.width / naturalW, vRect.height / naturalH)
@@ -531,7 +595,8 @@ function initCinemaOpener() {
     const dispH = naturalH * fitScale;
     if (!(dispW > 0) || !(dispH > 0)) {
       // A zero-sized picture has no meaningful mapping, so leave
-      // the headline in its stylesheet place at the top.
+      // the headline exactly where it is (keeping any shift the
+      // poster fallback had already applied, for example).
       return;
     }
 
@@ -611,6 +676,18 @@ function initCinemaOpener() {
     // is entered on the first qualifying call.
     const needsClass = !headlineEl.classList.contains("act1-near-box");
     const movedEnough = Math.abs(dy - lastAct1Dy) > 0.5;
+    // Harley Street dark variant: that one scene sets the white
+    // headline against a pale cream wall, where it was illegible
+    // and clashed with the dark-ink baked-in callout below it.
+    // The dark class (dark ink on a pale pill, in the stylesheet)
+    // is toggled on every qualifying call, above the move guard,
+    // so a scene switch can never leak the variant onto another
+    // scene or lose it on Harley Street; toggling a class to the
+    // value it already holds changes nothing.
+    headlineEl.classList.toggle(
+      "act1-headline-dark",
+      sceneId === "harley-street-clinic"
+    );
     if (needsClass || movedEnough) {
       headlineEl.style.setProperty(
         "--act1-headline-dy",
@@ -657,6 +734,7 @@ function initCinemaOpener() {
     if (!headlineNearMq.matches && headlineEl) {
       headlineEl.style.removeProperty("opacity");
       headlineEl.classList.remove("act1-near-box");
+      headlineEl.classList.remove("act1-headline-dark");
       headlineEl.style.removeProperty("--act1-headline-dy");
       lastAct1Dy = 0;
     }
@@ -679,14 +757,21 @@ function initCinemaOpener() {
       headlineEl.classList.remove("is-zoomed");
       setActiveBeat(0);
 
-      // Step 2: Derive the fade window from the zoom completion
-      // time z for this scene. The text is fully hidden 0.2
-      // seconds before z (the zoom is still finishing, and the
-      // typing and cursor interaction begin only after z), and
-      // the fade itself takes the preceding 0.5 seconds, which
-      // sits strictly inside the zoom.
-      const hideEnd = activeTimings.z - 0.2;
-      const fadeStart = hideEnd - 0.5;
+      // Step 2: Take the fade window from ACT1_WAKE_FADE. The
+      // text now fades during the Act 2 wake, while the monitor
+      // is still waking, instead of during the later zoom: held
+      // through the wake it overlapped the brightening monitor
+      // white on white in some scenes. Each window ends inside
+      // its wake and strictly before the zoom starts (see the
+      // frame evidence at the map), and therefore also before
+      // the cursor and typing interaction. An unknown scene id
+      // falls back to the shared other-four window, which is
+      // also the canary-wharf-night entry.
+      const fade =
+        ACT1_WAKE_FADE[currentScene.id] ||
+        ACT1_WAKE_FADE["canary-wharf-night"];
+      const fadeStart = fade[0];
+      const hideEnd = fade[1];
 
       // Step 3: Compute opacity purely from the film time, so
       // seeking or replaying re-derives the same answer with no
@@ -727,9 +812,11 @@ function initCinemaOpener() {
     }
     if (
       lastAct1Dy !== 0 ||
-      headlineEl.classList.contains("act1-near-box")
+      headlineEl.classList.contains("act1-near-box") ||
+      headlineEl.classList.contains("act1-headline-dark")
     ) {
       headlineEl.classList.remove("act1-near-box");
+      headlineEl.classList.remove("act1-headline-dark");
       headlineEl.style.removeProperty("--act1-headline-dy");
       lastAct1Dy = 0;
     }
@@ -762,14 +849,24 @@ function initCinemaOpener() {
     headlineEl.classList.remove("is-hidden");
     headlineEl.classList.remove("is-zoomed");
     // On phones the poster fallback keeps the single fixed
-    // message in its fixed spot (the grouping helper keeps the
-    // remembered shift while the video stays hidden), so no
-    // beat cycling takes place there. Cycling the beats would
-    // move the reader's eye between focal points for no gain.
+    // message in its fixed spot (the grouping helper measures
+    // the poster plate geometry while the video stays hidden),
+    // so no beat cycling takes place there. Cycling the beats
+    // would move the reader's eye between focal points for no
+    // gain.
     if (headlineNearMq.matches) {
       headlineEl.style.opacity = "1";
       setActiveBeat(0);
       syncAct1HeadlinePosition();
+      return;
+    }
+    // Reduced motion shows beat zero statically and never
+    // cycles: motion-sensitive readers asked for stillness, and
+    // this opener has in fact already returned early under
+    // reduced motion above, so this guard keeps the intent
+    // explicit if that early return ever changes.
+    if (reducedMotion) {
+      setActiveBeat(0);
       return;
     }
     setActiveBeat(step);
@@ -814,7 +911,14 @@ function initCinemaOpener() {
   function fallbackToPoster() {
     posterFallbackActive = true;
     video.style.display = "none";
-    if (pauseBtn) pauseBtn.hidden = true;
+    // The pause button deliberately stays visible here. While
+    // the video is paused its handler retries video.play(),
+    // whose failure simply re-enters this fallback idempotently,
+    // and syncButtonUI labels the button Play in that state, so
+    // the reader keeps a working transport control. Hiding the
+    // only control while the poster beats cycle would strand
+    // the reader with moving content and no way to act on it.
+    syncButtonUI();
     syncEndState();
     startPosterHeadlineCycle();
   }
