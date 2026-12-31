@@ -2052,3 +2052,22 @@ All 5 hero scenarios were regenerated and re-encoded with:
     immediate push to `main` for later review, recorded
     in `STATUS.md` item `142.` (port `9098` now serves
     `main`).
+57. **Four non-city examples restored to pre-scale-match baseline for
+     one-at-a-time operator critique (31 December 2026):**
+     Operator review found `Accounts & FX` (`city-office`, warm
+     regrade and `?v=32` push-in videos) closest so far, and the
+     scale-matched replacement versions for the other examples
+     worse. Reverted the four non-city scenes to their exact
+     `77652fe` baseline: all 16 non-city MP4 and WebP files
+     restored from git, all 8 non-city Act 1 masters restored
+     from `upscaled_4x_bak_v33_pre_scale_match/`, and builder
+     constants, `js/app.js` maps, checker and rulebook restored
+     from `77652fe` (retaining §13 rules plus a one-scene-at-a-time
+     trialling rule and parallel `--jobs` builder). `city-office`
+     media hashes verified byte-identical before and after.
+     Non-city asset URLs bumped to `?v=18` (16 URLs) and script
+     cache tag `js/app.js?v=20261231m` so browsers never serve
+     the reverted `?v=33` preview. Consistency checker
+     `RESULT: PASS` on restored state; `verify_site.py` and
+     `verify_no_private_data.py` pass. Logged in `STATUS.md`
+     item `143.` on `main`.

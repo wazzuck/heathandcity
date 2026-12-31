@@ -13,16 +13,14 @@ point sits inside its box, every box has the prominence the
 rules require, every screen rectangle keeps its aspect, the
 four `city-office` masters exist at their exact pixel sizes,
 the native mobile Act 1 master has no excess sky above
-the skyline, the four rescaled non-city scenes match
-their Act 2 appliance scale (the scale-ratio gates), and
-every native portrait master is sharp full-bleed imagery
-and not a blurred backdrop, measured by the mean
-absolute error (MAE) gate on its top strip, and the
-mobile headline box-top map in `js/app.js` still mirrors
-the builder `mob_hw_box` tops. It also checks the
-per-scene Act 1 push-in breath maps and the canary-wharf
-focus-pull bokeh configuration. It exits 0 on pass and
-1 on any hard failure.
+the skyline, the cross-scene native portrait box gates
+hold for every scene with a native master, and every
+native portrait master is sharp full-bleed imagery and
+not a blurred backdrop, measured by the mean absolute
+error (MAE) gate on its top strip, and the mobile
+headline box-top map in `js/app.js` still mirrors the
+builder `mob_hw_box` tops. It exits 0 on pass and 1 on
+any hard failure.
 
 WHAT IT IS DELIBERATELY NOT FOR:
 1. It does not rebuild films, posters or masters. Rebuilding
@@ -69,32 +67,21 @@ NARRATIVE WALKTHROUGH (execution order, steps 1 to 11):
    `HERO_ASSETS_DIR` environment variable, then the default
    cache path under the home directory.
 3. Run universal checks over every scene in
-   `TWO_SHOT_SCENES`: LED inside box and box inside
-   bounds for all scenes. `city-office` also keeps its
-   absolute hero gates (centre 50% plus or minus 1.5%,
-   width and height each at least 14%, top at most 72%).
-   The four rescaled scenes skip those absolute gates;
-   step 6 governs them by scale ratio to Act 2 instead.
+   `TWO_SHOT_SCENES`: LED inside box, box inside bounds,
+   horizontal centre at 50% plus or minus 1.5%, and box
+   width and height each at least 14% of the frame.
 4. Run `city-office` geometry checks: LED containment for
    the desktop, mobile and native mobile pairs, and screen
    rectangle bounds plus aspect for desktop and mobile.
 5. Run the `city-office` native mobile Act 1 box rules on
    `mob_hw_box`: the tighter width, height, centre, top
    and bottom share ranges.
-6. Run the scale-ratio gates for the four rescaled
-   non-city scenes, from builder constants on every run:
-   Act 1 frame-0 box height and width shares divided by
-   the Act 2 box shares (`desk_box` over
-   `orig_desk_size`, and `mob_box` over `orig_mob_size`
-   for scenes with `mob_hw_base`), with LED inside box
-   and inside-frame bounds in both form factors. The
-   old absolute width, height and centre ranges for
-   these four scenes are retired: scale-matched Act 1
-   boxes sit on the right of the desk (Act 2 box centre
-   x at about 60% to 68%), so a centre-near-50% gate
-   would reject the correct rescale. `city-office` is
-   not gated here; step 3 and step 5 keep its absolute
-   hero gates untouched.
+6. Run cross-scene native mobile Act 1 geometry for each
+   other scene with `mob_hw_base`, from builder constants
+   on every run: width 35% to 80%, height 13% to 36%,
+   centre 50% plus or minus 5%, and LED inside box. The
+   city tighter ranges are a subset, so city is not
+   repeated here.
 7. Verify the four `city-office` master files exist and
    match their exact pixel sizes; report other scenes'
    desktop hero masters as information only, never a fail,
@@ -117,17 +104,12 @@ NARRATIVE WALKTHROUGH (execution order, steps 1 to 11):
    `ACT1_MOBILE_BOX_TOP_MP4` map and the two scalar
    constants with regular expressions, and compare each
    box top with the builder value scaled by 960/1344. The
-   same step asserts the Act 1 push-in sync: the script
-   `ACT1_PUSH_BREATH_DESKTOP` and `ACT1_PUSH_BREATH_MOBILE`
-   maps against each builder breath within 0.001, the
-   window frames and frame rate, the script tracking
-   helper and class toggle, the bottom-anchor
-   precondition the mirrored formula needs (per-scene
-   breath), and the push-end height gate. It then
-   asserts the canary-wharf bokeh configuration: only
-   `canary-wharf-night` sets `act3_bokeh`, with the
-   documented maximum radii. The stylesheet pushing rule
-   is asserted alongside the critique presence markers.
+   same step asserts the Act 1 push-in sync: builder and
+   script breath, window frames and frame rate, the
+   script tracking helper and class toggle, and the
+   bottom-anchor precondition the mirrored formula needs.
+   The stylesheet pushing rule is asserted alongside the
+   critique presence markers.
 11. Print one `[PASS]`, `[FAIL]` or `[INFO]` line per check,
    with the measured value, so failures explain themselves,
    then print a summary and return 0 if all hard checks
@@ -165,13 +147,7 @@ DEFAULT_ASSETS_DIR = (
 # Exact master pixel sizes enforced for `city-office`.
 DESKTOP_MASTER_SIZE = (5440, 3060)
 MOBILE_MASTER_SIZE = (1530, 2720)
-# City-office Act 1 absolute hero gates (rulebook
-# section 3). These stay in force for `city-office`
-# only. The four rescaled scenes are governed by the
-# scale-ratio gates below instead (operator instruction:
-# the Act 1 appliance must match its Act 2 apparent
-# size across the whip-pan, sitting on the right of the
-# desk like its Act 2 counterpart).
+# Universal Act 1 box gates (rulebook section 3).
 CENTRE_TARGET_PCT = 50.0
 CENTRE_TOLERANCE_PCT = 1.5
 MIN_BOX_SHARE_PCT = 14.0
@@ -181,45 +157,33 @@ MIN_SCREEN_ASPECT = 1.5
 MAX_SCREEN_ASPECT = 2.05
 # City-office native mobile Act 1 tighter gates
 # (rulebook section 5.1, rule 5), as (low, high)
-# percentage ranges against the logical frame. Retained
-# unchanged for `city-office` alongside its desktop
-# absolute hero gates above.
+# percentage ranges against the logical frame. These
+# ranges are a subset of the cross-scene ranges below.
 MOB_HW_WIDTH_RANGE = (55.0, 80.0)
 MOB_HW_HEIGHT_RANGE = (13.0, 24.0)
 MOB_HW_CENTRE_RANGE = (49.0, 51.0)
 MOB_HW_TOP_RANGE = (60.0, 74.0)
 MOB_HW_BOTTOM_RANGE = (78.0, 88.0)
-# Scale-ratio gates for the four rescaled non-city
-# scenes (rulebook sections 3 and 5.1). Each ratio is
-# the Act 1 frame-0 box share divided by the Act 2 box
-# share in the same form factor, so 1.0 means the
-# appliance keeps exactly its Act 2 apparent size. The
-# height band 0.55 to 1.40 is tighter than the width
-# band 0.65 to 1.50 because vertical drift across the
-# whip-pan reads more strongly than horizontal drift,
-# and appliance chassis proportions (a tall tower
-# against a low box) legitimately differ a little
-# between the two plates. These ratios replace the
-# retired absolute width, height, centre and top ranges
-# for the four scenes: a scale-matched box sits on the
-# right of the desk (Act 2 centre x about 60% to 68%),
-# so no centre-near-50% gate may apply to them.
-SCALE_RATIO_HEIGHT_RANGE = (0.55, 1.40)
-SCALE_RATIO_WIDTH_RANGE = (0.65, 1.50)
-# Push-end box height share gate (rulebook section
-# 5.3, rule 14), in percent of frame height at full
-# push-in magnification. The band is deliberately wide
-# (8% to 75%) because per-scene breaths may differ
-# between scenes and form factors once finalised; it
-# rejects only a box that would end the push either
-# invisibly small or larger than the frame allows.
-PUSH_END_HEIGHT_RANGE_PCT = (8.0, 75.0)
-# Desktop Act 1 box-top hard gate, city-office only
-# (same rulebook rule). Desktop preferred band after
-# trimming is 58% to 68% where the scenery allows; 72%
-# is the hard ceiling, which the city-office plate
-# already meets. Rescaled scenes carry no top gate:
-# their box sits where its Act 2 counterpart sits.
+# Cross-scene native portrait gates (rulebook section
+# 5.1, rules 1 to 3), applied to every non-city scene
+# with `mob_hw_base`. The centre range is 50% plus or
+# minus 5% of frame width.
+NATIVE_MOB_HW_WIDTH_RANGE = (35.0, 80.0)
+NATIVE_MOB_HW_HEIGHT_RANGE = (13.0, 36.0)
+NATIVE_MOB_HW_CENTRE_RANGE = (45.0, 55.0)
+# Dead-space top gate for native mobile Act 1 boxes
+# (rulebook section 5.3, rule 13). The preferred band
+# after trimming is a box top at 55% to 70% of frame
+# height. The hard gate sits at 76% because the width
+# gate above binds first on wide low boxes: trimming
+# hampstead-garden deeper than a 74.5% top would push
+# its width past the 80% gate, so 76% is the tightest
+# feasible hard bound across all five scenes.
+NATIVE_MOB_HW_TOP_RANGE = (0.0, 76.0)
+# Desktop Act 1 box-top hard gate (same rule). Desktop
+# preferred band after trimming is 58% to 68% where the
+# scenery allows; 72% is the hard ceiling, which the
+# untrimmed city-office plate (71.83%) already meets.
 HW_TOP_MAX_PCT = 72.0
 # No-blur gate constants (rulebook section 5.1, rule
 # 15). The reference backdrop and the Act 1 master are
@@ -341,42 +305,21 @@ EXPECTED_ACT1_WAKE_FADE = {
 # allows only exact equality in practice.
 WAKE_FADE_TOLERANCE_S = 0.01
 # Act 1 push-in constants (31 December 2026). Every scene
-# carries act1_breath (desktop) and mob_act1_breath
-# (mobile) in the builder, both initially 0.1304 for
-# every scene, giving a box-centred crop from
-# magnification 1.00 to 1.15 (1 / (1 - 0.1304) = 1.1499)
-# over frames 0 to 68 at 24 frames per second. Per-scene
-# breaths may later differ, so no single expected breath
-# is asserted any more. Instead the script maps
-# ACT1_PUSH_BREATH_DESKTOP and ACT1_PUSH_BREATH_MOBILE in
-# `js/app.js` must each equal the matching builder
-# constant within PUSH_BREATH_MAP_TOLERANCE (0.001), and
-# the headline tracking there mirrors the builder
-# `_act1_crop` bottom-anchored transform using the
-# scene breath. The checker asserts the map sync, the
-# script window scalars, and the bottom-anchor
-# precondition (computed per scene from its own breath)
-# for every scene.
-EXPECTED_ACT1_PUSH_START_FRAME = 10
+# carries act1_breath and mob_act1_breath of 0.1304 in the
+# builder, giving a box-centred crop from magnification
+# 1.00 to 1.15 (1 / (1 - 0.1304) = 1.1499) over frames 0 to
+# 68 at 24 frames per second. The same three numbers are
+# tabulated in `js/app.js` as ACT1_PUSH_BREATH,
+# ACT1_PUSH_START_FRAME, ACT1_PUSH_END_FRAME and
+# ACT1_PUSH_FPS, and the headline tracking there mirrors
+# the builder `_act1_crop` bottom-anchored transform. The
+# checker asserts the builder values, the script values
+# and the bottom-anchor precondition for every scene.
+EXPECTED_ACT1_PUSH_BREATH = 0.1304
+EXPECTED_ACT1_PUSH_START_FRAME = 0
 EXPECTED_ACT1_PUSH_END_FRAME = 68
 EXPECTED_ACT1_PUSH_FPS = 24
-PUSH_BREATH_MAP_TOLERANCE = 0.001
-# Canary-wharf focus-pull bokeh expectations (rulebook
-# section 5.3, rule 15). Only `canary-wharf-night` may
-# set `act3_bokeh`, and the builder maxima must keep
-# these documented radii: desktop and mobile Act 2/3
-# room radii, and the smaller Act 1 exterior radii, in
-# finished output pixels. The checker asserts the
-# configuration only; the pixel behaviour (interior
-# sharp, exterior softened, radius 0 untouched) is
-# verified through the builder helper at test time.
-EXPECTED_BOKEH_SCENE = "canary-wharf-night"
-EXPECTED_BOKEH_RADII_PX = {
-    "CANARY_BOKEH_DESKTOP_MAX_RADIUS_PX": 5.5,
-    "CANARY_BOKEH_MOBILE_MAX_RADIUS_PX": 3.2,
-    "CANARY_ACT1_BOKEH_DESKTOP_MAX_RADIUS_PX": 2.0,
-    "CANARY_ACT1_BOKEH_MOBILE_MAX_RADIUS_PX": 1.2,
-}
+ACT1_PUSH_BREATH_TOLERANCE = 0.0001
 
 
 def point_in_box(point, box):
@@ -781,12 +724,12 @@ def top_strip_mae(master_path, reference_image):
 
 def check_native_mobile_master_pixels(
     failures, scene_id, master_name, room_name, assets_dir,
-    enforce_size, expected_size=None):
+    enforce_size,
+):
     """Run the file-based gates on one native Act 1 master.
 
     Purpose: the pixel half of rulebook section 5.1 for
-    one scene: master size equal to the Act 2 room master size
-    where this
+    one scene: exact 1530x2720 master size where this
     call enforces it, plus the no-blur MAE gate against
     the blurred room reference. Geometry gates run from
     constants in `main` whether or not files are staged;
@@ -847,17 +790,13 @@ def check_native_mobile_master_pixels(
             )
             failures.append(f"master readable {scene_id}")
             return False
-        if expected_size is None:
-            expected_size = master_pixel_size(
-                assets_dir / room_name
-            )
-        size_ok = actual == expected_size
+        size_ok = actual == MOBILE_MASTER_SIZE
         status = "PASS" if size_ok else "FAIL"
         print(
             f"[{status}] master size {master_name}: "
             f"{actual[0]}x{actual[1]} "
-            f"(expected {expected_size[0]}x"
-            f"{expected_size[1]})"
+            f"(expected {MOBILE_MASTER_SIZE[0]}x"
+            f"{MOBILE_MASTER_SIZE[1]})"
         )
         if not size_ok:
             failures.append(f"master size {master_name}")
@@ -1207,86 +1146,21 @@ def check_headline_map_sync(text: str) -> list[str]:
     # Step 9: Act 1 push-in sync. The builder crops a
     # box-centred window of (1 - breath * progress) during
     # frames 0 to 68, and the script headline tracking
-    # mirrors that crop, so the per-scene breaths, window
-    # frames and frame rate must agree in both files. The
-    # script holds two breath maps (desktop and mobile);
-    # each entry must equal the matching builder breath
-    # within PUSH_BREATH_MAP_TOLERANCE. The script formula
-    # assumes the clamped crop is bottom-anchored, which
-    # holds exactly when the box centre fraction sits at
-    # or below the frame bottom minus half the smallest
+    # mirrors that crop, so the breath, window frames and
+    # frame rate must agree in both files. The script
+    # formula assumes the clamped crop is bottom-anchored,
+    # which holds exactly when the box centre fraction sits
+    # at or below the frame bottom minus half the smallest
     # crop window: centre fraction at least
-    # 1 - (1 - breath) / 2, computed per scene from its
-    # own breath. Both form factors of every scene are
-    # gated on that precondition and on the push-end
-    # height gate below. Taking the script text as an
-    # argument keeps this step mutation-testable: a test
-    # may pass altered text and expect named failures.
-    # Step 9a: per-scene breath map sync, both maps.
-    breath_maps = (
-        ("ACT1_PUSH_BREATH_DESKTOP", "act1_breath", "desktop"),
-        ("ACT1_PUSH_BREATH_MOBILE", "mob_act1_breath", "mobile"),
-    )
-    for map_name, breath_key, form_label in breath_maps:
-        block_label = f"headline push breath map {map_name}"
-        map_match = re.search(
-            rf"const {map_name}\s*=\s*\{{(.*?)\}};",
-            text,
-            re.S,
-        )
-        if map_match is None:
-            print(
-                f"[FAIL] {block_label}: "
-                f"{map_name} not found in js/app.js"
-            )
-            failures.append(block_label)
-            continue
-        parsed_breath = {}
-        for scene_key, raw_value in re.findall(
-            r'"([a-z0-9-]+)"\s*:\s*([0-9.]+)',
-            map_match.group(1),
-        ):
-            try:
-                parsed_breath[scene_key] = float(raw_value)
-            except ValueError:
-                print(
-                    f"[FAIL] push breath map {form_label} "
-                    f"{scene_key}: unparsable value "
-                    f"{raw_value!r}"
-                )
-                failures.append(
-                    f"push breath map {form_label} {scene_key}"
-                )
-        for scene_id in expected_scenes:
-            expected_breath = float(
-                builder.TWO_SHOT_SCENES[scene_id].get(
-                    breath_key, 0.0
-                )
-            )
-            label = f"push breath map {form_label} {scene_id}"
-            if scene_id not in parsed_breath:
-                print(
-                    f"[FAIL] {label}: missing from "
-                    f"{map_name} (expected "
-                    f"{expected_breath:.4f})"
-                )
-                failures.append(label)
-                continue
-            found_breath = parsed_breath[scene_id]
-            diff_breath = abs(found_breath - expected_breath)
-            ok = diff_breath <= PUSH_BREATH_MAP_TOLERANCE
-            status = "PASS" if ok else "FAIL"
-            print(
-                f"[{status}] {label}: "
-                f"expected {expected_breath:.4f}, "
-                f"found {found_breath:.4f} "
-                f"(diff {diff_breath:.4f})"
-            )
-            if not ok:
-                failures.append(label)
-    # Step 9b: window and frame-rate scalars (the scalar
-    # breath is retired; the maps above replace it).
+    # 1 - (1 - breath) / 2. Both form factors of every scene
+    # are gated on that precondition.
     push_scalars = (
+        (
+            "ACT1_PUSH_BREATH",
+            r"const ACT1_PUSH_BREATH\s*=\s*([0-9.]+)\s*;",
+            EXPECTED_ACT1_PUSH_BREATH,
+            ACT1_PUSH_BREATH_TOLERANCE,
+        ),
         (
             "ACT1_PUSH_START_FRAME",
             r"const ACT1_PUSH_START_FRAME\s*=\s*([0-9.]+)\s*;",
@@ -1345,14 +1219,6 @@ def check_headline_map_sync(text: str) -> list[str]:
             "headline push-in pushed box top",
             "pushedBoxTopMp4",
         ),
-        (
-            "headline push-in desktop breath lookup",
-            "ACT1_PUSH_BREATH_DESKTOP[sceneId]",
-        ),
-        (
-            "headline push-in mobile breath lookup",
-            "ACT1_PUSH_BREATH_MOBILE[sceneId]",
-        ),
     ):
         ok = marker in text
         status = "PASS" if ok else "FAIL"
@@ -1377,13 +1243,9 @@ def check_headline_map_sync(text: str) -> list[str]:
     )
     if not builder_window_ok:
         failures.append("builder push-in window")
-    # Step 9c: per-scene breath validity, the bottom-
-    # anchor precondition (per-scene breath), and the
-    # push-end pure-math gate, in both form factors. The
-    # push-end gate magnifies the frame-0 box height by
-    # 1 / (1 - breath) and requires the pushed box to
-    # stay inside the frame with end height share in
-    # PUSH_END_HEIGHT_RANGE_PCT (wide, for varied breaths).
+    # Per-scene breath values and the bottom-anchor
+    # precondition, in both form factors.
+    min_centre_frac = 1.0 - (1.0 - EXPECTED_ACT1_PUSH_BREATH) / 2.0
     for scene_id in expected_scenes:
         cfg = builder.TWO_SHOT_SCENES[scene_id]
         for form_label, breath_key, box, size in (
@@ -1402,95 +1264,31 @@ def check_headline_map_sync(text: str) -> list[str]:
         ):
             breath = float(cfg.get(breath_key, 0.0))
             label = f"push-in breath {scene_id} {form_label}"
-            ok = 0.0 <= breath < 1.0
+            ok = (
+                abs(breath - EXPECTED_ACT1_PUSH_BREATH)
+                <= ACT1_PUSH_BREATH_TOLERANCE
+            )
             status = "PASS" if ok else "FAIL"
             print(
-                f"[{status}] {label}: builder {breath:.4f} "
-                f"(required 0.0000 <= breath < 1.0000)"
+                f"[{status}] {label}: "
+                f"expected {EXPECTED_ACT1_PUSH_BREATH:.4f}, "
+                f"found {breath:.4f}"
             )
             if not ok:
                 failures.append(label)
             centre_frac = (box[1] + box[3]) / 2.0 / size[1]
-            label = f"push-in box centre {scene_id} {form_label}"
-            ok = 0.0 < centre_frac < 1.0
+            label = (
+                f"push-in bottom anchor {scene_id} {form_label}"
+            )
+            ok = centre_frac >= min_centre_frac
             status = "PASS" if ok else "FAIL"
             print(
                 f"[{status}] {label}: centre "
-                f"{centre_frac * 100.0:.2f}% inside frame"
+                f"{centre_frac * 100.0:.2f}% "
+                f"(required >= {min_centre_frac * 100.0:.2f}%)"
             )
             if not ok:
                 failures.append(label)
-            # Push-end pure-math gate mirrors the exact
-            # clamped-centre crop helper in builder and JS.
-            end_scale = 1.0 - breath
-            end_label = f"push-in end height {scene_id} {form_label}"
-            inside_label = f"push-in end inside frame {scene_id} {form_label}"
-            if end_scale <= 0.0:
-                print(f"[FAIL] {end_label}: non-positive scale")
-                failures.append(end_label)
-                failures.append(inside_label)
-                continue
-            end_height_pct = (
-                box_shares(box, size)["height_pct"] / end_scale
-            )
-            check_range(
-                failures,
-                end_label,
-                end_height_pct,
-                PUSH_END_HEIGHT_RANGE_PCT[0],
-                PUSH_END_HEIGHT_RANGE_PCT[1],
-            )
-            half = end_scale / 2.0
-            cy_clamped = min(1.0 - half, max(half, centre_frac))
-            vy0_frac = cy_clamped - half
-            pushed_top_frac = (box[1] / size[1] - vy0_frac) / end_scale
-            pushed_bottom_frac = (box[3] / size[1] - vy0_frac) / end_scale
-            pushed_rect = (
-                0.0,
-                pushed_top_frac * size[1],
-                size[0],
-                pushed_bottom_frac * size[1],
-            )
-            inside_ok = rect_inside_frame(pushed_rect, size)
-            status = "PASS" if inside_ok else "FAIL"
-            print(
-                f"[{status}] {inside_label}: top "
-                f"{pushed_top_frac * 100.0:.2f}%, bottom "
-                f"{pushed_bottom_frac * 100.0:.2f}% inside={inside_ok}"
-            )
-            if not inside_ok:
-                failures.append(inside_label)
-        # Centre maps mirror frame-0 box centres for exact push tracking.
-    for map_name, logical_h, key_h in (
-        ("ACT1_PUSH_BOX_CY_DESKTOP", 756.0, "hw_box"),
-        ("ACT1_PUSH_BOX_CY_MOBILE", 1344.0, "mob_hw_box"),
-    ):
-        mpat = re.search(
-            rf"const {map_name}\s*=\s*\{{(.*?)\}};",
-            text,
-            re.S,
-        )
-        if not mpat:
-            failures.append(f"{map_name} missing")
-            continue
-        parsed = dict(
-            (k, float(v)) for k, v in re.findall(
-                r'"([a-z0-9-]+)"\s*:\s*([0-9.]+)', mpat.group(1)
-            )
-        )
-        for scene_id, cfg in builder.TWO_SHOT_SCENES.items():
-            expected_c = (
-                (cfg[key_h][1] + cfg[key_h][3]) / 2.0 / logical_h
-            )
-            found_c = parsed.get(scene_id)
-            ok = found_c is not None and abs(found_c - expected_c) <= 0.0002
-            st = "PASS" if ok else "FAIL"
-            print(
-                f"[{st}] {map_name} {scene_id}: expected "
-                f"{expected_c:.4f}, found {found_c}"
-            )
-            if not ok:
-                failures.append(f"{map_name} {scene_id}")
     # Step 10: return every failure label found above.
     return failures
 
@@ -1697,56 +1495,41 @@ def main(argv=None):
     print(f"Assets directory: {assets_dir}")
     failures = []
     # Step 3: universal checks over every Two-Shot scene.
-    # Bounds and LED containment gate every scene at
-    # desktop logical size. Centre, minimum width/height
-    # and top are absolute hero gates kept for
-    # `city-office` only (unchanged). The four rescaled
-    # scenes skip them: step 6 gates them by Act 1 to
-    # Act 2 scale ratio instead, and their shares print
-    # here as information for that comparison.
+    # Each scene contributes centre, width, height, bounds
+    # and LED containment gates at desktop logical size.
     for scene_id in sorted(builder.TWO_SHOT_SCENES):
         cfg = builder.TWO_SHOT_SCENES[scene_id]
         size = cfg.get("orig_hw_size", (1344.0, 756.0))
         shares = box_shares(cfg["hw_box"], size)
         prefix = f"{scene_id} hw_box"
-        if scene_id == "city-office":
-            check_range(
-                failures,
-                f"{prefix} centre",
-                shares["centre_pct"],
-                CENTRE_TARGET_PCT - CENTRE_TOLERANCE_PCT,
-                CENTRE_TARGET_PCT + CENTRE_TOLERANCE_PCT,
-            )
-            check_range(
-                failures,
-                f"{prefix} width",
-                shares["width_pct"],
-                MIN_BOX_SHARE_PCT,
-                100.0,
-            )
-            check_range(
-                failures,
-                f"{prefix} height",
-                shares["height_pct"],
-                MIN_BOX_SHARE_PCT,
-                100.0,
-            )
-            check_range(
-                failures,
-                f"{prefix} top",
-                shares["top_pct"],
-                0.0,
-                HW_TOP_MAX_PCT,
-            )
-        else:
-            print(
-                f"[INFO] {prefix} shares (scale-ratio "
-                f"gated in step 6): width="
-                f"{shares['width_pct']:.2f}% height="
-                f"{shares['height_pct']:.2f}% centre="
-                f"{shares['centre_pct']:.2f}% top="
-                f"{shares['top_pct']:.2f}%"
-            )
+        check_range(
+            failures,
+            f"{prefix} centre",
+            shares["centre_pct"],
+            CENTRE_TARGET_PCT - CENTRE_TOLERANCE_PCT,
+            CENTRE_TARGET_PCT + CENTRE_TOLERANCE_PCT,
+        )
+        check_range(
+            failures,
+            f"{prefix} width",
+            shares["width_pct"],
+            MIN_BOX_SHARE_PCT,
+            100.0,
+        )
+        check_range(
+            failures,
+            f"{prefix} height",
+            shares["height_pct"],
+            MIN_BOX_SHARE_PCT,
+            100.0,
+        )
+        check_range(
+            failures,
+            f"{prefix} top",
+            shares["top_pct"],
+            0.0,
+            HW_TOP_MAX_PCT,
+        )
         bounds_ok = rect_inside_frame(cfg["hw_box"], size)
         status = "PASS" if bounds_ok else "FAIL"
         print(f"[{status}] {prefix} bounds: {cfg['hw_box']}")
@@ -1825,83 +1608,20 @@ def main(argv=None):
         failures, "mob_hw_box bottom",
         mob_shares["bottom_pct"], *MOB_HW_BOTTOM_RANGE,
     )
-    # Step 6: scale-ratio gates for the four rescaled
-    # non-city scenes (rulebook sections 3 and 5.1).
-    # Each Act 1 frame-0 box share is divided by the
-    # matching Act 2 box share: desktop `desk_box` over
-    # `orig_desk_size`, mobile `mob_box` over
-    # `orig_mob_size` (defaults 1344x756 and 756x1344).
-    # A ratio of 1.0 means the appliance keeps its Act 2
-    # apparent size across the whip-pan. Height must
-    # land in SCALE_RATIO_HEIGHT_RANGE and width in
-    # SCALE_RATIO_WIDTH_RANGE. This step replaces the
-    # retired absolute width, height, centre and top
-    # gates for these four scenes in both form factors:
-    # scale-matched boxes sit on the right of the desk
-    # (Act 2 centre x about 60% to 68%), so the only
-    # positional gates here are inside-frame bounds and
-    # LED containment. `city-office` is skipped: steps 3
-    # and 5 keep its absolute hero gates untouched. The
-    # step reads builder constants only, so it runs on
-    # every invocation even with no masters staged; on
-    # the pre-rescale oversized plates it correctly
-    # FAILs until the scale-matched masters are installed.
+    # Step 6: cross-scene native mobile Act 1 geometry
+    # for the four converted scenes (rulebook section
+    # 5.1, rules 1 to 4). These gates read builder
+    # constants directly, so they run on every invocation
+    # even when a staging directory holds no master
+    # files. `city-office` is skipped here: its tighter
+    # Step 5 ranges are a subset of the cross-scene
+    # ranges (55-80 inside 35-80, 13-24 inside 13-36 and
+    # 49-51 inside 45-55) and its LED containment ran in
+    # Step 4, so wider city gates would add nothing.
     for scene_id in sorted(builder.TWO_SHOT_SCENES):
         if scene_id == "city-office":
             continue
         cfg = builder.TWO_SHOT_SCENES[scene_id]
-        room_cfg = builder.NEW_SCENES.get(scene_id) or {}
-        # Step 6a (desktop): Act 1 `hw_box` against the
-        # Act 2 `desk_box` shares.
-        if not room_cfg.get("desk_box"):
-            print(
-                f"[INFO] {scene_id} scale-ratio desktop "
-                f"skipped: no desk_box in NEW_SCENES"
-            )
-        else:
-            act1_desk_size = cfg.get(
-                "orig_hw_size", (1344.0, 756.0)
-            )
-            act1_desk = box_shares(
-                cfg["hw_box"], act1_desk_size
-            )
-            act2_desk_size = room_cfg.get(
-                "orig_desk_size", (1344.0, 756.0)
-            )
-            act2_desk = box_shares(
-                room_cfg["desk_box"], act2_desk_size
-            )
-            print(
-                f"{scene_id} desktop scale shares: "
-                f"Act1 width={act1_desk['width_pct']:.2f}% "
-                f"height={act1_desk['height_pct']:.2f}% "
-                f"Act2 width={act2_desk['width_pct']:.2f}% "
-                f"height={act2_desk['height_pct']:.2f}%"
-            )
-            check_range(
-                failures,
-                f"{scene_id} scale ratio height desktop",
-                act1_desk["height_pct"]
-                / act2_desk["height_pct"],
-                SCALE_RATIO_HEIGHT_RANGE[0],
-                SCALE_RATIO_HEIGHT_RANGE[1],
-                unit="x",
-            )
-            check_range(
-                failures,
-                f"{scene_id} scale ratio width desktop",
-                act1_desk["width_pct"]
-                / act2_desk["width_pct"],
-                SCALE_RATIO_WIDTH_RANGE[0],
-                SCALE_RATIO_WIDTH_RANGE[1],
-                unit="x",
-            )
-        # Step 6b (mobile): only for scenes with a native
-        # portrait Act 1 master. `mob_hw_box` against the
-        # Act 2 `mob_box` shares, plus inside-frame
-        # bounds (no centre gate) and LED containment.
-        # The blurred-backdrop MAE gate in step 9 still
-        # runs for every native master, unchanged.
         if not cfg.get("mob_hw_base"):
             continue
         native_size = cfg.get(
@@ -1915,56 +1635,28 @@ def main(argv=None):
             f"centre={shares['centre_pct']:.2f}% "
             f"top={shares['top_pct']:.2f}%"
         )
-        mob_bounds_ok = rect_inside_frame(
-            cfg["mob_hw_box"], native_size
+        prefix = f"{scene_id} mob_hw_box"
+        check_range(
+            failures, f"{prefix} width",
+            shares["width_pct"], *NATIVE_MOB_HW_WIDTH_RANGE,
         )
-        mob_status = "PASS" if mob_bounds_ok else "FAIL"
-        print(
-            f"[{mob_status}] {scene_id} mob_hw_box "
-            f"bounds: {cfg['mob_hw_box']}"
+        check_range(
+            failures, f"{prefix} height",
+            shares["height_pct"], *NATIVE_MOB_HW_HEIGHT_RANGE,
         )
-        if not mob_bounds_ok:
-            failures.append(f"{scene_id} mob_hw_box bounds")
+        check_range(
+            failures, f"{prefix} centre",
+            shares["centre_pct"], *NATIVE_MOB_HW_CENTRE_RANGE,
+        )
+        check_range(
+            failures, f"{prefix} top",
+            shares["top_pct"], *NATIVE_MOB_HW_TOP_RANGE,
+        )
         check_led(
             failures,
             f"{scene_id} mob_hw_led in mob_hw_box",
             cfg["mob_hw_led"],
             cfg["mob_hw_box"],
-        )
-        if not room_cfg.get("mob_box"):
-            print(
-                f"[INFO] {scene_id} scale-ratio mobile "
-                f"skipped: no mob_box in NEW_SCENES"
-            )
-            continue
-        act2_mob_size = room_cfg.get(
-            "orig_mob_size", (756.0, 1344.0)
-        )
-        act2_mob = box_shares(
-            room_cfg["mob_box"], act2_mob_size
-        )
-        print(
-            f"{scene_id} mobile scale shares: "
-            f"Act1 width={shares['width_pct']:.2f}% "
-            f"height={shares['height_pct']:.2f}% "
-            f"Act2 width={act2_mob['width_pct']:.2f}% "
-            f"height={act2_mob['height_pct']:.2f}%"
-        )
-        check_range(
-            failures,
-            f"{scene_id} scale ratio height mobile",
-            shares["height_pct"] / act2_mob["height_pct"],
-            SCALE_RATIO_HEIGHT_RANGE[0],
-            SCALE_RATIO_HEIGHT_RANGE[1],
-            unit="x",
-        )
-        check_range(
-            failures,
-            f"{scene_id} scale ratio width mobile",
-            shares["width_pct"] / act2_mob["width_pct"],
-            SCALE_RATIO_WIDTH_RANGE[0],
-            SCALE_RATIO_WIDTH_RANGE[1],
-            unit="x",
         )
     # Step 7: master existence and exact pixel sizes.
     # The four `city-office` files are hard requirements.
@@ -2087,64 +1779,6 @@ def main(argv=None):
                     app_js_text, css_text, index_text
                 )
             )
-        # Step 10c: canary-wharf focus-pull bokeh
-        # configuration (rulebook section 5.3, rule 15).
-        # Only canary-wharf-night may set `act3_bokeh`;
-        # every other scene, city-office included, must
-        # leave it absent or False so the effect never
-        # reaches an untouched scene. The builder maxima
-        # must keep the documented radii, the helper must
-        # exist, and both script breath maps must be
-        # present (their values were synced in step 10).
-        for scene_id in sorted(builder.TWO_SHOT_SCENES):
-            bokeh_cfg = builder.TWO_SHOT_SCENES[scene_id]
-            found_bokeh = bokeh_cfg.get("act3_bokeh")
-            label = f"bokeh act3_bokeh {scene_id}"
-            ok = (found_bokeh is True) == (
-                scene_id == EXPECTED_BOKEH_SCENE
-            )
-            status = "PASS" if ok else "FAIL"
-            print(
-                f"[{status}] {label}: found "
-                f"{found_bokeh!r} (expected "
-                f"{'True' if scene_id == EXPECTED_BOKEH_SCENE else 'not True'})"
-            )
-            if not ok:
-                failures.append(label)
-        for radius_name, expected_radius in (
-            EXPECTED_BOKEH_RADII_PX.items()
-        ):
-            found_radius = getattr(builder, radius_name, None)
-            label = f"bokeh radius {radius_name}"
-            ok = (
-                found_radius is not None
-                and abs(found_radius - expected_radius) <= 1e-9
-            )
-            status = "PASS" if ok else "FAIL"
-            print(
-                f"[{status}] {label}: found "
-                f"{found_radius!r} (expected "
-                f"{expected_radius})"
-            )
-            if not ok:
-                failures.append(label)
-        helper_ok = callable(
-            getattr(builder, "_apply_focus_bokeh", None)
-        )
-        status = "PASS" if helper_ok else "FAIL"
-        print(f"[{status}] bokeh helper _apply_focus_bokeh present")
-        if not helper_ok:
-            failures.append("bokeh helper present")
-        for map_name in (
-            "ACT1_PUSH_BREATH_DESKTOP",
-            "ACT1_PUSH_BREATH_MOBILE",
-        ):
-            label = f"bokeh js breath map present {map_name}"
-            ok = f"const {map_name}" in app_js_text
-            status = "PASS" if ok else "FAIL"
-            print(f"[{status}] {label}")
-            if not ok:
-                failures.append(label)
     # Step 11: summary, then return 0 only when the
     # failure list is empty. Every failure was already
     # printed with its measurement; list labels once more.

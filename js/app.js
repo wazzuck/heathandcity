@@ -329,12 +329,12 @@ function initCinemaOpener() {
   // the builder in step matters: the consistency checker at
   // scripts/verify_hero_image_consistency.py verifies that the
   // two copies describe the same pixels.
-    const ACT1_MOBILE_BOX_TOP_MP4 = {
+  const ACT1_MOBILE_BOX_TOP_MP4 = {
     "city-office": 680.9,
-    "canary-wharf-night": 729.11,
-    "hampstead-garden": 728.57,
-    "mayfair-evening": 749.46,
-    "harley-street-clinic": 686.79
+    "canary-wharf-night": 673.34,
+    "hampstead-garden": 714.93,
+    "mayfair-evening": 619.54,
+    "harley-street-clinic": 528.08
   };
 
   // Step 3: Appliance box tops in finished desktop video
@@ -345,29 +345,12 @@ function initCinemaOpener() {
   // and hampstead-garden values use the dead-space-trimmed
   // desktop boxes (31 December 2026). The consistency
   // checker asserts every value against the builder again.
-    const ACT1_DESKTOP_BOX_TOP_MP4 = {
+  const ACT1_DESKTOP_BOX_TOP_MP4 = {
     "city-office": 973.37,
-    "canary-wharf-night": 1044.29,
-    "hampstead-garden": 1046.19,
-    "mayfair-evening": 949.52,
-    "harley-street-clinic": 888.1
-  };
-
-  // Box centre height fractions at frame 0 (mirrors builder
-  // hw_box and mob_hw_box centres; checked for sync).
-  const ACT1_PUSH_BOX_CY_DESKTOP = {
-    "city-office": 0.7639,
-    "canary-wharf-night": 0.7619,
-    "hampstead-garden": 0.7589,
-    "mayfair-evening": 0.7111,
-    "harley-street-clinic": 0.7077
-  };
-  const ACT1_PUSH_BOX_CY_MOBILE = {
-    "city-office": 0.7801,
-    "canary-wharf-night": 0.7788,
-    "hampstead-garden": 0.7756,
-    "mayfair-evening": 0.7966,
-    "harley-street-clinic": 0.7599
+    "canary-wharf-night": 876.19,
+    "hampstead-garden": 970.25,
+    "mayfair-evening": 784.76,
+    "harley-street-clinic": 676.19
   };
 
   // Step 4: Desktop callout capital offset, in finished
@@ -420,39 +403,22 @@ function initCinemaOpener() {
   // appliance box below.
   const HEADLINE_CALLOUT_GAP_PX = 10;
 
-  // Step 8: Act 1 push-in breath maps, one per form
-  // factor, copied from the per-scene act1_breath
-  // (desktop) and mob_act1_breath (mobile) constants in
-  // the builder. Every entry starts at 0.1304; the main
-  // session may later finalise different breaths per
-  // scene, in which case both maps and the builder must
-  // move together. The builder crops a box-centred
-  // window of (1 - breath * progress) of the frame with a
-  // per-scene breath so each scene reaches its hero size. The
-  // consistency checker asserts each map entry equals
-  // the matching builder constant within 0.001.
-    const ACT1_PUSH_BREATH_DESKTOP = {
-    "city-office": 0.1304,
-    "canary-wharf-night": 0.54,
-    "hampstead-garden": 0.56,
-    "mayfair-evening": 0.5,
-    "harley-street-clinic": 0.5
-  };
-    const ACT1_PUSH_BREATH_MOBILE = {
-    "city-office": 0.1304,
-    "canary-wharf-night": 0.65,
-    "hampstead-garden": 0.65,
-    "mayfair-evening": 0.68,
-    "harley-street-clinic": 0.75
-  };
+  // Step 8: Act 1 push-in breath, copied from the per-scene
+  // act1_breath and mob_act1_breath constants in the builder
+  // (both 0.1304 for every scene). The builder crops a
+  // box-centred window of (1 - breath * progress) of the
+  // frame, so at full progress the magnification is
+  // 1 / (1 - 0.1304) = 1.15. The consistency checker asserts
+  // that every builder breath constant equals this value.
+  const ACT1_PUSH_BREATH = 0.1304;
 
   // Step 9: Act 1 push-in window, copied from
   // ACT1_PUSH_START_FRAME and ACT1_PUSH_END_FRAME in the
   // builder: frames 0 to 68 at 24 frames per second, so the
-  // push runs from frame 10 to 68 (completes at 2.833 s)
-  // after a short establishing hold and then holds. The checker
+  // push completes at 2.833 seconds, exactly as the earliest
+  // baked callout fade begins, and then holds. The checker
   // asserts both frame numbers against the builder.
-  const ACT1_PUSH_START_FRAME = 10;
+  const ACT1_PUSH_START_FRAME = 0;
   const ACT1_PUSH_END_FRAME = 68;
   const ACT1_PUSH_FPS = 24;
 
@@ -785,27 +751,10 @@ function initCinemaOpener() {
     // The mapping to screen is then linear: a finished-video
     // pixel row becomes the same fraction of the displayed
     // picture height, offset by the element top plus dispTop.
-    // The breath is per scene and per form factor: the
-    // isMobileMode flag from step 3 picks the mobile map
-    // on phones and the desktop map elsewhere, falling
-    // back to 0 (no push) for an unknown scene id.
-    const pushBreath =
-      (isMobileMode
-        ? ACT1_PUSH_BREATH_MOBILE[sceneId]
-        : ACT1_PUSH_BREATH_DESKTOP[sceneId]) || 0;
-    const pushScale = 1 - pushBreath * pushProgress;
-    const halfScale = pushScale / 2;
-    const centreMap = isMobileMode
-      ? ACT1_PUSH_BOX_CY_MOBILE
-      : ACT1_PUSH_BOX_CY_DESKTOP;
-    const centreFrac = centreMap[sceneId] || 0.8;
-    const clampedCentre = Math.min(
-      1 - halfScale,
-      Math.max(halfScale, centreFrac)
-    );
-    const cropTopFrac = clampedCentre - halfScale;
+    const pushScale = 1 - ACT1_PUSH_BREATH * pushProgress;
     const pushedBoxTopMp4 =
-      ((boxTopMp4 / naturalH - cropTopFrac) / pushScale) * naturalH;
+      ((boxTopMp4 / naturalH - (1 - pushScale)) / pushScale) *
+      naturalH;
     const localAiTopCss =
       vRect.top +
       dispTop +

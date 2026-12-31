@@ -133,7 +133,7 @@ CITY_PANO_MOB_ACT2_X = 774.0
 # completes (2.833 seconds) exactly as the earliest
 # baked callout fade begins and then holds at full
 # magnification through that fade and the whip-pan.
-ACT1_PUSH_START_FRAME = 10
+ACT1_PUSH_START_FRAME = 0
 ACT1_PUSH_END_FRAME = 68
 TWO_SHOT_SCENES = {
     "city-office": {
@@ -172,8 +172,8 @@ TWO_SHOT_SCENES = {
     "canary-wharf-night": {
         "hw_base": "canary_wharf_night_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (855.00, 548.25, 980.75, 603.75),
-        "hw_led": (962.78, 585.65),
+        "hw_box": (502.0, 460.0, 842.0, 660.0),
+        "hw_led": (695.0, 589.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (392.0, 952.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
@@ -185,27 +185,18 @@ TWO_SHOT_SCENES = {
         # remapped by that exact crop.
         "mob_hw_base": "canary_wharf_night_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (509.25, 1020.75, 635.00, 1072.75),
-        "mob_hw_led": (616.89, 1055.87),
-        "act1_breath": 0.54,
-        "mob_act1_breath": 0.65,
+        "mob_hw_box": (93.98, 942.68, 662.02, 1291.0),
+        "mob_hw_led": (419.93, 1167.01),
+        "act1_breath": 0.1304,
+        "mob_act1_breath": 0.1304,
         "cue_tone": "light",
         "cue_scrim": 225,
         "cue_blur": 14.0,
-        # Focus-pull background bokeh (canary-wharf only):
-        # as the Act 2 zoom and the Act 1 push-in proceed,
-        # the exterior behind the sharp monitor screen or
-        # appliance box melts into soft bokeh, hiding the
-        # lumpy night window blobs. Absent (off) in every
-        # other scene, city-office included.
-        "act3_bokeh": True,
-        # Restored from 25 to 22 (31 December 2026): the
-        # push-in bump to 25 added compression blocks, and
-        # the bokeh above lowers background entropy, so
-        # CRF 22 should again fit the 3.5 MB desktop cap.
-        # The rebuild verifies the cap; adjust here if the
-        # finished file overshoots.
-        "desk_crf": 24,
+        # Raised from 21 for the Act 1 push-in: the moving
+        # crop made every Act 1 frame differ, lifting the
+        # desktop MP4 from 3323.4 KB to 4820.9 KB at CRF 21,
+        # over the 3.5 MB cap. CRF 25 restores the cap.
+        "desk_crf": 25,
         "mob_crf": 20,
     },
     "hampstead-garden": {
@@ -216,8 +207,8 @@ TWO_SHOT_SCENES = {
         # master (exact 16:9, centred on the box, bottom edge
         # kept), resized back to 5376x3024, with hw_box and
         # hw_led mapped by that exact crop.
-        "hw_box": (772.00, 549.25, 892.00, 598.25),
-        "hw_led": (887.03, 594.33),
+        "hw_box": (497.84, 509.38, 845.87, 643.06),
+        "hw_led": (825.13, 580.83),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (412.0, 934.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
@@ -229,10 +220,10 @@ TWO_SHOT_SCENES = {
         # remapped by that exact crop.
         "mob_hw_base": "hampstead_garden_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (475.00, 1020.00, 625.50, 1064.75),
-        "mob_hw_led": (615.76, 1048.82),
-        "act1_breath": 0.56,
-        "mob_act1_breath": 0.65,
+        "mob_hw_box": (83.65, 1000.9, 672.53, 1265.67),
+        "mob_hw_led": (633.49, 1143.44),
+        "act1_breath": 0.1304,
+        "mob_act1_breath": 0.1304,
         "cue_tone": "light",
         "cue_scrim": 185,
         "cue_blur": 11.0,
@@ -241,13 +232,13 @@ TWO_SHOT_SCENES = {
         # 4546.1 KB at CRF 24, over the 3.5 MB cap. CRF 28
         # restores the cap.
         "desk_crf": 28,
-        "mob_crf": 21,
+        "mob_crf": 20,
     },
     "mayfair-evening": {
         "hw_base": "mayfair_evening_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (838.00, 498.50, 975.50, 576.75),
-        "hw_led": (960.26, 546.36),
+        "hw_box": (426.0, 412.0, 932.0, 628.0),
+        "hw_led": (882.0, 484.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         # Mobile full-width sculptural crop (x0, x1) feathered into room.
         "mob_hw_x": (300.0, 1058.0),
@@ -260,10 +251,10 @@ TWO_SHOT_SCENES = {
         # remapped by that exact crop.
         "mob_hw_base": "mayfair_evening_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (530.50, 1049.25, 632.75, 1092.00),
-        "mob_hw_led": (616.45, 1065.99),
-        "act1_breath": 0.50,
-        "mob_act1_breath": 0.68,
+        "mob_hw_box": (84.74, 867.35, 671.49, 1165.56),
+        "mob_hw_led": (594.91, 1004.66),
+        "act1_breath": 0.1304,
+        "mob_act1_breath": 0.1304,
         "cue_tone": "light",
         "cue_scrim": 115,
         "cue_blur": 4.0,
@@ -273,8 +264,8 @@ TWO_SHOT_SCENES = {
     "harley-street-clinic": {
         "hw_base": "harley_street_clinic_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (878.25, 466.25, 945.00, 603.75),
-        "hw_led": (926.16, 589.24),
+        "hw_box": (570.0, 355.0, 772.0, 646.0),
+        "hw_led": (756.0, 602.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (431.0, 911.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
@@ -288,10 +279,10 @@ TWO_SHOT_SCENES = {
         # the native height gate.
         "mob_hw_base": "harley_street_clinic_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (517.50, 961.50, 566.25, 1081.00),
-        "mob_hw_led": (543.93, 1066.47),
-        "act1_breath": 0.50,
-        "mob_act1_breath": 0.75,
+        "mob_hw_box": (220.13, 739.31, 536.29, 1210.13),
+        "mob_hw_led": (434.65, 1134.41),
+        "act1_breath": 0.1304,
+        "mob_act1_breath": 0.1304,
         "cue_tone": "dark",
         "cue_scrim": 0,
         "cue_blur": 0.0,
@@ -498,107 +489,6 @@ def _act1_push_zoom(frame_index, start_frame, end_frame):
     # Step 2: smootherstep clamps outside the window.
     span = float(end_frame - start_frame)
     return smootherstep((frame_index - start_frame) / span)
-
-
-# Canary Wharf focus-pull background bokeh radii, in finished
-# output pixels. The desktop radius of 5.5 pixels at
-# 2560x1440 output melts the lumpy, irregular white night
-# window blobs in the canary-wharf-night room and hero
-# masters into soft exterior bokeh as camera focus pulls
-# to the monitor or appliance. The mobile radius of 3.2
-# pixels at 540x960 output does the same work at the
-# smaller portrait size. The Act 1 radii are deliberately
-# smaller (2.0 desktop and 1.2 mobile) because the Act 1
-# push-in magnifies by at most the per-scene breath, far
-# less than the Act 2 zoom, so only a gentle exterior
-# softening is wanted there. All four radii are maxima:
-# callers ramp them from zero with smootherstep progress,
-# and a radius at or below 0.05 pixels is a no-op in
-# `_apply_focus_bokeh`, so the zoomed-out frame stays
-# pixel-identical to the unblurred plate.
-CANARY_BOKEH_DESKTOP_MAX_RADIUS_PX = 5.5
-CANARY_BOKEH_MOBILE_MAX_RADIUS_PX = 3.2
-CANARY_ACT1_BOKEH_DESKTOP_MAX_RADIUS_PX = 2.0
-CANARY_ACT1_BOKEH_MOBILE_MAX_RADIUS_PX = 1.2
-
-
-def _apply_focus_bokeh(
-    crop_rgba: Image.Image,
-    keep_sharp_box: tuple,
-    radius: float,
-) -> Image.Image:
-    """Soften a frame outside a sharp rectangle (focus pull).
-
-    Purpose: mimic a camera focus pull. Pixels inside (and
-    just outside) ``keep_sharp_box`` stay razor sharp, so
-    the monitor screen and its inner bezel, or the Act 1
-    appliance box, never soften. Pixels further out are
-    replaced by a Gaussian-blurred copy, melting hard
-    background detail into soft bokeh. The canary-wharf
-    night scene uses this because its zoomed-in background
-    shows lumpy, irregular white window blobs at 100%
-    magnification, while the zoomed-out image looks good
-    and must not change.
-
-    Args:
-        crop_rgba: Finished frame to soften, as a
-            Red-Green-Blue-Alpha (RGBA) PIL image in output
-            pixels (2560x1440 desktop or 540x960 mobile).
-        keep_sharp_box: ``(x0, y0, x1, y1)`` rectangle in
-            output pixels that must stay sharp. For the
-            Act 2 room frames this is the inner monitor
-            screen rectangle, ``(dx0, dy0, dx1, dy1)`` as
-            computed for the user interface paste. For the
-            Act 1 hero frames callers pass the appliance
-            ``box_px`` rectangle expanded by 4 pixels.
-        radius: Gaussian blur radius in output pixels for
-            the outside region. Values at or below 0.05
-            mean no blur at all. Callers pass a maximum
-            radius scaled by smootherstep camera progress,
-            so the blur grows only as focus pulls in.
-
-    Returns:
-        A new RGBA image composited from the sharp original
-        inside the feathered mask and the blurred copy
-        outside it. When ``radius <= 0.05`` the input image
-        itself is returned unchanged (the same object), so
-        a zoomed-out frame is pixel-identical, not merely
-        visually similar.
-
-    Raises:
-        Nothing itself. A malformed box raises from PIL
-        drawing, which fails the build loudly, as wanted.
-
-    Side effects: none. The input image is never mutated;
-        the blurred copy and mask are new images. Callers
-        may then paste a user interface onto the result.
-    """
-    # Step 1: a negligible radius returns the input itself.
-    # This is the hard zoomed-out guarantee: no blur pass,
-    # no mask pass and no recompositing, so not one pixel
-    # can move when the camera has not zoomed.
-    if radius <= 0.05:
-        return crop_rgba
-    # Step 2: blur a full copy of the frame at the radius.
-    blurred = crop_rgba.filter(
-        ImageFilter.GaussianBlur(radius=radius)
-    )
-    # Step 3: build the sharp mask. The keep box is
-    # expanded by a small pad (0.2% of frame width, at
-    # least 2 pixels) so the monitor screen and inner
-    # bezel stay sharp while the dark outer bezel edge
-    # absorbs the feather; the 2.0-pixel mask blur then
-    # feathers the join over a few pixels.
-    x0, y0, x1, y1 = keep_sharp_box
-    pad = max(2, round(crop_rgba.width * 0.002))
-    mask = Image.new("L", crop_rgba.size, 0)
-    ImageDraw.Draw(mask).rectangle(
-        [x0 - pad, y0 - pad, x1 + pad, y1 + pad], fill=255
-    )
-    mask = mask.filter(ImageFilter.GaussianBlur(radius=2.0))
-    # Step 4: composite sharp original over blurred copy
-    # through the mask and return the fresh frame.
-    return Image.composite(crop_rgba, blurred, mask)
 
 
 def _draw_sparkle(
@@ -4126,26 +4016,6 @@ def _build_two_shot_scene_videos(
         )
         lx = (hw_cfg["hw_led"][0] * sx - vx0) / cw * OUT_DESK_W
         ly = (hw_cfg["hw_led"][1] * sy - vy0) / ch * OUT_DESK_H
-        # Step 1: canary-wharf Act 1 exterior bokeh. Only
-        # while pushing (zoom > 0), so frame 0 and the
-        # poster stay pixel-identical. The sharp box is
-        # the appliance box expanded by 4 pixels (the
-        # helper adds its own pad), keeping box, mullions
-        # at its edge and lid sharp; the small radius then
-        # softens only the exterior night windows. Applied
-        # before glow and callout so both draw sharp.
-        if hw_cfg.get("act3_bokeh") is True and zoom > 0:
-            crop = _apply_focus_bokeh(
-                crop,
-                (
-                    box_px[0] - 4,
-                    box_px[1] - 4,
-                    box_px[2] + 4,
-                    box_px[3] + 4,
-                ),
-                CANARY_ACT1_BOKEH_DESKTOP_MAX_RADIUS_PX
-                * smootherstep(min(1.0, zoom)),
-            )
         if led_glow > 0.02:
             crop = _apply_box_glow(crop, box_px, (lx, ly), led_glow, False)
         if cue_alpha > 0.02:
@@ -4201,30 +4071,10 @@ def _build_two_shot_scene_videos(
                 ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2)
             )
         crop = crop.convert("RGBA")
-        # Step 1: screen rectangle in output pixels, known
-        # before any user interface paste, so the bokeh
-        # sharp box and the paste below share coordinates.
         dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
         dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
         dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
         dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
-        # Step 2: canary-wharf focus-pull bokeh. Only when
-        # the scene opts in (`act3_bokeh`, canary only) and
-        # the camera has actually zoomed: at zoom 0 the
-        # crop is left untouched, keeping the zoomed-out
-        # frame pixel-identical. The radius ramps with
-        # smootherstep(zoom) to the desktop maximum, and
-        # the (dx0, dy0, dx1, dy1) screen box plus the
-        # helper pad keep screen and inner bezel sharp.
-        # This helper rebuilds the crop per frame (no
-        # cache), so no cache key needs the bokeh state.
-        if hw_cfg.get("act3_bokeh") is True and zoom > 0:
-            crop = _apply_focus_bokeh(
-                crop,
-                (dx0, dy0, dx1, dy1),
-                CANARY_BOKEH_DESKTOP_MAX_RADIUS_PX
-                * smootherstep(min(1.0, zoom)),
-            )
         ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
         ui_s = ui.resize(ui_sz, Image.Resampling.LANCZOS)
         if screen_wake < 0.999:
@@ -4447,23 +4297,6 @@ def _build_two_shot_scene_videos(
             )
             lx = (hw_cfg["hw_led"][0] - mx0) / cw_raw * MOB_W
             ly = top_y + hw_cfg["hw_led"][1] / oh * band_h
-        # Step 1: canary-wharf Act 1 exterior bokeh, mobile
-        # form, mirroring the desktop Act 1 hook. Only
-        # while pushing (zoom > 0), so frame 0 stays
-        # pixel-identical. Sharp box is the appliance box
-        # expanded by 4 pixels; glow and callout draw after.
-        if hw_cfg.get("act3_bokeh") is True and zoom > 0:
-            canvas = _apply_focus_bokeh(
-                canvas,
-                (
-                    box_px[0] - 4,
-                    box_px[1] - 4,
-                    box_px[2] + 4,
-                    box_px[3] + 4,
-                ),
-                CANARY_ACT1_BOKEH_MOBILE_MAX_RADIUS_PX
-                * smootherstep(min(1.0, zoom)),
-            )
         if led_glow > 0.02:
             canvas = _apply_box_glow(canvas, box_px, (lx, ly), led_glow, True)
         if cue_alpha > 0.02:
@@ -4510,26 +4343,10 @@ def _build_two_shot_scene_videos(
             .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
             .convert("RGBA")
         )
-        # Step 1: screen rectangle in output pixels, known
-        # before the user interface paste below.
         dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
         dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
         dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
         dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
-        # Step 2: canary-wharf focus-pull bokeh, mobile
-        # form. Only when the scene opts in and zoom > 0;
-        # at zoom 0 the crop is untouched and therefore
-        # pixel-identical. The radius ramps with
-        # smootherstep(zoom) to the mobile maximum, with
-        # the screen box kept sharp. No cache exists on
-        # this path, so no cache key needs the state.
-        if hw_cfg.get("act3_bokeh") is True and zoom > 0:
-            crop = _apply_focus_bokeh(
-                crop,
-                (dx0, dy0, dx1, dy1),
-                CANARY_BOKEH_MOBILE_MAX_RADIUS_PX
-                * smootherstep(min(1.0, zoom)),
-            )
         ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
         ui_s = desk_idle.resize(ui_sz, Image.Resampling.LANCZOS)
         if screen_wake < 0.999:

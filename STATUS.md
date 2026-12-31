@@ -2273,6 +2273,25 @@
      Checker, site and private-data checks pass; pushed to `main`
      for operator review on port 9098 (now serving `main`).
 
+143. **Non-city examples restored to `77652fe` for one-at-a-time critique
+      (31 December 2026):**
+      - Operator review of the scale-matched batch preferred
+        `Accounts & FX` (`city-office`) and rejected the new
+        versions for the other four examples. Restored the four
+        non-city examples (canary, hampstead, mayfair, harley)
+        to their exact pre-scale-match `77652fe` state: 16
+        MP4/WebP files, 8 Act 1 master PNGs from backup, builder
+        constants, script maps, checker and rulebook sync.
+      - City-office masters, MP4s and posters verified
+        byte-identical (`?v=32` unchanged); `?v=31` warm
+        regrade and city headline grouping retained.
+      - Fresh non-city cache tags `?v=18` (16 URLs) and script
+        tag `js/app.js?v=20261231m` prevent browsers serving
+        the reverted preview. Added a binding rulebook rule:
+        scale or push-in changes are trialled one scene at a
+        time on preview (logged as pipeline item `57.`).
+        Checker, site and private-data checks pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
