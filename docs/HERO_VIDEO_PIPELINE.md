@@ -1633,18 +1633,17 @@ All 5 hero scenarios were regenerated and re-encoded with:
     report:
     `~/.cache/heathandcity-hero-assets/composited_v31_city/grade_report.txt`.
 
-    Grade, in order: luminance-preserving saturation
-    (sky x1.45, rooftops x1.30, smoothstep blend over
-    `y` in [0.42H, 0.52H]); warm balance R x1.06,
-    G x1.015, B x0.93, full strength below the horizon
-    and half strength above it; linear contrast x1.10
-    about 0.5; hue-preserving highlight shoulder (knee
-    0.72, slope 0.55); exposure ladder per form factor
-    (desktop x0.81, mobile x0.84), extended beyond the
-    originally planned 0.94 floor because blue p98 was
-    still 236 at x0.94, so the p98 gate was prioritised
-    (p98 <= 205 per RGB channel for this grade; the
-    rulebook gate remains <= 210); warm-neutral veil
+    Grade, as a zoned blend: two full-frame grades
+    blended by smoothstep over `y` in [0.42H, 0.52H]
+    — sky grade (saturation x1.00, warm balance at
+    half strength R x1.03, G x1.008, B x0.965, no
+    contrast, the `?v=28` shoulder knee 0.60 slope
+    0.48 at exposure x0.96) and rooftop grade
+    (saturation x1.30, warm balance R x1.06,
+    G x1.015, B x0.93, linear contrast x1.10 about
+    0.5, knee 0.72 slope 0.55, ladder exposure
+    desktop x0.81 / mobile x0.84, each passing at its
+    first step) — then one shared warm-neutral veil
     1.0% [0.97, 0.94, 0.89], replacing the previous
     2.5% cool veil; and `UnsharpMask(radius=2,`
     `percent=35, threshold=3)` before the standard
@@ -1652,13 +1651,32 @@ All 5 hero scenarios were regenerated and re-encoded with:
 
     Measured on mask-0 glass pixels (before to after,
     Hue-Saturation-Value (HSV) saturation): desktop sky
-    0.367 to 0.475 and desktop rooftops 0.152 to 0.281,
-    with mean R > G > B; mobile sky 0.321 to 0.414 and
+    0.367 to 0.328 and desktop rooftops 0.152 to 0.281,
+    with mean R > G > B; mobile sky 0.321 to 0.279 and
     mobile rooftops 0.149 to 0.249, with mean red and
     green within 0.003 of each other and both above
     blue. Final background glass p98 is desktop
-    Red-Green-Blue (RGB) [182, 180, 204] and mobile
-    [192, 183, 204].
+    Red-Green-Blue (RGB) [190, 185, 199] and mobile
+    [193, 184, 191] (composites [191, 187, 199] and
+    [190, 184, 191]). Correction history within the
+    same unpushed `?v=31`: the first grade over-
+    saturated the sky (x1.45) until the towers blended
+    into it and the checker skyline onset failed at
+    23.48% (gate <= 12%); sky saturation x1.18 still
+    read 23.48%; the final zoned grade above restores
+    the pale sky and tower/sky separation (49.3 by the
+    script's tip-versus-adjacent-sky sampling) while
+    keeping rooftop warmth. The first regrade
+    draft also omitted the `?v=29` mobile sky-trim
+    crop and the `?v=30` desktop dead-space crop
+    on the Act 1 masters, leaving their tower tips
+    near 33% of frame height in the S-plate
+    composites; applying those exact historical
+    crops (mobile `(326, 960, 1196, 2506.67)`,
+    desktop `(354, 400, 5083, 3060)`) restores
+    the checker skyline onset to 4.30% (pass,
+    gate <= 12%) with the full consistency checker
+    passing on the installed masters.
 
     Verification: the same horizon lock (+171 desktop
     to `y1497`, +65 mobile to `y1333`), the same clean
