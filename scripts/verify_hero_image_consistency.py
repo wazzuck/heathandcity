@@ -1510,6 +1510,122 @@ def check_canary_single_brief_led_pulse(
     return failures
 
 
+def _patch_micro_contrast(rgb_float, roi, logical_w, logical_h):
+    """Mean p90-p10 contrast over 12x6 sub-tiles in canonical space."""
+    import cv2
+
+    h, w = rgb_float.shape[:2]
+    x0, y0, x1, y1 = roi
+    px0 = max(0, int(round(x0 * w / logical_w)))
+    py0 = max(0, int(round(y0 * h / logical_h)))
+    px1 = min(w, int(round(x1 * w / logical_w)))
+    py1 = min(h, int(round(y1 * h / logical_h)))
+    if px1 - px0 < 6 or py1 - py0 < 4:
+        return 0.0
+    patch = rgb_float[py0:py1, px0:px1]
+    lum = 0.2126 * patch[..., 0] + 0.7152 * patch[..., 1] + 0.0722 * patch[..., 2]
+    small = cv2.resize(lum.astype(np.float32), (160, 48), interpolation=cv2.INTER_AREA)
+    vals = []
+    for yy in range(0, 48 - 6 + 1, 6):
+        for xx in range(0, 160 - 12 + 1, 12):
+            tile = small[yy:yy + 6, xx:xx + 12]
+            vals.append(
+                float(np.percentile(tile, 90) - np.percentile(tile, 10))
+            )
+    return float(np.mean(vals)) if vals else 0.0
+
+
+def check_act2_keyboard_and_mouse_rule(
+    failures: list[str], builder, assets_dir: Path
+) -> None:
+    """Enforce Act 2 keyboard + mouse across every scene (all scenes).
+
+    Rule (operator, 1 January 2027 — `AGENTS.local.md` policy 5 and
+    rulebook section 3.1): every Two-Shot Act 2 room master
+    (`desk_base` and `mob_base`, desktop and mobile) must contain a
+    keyboard and mouse in front of the monitor's stand base, clear
+    of the screen rectangle and appliance box. Checks:
+    1. Presence of calibrated `ACT2_KEYBOARD_MOUSE` ROIs for every
+       Two-Shot scene in `builder.TWO_SHOT_SCENES` for both `desk`
+       and `mob`, with `wood_ref` provided.
+    2. Non-overlap of keyboard/mouse ROIs with `desk_scr`/`mob_scr`
+       and with `desk_box`/`mob_box` (pure geometry check).
+    3. When the master file is staged in `assets_dir`, measures
+       micro-contrast of keyboard and mouse patches vs the adjacent
+       bare wood reference strip — a keyboard-free bare desk fails.
+    """
+    kb_cfg = getattr(builder, "ACT2_KEYBOARD_MOUSE", {})
+    for scene_id in sorted(builder.TWO_SHOT_SCENES):
+        if scene_id not in kb_cfg:
+            failures.append(f"act2 keyboard config missing {scene_id}")
+            print(f"[FAIL] act2 keyboard config missing {scene_id}")
+            continue
+        for form in ("desk", "mob"):
+            spec = kb_cfg[scene_id].get(form)
+            label = f"act2 kbd/mouse {scene_id} {form}"
+            if not spec or not all(k in spec for k in ("keyboard", "mouse", "wood_ref")):
+                print(f"[FAIL] {label} config incomplete")
+                failures.append(f"{label} config")
+                continue
+
+            # Pure geometry: ROIs must be inside frame, and keyboard
+            # and mouse must NOT overlap screen or appliance box.
+            lw, lh = (1344.0, 756.0) if form == "desk" else (756.0, 1344.0)
+            scr_key = "desk_scr" if form == "desk" else "mob_scr"
+            box_key = "desk_box" if form == "desk" else "mob_box"
+            if scene_id == "city-office":
+                scr = builder.DESK_SCR if form == "desk" else builder.MOB_SCR
+                box = builder.DESK_BOX if form == "desk" else builder.MOB_BOX
+                master_name = (
+                    builder.DESK_BASE_NAME if form == "desk"
+                    else builder.MOB_BASE_NAME
+                )
+            else:
+                ncfg = builder.NEW_SCENES[scene_id]
+                scr, box = ncfg[scr_key], ncfg[box_key]
+                master_name = ncfg["desk_base" if form == "desk" else "mob_base"]
+            def overlaps(r1, r2):
+                return (
+                    r1[0] < r2[2] and r1[2] > r2[0]
+                    and r1[1] < r2[3] and r1[3] > r2[1]
+                )
+
+            kb, ms = spec["keyboard"], spec["mouse"]
+            geom_ok = (
+                kb[0] >= 0 and kb[2] <= lw and kb[1] >= 0 and kb[3] <= lh
+                and ms[0] >= 0 and ms[2] <= lw and ms[1] >= 0 and ms[3] <= lh
+                and not overlaps(kb, scr) and not overlaps(ms, scr)
+                and not overlaps(kb, box) and not overlaps(ms, box)
+                and not overlaps(kb, ms)
+            )
+            print(f"[{'PASS' if geom_ok else 'FAIL'}] {label} clear of screen/box")
+            if not geom_ok:
+                failures.append(f"{label} overlap")
+
+            mpath = assets_dir / master_name
+            if not mpath.is_file():
+                print(f"[INFO] {label} pixel check skipped (master absent)")
+                continue
+            with Image.open(mpath) as im:
+                rgb = np.asarray(im.convert("RGB"), dtype=np.float64)
+            kc = _patch_micro_contrast(rgb, kb, lw, lh)
+            mc = _patch_micro_contrast(rgb, ms, lw, lh)
+            rc = _patch_micro_contrast(rgb, spec["wood_ref"], lw, lh)
+            pix_ok = (
+                kc >= spec["min_kbd_contrast"]
+                and mc >= spec["min_mouse_contrast"]
+                and kc >= rc * spec["min_kbd_vs_ref_ratio"]
+            )
+            print(
+                f"[{'PASS' if pix_ok else 'FAIL'}] {label} pixels: "
+                f"kbd={kc:.1f} (>={spec['min_kbd_contrast']}), "
+                f"mouse={mc:.1f} (>={spec['min_mouse_contrast']}), "
+                f"wood_ref={rc:.1f}"
+            )
+            if not pix_ok:
+                failures.append(f"{label} pixels")
+
+
 def main(argv=None):
     """Run all hero consistency checks and print a summary.
 
@@ -1829,6 +1945,13 @@ def main(argv=None):
                     app_js_text, css_text, index_text
                 )
             )
+    # Step 10b: cross-scene Act 2 keyboard and mouse rule.
+    try:
+        check_act2_keyboard_and_mouse_rule(failures, builder, assets_dir)
+    except Exception as error:
+        print(f"[FAIL] act2 keyboard/mouse check error: {error}")
+        failures.append("act2 keyboard/mouse check error")
+
     # Step 10c: canary single brief LED pulse presence and curve check.
     try:
         builder_path = Path(__file__).resolve().parent / "build_hero_demo.py"

@@ -146,6 +146,17 @@ supplies them. Renumbering below is local to this file.
      LED pulse in Act 2 on the workstation appliance LED
      (not a repeating double-swell; rulebook section 3
      rule 14 and section 4 rules apply).
+   - Act 2 keyboard and mouse across all scenes (operator,
+     1 January 2027: *"in act two there is no keyboard /
+     mouse in front of the screen... This should be a
+     rule across the board"*): every Two-Shot Act 2 room
+     master (`desk_base` and `mob_base` — desktop and
+     mobile) MUST show a compact keyboard and a mouse on
+     the desk in front of the monitor's stand base and
+     clear of the appliance (`desk_box` / `mob_box`) and
+     screen rectangle. A bare desk with only a monitor
+     and appliance fails this rule. Verified in
+     `scripts/verify_hero_image_consistency.py`.
 
 6. **Image-generation session state and handover notes (binding).**
    - Standing operator instruction (1 January 2027): when

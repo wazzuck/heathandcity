@@ -162,10 +162,14 @@ def bottom_lip_check(rgb, cfg):
         ir0, ir1 = 52, 36
         iref = float(lum[h - ir0:h - ir1].mean())
         rows_l = lum[h - scan:].mean(axis=1)
-        # Use a 5-row moving mean so a single natural 1–2 px wood
-        # grain streak never trips the lip gate while a real
-        # apron or bevel band (typically 8–25 rows) still fails.
-        rows_sm = np.convolve(rows_l, np.ones(5) / 5, mode="valid")
+        # Use a moving mean scaled to scan_rows so natural wood
+        # grain streaks (1–3 logical rows, ~12–14 px at 4K) never
+        # trip the lip gate while a real apron or bevel band
+        # (8–25 logical rows) still fails at any master scale.
+        k = max(5, int(round(scan * 0.12)) | 1)
+        k = min(k, len(rows_l) if len(rows_l) % 2 == 1 else len(rows_l) - 1)
+        k = max(1, k | 1)
+        rows_sm = np.convolve(rows_l, np.ones(k) / k, mode="valid")
         min_row_mean = float(rows_sm.min())
         min_rel = min_row_mean / max(iref, 1.0)
         inner_min = float(cfg["bottom_lip_inner_min_ratio"])

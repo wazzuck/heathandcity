@@ -2367,6 +2367,22 @@
        (`js/app.js?v=20270101c`); desktop MP4/URLs unchanged (`?v=35`).
        All checkers and live 390×664 Chromium checks pass.
 
+148. **Cross-scene Act 2 keyboard and mouse rule + Canary Act 2 fix
+     (`?v=37`, 1 January 2027):**
+     - Operator rule: keyboard and mouse required in front of the screen
+       in Act 2 across the board. Rulebook section 3.1 and
+       `AGENTS.local.md` policy 5 updated, with code gate
+       `check_act2_keyboard_and_mouse_rule` in
+       `scripts/verify_hero_image_consistency.py` (geometry + pixel
+       micro-contrast checks across all 10 Act 2 masters; verified to
+       fail bare-desk controls and pass all compliant scenes).
+     - Added keyboard and mouse via wire-chained `converse` on Canary
+       desktop Act 2 (`turn13`, native 4K, turn 12 rejected and excluded
+       from lineage) and mobile Act 2 (`turn09`, native 2K, MAE 21.09).
+       Both passed `verify_hero_lineage.py` (3 critic ACCEPTs each) and
+       installed byte-identically. Rebuilt desktop and mobile MP4s for
+       `canary-wharf-night` (`?v=37` on both). All checkers pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

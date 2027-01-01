@@ -111,6 +111,34 @@ Applies to every scene `hw_base` master.
 5. MUST anchor the boxless `LOCAL AI · OFFLINE` callout to
    `hw_box` and `hw_led`, so the callout sits above the
    lid of the physical box it names.
+
+### 3.1 Act 2 workstation desk keyboard and mouse rule (all scenes)
+
+Operator rule (1 January 2027, verbatim: *"in act two there is no
+keyboard / mouse in front of the screen... This should be a rule
+across the board"*):
+
+1. Every Two-Shot Act 2 room master — desktop `desk_base` and
+   mobile `mob_base` — MUST contain a compact keyboard and a mouse
+   resting on the desk directly IN FRONT of the monitor (in front
+   of its stand base, between the monitor and the viewer).
+2. The keyboard and mouse MUST sit cleanly on the desk surface
+   (never floating, never overlapping the monitor stand base or
+   covering the screen rectangle `desk_scr` / `mob_scr`) and MUST
+   NOT overlap or collide with the workstation appliance
+   (`desk_box` / `mob_box`).
+3. Keyboard key detail must read as a real low-profile keyboard
+   (dark matte keys on the warm desk, subtle key rows at normal
+   viewing size — not a blank rectangle), and the mouse must read
+   as a small contoured wireless mouse beside the keyboard
+   (typically to its right for a right-handed setup), with a
+   natural small contact shadow on the desk.
+4. Enforced in `scripts/verify_hero_image_consistency.py`
+   (`check_act2_keyboard_and_mouse_rule`): checks the cross-scene
+   config declarations and (on installed masters when staged)
+   verifies that declared keyboard ROI regions are measurably
+   darker / higher local-contrast than pure walnut wood reference
+   ROIs, so a keyboard-free desk cannot be installed silently.
 6. MUST present one sculptural hero object: the box is
    the subject, near centre frame, with no competing
    workstation, monitor or second appliance in frame.

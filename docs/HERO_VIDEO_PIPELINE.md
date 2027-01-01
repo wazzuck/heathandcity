@@ -2493,3 +2493,51 @@ canary-wharf-night --mobile-only`:
   confirmed `?v=36` playback, headline fade window `[3.79, 4.29]` and clean
   UI card. Backups in
 `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_canary_mob_2027_01_01/`.
+
+### Canary Wharf Act 2 keyboard + mouse rule across all scenes — 1 January
+2027 (`?v=37`)
+
+- Operator: *"We are so close but in act two there is no keyboard / mouse
+  in front of the screen the rest of the image is fine. This should be a
+  rule across the board."*
+- Cross-scene audit: all other four Two-Shot scenes (`city-office`,
+  `hampstead-garden`, `mayfair-evening`, `harley-street-clinic`) already
+  had a keyboard and mouse in both desktop and mobile Act 2 masters;
+  Canary Wharf was the only scene missing them on both.
+- Rule added to `AGENTS.local.md` policy 5 and rulebook section 3.1, and
+  enforced in code in `scripts/verify_hero_image_consistency.py`
+  (`check_act2_keyboard_and_mouse_rule` reading `ACT2_KEYBOARD_MOUSE`
+  from `scripts/build_hero_demo.py`). For all 5 scenes × 2 form factors
+  (10 masters) it verifies keyboard and mouse ROI geometry (inside frame,
+  non-overlapping with `desk_scr`/`mob_scr`, `desk_box`/`mob_box` and each
+  other) and — when masters are staged — measures keycap micro-contrast
+  in keyboard and mouse patches vs adjacent bare wood (`wood_ref`) with
+  per-scene calibrated floors. Verified to PASS all 8 non-canary masters
+  and to FAIL the keyboard-free canary Act 2 masters before replacement.
+- Multi-turn generation (policy 7, Google direct `converse` with
+  `previous_interaction_id` wire-verified):
+  - Desktop Act 2: Turn 11 `converse` (`turn11_conversation_0.png`,
+    chained to approved `turn10`) → Turn 12 `upscale` **rejected** (lip
+    check failed) → Turn 13 `converse` native `4K` (`5440×3060`,
+    `turn13_conversation_0.png`, wire-chained directly to Turn 11 — turn 12
+    excluded from ancestry).
+  - Mobile Act 2: Turn 9 `converse` native `2K` (`1530×2720`,
+    `turn09_conversation_0.png`, wire-chained to Turn 8; MAE vs Act 1
+    `turn06` = **21.09**, passes ≥20.0).
+  - Masters installed byte-identically (`shutil.copy2` + SHA-256 check);
+    previous masters and MP4s backed up in
+    `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_kbd_2027_01_01/`.
+  - `verify_hero_lineage.py` exited **0** on BOTH masters (3 distinct
+    critic ACCEPT votes each, `NIGHT_LIGHTING_VERDICT=PASS` on all three).
+- Constants: `desk_scr`/`desk_box`/`desk_led` and `mob_scr`/`mob_box`/`mob_led`
+  unchanged (`orig_desk_size` `(1344, 756)` per-axis scaling handles
+  `5440×3060` natively). Desktop MP4 rebuilt = 2,963,977 bytes (2.96 MB);
+  mobile MP4 rebuilt = 1,307,137 bytes (1.31 MB); both durations unchanged.
+  Desktop and mobile URLs bumped to `?v=37` (desktop and mobile together
+  since both films were rebuilt).
+- `hero_gates.py` `bottom_lip` moving-mean window now scales proportionally
+  to `scan_rows` so natural wood grain at 4K resolution does not trip a
+  1K-calibrated window size while real lips still fail (Turn 2 still fails).
+- Verified: `verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py`
+  pass, `verify_no_private_data.py` clean, live Chromium at 1920×930 and
+  390×664 confirmed `?v=37` playback and keyboard/mouse present in Act 2.

@@ -135,6 +135,111 @@ CITY_PANO_MOB_ACT2_X = 774.0
 # magnification through that fade and the whip-pan.
 ACT1_PUSH_START_FRAME = 0
 ACT1_PUSH_END_FRAME = 68
+# Act 2 keyboard and mouse rule (operator, 1 January 2027:
+# "in act two there is no keyboard / mouse in front of the screen...
+# This should be a rule across the board"). Every Two-Shot Act 2
+# room (`desk_base` and `mob_base`) must show a keyboard and mouse
+# in front of the monitor stand base, clear of the appliance and
+# screen rectangle. Each entry holds logical-coordinate ROIs:
+# `keyboard`, `mouse` and `wood_ref` (bare desk wood immediately
+# above/below the keyboard, between stand base and keyboard), plus
+# calibrated minimum mean sub-tile micro-contrast floors so a
+# bare-desk master cannot pass (bare-wood micro-contrast is well
+# below keyboard keycap contrast on every scene).
+ACT2_KEYBOARD_MOUSE = {
+    "city-office": {
+        "desk": {
+            "keyboard": (258, 640, 412, 686),
+            "mouse": (440, 642, 478, 690),
+            "wood_ref": (265, 700, 415, 712),
+            "min_kbd_contrast": 14.0,
+            "min_mouse_contrast": 10.0,
+            "min_kbd_vs_ref_ratio": 1.40,
+        },
+        "mob": {
+            "keyboard": (150, 1110, 335, 1175),
+            "mouse": (362, 1112, 400, 1175),
+            "wood_ref": (160, 1082, 325, 1094),
+            "min_kbd_contrast": 16.0,
+            "min_mouse_contrast": 22.0,
+            "min_kbd_vs_ref_ratio": 1.05,
+        },
+    },
+    "canary-wharf-night": {
+        "desk": {
+            "keyboard": (534, 658, 818, 704),
+            "mouse": (848, 662, 918, 708),
+            "wood_ref": (540, 641, 820, 653),
+            "min_kbd_contrast": 30.0,
+            "min_mouse_contrast": 20.0,
+            "min_kbd_vs_ref_ratio": 1.35,
+        },
+        "mob": {
+            "keyboard": (132, 1092, 348, 1134),
+            "mouse": (412, 1094, 454, 1134),
+            "wood_ref": (140, 1068, 340, 1082),
+            "min_kbd_contrast": 25.0,
+            "min_mouse_contrast": 20.0,
+            "min_kbd_vs_ref_ratio": 1.35,
+        },
+    },
+    "hampstead-garden": {
+        "desk": {
+            "keyboard": (540, 620, 705, 652),
+            "mouse": (728, 620, 768, 652),
+            "wood_ref": (540, 604, 705, 614),
+            "min_kbd_contrast": 30.0,
+            "min_mouse_contrast": 30.0,
+            "min_kbd_vs_ref_ratio": 1.25,
+        },
+        "mob": {
+            "keyboard": (136, 1085, 390, 1150),
+            "mouse": (422, 1096, 468, 1146),
+            "wood_ref": (140, 1068, 385, 1080),
+            "min_kbd_contrast": 28.0,
+            "min_mouse_contrast": 35.0,
+            "min_kbd_vs_ref_ratio": 1.25,
+        },
+    },
+    "mayfair-evening": {
+        "desk": {
+            "keyboard": (578, 590, 748, 618),
+            "mouse": (770, 590, 798, 618),
+            "wood_ref": (578, 574, 748, 582),
+            "min_kbd_contrast": 20.0,
+            "min_mouse_contrast": 14.0,
+            "min_kbd_vs_ref_ratio": 1.25,
+        },
+        "mob": {
+            "keyboard": (158, 1110, 405, 1158),
+            "mouse": (428, 1110, 456, 1158),
+            "wood_ref": (100, 1115, 148, 1155),
+            "min_kbd_contrast": 16.0,
+            "min_mouse_contrast": 25.0,
+            "min_kbd_vs_ref_ratio": 1.40,
+        },
+    },
+    "harley-street-clinic": {
+        "desk": {
+            "keyboard": (536, 612, 724, 652),
+            "mouse": (744, 616, 768, 652),
+            "wood_ref": (536, 594, 724, 604),
+            "min_kbd_contrast": 25.0,
+            "min_mouse_contrast": 25.0,
+            "min_kbd_vs_ref_ratio": 1.25,
+        },
+        "mob": {
+            "keyboard": (210, 1094, 442, 1142),
+            "mouse": (460, 1096, 484, 1140),
+            "wood_ref": (212, 1078, 440, 1088),
+            "min_kbd_contrast": 25.0,
+            "min_mouse_contrast": 25.0,
+            "min_kbd_vs_ref_ratio": 1.25,
+        },
+    },
+}
+
+
 TWO_SHOT_SCENES = {
     "city-office": {
         "hw_base": "city_office_hw_hero_4x.png",
