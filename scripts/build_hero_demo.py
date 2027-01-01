@@ -243,9 +243,12 @@ ACT2_KEYBOARD_MOUSE = {
 TWO_SHOT_SCENES = {
     "city-office": {
         "hw_base": "city_office_hw_hero_4x.png",
+        # Head-on front angle with slightly elevated camera so top
+        # lid surface is visible (operator 1 Jan 2027; M3 chained
+        # 4K `turn03` of city-desk-lid-2027-01-01). Mobile unchanged.
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (435.97, 511.02, 908.03, 644.02),
-        "hw_led": (483.71, 587.75),
+        "hw_box": (435.07, 510.92, 908.19, 644.33),
+        "hw_led": (482.26, 588.0),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         # Desktop dead-space trim (31 December 2026): cropped
         # (354, 400, 5083, 3060) from the 5440x3060 hero
@@ -271,7 +274,9 @@ TWO_SHOT_SCENES = {
         # v20/v21: a light scrim and blur so the cue never hides the skyline.
         "cue_scrim": 115,
         "cue_blur": 3.0,
-        "desk_crf": 24,
+        # CRF 25 keeps desktop MP4 under the 3.5 MB cap with the new
+        # satin top lid master (~3.34 MB at CRF 25 vs ~3.74 MB at 24).
+        "desk_crf": 25,
         "mob_crf": 20,
     },
     "canary-wharf-night": {

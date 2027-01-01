@@ -2383,6 +2383,24 @@
        installed byte-identically. Rebuilt desktop and mobile MP4s for
        `canary-wharf-night` (`?v=37` on both). All checkers pass.
 
+149. **Accounts & FX (`city-office`) desktop Act 1 lid angle fix
+     (`?v=38` desktop, 1 January 2027):**
+     - Operator: desktop Act 1 device lacked angle to show top lid;
+       keep head-on front like mobile and show some of the top lid
+       (mobile is fine and unchanged).
+     - Regenerated via policy-7 multi-turn `converse` (Turn 2 1K
+       pose edit chained to Turn 1 anchor on current master + mobile
+       angle reference, then Turn 3 native 4K `converse` at 5440×3060)
+       on Google direct. `verify_hero_lineage.py` exit 0 (3 critic
+       ACCEPTs on exact SHA-256). Installed byte-identically.
+     - New `hw_box` `(435.07, 510.92, 908.19, 644.33)` and `hw_led`
+       `(482.26, 588.0)` with ~10 logical px of top lid visible above
+       bevel (was ~2 px), head-on front face, mullions/mug/skyline
+       preserved and desk back edge within 0.065% of old master.
+       Synced `ACT1_DESKTOP_BOX_TOP_MP4` `973.18`, `desk_crf` 25
+       (MP4 3.34 MB < 3.5 MB, 10.375s), desktop `?v=38` and
+       `js/app.js?v=20270101d`. All checkers and live browser checks pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

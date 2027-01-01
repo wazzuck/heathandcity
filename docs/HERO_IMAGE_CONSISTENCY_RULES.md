@@ -408,10 +408,11 @@ across the board"*):
       (§13.7 rule 2), labelled as an AI visualisation in
       footer and alternative text (§10.2, §5.3 rule 12).
 
-City-office reference values (logical units):
+City-office reference values (logical units, updated 1 January 2027
+for head-on elevated lid view; mobile `mob_hw_box` unchanged):
 
-- `hw_box` (466.45, 543.04, 876.81, 658.66).
-- `hw_led` (507.95, 609.74), inside `hw_box`.
+- `hw_box` (435.07, 510.92, 908.19, 644.33).
+- `hw_led` (482.26, 588.0), inside `hw_box`.
 
 ### 3.1 Cross-scene desktop benchmark and allowed signatures
 
@@ -431,6 +432,23 @@ MP4s, compared side by side. Desktop Act 1 box shares:
    Its prominence is already consistent with the other
    low-profile hardware scenes: `hampstead-garden` has
    the same 15.3% height at a narrower width.
+   - `city-office` Act 1 DESKTOP angle rule (operator,
+     1 January 2027: *"The desktop act 1 device doesn't
+     the correct angle to show the top lid of the device.
+     Mobile is fine. It's just the desktop image. Note
+     that like the head on front for this device I just
+     want to see some of the top of the device"*):
+     the desktop Act 1 master MUST present a **head-on
+     front** pose (front face square to the camera — do
+     NOT rotate into a three-quarter side view) with the
+     camera slightly elevated so **a clearly visible
+     band of the top lid surface** shows above the front
+     bevel (target ~10–14 logical pixels of lid band on
+     1344×756, similar to the mobile Act 1 angle, not a
+     2-pixel razor line and never a steep top-down view).
+     `city-office` mobile `mob_hw_base` is approved by
+     the operator as the reference angle and must not
+     be changed for this rule.
 2. MUST NOT enlarge or re-crop a desktop Act 1 plate
    merely to chase cube-shaped box areas. MUST preserve
    each appliance's true chassis proportions (the tall

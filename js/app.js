@@ -346,7 +346,7 @@ function initCinemaOpener() {
   // desktop boxes (31 December 2026). The consistency
   // checker asserts every value against the builder again.
   const ACT1_DESKTOP_BOX_TOP_MP4 = {
-    "city-office": 973.37,
+    "city-office": 973.18,
     "canary-wharf-night": 978.1,
     "hampstead-garden": 970.25,
     "mayfair-evening": 824.29,

@@ -2541,3 +2541,59 @@ canary-wharf-night --mobile-only`:
 - Verified: `verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py`
   pass, `verify_no_private_data.py` clean, live Chromium at 1920×930 and
   390×664 confirmed `?v=37` playback and keyboard/mouse present in Act 2.
+
+### City of London (Accounts & FX) Act 1 desktop lid angle fix — 1 January
+2027 (`?v=38` desktop)
+
+- Operator request: *"Look at the Account and FX page. The desktop act 1
+  device doesn't the correct angle to show the top lid of the device.
+  Mobile is fine. It's just the desktop image. Note that like the head on
+  front for this device I just want to see some of the top of the device."*
+- Problem: on the installed desktop master the camera was dead level with
+  the box lid, leaving only a ~2 px razor line of lid visible. Mobile
+  (`city_office_hw_mob_4x.png`) already had the approved slightly elevated
+  head-on angle and is unchanged.
+- Multi-turn generation on Google direct Nano Banana 3 (policy 7, session
+  `~/.cache/heathandcity-hero-assets/sessions/city-desk-lid-2027-01-01/`):
+  - Turn 1 root anchor (`turn01_conversation_0.png`) on current desktop
+    master + approved mobile master as angle reference.
+  - Turn 2 `converse` (`turn02_conversation_0.png`, wire-chained to Turn 1):
+    raised camera elevation on device, head-on front face.
+  - Turn 3 `converse --image-size 4K` (`turn03_conversation_0.png`,
+    `5440×3060` native `4K` `conversation` turn, wire-chained to Turn 2).
+  - Session recorded spend: $0.2357. Zero Python pixel compositing.
+- Rule added to `docs/HERO_IMAGE_CONSISTENCY_RULES.md` §3.1 item 1:
+  `city-office` Act 1 desktop must present a head-on front pose with a
+  clearly visible band of top lid (~10–14 logical px on 1344×756).
+- Measurements on the 4K master (logical `1344×756`):
+  - `hw_box = (435.07, 510.92, 908.19, 644.33)` → width **35.20%**, height
+    **17.65%**, centre x **49.97%**, top **67.58%**, bottom **85.23%**
+    (inside all cross-scene gates). Lid band ~10 logical px above bevel
+    (was ~2 px). `hw_led = (482.26, 588.0)` (left side of front face, within
+    ~1.5 px of old `483.71, 587.75`).
+  - `ACT1_DESKTOP_BOX_TOP_MP4["city-office"] = 973.18` in `js/app.js`
+    (old `973.37` — 0.19 finished-px shift; checker tolerance 0.05 px).
+  - Pair parity vs old desktop master: mullions within ≤0.3 logical px,
+    desk back edge 75.36–75.39% vs 75.33–75.36% (≤0.065% change, well
+    within the 0.5% pair gate — Act 1/Act 2 baseline drift unchanged);
+    mug and coaster untouched; skyline/clouds mean diff 4.78.
+- Installed `city_office_hw_hero_4x.png` byte-identically to
+  `turn03_conversation_0.png` (`SHA-256 9650b5f0b101...`); previous master
+  and desktop MP4/poster backed up in
+  `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_city_lid_2027_01_01/`.
+- `verify_hero_lineage.py` exited **0** on `turn03_conversation_0.png`
+  (chain `1 → 2 → 3` all `conversation` with wire `previous_interaction_id`,
+  3 distinct critic session ACCEPT votes recorded, 0 REJECT votes).
+- Rebuilt `python3 scripts/build_hero_demo.py --scene city-office
+--desktop-only`:
+  `city-office` `desk_crf` set to **25** so `hero-office-desktop.mp4` is
+  3,344,691 bytes (3.34 MB < 3.5 MB cap; CRF 24 gave 3.74 MB), 249 frames,
+  **10.375 s** duration unchanged. Mobile MP4/poster untouched (`?v=32`).
+- `index.html` `city-office` desktop poster/video URLs bumped to `?v=38`
+  (both inline `<picture>`/`<video>` tags and scene JSON fields);
+  `js/app.js` bumped to `?v=20270101d`.
+- Verified: `verify_hero_image_consistency.py` `RESULT: PASS`,
+  `verify_site.py` pass, `verify_no_private_data.py` clean, and live
+  Playwright Chromium on Accounts & FX at 1920×930 confirmed
+  `hero-office-desktop.mp4?v=38` playback with the visible lid surface,
+  aligned callout/headline and clean mug/LED placement.
