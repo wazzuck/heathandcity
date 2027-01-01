@@ -64,6 +64,193 @@ geometry so the animated UI sits flat inside the monitor bezel:
 5. **Privacy & tone:** Zero people, zero clutter, zero real client logos or
    readable personal information.
 
+### 2.1 Nano Banana 3 API route and multi-turn iteration rules
+
+All five hero scenes' plates are generated and iterated with Nano Banana 3
+(model identifier `gemini-nano-banana-3` on Google direct, or
+`google/gemini-nano-banana-3` on OpenRouter). The binding numeric and visual
+gates live in `docs/HERO_IMAGE_CONSISTENCY_RULES.md` (sections 3 to 13.7) and
+`docs/HERO_PLATE_SPECIFICATIONS.md` for the specific plate; the non-regressive
+promotion method lives in `docs/HERO_IMAGE_REPEATABLE_PROTOCOL.md`. This
+subsection records the binding Nano Banana 3 API and multi-turn rules so no
+session accidentally drops conversation history or breaks a passing plate.
+
+1. **Use Google's direct Gemini API for iterative work, not OpenRouter
+   `/images`.** OpenRouter's `/images` endpoint exposes no
+   `previous_interaction_id`, no native binary mask, no thought-signature
+   state, no layer decomposition and no direct upsampling task — which is why
+   earlier edits kept re-imagining the frame and breaking passing rules. For
+   iterative hero-plate work, call:
+   - `POST https://generativelanguage.googleapis.com/v1beta/interactions`
+     with headers `x-goog-api-key` (read by path from
+     `~/vunderland/keys/google.txt` — never print the key and never assume
+     the `GEMINI_API_KEY` environment variable is the same key),
+     `Content-Type: application/json` and `Api-Revision: 2026-05-20`.
+   - Model `"gemini-nano-banana-3"` on every turn of a chain (never mix
+     models inside one multi-turn conversation — thought signatures are
+     model-specific and mixing returns HTTP 400).
+   - Free Tier quota for `gemini-nano-banana-3` is **zero**: Paid Tier
+     billing with Prepay balance above $0 (and linked eligible credits) is
+     required. Confirm Paid Tier with at most one cheap 1K smoke test
+     ($0.0336) or an active Paid Tier confirmation in the current session,
+     and stop immediately on HTTP 402 or HTTP 429 rather than retrying.
+
+2. **Multi-turn chaining (`previous_interaction_id`) keeps prompts, rules and
+   reasoning together.**
+   - Turn 1 sets `store: true` (default) and returns `id`. Every conversational
+     follow-up passes `"previous_interaction_id": "<prior approved turn id>"`,
+     `"model": "gemini-nano-banana-3"`, and only the new instruction in
+     `"input"`. Google manages prior images, prompt/rule history and
+     `thought` steps with encrypted signatures server-side (retained 55 days
+     on Paid Tier).
+   - **Configuration is NOT inherited:** `response_format`, `generation_config`,
+     `system_instruction` and `tools` apply to one request only. Resend
+     `response_format` with `type` `"image"`, `mime_type`
+     `"image/png"`, `image_size` `"1K"` or `"2K"` and `aspect_ratio`
+     `"16:9"` (or `"9:16"` on mobile)
+     and `generation_config` (`{"thinking_level": "minimal"|"medium"|"high"}`)
+     explicitly on **every** follow-up turn. Omitting `image_size` on a 2K
+     input drops output to 1K; omitting `aspect_ratio` on major scene changes
+     risks a changed frame ratio.
+   - **`store: false` disables `previous_interaction_id`.** If stateless mode
+     is required, send the ordered `Step` history in `input` (`user_input`,
+     `thought` with `signature`, `model_output`, then the new `user_input`)
+     and never send a top-level `steps` field (HTTP 400). On legacy
+     `generateContent` REST, append the entire prior model `Content` with
+     every `thoughtSignature` verbatim — Nano Banana 3 enforces thought
+     signatures in multi-turn edits with HTTP 400, including at `minimal`
+     thinking.
+   - **Branch only from approved checkpoints:** to retry a failed change,
+     point `previous_interaction_id` at the **approved checkpoint's**
+     `interaction_id`, never a rejected candidate's ID. Persist `session.json`
+     (outside Git, under `~/.cache/heathandcity-hero-assets/sessions/...`)
+     atomically after every API response so the `interaction_id` chain,
+     checkpoints, prompts, settings, gate hashes and costs survive context
+     compaction or restarts.
+
+3. **Parameter and format hard rules (HTTP 400 if broken).**
+   - Never send `seed`, `temperature`, `top_p`, `top_k`, `logprobs` or
+     `max_output_tokens` on Nano Banana 3. `thinking_level` is the only quality
+     and latency lever: `"minimal"` for tight background preservation and
+     straightforward local edits, `"medium"` (default) for lighting and shadow
+     integration, `"high"` for complex spatial layouts and layer decomposition.
+   - Always set `response_format` `mime_type` to `"image/png"` — omitting it
+     defaults opaque outputs to `image/jpeg`, which degrades protected pixels.
+   - Preset `image_size` values in `response_format` are `"1K"`, `"2K"`, `"4K"`,
+     `"8K"` (uppercase `K`). Exact 16:9 tiers are `1344x756` (1K), `2720x1530`
+     (2K) and `5440x3060` (4K); exact 9:16 tiers are `756x1344` (1K),
+     `1530x2720` (2K — exact mobile master size) and `3060x5440` (4K). Exact
+     preset `aspect_ratio` values are `16:9`, `9:16` and the other 12 listed in
+     rulebook section 13.8.2.
+   - Extract images from `steps` entries with `type == "model_output"` by
+     collecting `content` items with `type == "image"` (multi-image tasks such
+     as layer decomposition return multiple images — do not read only
+     `output_image`). Check `status` / finish reason before saving bytes.
+
+4. **Hard binary masks (`BASE_IMAGE` + `MASK`) for local fixes up to 2K.**
+   - Use native binary masks (not whole-frame prompt edits) for local defects
+     such as the bottom desk lip, a blemish in one sky patch, or replacing or
+     re-posing the cuboid in place.
+   - Pass three `input` blocks: base PNG tagged with `annotations`
+     (`type: "image_metadata"`, `reference_type: "base_image"`), mask PNG with
+     `reference_type: "mask"`, and a `{"type": "text", ...}` instruction. Always
+     tag both images (mandatory when any extra reference image is present).
+   - Constraints: base image fully opaque PNG between ~`512x512` and the 2K
+     budget (~4.2 MP, up to `2720x1530` at 16:9); mask lossless `image/png`
+     (JPEG fails HTTP 400), exact same `WxH` (EXIF-oriented first), binary
+     white >127 = edit, black <=127 = keep, at least 1 white pixel. At most 1
+     `MASK` and 1 `BASE_IMAGE` per turn; incompatible with `task: "upscale"`,
+     `task: "svg_layering"` and `system_instruction`.
+   - **Omit `image_size` and `aspect_ratio`** on masked edits: output pixels are
+     always pinned to exact `BASE_IMAGE` dimensions (`"4K"`/`"8K"` returns
+     HTTP 400; `"1K"`/`"2K"`/`aspect_ratio` are ignored). Verify returned
+     `PIL.Image.size` equals the base dimensions.
+   - Masks blend softly at the boundary and do not update shadows outside the
+     mask: **dilate masks past cast shadows, reflections and spill**, use
+     `thinking_level: "minimal"` first, and **paste the returned patch back into
+     checkpoint `M_k` through a separate feathered paste-back mask** so pixels
+     outside the feather are bit-identical by construction.
+
+5. **Soft masks and visual markup when lighting must harmonise.** For edits
+   needing natural cast-shadow or reflection changes (or above 2K), draw a bold
+   circle/box/arrow on a copy of the frame (or pass clean Image 1 plus marked
+   Image 2 with explicit roles: "Image 1 is the clean original; Image 2 marks
+   where to edit — make only that change with no markup") and `thinking_level`
+   set to `"medium"`. Give every reference image an explicit role
+   (up to 14 images per turn, 10 object references at high fidelity). Pair
+   geometry requests with a labelled layout sketch and scene-relative prose
+   — never bare percentages.
+
+6. **Exact box size and clean backgrounds without polygon chopping.**
+   - Transparent cutouts (`response_format` with `background: "transparent"`
+     and `mime_type: "image/png"`, prompt for "original canvas position and
+     scale") extract a clean RGBA cuboid so exact width, height, centre-x and
+     bottom-contact row are set in code, with the lid back corner intact —
+     followed by a masked harmonisation pass over cuboid and contact shadow
+     only (treat `alpha < 16` as empty when measuring bounding boxes).
+   - Layer decomposition (`thinking_level: "high"`, `mime_type: "image/png"`,
+     omit `background` or set `"auto"` — setting `"transparent"` makes Layer 0
+     transparent too) returns Layer 0 = inpainted background plus foreground
+     RGBA layers. Layer 0 is regenerated across the whole frame, so blend it
+     into the original **only inside a dilated mask** of removed objects.
+
+7. **Native 4K finish: direct upsampling, never a "recreate at 4K" prompt.**
+   - Set `generation_config` to `{"image_config": {"task": "upscale"}}` and
+     `response_format` to `type: "image"` with `image_size: "4K"` and
+     `mime_type: "image/png"`, and pass `previous_interaction_id` of the
+     approved checkpoint turn (1K or 2K) or 1 to 14 image-only inputs.
+   - **Send NO text prompt, NO `aspect_ratio`, NO `system_instruction`, NO
+     search tools and NO `BASE_IMAGE`/`MASK` annotations** — any of these
+     returns HTTP 400. `thinking_level` is ignored (0 thinking tokens billed).
+     Allow at least 300 s client timeout.
+   - Output preserves composition and aspect ratio: a `2720x1530` 2K 16:9 plate
+     upscales to `5440x3060` at `"4K"`; a `1344x756` 1K plate upscales 4x to
+     `5376x3024` (both established desktop master sizes in rulebook section 2
+     rule 5). `8K` requires an input of at least 2K-class (~2.1 MP or long side
+     >=4096 px); go 1K -> 2K -> 8K if ever needed.
+   - After upsampling, re-measure `hw_box`/`hw_led` from pixels and re-run all
+     numeric gates and non-regression checks (section 8 rule 3) before install.
+   - **Draft-then-finish economy (operator-approved workflow, 1 January 2027):**
+     iterate composition cheaply at `"image_size": "1K"` first ($0.0336 per
+     image — desktop 1K 16:9 is `1344x756`, literally the logical builder
+     space, so pixel measurements equal logical constants directly), using
+     1K hard masks or small crop masks (base at least 512 px on both sides)
+     for local fixes and `thinking_level: "minimal"` for tight follow-ups.
+     Only step to a 2K (`"2K"`, $0.0504) refinement turn if finer material or
+     lighting planning is needed — and re-gate and re-critic it, because
+     switching `image_size` re-renders the image rather than merely enlarging
+     it. Once the operator approves the composition checkpoint, pay once for
+     the expensive high-quality finish via direct upsampling (`task: "upscale"`
+     with `image_size` `"4K"`, `$0.1134`, chained with
+     `previous_interaction_id` and **no text prompt**), which preserves the
+     approved composition. Do **not** spend 4K prompts on trial-and-error
+     composition, and do **not** ask for a prompt-based 4K re-creation as the
+     default finish.
+
+8. **Cost logging, gates and approval remain binding.**
+   - Google direct Paid Tier unit prices: $0.0336 (1K), $0.0504 (2K), $0.1134
+     (4K) and $0.3402 (8K) per output image, plus $1.50 per 1M input tokens
+     ($0.00168 per 1,120-token reference image) and $7.50 per 1M text/thinking
+     tokens. Log token usage, computed cost and HTTP status per call in
+     `session.json` and `docs/HERO_VIDEO_PIPELINE.md`.
+   - Code gates (`hero_gates.py`, updated 1 January 2027): box geometry,
+     pose and LED gates are now implemented in `scripts/hero_gates.py` and
+     `--config` merges partial JSON over defaults (rulebook section 13.8.8).
+     Always supply `box_target_roi` tightly around the cuboid and enable
+     `bottom_lip_inner_min_ratio: 0.75` (`bottom_lip_scan_rows: 40`) to catch
+     interior lip stripes at rows `h-30..h-16`, and still verify box, pose and
+     LED on a magenta/cyan overlay and 100% crop (never exit code 0 alone).
+     Use `scripts/nb_hero_session.py` for API calls (locked session writes,
+     key by path, no retries on HTTP 402/429).
+   - Every candidate must pass frozen code gates and two independent critic
+     ACCEPTs (plus pairwise champion-challenger promotion over `M_k`, with
+     ties/flips keeping `M_k`) before being shown to the operator. Never
+     install a master, overwrite `upscaled_4x/`, commit or push without master
+     backup (`upscaled_4x_bak_<ver>_pre_<change>/`) and explicit operator
+     approval in the current turn. Follow rulebook section 11 and section 13.6
+     for same-commit constant/`js/app.js` map sync, cache-busting `?v=` bumps,
+     single-scene rebuild and verification.
+
 ---
 
 ## 3. Stage 2: Exact Pixel Bezel & LED Measurement
@@ -2071,3 +2258,103 @@ All 5 hero scenarios were regenerated and re-encoded with:
      `RESULT: PASS` on restored state; `verify_site.py` and
      `verify_no_private_data.py` pass. Logged in `STATUS.md`
      item `143.` on `main`.
+
+---
+
+## Active Hero Plate Session Pointer (Canary Wharf, 1 January 2027)
+
+Ongoing iterative work on `canary-wharf-night` Act 1 desktop hero is
+running under `AGENTS.local.md` policy 6 (session-detail persistence)
+and `docs/HERO_IMAGE_REPEATABLE_PROTOCOL.md` section 6.1 (multi-critic
+loop before operator final approval). Full state, spend log, prompts,
+`interaction_id` lineage, checkpoint hashes, critic votes and exact
+next steps live in:
+
+- `/home/neville/.cache/heathandcity-hero-assets/sessions/LATEST_HANDOVER.md`
+- Session folder (under
+  `/home/neville/.cache/heathandcity-hero-assets/sessions/`):
+  `canary-cw-inside-2027-01-01/` containing `HANDOVER.md`,
+  `session.json`, candidate `CAND_V5_clean_final_1K.png` and
+  render `V5f_t1p5_1920x1080.png`.
+
+Latest state (W3 installed locally, 1 January 2027): operator
+approved W3 and asked to build the rest out. W3 4K and pair-matched
+Act 2 4K are installed (backups in `upscaled_4x_bak_w3_2027_01_01/`);
+`hw_box` `(512.5, 513.5, 828.5, 664.25)`, `hw_led` `(710.97, 561.4)`
+and desktop `?v=34` are live in the local build, with single brief
+LED pulse in Act 1 and Act 2. Both 4K masters passed
+`verify_hero_lineage.py` and 3 critic ACCEPTs each; checker, site and
+private-data checks all pass. Full record in the rebuild section
+appended below and in
+`~/.cache/heathandcity-hero-assets/sessions/LATEST_HANDOVER.md`.
+Earlier V5 note above is historical and superseded.
+
+
+### W3 master rebuild and installation — 2027-01-01 16:17 UTC
+
+- Operator-approved composition: W3 (`turn03_conversation_0.png`, logical
+  size 23.51% wide × ~20% high, centre 49.85%, bottom contact ~88.1%),
+  approved by the operator (*"Yes W3 was the best. Now build the rest
+  out."*) in session `canary-multiturn-wired-2027-01-01` on Google direct
+  Nano Banana 3 (`gemini-nano-banana-3`).
+- Stateful multi-turn lineage (wire-verified via
+  `request_settings.previous_interaction_id` on every non-root step):
+  - Turn 1 root anchor (`W1`) → Turn 2 `converse` (`W2`) → Turn 3
+    `converse` (`W3`, approved master) → Turn 8 `upscale` (4K Act 1,
+    `5376×3024`, `turn08_upscale_0.png`, SHA-256 prefix `b247c83ac6c94b33`).
+  - Pair-matched Act 2 branched from W3 (`turn03`): Turn 9 `converse`
+    (`turn09_conversation_0.png`) → Turn 10 `upscale` (4K Act 2,
+    `5376×3024`, `turn10_upscale_0.png`, SHA-256 prefix `56e64090f6556fa3`).
+- Guardrail enforcement: `scripts/verify_hero_lineage.py` exited 0 on
+  BOTH 4K masters (`turn08_upscale_0.png` and `turn10_upscale_0.png`) with
+  3 distinct critic session ACCEPT votes recorded on each exact SHA-256
+  hash via `record-critic` and zero REJECT votes. Zero Python pixel
+  compositing on any master.
+- Installed masters (backups in
+  `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_w3_2027_01_01/`):
+  - `canary_wharf_night_hw_hero_4x.png` (`5376×3024`,
+    byte-identical to `turn08_upscale_0.png`).
+  - `canary_wharf_night_desktop_4x.png` (`5376×3024`,
+    byte-identical to `turn10_upscale_0.png`).
+- Constants remeasured on the 4K pixels and committed in logical
+  `1344×756` space (`orig_hw_size = (1344.0, 756.0)`,
+  `orig_desk_size = (1344, 756)`):
+  - `TWO_SHOT_SCENES["canary-wharf-night"]`:
+    `hw_box = (512.5, 513.5, 828.5, 664.25)` (23.51%w × 19.94%h, centre 49.89%,
+    bottom 87.86%), `hw_led = (710.97, 561.4)`.
+  - `NEW_SCENES["canary-wharf-night"]` (in `scripts/hero_scenes.py`):
+    `desk_scr = (492.0, 329.0, 852.0, 553.5)`, `desk_box = (888.0, 511.5,
+    1149.25, 652.5)`, `desk_led = (1123.25, 554.34)`.
+  - `ACT1_DESKTOP_BOX_TOP_MP4["canary-wharf-night"]` in `js/app.js` =
+    `978.1` (= `513.5 × 1440 / 756`); `js/app.js?v=20270101a` cache-buster
+    bumped in `index.html`.
+  - `index.html` `canary-wharf-night` desktop poster/video URLs bumped to
+    `?v=34`; `alt` text updated to the flat frontal office night view
+    with AI-generated architectural visualisation disclosure (§4.0
+    item 5). Mobile URLs and mobile MP4s remain untouched (`?v=18`).
+- Single brief LED pulse (operator rule, 1 January 2027):
+  - `led_pulse_style: "single_brief"` on `canary-wharf-night`:
+    `_opening_glow(i, 84, style="single_brief")` peaks once at frame 22
+    and settles to `0.12` by frame 58; Act 2 draws `_apply_box_glow` on
+    `desk_led` with `_single_brief_curve` across wake + early Act 3
+    (peak frame 106). Verified on encoded MP4 pixels: Act 1 LED lift
+    `0 → +53.7` mean lum around LED at peak → `~5.7` settle; Act 2 warm
+    aura mean lum `33 → 110 → settling`. No repeating double-swell, no
+    ripple rings (`led_ripples: False`), tight `pinpoint` profile (other
+    scenes' `halo` profile verified bit-identical to HEAD).
+  - `desk_crf` raised from 25 to 26 so MP4 stays under 3.5 MB.
+- Rebuild: `python3 scripts/build_hero_demo.py --scene canary-wharf-night
+  --desktop-only`
+  → `img/hero-canary-wharf-desktop.mp4` = **3,080,432 bytes (3.08 MB)**,
+  2560×1440, 243 frames, 10.125 s duration; poster
+  `img/hero-canary-wharf-poster-desktop.webp` = 317,542 bytes.
+- Verification gates (all PASS):
+  - `python3 scripts/verify_hero_image_consistency.py` → `RESULT: PASS`
+  - `python3 scripts/verify_site.py` → ALL VERIFICATION CHECKS PASSED
+  - `python3 scripts/verify_no_private_data.py` → clean
+  - Live Playwright Chromium at 1920×930 (`t=0.92, 1.6, 3.81, 4.42, 4.72, 10.2
+    s`)
+    and 390×664 (`t=1.6, 3.81, 4.72, 10.2 s`) confirmed `?v=34` desktop
+    MP4 playback, near-box headline alignment and fade at wake, pair-matched
+    whip-pan and UI overlay on `desk_scr`.
+- NOT committed or pushed to Git (no git commit/push performed).

@@ -108,9 +108,12 @@ NEW_SCENES: Dict[str, dict] = {
         "mob_base": "canary_wharf_night_mobile_4x.png",
         "orig_desk_size": (1344, 756),
         "orig_mob_size": (756, 1344),
-        "desk_scr": (503, 359, 839, 549),
-        "desk_box": (854, 530, 980, 610),
-        "desk_led": (964.0, 586.0),
+        # Pair-matched Act 2 room on W3 background (turn 10 4K
+        # upscale of turn 9, 1 Jan 2027). Logical 1344x756 coords
+        # (native 4K master 5376x3024 scales by sx=4, sy=4).
+        "desk_scr": (492.0, 329.0, 852.0, 553.5),
+        "desk_box": (888.0, 511.5, 1149.25, 652.5),
+        "desk_led": (1123.25, 554.34),
         "mob_scr": (134, 698, 620, 971),
         "mob_box": (509, 988, 635, 1076),
         "mob_led": (617.0, 1055.0),

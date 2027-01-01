@@ -131,6 +131,254 @@ Applies to every scene `hw_base` master.
     Hero gates in this section are measured at frame 0,
     where the scale factor is 1.0, so they are unchanged
     by the push-in.
+11. MUST match the appliance orientation recorded for the
+    plate in `docs/HERO_PLATE_SPECIFICATIONS.md`. For
+    `canary-wharf-night` Act 1 desktop (31 December 2026)
+    the presentation is mainly front-facing with a slight
+    three-quarter turn (front face about two-thirds of the
+    visible width, top face and one side face visible);
+    a corner-on diamond presentation, with a vertical
+    corner edge pointing directly at the camera, is a
+    defect for that plate. Orientation has no numeric
+    checker gate; it is inspected at 100% magnification
+    under section 7, rule 7, against the specification
+    comparator for the scene.
+12. MUST present the glazing as reflective glass, as in
+    the installed plates: floor-to-ceiling glass carrying
+    subdued reflections of the interior ceiling, coffers
+    and cove lighting in the upper panes. Matte, flat,
+    uniformly tinted panes with no reflection read as
+    computer-graphics and FAIL section 13.7, rule 2. The
+    ceiling soffit, where visible, MUST stay dark; a
+    bright white or cream border or band along the top
+    edge of the frame is a defect (operator, 31 December
+    2026: "there should not be a white border along the
+    top"). Only thin, localised cove light lines at the
+    ceiling edges beside the glass are permitted.
+13. MUST preserve the hero pose quantified in the plate
+    specification. Where a slight three-quarter turn is
+    specified, the front face MUST dominate (about
+    60% to 70% of the visible width) with the top face
+    and one side face (about 30% to 40%) clearly visible.
+    A dead front-on presentation with no readable side
+    face is a defect, as is the corner-on presentation
+    in rule 11. Lesson (31 December 2026): from-scratch
+    trials repeatedly lost the angled hero pose while
+    obeying the remaining rules; pose MUST be verified
+    on the 100% appliance-zone crop, not asserted from
+    the prompt.
+14. Canary Wharf backdrop viewpoint, water and night rules
+    (`canary-wharf-night` desktop Act 1, operator
+    instructions 1 January 2027 — binding over older
+    wide-water or river-view descriptions in §13.7 rule 3):
+    - Night-time image MUST show a deep night scene: clean
+      dark navy to black-blue night sky (never daylight,
+      sunset, grey murk or heavy fog), tower windows lit as
+      discrete crisp points and rows rolled off below
+      blown-out white with no starburst, sparkle or bloom.
+    - Viewpoint MUST read as standing INSIDE an office within
+      Canary Wharf itself, with a close, panoramic view of
+      the Canary Wharf skyline (led by One Canada Square's
+      lit pyramidal crown and its neighbouring estate towers
+      close and large in the panes — never tiny distant
+      specks across the Thames).
+    - Water in the view MUST be minimal: a narrow dock gap
+      or thin dark water strip at most, occupying a small
+      share near the desk line. A wide river expanse filling
+      the lower third or half of the backdrop is a defect.
+    - One Canada Square's pyramid MUST stand whole inside a
+      glass pane (never bisected down its middle by a
+      mullion, §7 rule 11) and identifiable towers must be
+      geographically plausible from one real Canary Wharf
+      viewpoint (§13.1 rule 3).
+    - Natural window occupancy (operator, 1 January 2027):
+      NO foreground or midground building in view may have all
+      (or nearly all) of its lights turned off or read as a
+      flat black block. Buildings directly behind and above
+      the cuboid MUST show realistic night office occupancy
+      (a believable mix of softly lit windows — varied warm
+      and neutral office tones, discrete points rolled off
+      below blown-out white — and unlit windows, with
+      architectural bay depth and a non-uniform roofline).
+      Deliberately blacking out a foreground building to pass
+      raw `text_zone` gates is a defect. Overlay legibility is
+      verified on RENDERED Act 1 frames using the builder's
+      own local bokeh and scrim (`cue_blur`, `cue_scrim`) and
+      the CSS headline pill at `t=1.5 s` (and on live desktop
+      1920x930 / mobile 390x664 screenshots per section 11),
+      never by forcing a black text band in the architecture.
+      Where rendered legibility passes, raw `text_zone`
+      edge-density from `hero_gates.py` is reported
+      informationally alongside the measured luminance p95,
+      never hidden.
+    - Desk depth — box must sit ON the desk, never on the
+      window sill (operator, 1 January 2027: the cuboid
+      looked "too far back at the edge of the desk").
+      Shipped Act 1 (`?v=18`) places the walnut desk back
+      edge at about 73% of frame height with `hw_box` bottom
+      contact near 86–87%, giving roughly 13–14 percentage
+      points of visible walnut desk behind and beneath the
+      box. Replacement plates MUST place the desk back edge
+      between 70% and 76% of frame height so the cuboid has
+      at least 10 percentage points of desk surface behind
+      its base contact (bottom contact minus desk back edge
+      >= 10% of frame height). A desk back edge at or below
+      79% that squeezes the box onto the window sill line is
+      a defect. Desk back edge and box contact must also
+      align coherently with Act 2's desk VP within section
+      7 rule 1 once the paired Act 2 room is built.
+    - Foreground building brightness parity (operator,
+      1 January 2027: "the building at the front is still
+      much darker than the other buildings which is
+      distracting"): the midground building directly behind
+      the cuboid MUST match the surrounding office buildings
+      in overall brightness and window-lit character. Code
+      gate (`hero_gates.py` `facade_parity`): its declared
+      facade ROI mean luminance MUST fall within 0.70 to
+      1.35 times the mean luminance of flanking facade ROIs
+      at comparable height, and its fraction of lit window
+      pixels (luminance >= 80) MUST be at least half and at
+      most 1.6 times the flanking lit-pixel fraction. Never
+      darken this building for overlay legibility — use
+      builder `cue_blur`/`cue_scrim` and the CSS pill, verified
+      on rendered frames.
+    - Shadow integrity — no spliced or torn shadows (operator,
+      1 January 2027: "the shadowing underneath the box shows
+      tears and it doesn't look like it's actually on the
+      desk"): the cuboid's contact shadow, ambient occlusion
+      and wood reflection MUST be rendered together with the
+      cuboid by the model in one coherent mask pass on a
+      clean background (never borrowed from a different
+      render or spliced into a separate shadow band), with a
+      wide smooth feather on clean surrounding wood well
+      outside the penumbra. Torn, stepped, ragged or banded
+      shadow artefacts under the base are a hard rejection,
+      verified at 100% and 2x magnification on the appliance
+      crop and by all critic subagents.
+    - Night artificial lighting on the cuboid — NO studio daylight
+      look (operator, 1 January 2027, rejecting V8: "the lighting
+      is totally wrong as it appears to be daylight lighting in
+      the box when in fact it's artificiaal light with a nighttime
+      backdrop"): the cuboid MUST be lit by the room's artificial
+      interior light and night window light, never bright neutral
+      studio daylight. The front face sits in warm low-key shadow
+      (no pale evenly-lit front panel), the lid top shows only
+      subdued warm interior sheen (not a bright neutral-grey
+      daylight slab), and warm directional light pools and faint
+      cool night-window rim light tie the object into the same
+      exposure as the room (section 7, rule 9). Operator
+      rejection overrides critic ACCEPTs: critic briefs MUST
+      include lighting temperature and night-scene coherence as
+      an explicit pass/fail criterion.
+    - Correct Google multi-turn method for relighting and iteration
+      (operator prompt "Note are we using the google api features
+      to iterate correctly?", 1 January 2027): iterative hero
+      work MUST use stateful `converse` turns chained by
+      `previous_interaction_id` on Google direct (`store: true`,
+      resending `response_format` and `generation_config` every
+      turn, branching only from APPROVED checkpoint
+      `interaction_id`s). For lighting, shadow and integration
+      problems use SOFT-MASK semantic relighting (`thinking_level:
+      "medium"`, explicit lighting instructions or visual markup)
+      per Google's editing guide — never paste studio-lit RGBA
+      cutouts with synthetic Python shadows as a substitute for
+      the model lighting the object in the scene. Hard binary
+      masks are for tight local object changes where surrounding
+      lighting is meant to stay fixed. Any deterministic local
+      Python transform must be followed by full-scene relighting
+      or mask-locked harmonisation with verified non-regression.
+    - Act 1 hero box scale benchmark (operator, 1 January 2027:
+      "The box is too small on the desk in the wide shot... look
+      at the other boxes (not the st pauls one) as I find that
+      they have good sizes / consistency already"): benchmark
+      against the non-St Paul's scenes' installed frame-0 boxes
+      (`canary-wharf-night` current shipped 25.3% width x 26.5%
+      height, `hampstead-garden` 25.9% x 17.7%, `mayfair-evening`
+      37.7% x 28.6%; `harley-street-clinic` is a tall tower at
+      15.0% x 38.5%). Act 1 is a hero close-up: Canary Wharf's
+      replacement hero box at frame 0 MUST carry comparable
+      presence (target ~23–26% width with true uniform aspect
+      and height >=14–18% — never the small 14–15% width scale).
+      All gates measured at frame 0 (scale 1.0); emphasis from
+      the 1.15x push-in, not by shrinking the hero appliance.
+    - LED position off to one side (operator, 1 January 2027:
+      "Also the led should be off to the side like a real
+      computer make this a rule"): the tiny amber LED pin-light
+      MUST sit off to one side on the cuboid's front face
+      (like a real computer's power LED near a corner, never
+      centred horizontally on the front face). On Canary Wharf
+      Act 1 desktop the target is on the right side of the
+      front face (between 70% and 97% of the distance from
+      front-face left edge to the front-side arris — corner
+      status LEDs like Apple Mac Studio's sit right near the
+      edge, while never spilling onto the side face). Code
+      gate `led_front_offset` in `hero_gates.py` measures
+      LED x relative to the FRONT FACE span (left outer edge
+      to front-side arris — not the full bounding box that
+      includes the side face) and rejects centre-band LED
+      placements (0.32 to 0.68 of front-face width). `hw_led`
+      MUST be remeasured to the actual physical LED pixel on
+      the master so the builder's pinpoint glow lands on it.
+    - Single brief LED pulse in Act 1 AND Act 2 (operator,
+      1 January 2027: "Also for the led glow. Have a single
+      brief led pulse on both the act 1 and act 2 images to
+      draw the users eye"):
+      - In `canary-wharf-night` (desktop and mobile Two-Shot
+        scenes), the LED glow in Act 1 MUST make exactly ONE
+        brief pulse — a single smooth rise and settle curve
+        (no repeating sine waves, no double-swell, no pulsing
+        loop) using the `pinpoint` profile, then settle to a
+        calm steady dim glow. Use `_opening_glow` with
+        `style="single_brief"` on Act 1 frames 0..83: peak
+        once around frames 14–30 (0.6–1.25 s; frame 22) and
+        settle to a steady low baseline (0.12) by frame 58
+        so the pulse visibly draws the eye once and the
+        callout and push-in remain calm.
+      - Act 2 MUST ALSO render a single brief LED pulse on the
+        workstation appliance's physical LED (`desk_led` inside
+        `desk_box` on desktop, `mob_led` inside `mob_box` on
+        mobile) during the Act 2 wake (once screen wake begins
+        and runs across the wake/zoom window — one smooth
+        pulse peak, settling to a low steady glow, never
+        repeating, and never drawn via `_apply_device_cue` or
+        `zoom < 0.45` cutoff that suppresses Act 2 glow).
+      - Scope: applied to `canary-wharf-night` via `hw_cfg`
+        flags (`led_pulse_style: "single_brief"`); other scenes
+        retain their existing curves unchanged until the
+        operator asks for cross-scene rollout. Verified by
+        `scripts/verify_hero_image_consistency.py` presence
+        and curve checks plus live rendered browser frames.
+    - Glass reflections restrained (operator, 1 January 2027):
+      ceiling and coffer reflections in the upper glass panes
+      must be faint and subtle ("the reflections of the ceiling
+      ... are a bit too heavy handed... making the reflection
+      fainter would be less distracting") — soft low-contrast
+      ghosts rather than bold bright diagonal beams or
+      stencil-like bars. Glass must still read as reflective
+      glass (section 3 rule 12, never flat matte computer-
+      graphics panes). Inspect upper glass band (top 30% of
+      frame) before/after and at 100%.
+    - LED glow subtlety (operator, 1 January 2027: "the glow
+      on the device is far too bright"). LED glow MUST be
+      rendered on the physical LED point (section 3 rule 7)
+      as a small, understated pinpoint indicator: tight
+      amber core with a faint short-range local aura and no
+      large whole-box orange backlight halo, no bright
+      orange flood pool on the desk beneath the box, and no
+      large overlapping bloom orb (which made the tiny
+      pin-light look like a headlamp). Enforced in the
+      builder via per-scene `led_glow_style` (`"pinpoint"`
+      for `canary-wharf-night` desktop Act 1). Verified on
+      rendered `t=1.5 s` frames.
+    - Photorealism route: real night-time photographs of the
+      Canary Wharf skyline taken from within Canary Wharf
+      MUST be consulted and supplied as visual inspiration /
+      viewpoint reference inputs to Nano Banana 3 generation
+      (never used as a composite photograph, and recorded as
+      inspiration sources in `session.json` and pipeline
+      item). Result MUST read at 100% as a real photograph
+      (§13.7 rule 2), labelled as an AI visualisation in
+      footer and alternative text (§10.2, §5.3 rule 12).
 
 City-office reference values (logical units):
 
@@ -146,7 +394,7 @@ MP4s, compared side by side. Desktop Act 1 box shares:
 | Scene | Box width | Box height |
 | :--- | :--- | :--- |
 | `city-office` | 30.5% | 15.3% |
-| `canary-wharf-night` | 25.3% | 26.5% |
+| `canary-wharf-night` | 19.9% | 23.3% |
 | `hampstead-garden` | 22.5% | 15.3% |
 | `mayfair-evening` | 37.6% | 28.6% |
 | `harley-street-clinic` | 15.0% | 38.5% |
@@ -887,6 +1135,14 @@ scenes. Each pair must read as one continuous space.
 10. Desk-shot furniture. Every desk shot in every scene
     MUST include a matching keyboard and mouse. Their
     absence is a defect, not a styling choice.
+11. No tower split by a mullion. In any replacement
+    generation or composite, window mullions and piers
+    MUST fall in the gaps between towers: no principal
+    tower may be bisected exactly down its centre by a
+    vertical frame member, and the central pane SHOULD
+    show the main cluster unobstructed. Operator lesson
+    (31 December 2026), from-scratch trials: "a tower
+    split exactly down a pillar on the window frame".
 
 ---
 
@@ -1169,27 +1425,81 @@ repeating the number.
 
 ### 13.2 Generation workflow and cost hygiene
 
-1. Online generation, for example Nano Banana via OpenRouter,
-   MUST always be paired in the same change with a deterministic
-   offline compositing and grading counterpart, so the film can
-   rebuild with no network (section 10, rule 3). An online-only
-   master with no offline path MUST NOT be shipped.
-2. The credit balance MUST be checked before every paid call,
-   and MUST be at least $1.50 before an image call, because the
+0. Model choice (operator decision, 31 December 2026). The
+   generation model for hero plates is Nano Banana 3, model
+   identifier `gemini-nano-banana-3` on Google's direct Gemini
+   API (`google/gemini-nano-banana-3` on OpenRouter). A
+   different model MUST NOT be adopted on an agent's research
+   or recommendation alone: lesson, 31 December 2026, when a
+   FLUX 3.1 trial, run on a research ranking, was carried
+   forward as the candidate against the operator's stated
+   preference and had to be reverted. Changing model requires
+   an explicit operator instruction, recorded here and in the
+   pipeline item.
+   Endpoint rule (1 January 2027): for iterative multi-turn
+   work, binary hard-mask editing, layer decomposition,
+   transparent cutouts or direct upsampling, sessions MUST
+   call Google's direct Gemini API (`gemini-nano-banana-3`,
+   `v1beta` Interactions API). OpenRouter's `/images` route
+   strips `previous_interaction_id`, native masks, thought
+   signatures, layer decomposition and `task: "upscale"`, and
+   is therefore retained only for legacy fallback or a route
+   the operator explicitly names for that call. Because the
+   model identifier is still Nano Banana 3, using Google's
+   direct API for these features does not change model; the
+   operator authorises the Google direct endpoint for hero
+   plate iteration (operator instruction, 1 January 2027).
+   `gemini-nano-banana-3` has zero Free Tier quota (Free Tier
+   calls fail with HTTP 429): calls MUST run on a Paid Tier
+   Gemini API key read by path from `~/vunderland/keys/google.txt`
+   (never assume the ambient `GEMINI_API_KEY` environment
+   variable holds the same key — on 1 January 2027
+   `~/vunderland/keys/google.txt` differed from `GEMINI_API_KEY`).
+1. Online generation, by Google direct or OpenRouter, MUST
+   always be paired in the same change with a deterministic
+   offline compositing and grading counterpart, so the film
+   can rebuild with no network (section 10, rule 3). An
+   online-only master with no offline path MUST NOT be shipped.
+2. Credit and billing floor before paid calls:
+   (a) On OpenRouter: check `GET /api/v1/credits` before every
+   paid call and require balance at least $1.50, because the
    provider pre-authorises about $0.98 or more regardless of
    tier or reference size (section 10, rule 4). Lesson: a
-   $0.6812 balance produced seven $0 Hypertext Transfer Protocol
-   (HTTP) 402 attempts. On any HTTP 402 or balance error, work
-   MUST stop and MUST NOT resume paid calls until the floor is
-   met again. The per-call cost and the balance after each call
-   MUST be logged in the pipeline item (section 10, rule 6).
-   The key MUST live outside the repository and MUST NOT be
-   printed, logged, committed or pasted into any repository
-   file; refer to it by path only (section 10, rule 5).
-3. Reference images MUST be resized before upload: desktop
-   references to at most 1536 pixels wide, and portrait
-   references to at most 864 pixels wide. Prompts MUST state
-   the native resolution and aspect ratio explicitly.
+   $0.6812 balance produced seven $0 HTTP 402 attempts.
+   (b) On Google direct: there is no $1.50 OpenRouter pre-auth,
+   but Nano Banana 3 requires Paid Tier billing with Prepay
+   balance above $0 (and any linked eligible Google Developer
+   Program credit). Before starting a generation session,
+   verify Paid Tier with at most ONE cheap 1K smoke test
+   (~$0.034) or confirm Paid Tier in the current session; if a
+   call returns HTTP 429 (quota/billing) or HTTP 402, STOP paid
+   calls immediately and ask the operator to resolve billing —
+   never loop retries on 402/429. Log per-call token usage,
+   estimated USD cost and HTTP errors for every paid call in
+   the session log outside the repository and in the pipeline
+   item (section 10, rule 6).
+   Key hygiene on both routes: the API key MUST live outside
+   the repository and MUST NOT be printed, logged, committed
+   or pasted into any repository file; refer to it by path only
+   (`~/vunderland/keys/google.txt` or
+   `~/vunderland/keys/openrouter.txt`, section 10, rule 5).
+3. Reference image sizing by endpoint:
+   - OpenRouter `/images` (legacy/fallback only): resize before
+     upload to at most 1536 pixels wide on desktop and at most
+     864 pixels wide on portrait.
+   - Google direct multi-turn: Nano Banana 3 accepts up to 14
+     reference images per turn (up to 10 object references at
+     high fidelity) and defaults input `mediaResolution` to
+     `high` (1,120 tokens per image). Because server-side
+     `previous_interaction_id` carries prior images and thought
+     steps forward, do NOT re-upload reference images on every
+     follow-up turn — send the text instruction only (plus a
+     new layout sketch, visual-markup image or mask reference
+     only when that turn needs one). For standalone
+     (non-chained) references, desktop references up to 2K
+     (`2720x1530`) PNG are acceptable; avoid uploading 4K PNG
+     references repeatedly. Prompts MUST state native
+     resolution and aspect ratio explicitly.
 4. Compositing MUST prefer pure, unobstructed background
    plates over patching object boxes out of finished plates.
    Mirror-fill and clone-stamp object removal are prohibited
@@ -1310,3 +1620,948 @@ repeating the number.
     the other examples are worse"), restoring their exact
     `77652fe` masters, MP4s, posters, builder constants and
     script maps.
+
+## 13.7 Generation chain, photographic realism and matte integrity
+
+0. Non-regressive iteration protocol. Any incremental
+   iteration on a candidate or approved plate MUST follow
+   `docs/HERO_IMAGE_REPEATABLE_PROTOCOL.md` (2026) together
+   with section 13.8 below (Nano Banana 3 multi-turn and
+   native API rules): locked master checkpoints, local
+   hard-masked or crop-edit-paste-back patches (never
+   whole-frame prompt edits to fix a local defect),
+   code-measured frozen gates (`scripts/hero_gates.py`),
+   and pairwise challenger-vs-incumbent critic promotion
+   where ties keep the incumbent. The `hero-plate` agent
+   implements this protocol.
+
+1. Generation budget and critic loop. A shipping plate
+   comes either from (a) at most one scene generation from
+   the installed masters plus at most one composition-
+   preserving native-resolution finish (`task: "upscale"`
+   on Google direct per section 13.8.5, or the legacy
+   same-plate `?v=21` to `?v=25` finish route), or (b) a
+   critic loop on from-scratch drafts: low-resolution (1K)
+   or 2K trials scored by independent critic subagents
+   against this rulebook and the plate specification,
+   with surgical edits fixing only the critic-named
+   failures (via native hard masks or crop-edit-paste-back
+   under section 13.8.3, or explicit stateful follow-ups
+   under section 13.8.2), each parent checkpoint and
+   parent `interaction_id` recorded (operator instruction,
+   31 December 2026: critic the generated images until
+   something worth showing). Only after a draft passes at
+   least two independent critics MAY it receive one
+   native-resolution finish. Blind chaining — feeding a
+   generation back into a further scene edit without an
+   explicit measured fix list and code-gate verification
+   of the parent — MUST NOT be done: lesson,
+   `canary-wharf-night` Act 1 desktop (31 December 2026),
+   where five chained generations (angle draft,
+   empty-background draft, two 4K recreations) compounded
+   into a painterly skyline and a chopped lid, and the
+   candidate was rejected. Stateful `previous_interaction_id`
+   chaining on Google direct (section 13.8.2) is allowed
+   and encouraged for measured single-change turns because
+   it preserves prompt history and thought signatures;
+   chaining from a rejected candidate instead of branching
+   again from the approved checkpoint's `interaction_id` is
+   prohibited. Every paid call's parent checkpoint,
+   parent `interaction_id`, prompt, settings and cost MUST
+   be recorded in the local session log (`session.json`,
+   section 13.8.7) and in the pipeline item, so the chain
+   and every branch remain auditable.
+2. Photographic realism gate. EVERY generated candidate
+   plate — including from-scratch drafts, edits and
+   composites — MUST be critiqued by critic subagents
+   before it is shown to the operator; none is presented
+   unreviewed (standing operator instruction, 31 December
+   2026: "I want you to always critique the photos").
+   Operator standing refinement (1 January 2027): "Have
+   multiple subagents critique each iteration and improve
+   it before passing to the user for final approval." Every
+   iteration is reviewed by at least TWO independent critic
+   subagents (photographic realism + brand/composition),
+   improved and re-critiqued in a loop until ALL reviewing
+   critics ACCEPT, and ONLY THEN presented to the operator
+   for final approval with all caveats stated (see
+   `docs/HERO_IMAGE_REPEATABLE_PROTOCOL.md` section 6.1).
+   Acceptance to show the operator requires at least two
+   independent critics to return ACCEPT. At 100% magnification the
+   background MUST read as a photograph: window lights as
+   discrete points or lines, tower edges straight and
+   crisp, no smeared blobs, no painterly strokes, no
+   repeated window textures, no flat computer-graphics
+   panes (glazing MUST carry the interior reflections of
+   section 3, rule 12, and the sky MUST vary naturally
+   rather than forming a uniform gradient). Inspect before-and-after 100%
+   crops against the accepted comparator plate
+   (`city-office`, the St Paul's skyline) under section 13.4,
+   rule 5. A candidate that fails this gate MUST be rejected
+   however well it passes the numeric gates. Output
+   resolution alone does not satisfy this gate: a 4K tier
+   fed by a low-resolution or repeatedly re-rendered source
+   still fails.
+3. Real backgrounds and real-photo inspiration:
+   (a) General default: where a skyline or view is prominent,
+   a licence-clean real photograph under section 13.1 SHOULD
+   be the background with generated foregrounds matted over
+   it (the St Paul's method), or an AI-generated view may be
+   used when it passes rule 2.
+   (b) Installed-plate skyline ban (31 December 2026): the
+   `canary-wharf-night` skyline in every generation
+   re-rendered from the installed `?v=18` plates "is like an
+   AI painting" and MUST NOT be reused or re-rendered from
+   those installed plates.
+   (c) Canary Wharf night backdrop route (operator ruling,
+   1 January 2027, governing rule 3.14 for
+   `canary-wharf-night`): composite pasted-photograph
+   backgrounds previously failed critic review (visible
+   seams, cut-out boxes, legible bank logos). The approved
+   backdrop route for `canary-wharf-night` is therefore
+   Nano Banana 3 generation **inspired by real night-time
+   photographs** of the Canary Wharf skyline taken from
+   within Canary Wharf: supply real night reference
+   photographs as visual reference inputs, instruct the
+   model to generate a photorealistic night view from an
+   office inside Canary Wharf with minimal water (narrow
+   dock gap only), One Canada Square's lit pyramid crown
+   whole inside a pane, reflective glazing and dark soffit
+   per §3 rules 12–14, and disclose the result as an
+   AI-generated visualisation. Real photographs used only
+   as inspiration references are recorded by source URL and
+   licence where known in `session.json` and never pasted
+   into the master pixels.
+4. Matte integrity. A matted foreground polygon MUST trace
+   the object's true silhouette, including the full top
+   face and its back corner. A straight chord that cuts
+   across a face, or removes a corner, is a defect even if
+   the bounding box, LED containment and numeric gates all
+   pass. Verify with the magenta-box / cyan-LED overlay at
+   100% (section 11) before installation. Prefer a Nano
+   Banana 3 transparent-background cutout or layer
+   decomposition over hand-traced straight-chord polygons
+   where an object matte is required (section 13.8, rule 7).
+
+### 13.8 Nano Banana 3 multi-turn and iterative editing rules
+
+Sources verified against official Google documentation on
+1 January 2027: `ai.google.dev/gemini-api/docs/image-generation`
+(Interactions and `generateContent` variants), `interactions`,
+`thought-signatures`, `pricing`, the `gemini-nano-banana-3` model
+card and Interactions API reference, and Google's
+`docs.cloud.google.com` guides (`gemini-nano-banana-3`,
+`gemini-edit-images`, `mask-edit-images`, `upscale-images`,
+`transparent-images`, `thinking`, `thought-signatures` and
+Nano Banana 3 operational limitations).
+
+#### 13.8.1 Endpoint, model and request hygiene
+
+1. Endpoint. Iterative hero-plate work MUST use Google's
+   direct Gemini API:
+   `POST https://generativelanguage.googleapis.com/v1beta/interactions`
+   with header `x-goog-api-key` read by path from
+   `~/vunderland/keys/google.txt` (key value never printed or
+   written to logs), `Content-Type: application/json`, and
+   `Api-Revision: 2026-05-20`. Model MUST be
+   `"gemini-nano-banana-3"`. Interactions API is Google's
+   recommended interface (Generally Available since June
+   2026); legacy `generateContent`
+   (`POST .../v1beta/models/gemini-nano-banana-3:generateContent`)
+   is a supported fallback when explicit `contents` history
+   is preferred. Standard-library `urllib.request` (or the
+   `google-genai` SDK when installed) satisfies this; no new
+   package is required.
+2. Unsupported parameters MUST NOT be sent. Nano Banana 3
+   rejects `seed`, `temperature`, `top_p`/`topP`, `top_k`/`topK`,
+   `logprobs`, `responseLogprobs`, `responseMimeType` in
+   `generation_config`, `responseSchema` and `responseJsonSchema`
+   with HTTP 400. On the Interactions API `max_output_tokens`
+   is unsupported for image models and MUST be omitted (it can
+   cause incomplete or failed requests). `temperature` does
+   NOT lock diffusion pixels; determinism outside an edit
+   comes from masks, local paste-back and checkpoint
+   discipline, never sampling parameters.
+3. `thinking_level` governs visual planning (generation
+   `generation_config.thinking_level`):
+   - `"minimal"`: lowest latency and thinking-token cost;
+     MUST be the first choice for tight background
+     preservation and straightforward local edits because it
+     avoids re-interpreting unchanged areas. Even at
+     `"minimal"` thought signatures are still generated and
+     enforced in multi-turn history.
+   - `"medium"` (default): balanced default for multi-turn
+     edits where lighting, cast shadows and material
+     integration matter.
+   - `"high"`: reserve for complex spatial layouts, layer
+     decomposition, multi-reference binding and dense layouts.
+     Higher latency and thinking-token cost; greater risk of
+     re-interpreting unchanged regions.
+   When calling `generateContent` directly with
+   `thinkingConfig`, use `thinkingLevel` (`minimal`, `medium`,
+   `high`); Nano Banana 3 supports `minimal`, `medium`, `high`
+   only (not `low` or `xhigh`).
+4. Output format MUST be lossless PNG on every image call:
+   `response_format: {"type": "image", "mime_type": "image/png"}`.
+   Omitting `mime_type` defaults opaque outputs to
+   `image/jpeg` on Nano Banana 3, and JPEG re-encoding alters
+   protected pixels and compounds generation loss. Only
+   `image/png` and `image/jpeg` are valid output MIME types
+   (`image/webp` is rejected with HTTP 400). To receive
+   conversational text alongside the image, pass
+   `"response_modalities": ["text", "image"]` alongside the
+   single image `response_format` object (never
+   `response_modalities: ["text"]` alone), or pass the array
+   form of `response_format`:
+
+   ```json
+   "response_format": [
+     {"type": "text"},
+     {"type": "image", "mime_type": "image/png",
+      "aspect_ratio": "16:9", "image_size": "2K"}
+   ]
+   ```
+
+   Using a single `response_format`
+   object `{"type": "image", ...}` without `response_modalities`
+   returns image-only output (and on hard masks the official
+   examples pass `response_modalities: ["text", "image"]`
+   with the single image `response_format` object).
+5. Response extraction and timeouts:
+   - Unary response `id` is the `interaction.id` to store and
+     pass as `previous_interaction_id` on the next turn.
+   - Extract images by iterating `steps` in order and
+     collecting `content` blocks with `type == "image"` inside
+     `type == "model_output"` steps (`step.content[].data` or
+     `output_image.data` for a single-image reply). Multi-image
+     tasks (layer decomposition, multi-image upsampling)
+     return multiple `image` blocks in `steps` in z-order or
+     input order — never read only `output_image` for
+     multi-image responses. In `generateContent`, skip parts
+     with `thought: true` and read `inlineData.data` from
+     `candidates[0].content.parts`.
+   - Check `status` / finish reason before reading bytes
+     (`status == "completed"`, or `finishReason` ending in
+     `STOP` on `generateContent`); a response with no image
+     may carry refusal text or a safety/recitation block —
+     handle it, never write a 0-byte PNG.
+   - Configure a client timeout of at least 300 seconds for
+     4K/8K outputs, layer decomposition and complex finishes.
+   - Save raw response JSON metadata WITHOUT base64 payloads
+     (strip or redact `data` fields before writing metadata
+     JSON) and save each image as its own `.png` file outside
+     the repository. Set HTTP body / payload guards: keep
+     single inline request payloads modest (well below the
+     256 MiB Interactions request limit; full inline history
+     beyond 4 to 5 turns at 2K on `generateContent` risks
+     payload limits — prefer `previous_interaction_id`).
+
+#### 13.8.2 Multi-turn state, thought signatures and sessions
+
+1. Stateful chaining (`previous_interaction_id`) is the
+   default mechanism for conversational refinement on
+   `gemini-nano-banana-3`. Turn 1 runs with `store: true`
+   (the default). Each follow-up turn MUST pass:
+   - `"model": "gemini-nano-banana-3"`,
+   - `"previous_interaction_id": "<prior turn id>"`,
+   - `"input"` containing ONLY the new instruction (and any
+     new reference, sketch or mask needed for that turn),
+   - explicit `"response_format"` and `"generation_config"`
+     again (see rule 2 of this subsection).
+   Google keeps prior `user_input`, `thought` (with
+   `signature`), `model_output` and processing steps on the
+   server, passes thought signatures automatically, retains
+   prompt/rule history across turns and improves implicit
+   cache hit rates. Never rely on memory or chat transcripts
+   to carry the model's rules — chain the interaction IDs
+   and persist the ID chain to disk after every turn.
+2. Request-scoped parameters do NOT carry over across
+   `previous_interaction_id`. Only conversation history is
+   inherited. `response_format` (including `mime_type`,
+   `aspect_ratio` and `image_size`), `generation_config`
+   (including `thinking_level`), `system_instruction` and
+   `tools` are ignored if omitted on a follow-up turn. Every
+   follow-up request MUST explicitly resend `response_format`
+   and `generation_config` — for example:
+
+   ```json
+   "response_format": {"type": "image", "mime_type": "image/png",
+                       "aspect_ratio": "16:9", "image_size": "2K"},
+   "generation_config": {"thinking_level": "minimal"}
+   ```
+
+   Never assume a prior turn's `aspect_ratio` or `image_size`
+   persists.
+3. Retention and `store` flag:
+   - `previous_interaction_id` requires `store: true` on prior
+     and current turns. `store: false` disables
+     `previous_interaction_id` and `background: true`.
+   - Paid Tier stores interactions for 55 days by default
+     (configurable in AI Studio to 7, 14, 28 or 55 days);
+     Free Tier stores 1 day and cannot call Nano Banana 3
+     anyway. Clean up abandoned sessions with
+     `DELETE /v1beta/interactions/{id}` once a branch is dead.
+   - Hero plates contain no personal data (no people, no
+     personal records), so `store: true` is appropriate;
+     do not send private client or personal images into
+     stored sessions.
+4. Stateless fallback (`store: false`) and `generateContent`
+   thought signatures (when server storage is unavailable
+   or disabled):
+   - Stateless Interactions API: maintain a list of `Step`
+     dicts and pass it in `input`. Each prior turn
+     contributes its `{"type": "user_input", "content": [...]}`
+     step followed by the returned `thought` (including
+     `"signature"`), `processing_call` / `processing_result`
+     and `model_output` steps in exact order, then append the
+     new `user_input` step. Do NOT send a top-level `steps`
+     field (output-only; returns HTTP 400).
+   - `generateContent`: append the ENTIRE prior
+     `candidates[0].content` object (all parts, including
+     every `thoughtSignature` field verbatim) before the next
+     user `Content`. Do not merge or split parts that carry a
+     `thought_signature`. Nano Banana 3 ENFORCES thought-
+     signature validation in multi-turn edits (including at
+     `thinking_level: "minimal"`) and returns HTTP 400 when a
+     required signature is omitted. On the Interactions API,
+     thought signatures live inside `type: "thought"` steps'
+     `signature` fields — replay them intact in stateless
+     mode. `include_thoughts` (`thinking_summaries` in
+     Interactions `generation_config`) controls summary text
+     only, never signature generation.
+   - Replaying prior conversation steps rather than
+     re-uploading only the rendered output image avoids
+     quality drift and compounding invisible SynthID
+     watermarks (every Nano Banana output carries SynthID).
+5. Single-model session invariant. Multi-turn history from
+   `gemini-nano-banana-3` MUST stay on `gemini-nano-banana-3`
+   for every turn of that chain. Never chain an interaction
+   produced by another model (for example `gemini-3-pro-image`
+   or `gemini-nano-banana-2.1`) — incompatible thought
+   signatures cause HTTP 400 or broken context. To switch
+   models on operator instruction, start a brand-new
+   interaction (`previous_interaction_id` omitted) with the
+   rendered image and the full rule block restated.
+6. Aspect ratio and size across turns:
+   - Omitting `aspect_ratio` and `image_size` on a small
+     in-place edit preserves input aspect ratio and input
+     resolution up to 1K. Above 1K input (e.g. a 2K plate),
+     omitting `image_size` drops output to the 1K tier, and a
+     major scene change can change aspect ratio unless set.
+   - Therefore for 2K iterative edits and major scene changes,
+     set `image_size` (`"1K"` or `"2K"`) and `aspect_ratio`
+     explicitly on every turn (`"16:9"` desktop, `"9:16"`
+     portrait).
+   - Nano Banana 3 preset `image_size` tiers in
+     `response_format` are `"1K"`, `"2K"`, `"4K"`, `"8K"`
+     (uppercase K required — `"1k"` is rejected). Preset 14
+     aspect ratios are `1:1`, `2:3`, `3:2`, `3:4`, `4:3`,
+     `4:5`, `5:4`, `9:16`, `16:9`, `21:9`, `1:8`, `8:1`, `1:4`,
+     `4:1`. Unlisted ratios must be described in prompt text
+     (or via custom `WIDTHxHEIGHT` set as `image_size` under
+     `image_config` inside `generation_config`, omitting
+     `aspect_ratio` so the two blocks do not conflict).
+   - Exact 16:9 and 9:16 pixel tiers on `gemini-nano-banana-3`:
+     16:9 = `1344x756` (1K), `2720x1530` (2K), `5440x3060`
+     (4K); 9:16 = `756x1344` (1K), `1530x2720` (2K),
+     `3060x5440` (4K). Note Nano Banana 3 1K/2K 16:9 sizes
+     match the builder's exact logical space (`1344x756`)
+     and 9:16 2K matches the exact mobile master size
+     (`1530x2720`).
+
+#### 13.8.3 Binary hard-mask editing (`BASE_IMAGE` + `MASK`)
+
+1. Use for local bounded edits up to 2K: desk lip removal at
+   the bottom rows, object replacement or pose change in a
+   local region, small sky or mullion blemish fixes, LED-zone
+   cleanup. Do NOT use whole-frame prompt edits to fix a
+   local defect.
+2. Payload structure on `/v1beta/interactions` (`v1beta`):
+   - `input` array of three blocks: base image, binary mask
+     image, and text instruction:
+
+   ```json
+   "input": [
+     {
+       "type": "image", "mime_type": "image/png", "data": "<BASE_B64>",
+       "annotations": [
+         {"type": "image_metadata", "reference_type": "base_image"}
+       ]
+     },
+     {
+       "type": "image", "mime_type": "image/png", "data": "<MASK_B64>",
+       "annotations": [
+         {"type": "image_metadata", "reference_type": "mask"}
+       ]
+     },
+     {"type": "text", "text": "<SINGLE-CHANGE INSTRUCTION>"}
+   ]
+   ```
+   - Set `response_modalities: ["text", "image"]`, and use
+     `generation_config: {"thinking_level": "minimal"}` first
+     (step up to `"medium"` only when lighting/shadow blending
+     inside the mask fails). Always tag both `base_image` and
+     `mask` explicitly: if 2 or more non-mask images accompany
+     a `MASK` and none is tagged `base_image`, the API
+     returns HTTP 400. Sending `BASE_IMAGE` without `MASK`
+     also returns HTTP 400.
+   - Equivalent `generateContent` tagging:
+     `imageMetadata: {"referenceType": "BASE_IMAGE"}` and
+     `"MASK"` (or Python `image_metadata` with
+     `types.ImageMetadata(reference_type="BASE_IMAGE")` /
+     `"MASK"`).
+3. Hard-mask parameter and dimension rules (violating these
+   causes HTTP 400 or silent ignore):
+   - Output dimensions are ALWAYS pinned to the exact pixel
+     width and height of `BASE_IMAGE`. Omit `image_size` and
+     `aspect_ratio` from `response_format` on masked edits:
+     `"4K"` or `"8K"` returns HTTP 400, while `"1K"`, `"2K"`,
+     custom `WIDTHxHEIGHT` and `aspect_ratio` are IGNORED.
+     Because output size equals base size, supply the exact
+     resolution you want back (e.g. a `2720x1530` base yields
+     `2720x1530`; a `1344x756` crop base yields `1344x756`).
+     Also omit `image_config.aspect_ratio` for the same
+     reason.
+   - Size and aspect bounds: `BASE_IMAGE` between about
+     `512x512` (0.26 MP) and the 2K patch budget (~4.2 MP,
+     such as `2048x2048` or `2720x1530` at 16:9), with aspect
+     ratio between 1:8 and 8:1. Larger frames (for example
+     `5376x3024` or `5440x3060`) MUST be scaled down to <=2K
+     or cropped to a <=2K working window first and upsampled
+     or pasted back deterministically.
+   - Base image MUST be fully opaque RGB/RGBA PNG with all
+     alpha pixels at 255 (any transparent pixel is rejected)
+     and EXIF orientation applied before building the mask.
+   - Mask MUST be lossless `image/png` (`image/jpeg` fails
+     with HTTP 400), exact same pixel width and height as
+     the EXIF-oriented `BASE_IMAGE`, binary with white
+     (`> 127`) = editable and black (`<= 127`) = preserved,
+     and at least 1 white pixel (all-black masks are
+     rejected). Alpha-only masks are unsupported; write
+     opaque RGB white-on-black PNG masks. Custom `WIDTHxHEIGHT`
+     generation config is likewise incompatible with masks.
+   - At most ONE `MASK` and ONE `BASE_IMAGE` per turn.
+     Binary mask editing MUST NOT be combined with
+     `task: "upscale"`, `task: "svg_layering"`,
+     `system_instruction` or non-image media such as video
+     or PDF.
+4. Masks are high-precision, not mathematically byte-exact
+   upstream. Google documents a soft blended transition
+   around the mask boundary so lighting and shadows blend:
+   adjacent boundary pixels can change, and shadows outside
+   the mask do NOT move or disappear unless included inside
+   the mask. Therefore:
+   - Dilate masks past the object's cast shadow, desk contact
+     shadow, reflection and light spill BEFORE making the
+     binary mask (never a tight silhouette mask).
+   - Two masks MUST be maintained: a binary mask for the
+     model edit, and a feathered paste-back alpha mask for
+     compositing the returned patch into checkpoint `M_k`.
+     Paste locally (`out = patch * M_paste + M_k * (1 - M_paste)`)
+     so pixels outside the paste region are bit-identical by
+     construction, and run `scripts/hero_gates.py` with
+     `--parent` and `--edit-mask` to verify non-regression.
+   - Do NOT assume a binary mask persists into later
+     `previous_interaction_id` turns. Pass the `base_image`
+     and `mask` parts explicitly on every masked turn unless
+     persistence has been verified for that exact session.
+   - Official two-step route from a mask-edited 2K plate to
+     4K: run `task: "upscale"` on the mask-edited result
+     (section 13.8.5), omitting all `BASE_IMAGE`/`MASK`
+     metadata and text.
+
+#### 13.8.4 Soft masks, visual markup and multi-reference cues
+
+1. Soft masking (prose or drawn markup on a copy of the image)
+   is Google's recommended default when surrounding lighting,
+   reflections and cast shadows must adjust naturally, or
+   when editing above 2K. Semantic template:
+   "Using the provided image, change only [specific element]
+   to [new description]. Keep everything else in the image
+   exactly the same, preserving the original style, lighting,
+   and composition."
+2. Visual markup disambiguation: draw a bold coloured box,
+   circle or arrow on a COPY of the frame. Either edit the
+   marked image directly with an instruction to remove the
+   markup completely, or pass Image 1 = clean original and
+   Image 2 = marked copy and write explicitly: "Image 1 is the
+   clean original photo. Image 2 has a red box marking where
+   [change] should happen. Produce Image 1 with only that
+   change and no red box or markup." Prefer this over bare
+   numeric percentages, which models treat as weak hints.
+3. Layout sketches and scene-relative anchors: pair target
+   geometry with a labelled layout sketch (explicitly
+   labelled "LAYOUT SKETCH ONLY — do not reproduce its lines
+   or labels in the photograph") and scene-relative prose
+   ("about half the visible window pane height", "its base on
+   the same desk line"). Bare numeric percentages alone are
+   prohibited as the sole size instruction.
+4. Multi-reference roles: Nano Banana 3 accepts up to 14
+   input images (recommended maximum; up to 10 object
+   references with high fidelity). Give each image an
+   explicit role in the text prompt ("Reference 1 is the
+   scene to edit; Reference 2 locks the appliance design
+   only; Reference 3 is a layout sketch only"). Never leave
+   reference roles implicit.
+5. High-fidelity detail preservation template: describe the
+   preserved features explicitly inside the edit request
+   ("The cuboid's matte-black finish, horizontal slot grille,
+   full flat lid including its back corner, tiny unlit amber
+   LED pin-light, and its 60–70% front / 30–40% side hero pose
+   remain completely unchanged"). Combine with positive
+   semantic negatives ("an empty desk surface with clean
+   continuous wood grain to the bottom edge") rather than
+   long lists of "no X".
+
+#### 13.8.5 Direct upsampling (`task: "upscale"`) — native finish
+
+1. Finish approved plates to 4K with DIRECT UPSAMPLING, not a
+   "recreate this at 4K" prompt edit. Prompt-based 4K
+   recreation re-renders pixels and caused painterly skylines
+   and chopped lids (`?v` trials on 31 December 2026). Direct
+   upsampling enlarges while preserving composition and
+   aspect ratio, and writes its own detail-enrichment prompt
+   (or reuses the previous turn's generation prompt when
+   chained via `previous_interaction_id`).
+2. Exact request contract on `gemini-nano-banana-3`:
+   - `generation_config: {"image_config": {"task": "upscale"}}`.
+   - `response_format` sets `"4K"` (or `"2K"` / `"8K"`) with
+     `mime_type` `"image/png"`, and `generation_config` sets
+     `image_config.task` to `"upscale"`:
+
+   ```json
+   "generation_config": {"image_config": {"task": "upscale"}},
+   "response_format": {"type": "image", "image_size": "4K",
+                       "mime_type": "image/png"}
+   ```
+
+   Default `image_size` when omitted is `"2K"`; custom
+   `WIDTHxHEIGHT` targets are NOT accepted for upsampling
+   (HTTP 400).
+   - Input is EITHER image-only `input` (1 to 14 image parts,
+     NO text part) OR `previous_interaction_id` pointing to
+     the approved prior generation turn (omit `input`
+     entirely or pass only image parts).
+   - Including ANY user text with images returns HTTP 400.
+     Omit `aspect_ratio` in both `response_format` and
+     `image_config` (setting it returns HTTP 400). Omit
+     `system_instruction`, `tools` (search grounding is
+     rejected), and `BASE_IMAGE`/`MASK` annotations.
+     `thinking_level` is accepted and ignored (billed at 0
+     thinking tokens). Timeout >= 300 seconds.
+3. Input bounds and output dimensions:
+   - Inputs: each side 16 to 16,384 pixels, total area <=
+     `8192x8192` (~67.1 MP), aspect ratio between 1:8 and 8:1.
+   - Preserves the input aspect ratio. Output resolution
+     follows input pixel area (patches of 32x32 px):
+     - Requesting `"4K"`: inputs above 2,048 patches of 32x32
+       px (~2.1 MP, e.g. `2720x1530`) scale by 2x (so a
+       `2720x1530` 2K plate upscales to `5440x3060` 4K); inputs
+       up to 2,048 patches scale by 4x (e.g. `1344x756` 1K is
+       `42 * 23 = 966` whole 32x32 patches = 1.016 MP, which is
+       <= 2,048 patches, so at `"4K"` it scales 4x to
+       `5376x3024`).
+     - Exact canonical mapping: `2720x1530` (2K 16:9) at `"4K"`
+       -> `5440x3060`; `1344x756` (1K 16:9) at `"4K"` ->
+       `5376x3024`; `1530x2720` (2K 9:16) at `"4K"` ->
+       `3060x5440`. ALWAYS read the returned `PIL.Image.size`
+       and confirm exact aspect ratio and dimensions before
+       use. Convert to the scene's required master size
+       (`5376x3024` or `5440x3060` desktop; `1530x2720` mobile
+       via a `"2K"` 9:16 native plate or Lanczos downscale)
+       only with an exact Lanczos resize after verifying no
+       crop or stretch.
+   - `8K` minimum input: an input for `"8K"` MUST already be
+     at least 2K-class (more than 2,048 patches of 32x32 px or
+     a long side >= 4,096 px); 1K inputs return HTTP 400 (go
+     1K -> 2K -> 8K, not 1K -> 8K).
+   - Billing: each upsampled input image bills 1,120 input
+     tokens; output bills at the actual decoded output tier
+     (1K = 1,120 tokens, 2K = 1,680, 4K = 3,780, 8K = 11,340).
+4. After every direct upsample, re-measure `hw_box`, `hw_led`
+   (and `desk_scr`/`desk_box` where relevant) from the 4K
+   pixels, re-run all numeric gates and non-regression
+   metrics against the approved 2K checkpoint (mullion x
+   positions, skyline geometry, top/bottom bands), and inspect
+   100% crops. Never waive gates on the 4K output because the
+   2K checkpoint passed.
+5. Mandatory cheap-draft-first workflow (operator decision,
+   1 January 2027). Composition is explored and refined at
+   cheap resolutions BEFORE any expensive high-resolution
+   render is bought:
+   - Stage 1 — 1K draft loop (composition lock): run initial
+     drafts and conversational `previous_interaction_id`
+     refinements at `"image_size": "1K"` (`1344x756` on
+     desktop 16:9 — exact logical gate space — or `756x1344`
+     on mobile 9:16) with `thinking_level: "minimal"` or
+     `"medium"`. At $0.0336 per 1K output (plus ~$0.00168
+     input and minimal thinking tokens), ten 1K turns cost
+     roughly the same as two or three 4K renders. Use 1K for
+     camera framing, skyline closeness and glow restraint,
+     mullion positions, glass reflections, dark text zone,
+     top/bottom border behaviour and approximate cuboid
+     pose. Measure `hw_box`/`hw_led` directly in logical
+     coordinates on the 1K output (`1344x756` is literally
+     the desktop logical space, so pixel values equal
+     logical values without scaling).
+   - Stage 2 — targeted refinement (1K masks, optional 2K
+     pose/material pass): run fine local hard-mask fixes
+     (desk lip, small edge blemish, mullion-tower overlap)
+     at 1K or on small crop bases. Remember both bounds on
+     every mask `BASE_IMAGE`: each side must stay within
+     roughly `512x512` to the 2K pixel budget (about 4.2 MP)
+     with aspect ratio between 1:8 and 8:1 — never crop a
+     mask base narrower or shorter than 512 px.
+     Only when lighting, material grain or pose nuance
+     needs more latent detail may the session run one 2K
+     (`"image_size": "2K"`, `2720x1530`) refinement step via
+     `previous_interaction_id` — because Nano Banana 3 does
+     NOT re-lock prior pixels on a size change (the new tier
+     re-renders), a 2K refinement must itself pass code
+     gates, box/LED remeasurement and pairwise critic review
+     against the approved 1K checkpoint before it becomes a
+     new checkpoint `M_k`. Never assume 2K is "just a bigger
+     version" of the 1K draft.
+   - Stage 3 — one expensive native-resolution finish, ONLY
+     after the operator approves (or two independent critics
+     accept and the operator signs off on the checkpoint):
+     from the FINAL approved checkpoint turn's
+     `interaction_id` — which may belong to a 1K or a 2K
+turn because `task: "upscale"` accepts both — at
+     `"4K"`, run direct
+     upsampling (`task: "upscale"`, `image_size: "4K"`,
+     `mime_type: "image/png"`, NO text, NO `aspect_ratio`) to
+     produce the high-detail 4K master (`$0.1134` at 4K).
+     `task: "upscale"` is composition-preserving, which is
+     exactly why the composition is finished cheaply at 1K
+     first and handed to `"upscale"` rather than re-prompted
+     into a fresh 4K generation. Never run a prompt-based
+     `"image_size": "4K"` text/image edit as the default
+     finish: that re-renders the composition at 4K prices
+     and can regress pose, skyline or glass.
+   - If the 4K direct upsample itself drifts locally (soft
+     window lights, softened cuboid edge, lost reflection),
+     do NOT restart 4K composition from scratch: either
+     repeat `task: "upscale"` once from the approved
+     checkpoint, or apply a small local correction on a
+     <=2K crop of the 4K master and paste it back into the
+     4K frame through a feathered mask (never a full-frame
+     4K edit). Re-measure `hw_box`/`hw_led` on the final
+     4K pixels regardless.
+
+#### 13.8.6 Alpha transparency, cutouts and layer decomposition
+
+1. Object segmentation / RGBA cutouts (`gemini-nano-banana-3`
+   on `v1beta`, `response_format` with `type: "image"`,
+   `background: "transparent"`, `mime_type: "image/png"`):
+   - Use to extract the approved cuboid onto transparent RGBA
+     at its original canvas position and scale:
+     "Segment and extract only [cuboid description] onto a
+     transparent background. Keep the object at its original
+     canvas position, scale, lighting and edge detail. Remove
+     all other objects, shadows on the counter, and
+     background." Specify canvas-aligned placement when
+     re-compositing (otherwise default cutouts can be
+     centred). Can also be chained via
+     `previous_interaction_id` — Google documents that for
+     stateful follow-up edits you pass that identifier
+     instead of re-uploading bytes — to edit a transparent
+     asset while keeping alpha.
+   - Why this is binding for box sizing: it replaces
+     hand-drawn polygon mattes that chopped the lid's back
+     corner (lesson of `canary_stageB_composite_4k.jpg`).
+     Placing the RGBA cutout at the exact target width,
+     height, centre-x and bottom-contact row in code satisfies
+     numeric size/position gates deterministically; pair
+     with a masked Nano Banana harmonisation pass over the
+     cuboid + contact-shadow region so the pasted cutout does
+     not read as a cut-out (a failure of early Stage A
+     composites).
+   - Alpha handling: compute tight bounding boxes with
+     `alpha < 16` treated as empty (trace alpha 1–5 pixels
+     exist); inspect min/max alpha (an RGBA image can still
+     have all-255 alpha); avoid mentioning "checkerboard" or
+     "white/black background" in transparency prompts (model
+     paints grey squares or fringes); combine `background` set
+     to `"transparent"` only with `mime_type` `"image/png"`
+     (`image/jpeg` returns HTTP 400); glass, smoke and soft
+     shadows have semi-transparent alpha (alpha stores
+     coverage, not refraction).
+2. Layer decomposition (`gemini-nano-banana-3` on `v1beta`):
+   - Splits a scene into 3 to 6 full-canvas RGBA PNG layers in
+     one request: Layer 0 (first returned image) is the
+     inpainted background with foreground subjects removed
+     and filled in; Layers 1..N are isolated foreground
+     subjects/props on transparent backgrounds at their
+     original canvas positions and scales.
+   - Settings: `generation_config` sets `thinking_level` to
+     `"high"`, `response_format` sets `mime_type` to
+     `"image/png"` and `aspect_ratio` matching the source,
+     and OMIT `response_format.background` (or set `"auto"`).
+     Setting `background: "transparent"` forces transparency
+     on Layer 0 as well — a common failure. Name each layer
+     explicitly in the prompt ("separate the background room
+     and window, the matte-black cuboid on the desk, and any
+     other foreground props into separate layers"). Timeout
+     >= 300 s (use `background: true` + `store: true` for
+     very long runs and poll `interactions.get`).
+   - Multi-image return: read ALL `image` blocks from
+     `steps` `model_output` entries in order, not just
+     `output_image`. Layer decomposition is single-purpose;
+     only `task: "svg_layering"` is strictly single-turn
+     (never multi-turn chained), whereas layer decomposition
+     supports stateful follow-ups (for example editing
+     `layer_0` in a follow-up while keeping foreground RGBA
+     layers untouched and alpha-compositing them back in
+     z-order).
+   - Layer 0 non-regression caveat: Layer 0 is regenerated
+     across the whole frame, so untouched pixels outside
+     removed objects can shift. When byte-exact background
+     preservation is required, keep the original frame and
+     blend Layer 0 in ONLY inside a dilated mask of the
+     removed foreground objects, then verify with
+     `scripts/hero_gates.py` `--parent` / `--edit-mask`.
+3. Promptable dense visual perception (instance segmentation
+   RGB maps, monocular metric depth maps and camera-space 3D
+   surface normal maps) is available on Nano Banana 3
+   (`thinking_level: "high"`). It MAY be used to generate
+   initial segmentation masks or verify cuboid orientation
+   (surface normals distinguishing front and side faces),
+   but automated numeric gates from `scripts/hero_gates.py`
+   remain the source of truth unless a perception-derived
+   measurement is itself validated by code.
+
+#### 13.8.7 Grounding, watermarks, pricing and local session log
+
+1. Grounding with Google Search (`tools: [{"type": "google_search"}]`)
+   is supported on Nano Banana 3 (Web and Image Search;
+   5,000 free search queries/month shared across Gemini 3+
+   models then $14 per 1,000 queries; Image Search grounds
+   visual references, not real-world images of people).
+   Grounding tools MUST NOT be sent with `task: "upscale"`,
+   `task: "svg_layering"` or `system_instruction` on upscale.
+   Explicit context caching, custom function declarations,
+   URL context, code execution and fine-tuning are NOT
+   supported on `gemini-nano-banana-3`.
+2. SynthID watermark: every generated or upsampled image
+   includes Google's invisible SynthID watermark. Keep
+   lossless PNG between turns and chain via
+   `previous_interaction_id` or full step history so images
+   are not repeatedly re-encoded or stripped of context.
+3. Google direct Paid Tier pricing (verified 1 January 2027):
+   - Input tokens: $1.50 per 1M tokens ($0.00168 per image at
+     1,120 input tokens; `mediaResolution: "high"` default).
+   - Image output tokens: $30.00 per 1M tokens — $0.0336 per
+     1K image (1,120 tokens), $0.0504 per 2K image (1,680
+     tokens), $0.1134 per 4K image (3,780 tokens; published
+     summary rounds to $0.113), $0.3402 per 8K image (11,340
+     tokens).
+   - Text and thinking tokens: $7.50 per 1M tokens. This is
+     why `thinking_level: "minimal"` for local patches keeps
+     iterative loops cheap (thousands of thinking tokens at
+     $7.50/1M add fractions of a cent, whereas blind `high`
+     loops at 2K/4K cost much more). Batch API is 50% cheaper
+     ($15/1M image output) but is asynchronous and MUST NOT
+     be used for interactive multi-turn iteration.
+4. Session and checkpoint persistence (binding, strengthened
+   1 January 2027 by `AGENTS.local.md` policy 6):
+   Operator standing rule: "When working on images I want you
+   to take note of all of the session details so that work can
+   continue later at a different time." Every image session
+   MUST maintain BOTH a machine-readable `session.json` AND
+   a human-readable `HANDOVER.md` (in the session folder under
+   `~/.cache/heathandcity-hero-assets/sessions/`, with its path
+   and current status also noted in `docs/HERO_VIDEO_PIPELINE.md`
+   or a committed `docs/` handover so a new session finds it
+   from the repository). `HANDOVER.md` and `session.json` MUST
+   be updated after EVERY paid API call, local composite, gate
+   run, critic round and operator feedback — never left to the
+   end of the session and never held only in chat context.
+   They MUST record: total spend (per call and running total,
+   tokens and USD); every `interaction_id` and parent
+   `previous_interaction_id` with branch lineage; verbatim
+   prompts and exact `response_format`/`generation_config`;
+   reference image paths, roles, URLs and licences; mask
+   paths, dilation and feather values; deterministic crop/
+   placement transforms; checkpoint file paths and SHA-256
+   hashes; gate config JSON + hash and exact pass/fail
+   measurements (never hiding failing gates); critic votes
+   and caveats per round; operator feedback verbatim with
+   decisions; working-tree code/script changes and running
+   preview servers; and an explicit "NEXT STEPS TO RESUME"
+   block. A new session MUST read `HANDOVER.md` and
+   `session.json` first and verify master hashes before
+   continuing from recorded checkpoints.
+   Session directory layout (example):
+   `~/.cache/heathandcity-hero-assets/sessions/`
+   holds per-session folders and a top-level `LATEST_HANDOVER.md`
+   pointer updated on every pause or checkpoint.
+   Per-call session directory:
+   `~/.cache/heathandcity-hero-assets/sessions/<scene>-<date>/`)
+   so a fresh session or compacted context can resume the
+   EXACT Nano Banana conversation and rule history:
+   - `session.json` holding scene and plate role, model
+     (`gemini-nano-banana-3`), endpoint, key file path (path
+     only, never the key value) and root `interaction_id`,
+     plus an ordered list of turn records. Each turn record
+     stores: `turn_index`, `interaction_id`,
+     `parent_interaction_id`, `checkpoint_id`,
+     `parent_checkpoint`, `role` (`"conversation"`,
+     `"mask_edit"` or `"upscale"`), prompt verbatim,
+     `response_format`, `generation_config`, input image
+     paths and roles, mask paths with dilation and feather
+     values, output PNG paths and pixel sizes, token usage
+     (input, cached, thought and image output tokens) with
+     computed USD cost, and HTTP status or error if any.
+   - Immutable checkpoint directory storing `M0.png`,
+     `M1.png`, …, each approved checkpoint's measured
+     `hw_box` / `hw_led` / `desk_box` / `desk_scr`, frozen
+     `gate_config.json` and its `gate_config_hash` from
+     `scripts/hero_gates.py`, and pairwise critic records.
+   - Persist state immediately after each API response
+     (atomic write via temporary file + rename) BEFORE
+     running gates or critics, so an interrupted run never
+     loses an `interaction_id` and never orphans a paid
+     result.
+5. Non-regression and promotion remain unchanged and
+   binding: `previous_interaction_id` improves instruction
+   and history retention, but a conversational turn without a
+   hard mask still redraws pixels. Therefore:
+   - One variable changed per turn; failed attempts branch
+     again from checkpoint `M_k`, never from a rejected
+     candidate's `interaction_id` (when retrying from an
+     earlier branch point, pass the `interaction_id` of the
+     APPROVED checkpoint turn `M_k` as `previous_interaction_id`,
+     NOT the rejected child's ID — this is a key branching
+     benefit of server-side state). Record which checkpoint
+     `interaction_id` each candidate forked from in
+     `session.json`.
+   - Frozen code gates (`scripts/hero_gates.py` with the
+     plate's calibrated `text_zone_roi` and box target ROI
+     configured and hashed) run before critics; never loosen
+     a threshold mid-loop.
+   - Two independent critic ACCEPTs (photographic realism and
+     brand fit per rule 13.7.2) plus pairwise
+     champion-vs-challenger promotion (ties/flips keep the
+     incumbent) before presenting any candidate to the
+     operator, who must approve the specific candidate before
+     any master is installed, committed or pushed.
+
+#### 13.8.8 Hard anti-drift multi-turn guardrails (code-enforced, 1 January 2027)
+
+Operator instruction (1 January 2027), after V6–V8 abandoned
+multi-turn history by pasting RGBA cutouts in Python and running
+standalone unchained `mask-edit` calls: *"How can we drift away
+from the multi-turn features! That is the whole point of the
+exercise. How can we put in guardrails to prevent this from
+happening again?"* Policy prose alone failed; the guardrails
+below are enforced in code and bind every session and subagent
+(`AGENTS.local.md` policy 7).
+
+1. Single runner entry point. All model API calls for hero
+   plates MUST run through `scripts/nb_hero_session.py`
+   against `https://generativelanguage.googleapis.com/v1beta/interactions`
+   with model `gemini-nano-banana-3`, `store: true` and a
+   dedicated session `--out-dir`. Never write ad-hoc Python
+   scripts that call the API directly or bypass `session.json`.
+2. Runner-enforced chaining (`enforce_multi_turn_guardrails`,
+   runs under the session lock BEFORE any HTTP request):
+   - Non-root `converse` and `upscale` calls without an explicit
+     `--previous-interaction-id` automatically inherit
+     `session["active_approved_interaction_id"]` (auto-chaining).
+   - `previous_interaction_id` pointing to any turn in
+     `session["rejected_interaction_ids"]` raises `ValueError`
+     (zero network spend) — rejected candidates can never be
+     branched from. Mark rejected turns with
+     `python3 scripts/nb_hero_session.py reject --out-dir <DIR> --interaction-id <N_or_ID> --reason "<why>"`
+     and set the approved parent branch point with `approve`.
+   - Standalone `mask-edit` or `cutout` after Turn 1 without
+     chaining raises `ValueError` unless `--allow-standalone-reason`
+     is explicitly passed (logged and treated as reference-asset
+     extraction only, never a candidate).
+   - External / unknown `previous_interaction_id` values not
+     present in `session.json` also raise `ValueError` unless
+     explicitly justified (logged as a fork).
+3. No Python pixel compositing on candidates. A candidate
+   plate MUST be the exact byte-for-byte PNG saved by
+   `nb_hero_session.py` from an HTTP 200 model response. Using
+   PIL/NumPy/cv2 to paste a cutout, draw synthetic Gaussian
+   shadows, splice shadow bands from another render, or
+   composite multiple candidates outside the model is
+   prohibited. All visual edits — lighting, shadows, box size,
+   grille detail, LED placement, background brightness,
+   reflection strength — MUST be requested through chained
+   `converse` soft-mask prompts (or visual-markup reference
+   images passed via `--ref-image` on a chained `converse`
+   turn). Hard binary `mask-edit` may be used only for tight
+   non-lighting object patches within a chain, and the result
+   for presentation must be a `conversation` turn output.
+4. Pre-presentation lineage + critic gate (MUST PASS before
+   showing the operator):
+   - Every critic vote is recorded on the exact candidate PNG
+     hash:
+     `python3 scripts/nb_hero_session.py record-critic --out-dir <DIR> --target-image <PNG> --critic-session-id <SUBAGENT_SESSION_ID> --critic-role "<ROLE>" --verdict ACCEPT|REJECT --reason "<summary>"`
+   - Lineage checker:
+     `python3 scripts/verify_hero_lineage.py --candidate <PNG> --session-dir <DIR>`
+     Exits 0 ONLY if: candidate SHA-256 matches an unmodified
+     logged `conversation` output; `previous_interaction_id`
+     chain traces back to root with no rejected turns, broken
+     links or model mixing; and >=3 distinct `critic_session_id`s
+     have `ACCEPT` with zero `REJECT` on that exact hash.
+   - Never bypass this checker, never edit `session.json` by
+     hand to fake hashes or votes, and never crop/save a new
+     filename of an existing image thinking it counts (resizing
+     or re-saving changes its SHA-256 hash, which the checker
+     detects and blocks).
+
+#### 13.8.9 Automated box, pose, LED and strict-lip gates
+
+1. `scripts/hero_gates.py` now implements code-measured box,
+   pose and LED gates inside `evaluate()`, merged cleanly over
+   `DEFAULT_CONFIG` via `merge_config()`:
+   - Unconfigured callers keep exact `DEFAULT_CONFIG` keys and
+     the legacy `1.0.0` hash `51a8cd5e67c73448`.
+   - `--config` partial JSON merges over defaults (never raises
+     `KeyError` on omitted keys) and rejects unknown top-level
+     keys or unknown `box_target` keys with `ValueError` so
+     typos fail loudly.
+   - Optional config keys: `box_target_roi` (normalised
+     `[x0,y0,x1,y1]` search window framing the cuboid clear of
+     bright flanking window grids), `box_target` (dict of bands
+     `[min, max]` for `w_pct`, `h_pct`, `cx_pct`, `top_pct`,
+     `bottom_pct`), `pose_front_share_range` (`[0.60, 0.70]`),
+     `led_inside_box_required` (bool). When active on a 16:9
+     desktop plate, rulebook minimums (`w_pct >= 14`,
+     `h_pct >= 14`, `cx_pct` 48.5–51.5, `bottom_pct` 78–89)
+     are checked automatically alongside `box_target`.
+   - `box_target_roi` MUST be drawn inside the central pane so
+     bright background windows outside the cuboid do not win
+     Sobel gradients (if `w_pct` reads wildly larger than the
+     visible box, the search ROI included a bright window or
+     mullion — tighten the ROI and re-measure on a NEW gate
+     config version, never edit thresholds of a frozen one).
+2. Strict interior bottom-lip gate: standard `bottom_lip` only
+   compares the mean of the bottom 20 rows against rows 40–60
+   above, which missed a dark lip stripe at rows 729–739 under
+   a bright repainted bottom strip (`CAND_N1plusBox_v1` lesson,
+   1 January 2027). Setting `bottom_lip_inner_min_ratio`
+   (recommended `0.75`) and `bottom_lip_scan_rows` (`40`) in the
+   plate's frozen config additionally requires EVERY row in
+   the bottom 40 rows to hold luminance at or above 75% of the
+   clean reference band `[h-52, h-36)`. New gate configs for
+   plates MUST enable `bottom_lip_inner_min_ratio`.
+3. Session runner: `scripts/nb_hero_session.py` implements
+   stateful `converse`, native `mask-edit`, `cutout` and
+   `upscale` on Google direct with `fcntl.flock` per session
+   directory (serialises concurrent invocations so
+   `turn_index` and `session.json` never collide), key read by
+   path from `~/vunderland/keys/google.txt` (never printed or
+   logged), atomic `session.json` persistence and immediate
+   stop on HTTP 402 or 429.
+4. Remaining measurement discipline: `pose_front_share` and
+   `front_share` come from Lab silhouette bottom-vertex
+   analysis — always cross-check on the 100% / 2x appliance
+   crop (section 3, rules 11–13) and draw the magenta `hw_box`
+   and cyan `hw_led` overlay before acceptance (section 11),
+   never trusting exit code 0 alone without visual overlay
+   confirmation.

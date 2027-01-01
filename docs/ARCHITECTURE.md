@@ -529,6 +529,10 @@ The public static site centres on `index.html` and runs sequentially:
 | `~/practice-vault/scripts/` | Host setup and CLI. |
 | `scripts/verify_site.py` | Site verifier. |
 | `docs/HERO_IMAGE_CONSISTENCY_RULES.md` | Hero plate rules. |
+| `docs/HERO_VIDEO_PIPELINE.md` | Hero generation, finish and release guide. |
+| `docs/HERO_IMAGE_REPEATABLE_PROTOCOL.md` | Mask and checkpoint protocol. |
+| `docs/HERO_PLATE_SPECIFICATIONS.md` | Per-plate briefs and targets. |
+| `scripts/hero_gates.py` | Frozen offline candidate gates. |
 | `scripts/verify_hero_image_consistency.py` | Hero checker. |
 
 ---

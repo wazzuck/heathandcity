@@ -171,9 +171,13 @@ TWO_SHOT_SCENES = {
     },
     "canary-wharf-night": {
         "hw_base": "canary_wharf_night_hw_hero_4x.png",
+        # Logical 1344x756 space (master is native 5376x3024 from
+        # chained `upscale` on approved W3, turn 8, 1 Jan 2027).
+        # `hw_box` 4K pixels [2050, 2054, 3314, 2657]; `hw_led` 4K
+        # centroid (2844.0, 2245.6) -> logical below.
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (502.0, 460.0, 842.0, 660.0),
-        "hw_led": (695.0, 589.0),
+        "hw_box": (512.5, 513.5, 828.5, 664.25),
+        "hw_led": (710.97, 561.4),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (392.0, 952.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
@@ -190,13 +194,19 @@ TWO_SHOT_SCENES = {
         "act1_breath": 0.1304,
         "mob_act1_breath": 0.1304,
         "cue_tone": "light",
+        "led_glow_style": "pinpoint",
+        "led_ripples": False,
+        "led_pulse_style": "single_brief",
         "cue_scrim": 225,
         "cue_blur": 14.0,
         # Raised from 21 for the Act 1 push-in: the moving
         # crop made every Act 1 frame differ, lifting the
         # desktop MP4 from 3323.4 KB to 4820.9 KB at CRF 21,
-        # over the 3.5 MB cap. CRF 25 restores the cap.
-        "desk_crf": 25,
+        # over the 3.5 MB cap. CRF 25 gave ~3517 KB with the
+        # new W3 master and bright single-brief LED pulse
+        # (just over 3,500,000 bytes); CRF 26 keeps it safely
+        # under 3.5 MB (1 Jan 2027).
+        "desk_crf": 26,
         "mob_crf": 20,
     },
     "hampstead-garden": {
@@ -1280,12 +1290,68 @@ def _resolve_ffmpeg() -> str:
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
-def _opening_glow(frame_idx: int, total_frames: int) -> float:
-    """Return a smooth double-swell amber attention curve (0.42 to 1.0)."""
+def _opening_glow(
+    frame_idx: int, total_frames: int, style: str = "double_swell"
+) -> float:
+    """Return an amber LED glow intensity in [0.0, 1.0].
+
+    Purpose: drive the builder's Act-1 LED glow curve on the
+    physical LED point (`_apply_box_glow`); never a pixel edit
+    of the master. Parameters:
+        frame_idx: integer frame index within Act 1 (0-based).
+        total_frames: total Act 1 frames (e.g. 84 desktop, 80 mobile).
+        style: `"double_swell"` (default — unchanged legacy two-swell
+            sine curve for all existing scenes) or `"single_brief"`
+            (one single smooth pulse peaking once near frame 22 and
+            settling to a calm steady 0.12 baseline — operator rule
+            1 January 2027: "Have a single brief led pulse on both
+            the act 1 and act 2 images to draw the users eye").
+    Returns: float intensity for `_apply_box_glow`.
+    Side effects: none (pure function).
+    """
+    if style == "single_brief":
+        return _single_brief_curve(frame_idx, 0, 58, 22, 0.12)
     t = frame_idx / max(1, total_frames)
     # Two tasteful warm pulses starting at 0.50 on Frame 0 (matches poster).
     wave = 0.5 + 0.5 * math.sin(2.0 * math.pi * (2.0 * t))
     return 0.44 + 0.56 * wave
+
+
+def _single_brief_curve(
+    frame_idx: float,
+    start_frame: float,
+    end_frame: float,
+    peak_frame: float,
+    settle_level: float = 0.30,
+) -> float:
+    """One smooth bell-shaped swell from 0 that settles to `settle_level`.
+
+    Purpose: one brief LED attention pulse with exactly ONE peak
+    (unimodal — never a repeating blink). Parameters:
+        frame_idx: current frame index (float allowed for normalised
+            curves). Before `start_frame` or at/before frame 0 the
+            value is 0 (unlit until the pulse begins).
+        start_frame: frame where glow rises from 0.
+        end_frame: frame where glow settles flat at `settle_level`.
+        peak_frame: frame of the single maximum (value 1.0).
+        settle_level: calm steady level after `end_frame` (in [0,1]).
+    Returns: smooth intensity in [0, 1]. Pure, deterministic.
+    """
+    if frame_idx <= start_frame:
+        return 0.0
+    if frame_idx >= end_frame:
+        return float(settle_level)
+    # Split normalised phase into rise (0..1 at peak) and fall (1..settle):
+    u = (frame_idx - start_frame) / max(1e-6, (end_frame - start_frame))
+    p = (peak_frame - start_frame) / max(1e-6, (end_frame - start_frame))
+    p = min(0.9, max(0.05, p))
+    if u <= p:
+        s = u / p
+        smooth = s * s * (3.0 - 2.0 * s)
+        return float(smooth)
+    v = (u - p) / max(1e-6, (1.0 - p))
+    smooth = v * v * (3.0 - 2.0 * v)
+    return float(1.0 - (1.0 - settle_level) * smooth)
 
 
 # Thread-safe bounded caches for ROI-scoped glow, bokeh, scrim, and text.
@@ -1331,8 +1397,38 @@ def _apply_box_glow(
     led_px: Tuple[float, float],
     intensity: float,
     is_mobile: bool = False,
+    glow_style: str = "halo",
 ) -> Image.Image:
-    """Composite ROI-cached photographic amber-gold glow around the AI box."""
+    """Composite ROI-cached amber glow on the appliance LED.
+
+    Purpose: render the builder's Light-Emitting Diode (LED)
+    glow strictly centred on the physical LED point at build
+    time (rulebook section 3, rule 7). It is NOT for drawing
+    light inside the source master PNG — the master keeps an
+    unlit pin-light and the builder renders the glow.
+    Parameters:
+        crop: RGBA frame to composite onto (not mutated in place).
+        box_px: appliance bounding box `(x0, y0, x1, y1)` in
+            output frame pixels (used only by the legacy
+            `"halo"` profile's backlight ellipse).
+        led_px: physical LED centre `(x, y)` in output pixels.
+        intensity: glow strength scalar (0 disables glow).
+        is_mobile: True for portrait 540x960 output (uses
+            portrait glow scale rather than 2560/1440 scale).
+        glow_style: `"halo"` (default, unchanged legacy wide
+            box backlight + desk bounce + wide LED bloom) or
+            `"pinpoint"` (subtle operator-requested profile for
+            `canary-wharf-night` Act 1: tiny LED core and tight
+            short aura only, no whole-box backlight ellipse and
+            no bright desk-bounce pool — rulebook section 3
+            rule 14 and `HERO_PLATE_SPECIFICATIONS.md` section
+            4.0 rule 7).
+    Returns: new RGBA image with glow alpha-composited.
+    Raises: none (returns `crop` unchanged for intensity <= 0.02).
+    Side effects: reads and writes `_BOX_GLOW_CACHE` (thread-safe
+        via `_lru_get`/`_lru_set`); cached by `glow_style` so the
+        two profiles never collide in cache.
+    """
     if intensity <= 0.02:
         return crop
     w, h = crop.size
@@ -1351,74 +1447,22 @@ def _apply_box_glow(
         round(lx, 1),
         round(ly, 1),
         is_mobile,
+        glow_style,
     )
     patches = _lru_get(_BOX_GLOW_CACHE, cache_key)
     if patches is None:
         gs = (w / 1440.0) if not is_mobile else 1.0
         patches = []
 
-        # 1. Box backlight halo + desk-bounce pool strictly inside tight ROI.
-        px = int(round((22 if not is_mobile else 15) * gs))
-        py = int(round((18 if not is_mobile else 12) * gs))
-        halo_r = (36 if not is_mobile else 24) * gs
-        bp = int(round((18 if not is_mobile else 12) * gs))
-        bd = int(round((22 if not is_mobile else 15) * gs))
-        bt = int(round((5 if not is_mobile else 4) * gs))
-        b_rad = (14 if not is_mobile else 10) * gs
-        pad_x = int(math.ceil(max(px + halo_r * 3.0, bp + b_rad * 3.0)))
-        pad_y_t = int(math.ceil(py + halo_r * 3.0))
-        pad_y_b = int(math.ceil(max(py + halo_r * 3.0, bd + b_rad * 3.0)))
-        gx0 = max(0, int(math.floor(bx0)) - pad_x)
-        gy0 = max(0, int(math.floor(by0)) - pad_y_t)
-        gx1 = min(w, int(math.ceil(bx1)) + pad_x)
-        gy1 = min(h, int(math.ceil(by1)) + pad_y_b)
-        gw, gh = max(1, gx1 - gx0), max(1, gy1 - gy0)
-
-        halo = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
-        ImageDraw.Draw(halo).ellipse(
-            [bx0 - px - gx0, by0 - py - gy0, bx1 + px - gx0, by1 + py - gy0],
-            fill=(245, 162, 16, 165),
-        )
-        halo = halo.filter(ImageFilter.GaussianBlur(radius=halo_r))
-        cutout = Image.new("L", (gw, gh), 255)
-        inset = int(round((4 if not is_mobile else 3) * gs))
-        ImageDraw.Draw(cutout).rounded_rectangle(
-            [
-                bx0 + inset - gx0,
-                by0 + inset - gy0,
-                bx1 - inset - gx0,
-                by1 - inset - gy0,
-            ],
-            radius=(10 if not is_mobile else 7) * gs,
-            fill=0,
-        )
-        cutout = cutout.filter(
-            ImageFilter.GaussianBlur(radius=(10 if not is_mobile else 7) * gs)
-        )
-        halo.putalpha(ImageChops.multiply(halo.getchannel("A"), cutout))
-
-        bounce = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
-        ImageDraw.Draw(bounce).ellipse(
-            [
-                bx0 - bp - gx0,
-                by1 - bt - gy0,
-                bx1 + bp - gx0,
-                by1 + bd - gy0,
-            ],
-            fill=(251, 182, 28, 175),
-        )
-        bounce = bounce.filter(ImageFilter.GaussianBlur(radius=b_rad))
-        desk_mask = Image.new("L", (gw, gh), 0)
-        cut_y = by1 - int(round((3 if not is_mobile else 2) * gs)) - gy0
-        ImageDraw.Draw(desk_mask).rectangle([0, cut_y, gw, gh], fill=255)
-        desk_mask = desk_mask.filter(ImageFilter.GaussianBlur(radius=4 * gs))
-        bounce.putalpha(ImageChops.multiply(bounce.getchannel("A"), desk_mask))
-        patches.append((Image.alpha_composite(halo, bounce), (gx0, gy0)))
-
-        # 2. Radiant three-ring amber flare strictly around the front LED dot.
-        if 0 <= lx < w and 0 <= ly < h:
-            r_wide = (38 if not is_mobile else 26) * gs
-            b_led_r = (14 if not is_mobile else 10) * gs
+        if glow_style == "pinpoint":
+            # Pinpoint profile: tight amber indicator dot with a
+            # small short-range warm aura (outer aura radius ~11px,
+            # Gaussian blur ~4.2px at 2560w — NO wide disc, NO ring
+            # and NO box backlight/desk pool). Stored at full glow
+            # alpha so `_scale_rgba_alpha(patch, intensity)` scales
+            # the whole pulse smoothly from unlit (0.0) to peak (1.0).
+            r_wide = (11.0 if not is_mobile else 8.0) * gs
+            b_led_r = (4.2 if not is_mobile else 3.0) * gs
             led_pad = int(math.ceil(r_wide + b_led_r * 3.0))
             lx0 = max(0, int(math.floor(lx)) - led_pad)
             ly0 = max(0, int(math.floor(ly)) - led_pad)
@@ -1430,34 +1474,131 @@ def _apply_box_glow(
             bloom = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
             ImageDraw.Draw(bloom).ellipse(
                 [clx - r_wide, cly - r_wide, clx + r_wide, cly + r_wide],
-                fill=(251, 178, 24, 130),
+                fill=(248, 158, 26, 205),
             )
             bloom = bloom.filter(ImageFilter.GaussianBlur(radius=b_led_r))
 
-            r_mid = (14 if not is_mobile else 10) * gs
-            mid = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
-            ImageDraw.Draw(mid).ellipse(
-                [clx - r_mid, cly - r_mid, clx + r_mid, cly + r_mid],
-                fill=(255, 206, 72, 230),
-            )
-            mid = mid.filter(
-                ImageFilter.GaussianBlur(
-                    radius=(5 if not is_mobile else 4) * gs
-                )
-            )
-            led_patch = Image.alpha_composite(bloom, mid)
-
-            r_core = (4 if not is_mobile else 3) * gs
+            r_core = (2.8 if not is_mobile else 2.0) * gs
             core = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
             ImageDraw.Draw(core).ellipse(
                 [clx - r_core, cly - r_core, clx + r_core, cly + r_core],
-                fill=(255, 250, 224, 255),
+                fill=(255, 198, 88, 250),
             )
-            core = core.filter(ImageFilter.GaussianBlur(radius=1 * gs))
-            led_patch = Image.alpha_composite(led_patch, core)
+            core = core.filter(ImageFilter.GaussianBlur(radius=0.9 * gs))
+            led_patch = Image.alpha_composite(bloom, core)
+
+            r_dot = (1.2 if not is_mobile else 0.9) * gs
+            dot = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
+            ImageDraw.Draw(dot).ellipse(
+                [clx - r_dot, cly - r_dot, clx + r_dot, cly + r_dot],
+                fill=(255, 232, 175, 255),
+            )
+            dot = dot.filter(ImageFilter.GaussianBlur(radius=0.4 * gs))
+            led_patch = Image.alpha_composite(led_patch, dot)
             patches.append((led_patch, (lx0, ly0)))
 
-        _lru_set(_BOX_GLOW_CACHE, cache_key, patches)
+        else:
+            # 1. Box backlight + bounce (legacy).
+            px = int(round((22 if not is_mobile else 15) * gs))
+            py = int(round((18 if not is_mobile else 12) * gs))
+            halo_r = (36 if not is_mobile else 24) * gs
+            bp = int(round((18 if not is_mobile else 12) * gs))
+            bd = int(round((22 if not is_mobile else 15) * gs))
+            bt = int(round((5 if not is_mobile else 4) * gs))
+            b_rad = (14 if not is_mobile else 10) * gs
+            pad_x = int(math.ceil(max(px + halo_r * 3.0, bp + b_rad * 3.0)))
+            pad_y_t = int(math.ceil(py + halo_r * 3.0))
+            pad_y_b = int(math.ceil(max(py + halo_r * 3.0, bd + b_rad * 3.0)))
+            gx0 = max(0, int(math.floor(bx0)) - pad_x)
+            gy0 = max(0, int(math.floor(by0)) - pad_y_t)
+            gx1 = min(w, int(math.ceil(bx1)) + pad_x)
+            gy1 = min(h, int(math.ceil(by1)) + pad_y_b)
+            gw, gh = max(1, gx1 - gx0), max(1, gy1 - gy0)
+
+            halo = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+            ImageDraw.Draw(halo).ellipse(
+                [bx0 - px - gx0, by0 - py - gy0, bx1 + px - gx0, by1 + py - gy0],
+                fill=(245, 162, 16, 165),
+            )
+            halo = halo.filter(ImageFilter.GaussianBlur(radius=halo_r))
+            cutout = Image.new("L", (gw, gh), 255)
+            inset = int(round((4 if not is_mobile else 3) * gs))
+            ImageDraw.Draw(cutout).rounded_rectangle(
+                [
+                    bx0 + inset - gx0,
+                    by0 + inset - gy0,
+                    bx1 - inset - gx0,
+                    by1 - inset - gy0,
+                ],
+                radius=(10 if not is_mobile else 7) * gs,
+                fill=0,
+            )
+            cutout = cutout.filter(
+                ImageFilter.GaussianBlur(radius=(10 if not is_mobile else 7) * gs)
+            )
+            halo.putalpha(ImageChops.multiply(halo.getchannel("A"), cutout))
+
+            bounce = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+            ImageDraw.Draw(bounce).ellipse(
+                [
+                    bx0 - bp - gx0,
+                    by1 - bt - gy0,
+                    bx1 + bp - gx0,
+                    by1 + bd - gy0,
+                ],
+                fill=(251, 182, 28, 175),
+            )
+            bounce = bounce.filter(ImageFilter.GaussianBlur(radius=b_rad))
+            desk_mask = Image.new("L", (gw, gh), 0)
+            cut_y = by1 - int(round((3 if not is_mobile else 2) * gs)) - gy0
+            ImageDraw.Draw(desk_mask).rectangle([0, cut_y, gw, gh], fill=255)
+            desk_mask = desk_mask.filter(ImageFilter.GaussianBlur(radius=4 * gs))
+            bounce.putalpha(ImageChops.multiply(bounce.getchannel("A"), desk_mask))
+            patches.append((Image.alpha_composite(halo, bounce), (gx0, gy0)))
+
+            # 2. Radiant three-ring amber flare on the front LED dot.
+            if 0 <= lx < w and 0 <= ly < h:
+                r_wide = (38 if not is_mobile else 26) * gs
+                b_led_r = (14 if not is_mobile else 10) * gs
+                led_pad = int(math.ceil(r_wide + b_led_r * 3.0))
+                lx0 = max(0, int(math.floor(lx)) - led_pad)
+                ly0 = max(0, int(math.floor(ly)) - led_pad)
+                lx1 = min(w, int(math.ceil(lx)) + led_pad)
+                ly1 = min(h, int(math.ceil(ly)) + led_pad)
+                lw, lh = max(1, lx1 - lx0), max(1, ly1 - ly0)
+                clx, cly = lx - lx0, ly - ly0
+
+                bloom = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
+                ImageDraw.Draw(bloom).ellipse(
+                    [clx - r_wide, cly - r_wide, clx + r_wide, cly + r_wide],
+                    fill=(251, 178, 24, 130),
+                )
+                bloom = bloom.filter(ImageFilter.GaussianBlur(radius=b_led_r))
+
+                r_mid = (14 if not is_mobile else 10) * gs
+                mid = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
+                ImageDraw.Draw(mid).ellipse(
+                    [clx - r_mid, cly - r_mid, clx + r_mid, cly + r_mid],
+                    fill=(255, 206, 72, 230),
+                )
+                mid = mid.filter(
+                    ImageFilter.GaussianBlur(
+                        radius=(5 if not is_mobile else 4) * gs
+                    )
+                )
+                led_patch = Image.alpha_composite(bloom, mid)
+
+                r_core = (4 if not is_mobile else 3) * gs
+                core = Image.new("RGBA", (lw, lh), (0, 0, 0, 0))
+                ImageDraw.Draw(core).ellipse(
+                    [clx - r_core, cly - r_core, clx + r_core, cly + r_core],
+                    fill=(255, 250, 224, 255),
+                )
+                core = core.filter(ImageFilter.GaussianBlur(radius=1 * gs))
+                led_patch = Image.alpha_composite(led_patch, core)
+                patches.append((led_patch, (lx0, ly0)))
+
+            _lru_set(_BOX_GLOW_CACHE, cache_key, patches)
 
     out = crop.copy()
     for patch, dest in patches:
@@ -1667,6 +1808,7 @@ def _apply_device_cue(
     bg_blur: float = 0.0,
     tone: str = "light",
     static_bg_key: Optional[str] = None,
+    led_ripples: bool = True,
 ) -> Image.Image:
     """Composite LED ripples and boxless editorial hairline rule callout.
 
@@ -1690,6 +1832,11 @@ def _apply_device_cue(
             "dark" for deep slate ink on smooth sunlit walls).
         static_bg_key: Optional cache key for locked-off Act-1 plates so the
             local Gaussian bokeh patch is blurred once instead of per frame.
+        led_ripples: when False, skip the two expanding concentric gold
+            LED ripple rings (used with `led_glow_style="pinpoint"` on
+            `canary-wharf-night` Act 1 so only a subtle pinpoint dot is
+            shown — operator rule 1 January 2027). Default True keeps
+            all other scenes unchanged.
 
     Returns:
         Composited RGBA image matching crop dimensions.
@@ -1705,10 +1852,11 @@ def _apply_device_cue(
     out = crop.copy()
 
     # 1. Two slow expanding warm-gold concentric ripples strictly in LED ROI.
+    # Skipped when led_ripples is False (pinpoint glow profile).
     max_r = (36.0 if not is_mobile else 26.0) * gs
     min_r = (6.0 if not is_mobile else 4.0) * gs
     ring_w = max(1, int(round((1.4 if not is_mobile else 1.2) * gs)))
-    if 0 <= lx < w and 0 <= ly < h:
+    if led_ripples and 0 <= lx < w and 0 <= ly < h:
         led_pad = int(math.ceil(max_r + ring_w + 4.0 * gs))
         lrx0 = max(0, int(math.floor(lx)) - led_pad)
         lry0 = max(0, int(math.floor(ly)) - led_pad)
@@ -4017,7 +4165,10 @@ def _build_two_shot_scene_videos(
         lx = (hw_cfg["hw_led"][0] * sx - vx0) / cw * OUT_DESK_W
         ly = (hw_cfg["hw_led"][1] * sy - vy0) / ch * OUT_DESK_H
         if led_glow > 0.02:
-            crop = _apply_box_glow(crop, box_px, (lx, ly), led_glow, False)
+            crop = _apply_box_glow(
+                crop, box_px, (lx, ly), led_glow, False,
+                glow_style=str(hw_cfg.get("led_glow_style", "halo")),
+            )
         if cue_alpha > 0.02:
             crop = _apply_device_cue(
                 crop,
@@ -4034,6 +4185,7 @@ def _build_two_shot_scene_videos(
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
                 bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
                 tone=str(hw_cfg.get("cue_tone", "light")),
+                led_ripples=bool(hw_cfg.get("led_ripples", True)),
                 static_bg_key=(
                     f"{cfg['slug']}_hw_desk"
                     if hw_desk_cache is not None else None
@@ -4041,12 +4193,15 @@ def _build_two_shot_scene_videos(
             )
         return crop.convert("RGB")
 
+    pulse_style = str(hw_cfg.get("led_pulse_style", "double_swell"))
+
     # Helper: Act-2/3 full room desktop frame with motion-gated sharpening.
     def comp_room_desk(
         ui: Image.Image,
         zoom: float,
         screen_wake: float = 1.0,
         sharpen: bool = True,
+        led_glow: float = 0.0,
     ) -> Image.Image:
         bw, bh = desk_img.size
         ow, oh = cfg.get("orig_desk_size", (ORIG_DESK_W, ORIG_DESK_H))
@@ -4083,6 +4238,27 @@ def _build_two_shot_scene_videos(
                 sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
             )
         crop.paste(ui_s, (dx0, dy0), ui_s)
+        if led_glow > 0.02:
+            # Single brief Act-2 LED pulse on the appliance box LED
+            # (`desk_led` inside `desk_box`) — drawn on the room
+            # outside the monitor screen so UI is never covered.
+            dbox = cfg["desk_box"]
+            box_px = (
+                (dbox[0] * sx - vx0) / cur_w * OUT_DESK_W,
+                (dbox[1] * sy - vy0) / cur_h * OUT_DESK_H,
+                (dbox[2] * sx - vx0) / cur_w * OUT_DESK_W,
+                (dbox[3] * sy - vy0) / cur_h * OUT_DESK_H,
+            )
+            lx = (cfg["desk_led"][0] * sx - vx0) / cur_w * OUT_DESK_W
+            ly = (cfg["desk_led"][1] * sy - vy0) / cur_h * OUT_DESK_H
+            crop = _apply_box_glow(
+                crop,
+                box_px,
+                (lx, ly),
+                led_glow,
+                False,
+                glow_style=str(hw_cfg.get("led_glow_style", "halo")),
+            )
         return crop.convert("RGB")
 
     # Cue timing curve for sculptural Act-1 linger (84f desk / 80f mob).
@@ -4135,7 +4311,7 @@ def _build_two_shot_scene_videos(
         # 1. Act 1 (84f, 0.00-3.50s): calm hardware linger + push-in.
         last_act1 = f0
         for i in range(84):
-            glow = _opening_glow(i, 84)
+            glow = _opening_glow(i, 84, style=pulse_style)
             ca, pt, lp, bp, fa = _cue_curve(i, 84)
             push = _act1_push_zoom(
                 i, ACT1_PUSH_START_FRAME, ACT1_PUSH_END_FRAME
@@ -4152,9 +4328,17 @@ def _build_two_shot_scene_videos(
             _write_frames(proc, wf, 1)
 
         # 3. Act 2 (18f, 2.33-3.08s): full uncropped room + screen wake.
+        # Under `single_brief` pulse style, Act 2 runs ONE brief LED
+        # pulse across wake + early zoom (total 46 frames) so the
+        # workstation's LED draws the eye once as the monitor wakes.
         for i in range(1, 19):
             t = i / 18.0
-            fr = comp_room_desk(desk_idle, 0.04 * t, t, sharpen=(i >= 14))
+            lg = (
+                _single_brief_curve(i - 1, 0, 45, 14, 0.22)
+                if pulse_style == "single_brief"
+                else 0.0
+            )
+            fr = comp_room_desk(desk_idle, 0.04 * t, t, sharpen=(i >= 14), led_glow=lg)
             if i == 14:
                 fr.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_act2.png")
             _write_frames(proc, fr, 1)
@@ -4162,8 +4346,13 @@ def _build_two_shot_scene_videos(
         # 4. Act 3 (28f, 3.08-4.25s): single glide into 60% sweet-spot.
         for i in range(1, 29):
             z = 0.04 + 0.96 * ease_in_out_cubic(i / 28.0)
+            lg = (
+                _single_brief_curve(17 + i, 0, 45, 14, 0.22)
+                if pulse_style == "single_brief"
+                else 0.0
+            )
             _write_frames(
-                proc, comp_room_desk(desk_idle, z, 1.0, sharpen=False), 1
+                proc, comp_room_desk(desk_idle, z, 1.0, sharpen=False, led_glow=lg), 1
             )
 
         # 5. Act 4 (synced to 2.6s / 6.0s headlines): answer arrives < 6.0s.
@@ -4298,7 +4487,10 @@ def _build_two_shot_scene_videos(
             lx = (hw_cfg["hw_led"][0] - mx0) / cw_raw * MOB_W
             ly = top_y + hw_cfg["hw_led"][1] / oh * band_h
         if led_glow > 0.02:
-            canvas = _apply_box_glow(canvas, box_px, (lx, ly), led_glow, True)
+            canvas = _apply_box_glow(
+                canvas, box_px, (lx, ly), led_glow, True,
+                glow_style=str(hw_cfg.get("led_glow_style", "halo")),
+            )
         if cue_alpha > 0.02:
             canvas = _apply_device_cue(
                 canvas,
@@ -4315,6 +4507,7 @@ def _build_two_shot_scene_videos(
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
                 bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
                 tone=str(hw_cfg.get("cue_tone", "light")),
+                led_ripples=bool(hw_cfg.get("led_ripples", True)),
                 static_bg_key=(
                     f"{cfg['slug']}_hw_mob"
                     if mob_hw_img is not None
@@ -4324,7 +4517,9 @@ def _build_two_shot_scene_videos(
             )
         return canvas.convert("RGB")
 
-    def comp_room_mob(zoom: float, screen_wake: float = 1.0) -> Image.Image:
+    def comp_room_mob(
+        zoom: float, screen_wake: float = 1.0, led_glow: float = 0.0
+    ) -> Image.Image:
         bw, bh = mob_img.size
         ow, oh = cfg.get("orig_mob_size", (ORIG_MOB_W, ORIG_MOB_H))
         sx, sy = bw / float(ow), bh / float(oh)
@@ -4355,6 +4550,24 @@ def _build_two_shot_scene_videos(
                 sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
             )
         crop.paste(ui_s, (dx0, dy0), ui_s)
+        if led_glow > 0.02:
+            mbox = cfg["mob_box"]
+            box_px = (
+                (mbox[0] * sx - vx0) / cur_w * MOB_W,
+                (mbox[1] * sy - vy0) / cur_h * MOB_H,
+                (mbox[2] * sx - vx0) / cur_w * MOB_W,
+                (mbox[3] * sy - vy0) / cur_h * MOB_H,
+            )
+            lx = (cfg["mob_led"][0] * sx - vx0) / cur_w * MOB_W
+            ly = (cfg["mob_led"][1] * sy - vy0) / cur_h * MOB_H
+            crop = _apply_box_glow(
+                crop,
+                box_px,
+                (lx, ly),
+                led_glow,
+                True,
+                glow_style=str(hw_cfg.get("led_glow_style", "halo")),
+            )
         return crop.convert("RGB")
 
     proc = _open_ffmpeg_writer(
@@ -4369,7 +4582,7 @@ def _build_two_shot_scene_videos(
 
     last_m1 = mf0
     for i in range(80):
-        glow = _opening_glow(i, 80)
+        glow = _opening_glow(i, 80, style=pulse_style)
         ca, pt, lp, bp, fa = _cue_curve(i, 80)
         push = _act1_push_zoom(
             i, ACT1_PUSH_START_FRAME, ACT1_PUSH_END_FRAME
@@ -4386,7 +4599,12 @@ def _build_two_shot_scene_videos(
 
     for i in range(1, 17):
         t = i / 16.0
-        fr = comp_room_mob(0.03 * t, t)
+        lg = (
+            _single_brief_curve(i - 1, 0, 41, 12, 0.22)
+            if pulse_style == "single_brief"
+            else 0.0
+        )
+        fr = comp_room_mob(0.03 * t, t, led_glow=lg)
         if i == 12:
             fr.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_act2.png")
         _write_frames(proc, fr, 1)
@@ -4394,7 +4612,12 @@ def _build_two_shot_scene_videos(
     for i in range(1, 27):
         t = i / 26.0
         z = 0.03 + 0.97 * ease_in_out_cubic(t)
-        base = comp_room_mob(z, 1.0)
+        lg = (
+            _single_brief_curve(15 + i, 0, 41, 12, 0.22)
+            if pulse_style == "single_brief"
+            else 0.0
+        )
+        base = comp_room_mob(z, 1.0, led_glow=lg)
         if t > 0.42:
             blend = min(1.0, (t - 0.42) / 0.52)
             base = Image.blend(base, mob_idle_rgb, ease_in_out_cubic(blend))

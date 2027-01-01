@@ -139,6 +139,129 @@ supplies them. Renumbering below is local to this file.
    - The session must record the rebuild and verification
      evidence in `docs/HERO_VIDEO_PIPELINE.md` and in
      `STATUS.md` in the same change.
+   - `canary-wharf-night` LED behaviour (operator, 1 Jan 2027):
+     subtle `pinpoint` glow, no concentric ripple rings,
+     LED pin-light off to one side on the front face, and
+     a SINGLE brief LED pulse in Act 1 AND a single brief
+     LED pulse in Act 2 on the workstation appliance LED
+     (not a repeating double-swell; rulebook section 3
+     rule 14 and section 4 rules apply).
+
+6. **Image-generation session state and handover notes (binding).**
+   - Standing operator instruction (1 January 2027): when
+     working on images, take note of ALL session details so
+     work can continue later at a different time.
+   - Every image generation or iteration session MUST keep
+     a persistent, human-readable `HANDOVER.md` and
+     machine-readable `session.json` (updated after every
+     paid call, mask edit, composite step, gate run or
+     critic verdict — never left only in chat memory).
+   - Minimum recorded details:
+     - Exact model and endpoint, key file path (path only,
+       never a key value), date/time (UTC), and total spend
+       (per call and running total, tokens and USD).
+     - Every API `interaction_id`, `previous_interaction_id`
+       used, and parent checkpoint mapping so any branch
+       can be resumed on the server or locally.
+     - Exact verbatim prompts, `response_format` and
+       `generation_config` (`thinking_level`, sizes) per
+       turn, input reference image paths, roles, source
+       URLs and licences, mask paths (binary vs feathered
+       paste-back), dilation and feather values, and crop
+       or placement transforms (exact numbers).
+     - Checkpoint lineage (`M_bg`, `M0`, `M_k` image file
+       paths and SHA-256 hashes), what was accepted or
+       rejected in each round and WHY (operator verbatim
+       feedback, critic verdicts and caveats).
+     - Frozen gate config JSON path and hash, measured
+       constants (`hw_box`, `hw_led`, desk back edge, pose
+       shares, shares in %) and which gates pass or fail
+       (never hide a failing gate).
+     - Builder, script or CSS changes made in the working
+       tree (file paths and purpose), uncommitted state,
+       running preview servers and ports.
+     - Explicit NEXT STEPS to resume immediately (exact
+       next command or prompt, what needs critic review or
+       operator final approval, and what must NOT be done).
+   - Location and privacy: keep full local state and
+     reference assets under
+     `~/.cache/heathandcity-hero-assets/sessions/` (outside
+     Git) and also record the current state summary and
+     `HANDOVER.md` path in `docs/HERO_VIDEO_PIPELINE.md`
+     (or a committed handover document in `docs/`) when
+     pausing or ending a task so a fresh session finds it
+     in the repository without relying on chat. Never write
+     secrets, personal data or API key values into any file.
+   - Resume rule: any new session continuing image work must
+     read the latest `HANDOVER.md` and `session.json` first,
+     verify on-disk master hashes before trusting them (in
+     case another process touched files), and continue from
+     recorded approved checkpoints and `interaction_id`s
+     rather than starting blind from scratch.
+
+7. **Mandatory stateful multi-turn API guardrails (binding).**
+   - Standing operator instruction (1 January 2027), after
+     V6–V8 drifted away from multi-turn features: never drift
+     from Google's multi-turn features when iterating images.
+     Policy alone failed once; these rules are enforced by
+     code.
+   - ALL hero plate iterations MUST run through
+     `scripts/nb_hero_session.py` on Google's direct Gemini API
+     (`gemini-nano-banana-3`) and use stateful `converse` turns
+     chained via `previous_interaction_id` (`store: true`,
+     resending `response_format` and `generation_config` on
+     every turn). Session directories for a hero run must use
+     one dedicated `--out-dir` per scene candidate line.
+   - Runner-enforced hard blocks (in `nb_hero_session.py`,
+     tested offline):
+     - Non-root `converse` and `upscale` calls with no explicit
+       `--previous-interaction-id` automatically chain to
+       `active_approved_interaction_id` — never run stateless.
+     - Passing a `previous_interaction_id` belonging to a
+       REJECTED turn (`rejected_interaction_ids`) raises
+       `ValueError` before any paid API call. Rejected turns
+       are marked with `nb_hero_session.py reject --out-dir ...`
+       (accepting a turn number or `interaction_id`). Approved
+       branch points are set with `approve`.
+     - Standalone `mask-edit` or `cutout` calls after Turn 1
+       without `--previous-interaction-id` are blocked unless
+       `--allow-standalone-reason` is given — and any such asset
+       is asset-only and NEVER promotable as a candidate.
+     - Hard binary `mask-edit` calls must NOT be used to relight
+       a scene or adjust shadows/lighting harmony: use `converse`
+       soft-mask semantic relighting (prose or drawn markup on a
+       copy) with `thinking_level: "medium"`, as Google recommends
+       for lighting/shadow adjustments.
+   - NO Python compositing, cutout placement, splicing, synthetic
+     Gaussian shadow drawing or pixel-level pasting into a
+     candidate hero plate. The candidate PNG you review, run
+     gates on and show to critics or the operator MUST be a
+     direct unmodified output file saved by
+     `scripts/nb_hero_session.py` (`turnNN_conversation_*.png`
+     or a chained direct `upscale` output). If a tiny local
+     fix is needed, ask the model via a chained `converse` turn
+     (soft-mask prose or visual markup) — never in PIL/NumPy.
+     (Pure offline measurement, gate scripts and adding overlay
+     markers on SEPARATE preview copies are allowed, never
+     saved over the candidate.)
+   - Pre-presentation gate (`scripts/verify_hero_lineage.py`)
+     MUST PASS before any candidate is shown to the operator
+     for final approval:
+     `python3 scripts/verify_hero_lineage.py --candidate <PNG> --session-dir <DIR>`
+     It verifies by SHA-256 hash that the candidate is an exact
+     unmodified model output of a chained `conversation` turn,
+     that its `previous_interaction_id` ancestry chain contains
+     zero rejected or broken turns and zero model mixing, and
+     that at least 3 distinct critic session IDs have recorded
+     `ACCEPT` (via `nb_hero_session.py record-critic`) for that
+     exact SHA-256 hash with zero `REJECT` votes.
+   - Critic review requirement: critic subagents review the
+     actual `turnNN_conversation_*.png` file produced by the
+     model (and separate annotated overlay copies if helpful,
+     never edited files). Each critic's verdict MUST be recorded
+     in `session.json` with its real subagent session ID and a
+     pass/fail on night artificial lighting coherence where a
+     scene is night-time.
 
 ---
 

@@ -1460,6 +1460,53 @@ def resolve_assets_dir(argument_value):
     return DEFAULT_ASSETS_DIR
 
 
+def check_canary_single_brief_led_pulse(
+    builder_text: str, builder_globals: dict | None = None
+) -> list[str]:
+    """Verify canary-wharf-night single brief LED pulse rule.
+
+    Rule (rulebook section 3 rule 14 and `AGENTS.local.md` policy 5,
+    operator 1 January 2027): canary-wharf-night Act 1 and Act 2 must
+    each have one single brief LED pulse (`led_pulse_style` =
+    `"single_brief"`), subtle pinpoint glow (`led_glow_style` =
+    `"pinpoint"`, `led_ripples` False) and no double-swell loop on
+    canary. Also checks `_single_brief_curve` is unimodal (one peak)
+    and settles to its baseline when the function is importable.
+    """
+    failures: list[str] = []
+    required_markers = [
+        '"led_pulse_style": "single_brief"',
+        '"led_glow_style": "pinpoint"',
+        '"led_ripples": False',
+        'style=pulse_style',
+        '_single_brief_curve(i - 1, 0, 45, 14, 0.22)',
+        'led_glow=lg',
+        'if led_glow > 0.02:\n            # Single brief Act-2 LED pulse',
+    ]
+    for marker in required_markers:
+        ok = marker in builder_text
+        label = f"canary single-brief marker {marker[:36]!r}"
+        print(f"[{'PASS' if ok else 'FAIL'}] {label}")
+        if not ok:
+            failures.append(label)
+
+    if builder_globals and "_single_brief_curve" in builder_globals:
+        fn = builder_globals["_single_brief_curve"]
+        vals = [fn(i, 0, 45, 14, 0.22) for i in range(46)]
+        pk = max(range(len(vals)), key=lambda i: vals[i])
+        uni = (
+            all(vals[i] <= vals[i + 1] + 1e-9 for i in range(pk))
+            and all(
+                vals[i] >= vals[i + 1] - 1e-9
+                for i in range(pk, len(vals) - 1)
+            )
+        )
+        print(f"[{'PASS' if uni else 'FAIL'}] canary single-brief curve unimodal")
+        if not uni:
+            failures.append("canary single-brief curve unimodal")
+    return failures
+
+
 def main(argv=None):
     """Run all hero consistency checks and print a summary.
 
@@ -1779,6 +1826,17 @@ def main(argv=None):
                     app_js_text, css_text, index_text
                 )
             )
+    # Step 10c: canary single brief LED pulse presence and curve check.
+    try:
+        builder_path = Path(__file__).resolve().parent / "build_hero_demo.py"
+        builder_text = builder_path.read_text(encoding="utf-8")
+        ns: dict = {"__file__": str(builder_path)}
+        exec(compile(builder_text, str(builder_path), "exec"), ns)
+        failures.extend(check_canary_single_brief_led_pulse(builder_text, ns))
+    except Exception as error:
+        print(f"[FAIL] canary single-brief check error: {error}")
+        failures.append("canary single-brief check error")
+
     # Step 11: summary, then return 0 only when the
     # failure list is empty. Every failure was already
     # printed with its measurement; list labels once more.

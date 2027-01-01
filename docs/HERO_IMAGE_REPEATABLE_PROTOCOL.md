@@ -1,0 +1,596 @@
+# Repeatable, Non-Regressive Hero Plate Protocol
+
+> Purpose: replace prompt-and-pray iteration with a method in
+> which an approved image can only move forwards. Derived from
+> three research studies (31 December 2026) into pixel-locked
+> model APIs, non-regressive image-editing workflows and
+> consistent evaluation, after canary-wharf-night iteration
+> repeatedly regressed passing rules.
+> Language: British Professional English throughout.
+> Binding status: governs the `hero-plate` OpenCode agent and
+> any session producing or iterating hero plates; subordinate
+> to `docs/HERO_IMAGE_CONSISTENCY_RULES.md` for numeric gates.
+
+---
+
+## 1. Why whole-frame generation regressed (findings)
+
+1. Nano Banana 3 redraws every pixel on every unmasked edit.
+   Without a mask, even a multi-turn conversational edit
+   (`previous_interaction_id`) is a full re-render of the
+   canvas: anything the prompt does not pin down is free to
+   drift (glass reflections, box pose, text zone). Stateful
+   chaining preserves prompt and reasoning history, which
+   greatly reduces instruction forgetting, but it is NOT a
+   pixel lock. On OpenRouter, `gemini-nano-banana-3` also has
+   neither `seed` nor `mask` in its `/images` schema, and
+   `temperature` does not lock image sampling (and returns
+   HTTP 400 on Google direct).
+2. A seed reproduces a stochastic draw for an identical
+   request; it does not lock pixels or enforce edit adherence
+   (and `seed` is rejected with HTTP 400 by Nano Banana 3).
+3. On Google's direct Gemini API (`v1beta` Interactions API),
+   Nano Banana 3 HAS native binary hard-mask editing:
+   `BASE_IMAGE` and `MASK` tagged with `annotations` of type
+   `image_metadata` (`reference_type` `"base_image"` and
+   `"mask"`; white >127 = edit, black <=127 = keep, exact same
+   dimensions, lossless opaque PNG, base <=2K patch budget).
+   Even native binary masks blend softly at boundary pixels
+   and do not update shadows outside the mask, so local
+   paste-back through a separate feathered paste-back mask is
+   still mandatory for bit-identical protected pixels.
+   On OpenRouter, only FLUX 3.1 exposes a binary mask in its
+   `/images` schema — and FLUX MUST NOT be used without an
+   explicit operator instruction for that turn. OpenAI masks
+   and soft markup are guidance, not locks.
+4. Models are not layout engines: numeric percentages are
+   weak hints against centre-biased priors. Scene-relative
+   anchors ("half the window height"), annotated layout
+   sketches and target rectangles guide far better; for
+   exact sizes, deterministic placement or masked iteration
+   against code-measured gates is required.
+5. Mask discipline: grow the mask past cast shadows,
+   reflections and spill BEFORE feathering. A tight
+   silhouette mask leaves the old shadow behind (the cause of
+   every "ghost box" on the desk).
+6. VLM judges drift on absolute scores and editing tasks
+   (correlation about 0.40 with humans). Hard gates must be
+   code-measured; subjective promotion must be pairwise
+   against the incumbent, with ties retaining the incumbent.
+
+## 2. Core principle: lock the approved, edit only the local
+
+An approved plate is an immutable checkpoint M_k. A new
+candidate M_(k+1) may differ from M_k ONLY inside a declared
+edit region (mask) plus its narrow feather band. Outside
+that band, pixels are guaranteed identical because the
+edited patch is pasted back locally, not accepted whole.
+
+Every generation is therefore one of three kinds:
+- Fresh master or conversational composition pass (stateful
+  `previous_interaction_id` multi-turn turn on Google direct,
+  or fresh `M0` draft), which is never installed without full
+  acceptance, code gates and critic promotion. If only part
+  of the result is wanted, it is still pasted into `M_k`
+  through a feathered mask before promotion so unchanged
+  regions of `M_k` cannot drift.
+- Local hard-mask patch edit, applied by native `BASE_IMAGE` +
+  `MASK` edit (on a <=2K base or crop) → feathered paste back
+  into `M_k` → code gates → pairwise promotion.
+- Deterministic local transform of an approved element (RGBA
+  cutout placement or deterministic grade/lip trim) followed
+  by a masked Nano Banana harmonisation pass and local paste
+  back.
+
+## 3. Model routes (decision table — updated 1 January 2027)
+
+Model rule: `gemini-nano-banana-3` ("Nano Banana 3") ONLY,
+unless the operator names another model for a specific turn.
+Iterative sessions call **Google's direct Gemini API**
+(`POST https://generativelanguage.googleapis.com/v1beta/interactions`,
+`v1beta`, key read by path from `~/vunderland/keys/google.txt`)
+so that server-side multi-turn history, thought signatures,
+native binary masks, alpha cutouts, layer decomposition and
+direct upsampling are all available. OpenRouter's
+`google/gemini-nano-banana-3` `/images` route strips all of
+those and is only a legacy fallback. Full API rules live in
+`docs/HERO_IMAGE_CONSISTENCY_RULES.md` section 13.8.
+
+1. Local patch edit <=2K (default) — native binary hard mask.
+   - Route: Google direct `BASE_IMAGE` + binary PNG `MASK`
+     (white >127 = edit, black <=127 = keep) + single-change
+     prompt, `thinking_level: "minimal"` (step to `"medium"`
+     if shadows do not blend). Omit `image_size` and
+     `aspect_ratio` (output is pinned to exact `BASE_IMAGE`
+     pixels). Then paste back locally into `M_k` through a
+     separate feathered paste-back mask.
+   - Pixel guarantee: outside paste-back feather, pixels are
+     bit-identical by construction (the model's own boundary
+     blend happens only inside our paste region).
+   - Rules: dilate mask past cast shadows, contact reflections
+     and spill BEFORE binarising; tag both images via
+     `annotations` `reference_type` (`base_image`, `mask`);
+     opaque base <=2K (e.g. `2720x1530`); never send
+     `BASE_IMAGE` without `MASK`.
+2. Conversational refinement (pose, framing, lighting) —
+   stateful `previous_interaction_id`.
+   - Route: Google direct `store: true`,
+     `model: "gemini-nano-banana-3"`, `previous_interaction_id`
+     set to the approved checkpoint turn's ID; ONE change per
+     turn. Resend `response_format` (`type: "image"`,
+     `mime_type: "image/png"`, `aspect_ratio`, `image_size`)
+     and `generation_config.thinking_level` EVERY turn.
+   - Pixel guarantee: whole frame re-renders; protected by
+     frozen code gates, pairwise promotion and the
+     branch-from-`M_k` rule (or paste only the wanted region
+     back into `M_k` when the rest must not move).
+   - Rules: never branch from a rejected turn's ID — always
+     point `previous_interaction_id` at the last APPROVED
+     checkpoint's `interaction_id`. Keep one model per chain.
+     `store: false` disables `previous_interaction_id`.
+3. Exact box size and placement — transparent cutout placed
+   in code plus masked harmonisation.
+   - Route: Nano Banana 3 transparent cutout
+     (`response_format` with `background: "transparent"` and
+     `mime_type: "image/png"`, canvas-aligned prompt) → place
+     RGBA at the exact target rectangle in code → run a
+     masked harmonisation pass over cuboid and contact shadow
+     only → local paste back.
+   - Pixel guarantee: size and position exact by code;
+     harmonisation confined to the mask.
+   - Rules: compute tight boxes with `alpha < 16`; this avoids
+     hand-matted polygons chopping the lid's back corner.
+4. Clean background `M0` from a scene — layer decomposition
+   or object-removal mask.
+   - Route: layer decomposition (`thinking_level: "high"`,
+     `mime_type: "image/png"`, omit `background` or set
+     `"auto"`) or targeted binary-mask object removal.
+   - Pixel guarantee: Layer 0 is regenerated across the
+     whole frame — blend Layer 0 into the original ONLY
+     inside a dilated mask of removed objects.
+   - Rules: never set `background: "transparent"` for layer
+     decomposition (it makes Layer 0 transparent); read all
+     `image` blocks from `steps`, not only `output_image`.
+5. Disambiguation or global lighting harmony — soft mask.
+   - Route: drawn circle/box/arrow on a copy (or clean Image 1
+     plus marked Image 2 with explicit roles) and
+     `thinking_level: "medium"`.
+   - Pixel guarantee: guidance only — verify with gates and
+     paste locally if surrounding pixels must stay fixed.
+   - Notes: Google's recommended default when natural cast-
+     shadow updates are needed or region is above 2K.
+6. Legacy crop-patch fallback (OpenRouter `/images` only).
+   - Route: crop `M_k` with 25–50% margin → NB3 edit on
+     OpenRouter `/images` → downscale Lanczos to exact crop
+     pixels → paste into `M_k` through feathered mask.
+   - Pixel guarantee: outside feather, bit-identical.
+   - Rules: only when Google direct Paid Tier is unavailable
+     and the operator agrees; OpenRouter $1.50 credit floor
+     applies.
+7. Draft-then-finish economy (mandatory, 1 January 2027).
+   Explore composition cheaply at `"image_size": "1K"` (with
+   `thinking_level: "minimal"` for follow-ups) and run local
+   fixes as 1K or small-crop hard masks (`BASE_IMAGE` >=512 px
+   on both sides). Move to a single 2K refinement pass only
+   when 2K detail is genuinely needed — and treat a 1K->2K
+   size change as a new render that must re-pass gates and
+   pairwise critic promotion, because changing `image_size`
+   re-renders rather than enlarges. Only after the final
+   composition checkpoint is approved by the operator run
+   the ONE expensive finish: `task: "upscale"` to `"4K"`
+   (`$0.1134`) chained via `previous_interaction_id` with
+   NO text prompt. Ten 1K drafts (~$0.034 each) cost about
+   what two or three 4K renders would. Never use a 4K prompt
+   edit to finish a 1K draft.
+8. Native 4K finish — direct upsampling (`task: "upscale"`).
+   - Route: Google direct `generation_config.image_config.task`
+     `"upscale"`, `response_format` with `type` `"image"`, `image_size`
+     `"4K"` and `mime_type` `"image/png"`,
+     `previous_interaction_id` of approved checkpoint (or
+     image-only `input`), with NO text and NO `aspect_ratio`.
+   - Pixel guarantee: composition-preserving upsample (still
+     re-measure and re-run gates on the 4K result).
+   - Rules: `2720x1530` → `5440x3060`; `1344x756` →
+     `5376x3024`. Sending text or `aspect_ratio` returns
+     HTTP 400. Re-measure `hw_box`/`hw_led` on 4K and re-run
+     all gates before install.
+
+Never send `seed`, `temperature`, `top_p`, `top_k` or
+`max_output_tokens` to `gemini-nano-banana-3` (HTTP 400 or
+ignored/deprecated; `temperature` never locks diffusion
+sampling). Always set `mime_type: "image/png"` on
+`response_format` (omitting it defaults to JPEG on opaque
+Nano Banana 3 outputs and degrades protected pixels).
+
+## 3.1 Multi-turn session, branching and state persistence
+
+1. Two kinds of turn — keep them separate in `session.json`:
+   - Conversational follow-ups use `previous_interaction_id`
+     to carry prompts, rules and encrypted thought
+     signatures automatically on Google servers. Parameters
+     `response_format`, `generation_config`, `tools` and
+     `system_instruction` are NOT inherited — resend them
+     every turn. On server storage, Paid Tier keeps
+     interactions 55 days (`store: true`).
+   - Hard-mask and standalone reference turns pass `input`
+     parts explicitly. Do NOT assume a prior `MASK` or
+     `BASE_IMAGE` persists on a later
+     `previous_interaction_id` turn; re-attach `BASE_IMAGE`
+     and `MASK` (with their `annotations` tags) on every
+     masked edit.
+2. Branching without regression: because `previous_interaction_id`
+   lets any turn point at ANY earlier stored `interaction.id`,
+   a rejected candidate at turn `t` is never chained into.
+   For the next attempt at the same change, set
+   `previous_interaction_id` to the `interaction_id` of the
+   last APPROVED checkpoint `M_k` (or pass `M_k` itself as
+   `BASE_IMAGE` with a fresh mask), and state the single
+   measured failure numbers in the new prompt. This replaces
+   the old "never feed rejected images back" rule with a
+   stronger guarantee: the model never even sees rejected
+   branches in the active context chain.
+3. Stateless fallback (only if server storage must be off):
+   with `store: false` and Interactions API, pass `input` as
+   the ordered list of `Step` objects (`user_input`, then
+   prior `thought` steps with `signature` and `model_output`
+   steps verbatim, then the new `user_input`). Never send a
+   top-level `steps` field (HTTP 400). On `generateContent`
+   REST, append the entire prior model `Content` with every
+   `thoughtSignature` intact — Nano Banana 3 enforces thought
+   signatures with HTTP 400 even at `thinking_level` set to
+   `"minimal"`.
+4. Local `session.json` (outside Git) is written atomically
+   after every API response before running gates or critics,
+   storing `interaction_id`, parent IDs, checkpoint ID,
+   verbatim prompt, exact `response_format` and
+   `generation_config`, input/mask paths and hashes,
+   measured box/LED coordinates, frozen gate-config hash,
+   token usage and USD cost, and pairwise critic votes.
+   This guarantees that both the model's conversation
+   history and our rule/gate history survive context
+   compaction and session restarts.
+5. Cost hygiene on Google direct: Paid Tier only (Free Tier
+   has 0 requests/day quota for `gemini-nano-banana-3` — it
+   returns HTTP 429). Before a new session, confirm Paid Tier
+   with at most one $0.0336 1K smoke test or an active Paid
+   Tier confirmation in this session. Standard unit costs:
+   1K $0.0336, 2K $0.0504, 4K $0.1134, 8K $0.3402 per image
+   output, plus $0.00168 per 1,120-token reference image
+   input and $7.50 per 1M text/thinking tokens (`minimal`
+   thinking keeps thinking cost tiny). On HTTP 402 or 429,
+   stop immediately and ask the operator — never retry in a
+   loop. Read the key from `~/vunderland/keys/google.txt` by
+   path; never print it or assume `GEMINI_API_KEY` matches it.
+
+## 4. Step-by-step procedure
+
+### Phase A — Master room M0 (once per scene pair)
+
+1. Generate (or choose from an already-approved draft) an
+   EMPTY ROOM: no cuboid, no monitor, no props (or with props
+   only where Act 2 already defines them). Specify the
+   composition in scene-relative terms and include:
+   - flat frontal glass wall, no corner; reflective glass
+     with interior reflections;
+   - mullions plumb and placed in tower gaps, leaving the
+     central pane free of any mullion behind the future box;
+   - dark soffit, no white/cream border at the top edge;
+   - a calm dark zone directly above the planned lid position
+     for the headline (dark water or dark sky);
+   - desk wood running cleanly to the bottom border.
+2. Freeze a versioned gate config (`scripts/hero_gates.py` or
+   a JSON config referenced by it) with exact ROIs and
+   thresholds. Measure M0 with code.
+3. Two independent critics plus brand review (per the
+   rulebook critic rule) judge M0. Only after two accept does
+   it become checkpoint M0, saved outside the repository with
+   its prompt, settings, measurements and gate-config hash.
+
+### Phase B — Insert or adjust the cuboid locally (repeat until accepted)
+
+For each iteration, change ONE thing only.
+
+1. Declare the target rectangle in logical units (centre-x,
+   width, height, bottom contact y) from the specification.
+   Draw a simple layout-sketch reference showing the exact
+   target rectangle (labelled, on a plain background) to act
+   as a visual size cue in addition to scene-relative prose
+   ("its height is about half the visible height of the left
+   window pane").
+2. Build the edit mask over the EXISTING object if one is
+   present: silhouette DILATED past its cast shadow,
+   reflection and spill (typically 25–50% margin for a move
+   or size change; more where a large shadow must be
+   removed), then feathered. Two separate masks: hard edit
+   region for the model, feathered paste-back mask for local
+   compositing.
+3. Build the `BASE_IMAGE` and binary `MASK` at the SAME exact
+   pixel size:
+   - Preferred (native hard mask on Google direct): scale or
+     crop `M_k` to a fully opaque PNG `BASE_IMAGE` between
+     512x512 and the 2K budget (~4.2 MP, up to `2720x1530` at
+     16:9 — never above 2K, never `"4K"`/`"8K"` image_size).
+     Binary `MASK` is an opaque RGB `image/png` with pure
+     white (255) inside the dilated edit region and pure
+     black (0) outside, exact matching `WxH`, EXIF-transposed
+     beforehand. Call `/v1beta/interactions` with both tagged
+     under `annotations` (`reference_type` `base_image` and
+     `mask`), `response_modalities: ["text", "image"]`,
+     `response_format` `{type: "image", mime_type: "image/png"}`
+     (OMIT `image_size` and `aspect_ratio` — output is pinned
+     to `BASE_IMAGE` dimensions) and `generation_config`
+     `{thinking_level: "minimal"}` (or `"medium"` when shadow
+     blending needs more planning).
+   - Fallback crop route (if working on a tiny region without
+     masks or on OpenRouter): crop `M_k` with 25–50% margin,
+     resize Lanczos to about 1024–1536 px wide, pass the
+     layout sketch as a second reference with explicit role
+     labels, set `aspect_ratio` to the crop ratio and
+     `image_size: "1K"` (or `"2K"`), `mime_type: "image/png"`.
+4. Verify returned PNG dimensions equal `BASE_IMAGE` pixels
+   exactly for native hard-mask edits (they are pinned;
+   mismatch means the API error or task mode was wrong — do
+   NOT blind-resize an unexpected shape). For the legacy crop
+   route, downscale the model output with Lanczos to the exact
+   crop pixel size. Colour- and grain-match in the overlap
+   ring before compositing.
+5. Paste back into `M_k` with the separate feathered
+   paste-back alpha mask (not the model's binary mask):
+   `out = patch * M_paste + M_k * (1 - M_paste)`. Save as
+   lossless PNG. Keep the un-edited background bytes intact.
+6. Run code gates (section 6). Any hard gate fail → reject;
+   the next attempt branches again from `M_k` (never from
+   the failed candidate and never with
+   `previous_interaction_id` pointing to the failed turn's
+   ID — use `M_k`'s recorded approved `interaction_id`, or
+   pass `M_k` fresh as `BASE_IMAGE`) with the measured
+   failure numbers in the prompt.
+7. If code gates pass, run subjective pairwise promotion
+   (section 7). Promotion makes this candidate the new
+   checkpoint M_(k+1). On any tie, position flip or
+   ambiguity, M_k remains incumbent — nothing regresses.
+
+### Phase C — Micro-fixes (lip, small artefacts)
+
+Each micro-fix is its own crop → edit → paste-back (or a
+deterministic local operation applied ONLY to a region where
+the model output is simple and verified by crop inspection).
+Never run a full-frame edit to fix a local blemish.
+
+### Phase D — Native 4K finish and non-regression check
+
+1. Finish the final approved plate at native resolution with
+   one same-plate Nano Banana 4K generation using the plate
+   itself as reference, `output_format: "png"`.
+2. Re-measure box, LED (and screen) coordinates on the 4K
+   master; re-run all numeric gates and non-regression checks
+   (mullion positions, skyline geometry) against the approved
+   1K/2K checkpoint.
+3. If the 4K finish drifts on a local element (e.g. box
+   position), correct it locally or repeat the finish once.
+   Never accept drift by loosening the frozen gates.
+
+## 5. Prompt templates (verbatim)
+
+1. Native binary hard-mask edit (Google direct `BASE_IMAGE` +
+   `MASK`; mask pixels are never drawn over `BASE_IMAGE`):
+
+```
+Edit ONLY the white-masked region of the base photograph; black-masked pixels are locked. Change ONLY: <single named change, stated relative to scene features — e.g. "remove the dark horizontal desk lip at the very bottom and continue the walnut desk surface and its natural wood grain seamlessly to the bottom edge of the frame">.
+
+Blend the edit naturally across the boundary into the surrounding scene: match the photograph's existing lighting direction, warm interior colour temperature, noise/grain level, sharpness and perspective. Include natural contact shadows and soft desk reflections inside the masked area only.
+
+Everything outside the masked edit area — camera, framing, window mullions, glass reflections, sky, towers, water, cuboid pose and LED — must stay identical. Do not add text, logos, people, monitors or extra objects.
+```
+
+Note: binary masks are hard spatial constraints; when you
+also need explicit layout dimensions, draw those on a separate
+labelled layout-sketch reference image (tagged as an untagged
+third reference image with `base_image` still explicitly
+tagged on the base image — untagged extra images are allowed,
+only untagged MULTIPLE non-mask images with a mask fail HTTP
+400). Describe the sketch's role in text.
+
+2. Stateful conversational follow-up on Google direct
+   (`previous_interaction_id` = approved checkpoint's
+   `interaction_id`; text-only `input`, full `response_format`
+   and `generation_config` resent):
+
+```
+Previous turn's result was reviewed against our fixed rules. Make ONE change only, to <named feature>: <specific measured correction relative to scene anchors — e.g. "rotate the cuboid slightly so the front face covers about two-thirds of its visible width and one narrow side face about one-third, keeping its full flat top including its back corner visible">.
+
+Do NOT re-interpret or move anything that already passed:
+- keep the exact same camera position, focal length, horizon line and perspective as the previous image;
+- keep the window wall one flat frontal plane with the same mullion positions, plumb verticals and interior ceiling/cove reflections in the glass; no mullion splitting a tower or behind the cuboid;
+- keep the ceiling soffit dark with NO white or cream border along the top edge;
+- keep the cityscape close, photographic, crisp and muted (no bloom, sparkle or painterly strokes, no bank signage);
+- keep the calm dark water band directly above the lid clean and dark for the headline;
+- keep the cuboid unbranded matte-black with its tiny unlit amber LED pin-light on the front face (no glow or halo), centred horizontally and its base on the desk with a natural contact shadow;
+- keep the walnut desk wood running cleanly to the bottom border with NO dark lip or apron band.
+
+Do not render any text, callouts or logos in the image.
+```
+
+3. Legacy crop route (OpenRouter or unmasked crop edit —
+   fallback only):
+
+```
+You are editing a cropped region of an approved architectural night photograph. The first reference image is the crop to edit. [If a layout sketch is attached:] The second reference image is a LAYOUT SKETCH ONLY — use the labelled rectangle's position and size as the target for the object, and do not reproduce its lines or labels in the image.
+
+Change ONLY: <single named change, stated relative to scene features — e.g. "make the appliance slightly smaller so its height is about half the visible window height above it, and rest its base at the same desk line">.
+
+The result of this change must: <restate target facts — position relative to desk, window, mullions; the surrounding desk wood and dark water must be rebuilt seamlessly with natural grain and lighting, including around the contact shadow and its soft reflection>.
+
+Preserve EXACTLY: the camera, perspective, window mullions, glass reflections, sky, towers, water, lighting direction and colour, desk material and grain, and everything outside the area you must change. Match the photograph's existing noise/grain and sharpness.
+
+Do not add, move, resize or restyle anything else. No text, no logos, no people, no monitor or extra objects.
+```
+
+4. Direct upsampling to 4K (`task: "upscale"`): **NO PROMPT
+   TEXT AT ALL** (sending any text with `task: "upscale"`
+   returns HTTP 400). Pass `previous_interaction_id` of the
+   approved checkpoint turn (omit `input`, or pass image-only
+   `input` with 1 to 14 images) plus only the
+   `generation_config` and `response_format` JSON specified
+   in section 3.
+
+## 6. Code gates (frozen once calibrated)
+
+Gate config lives in a versioned file; its hash is logged
+with every candidate. Never adjust a threshold to make a
+candidate pass — fix the image or change method.
+
+1. Top edge: fixed ROI y∈[0, 0.04] — fraction of pixels with
+   Rec.709 luminance ≥ 240 (and mean luminance ceiling).
+2. Bottom lip: bottom 20 rows mean luminance vs rows just
+   above — must be within 15% of the wood reference (and not
+   a uniform dark band).
+3. Box geometry (measured by code on a declared ROI or
+   verified segmentation): width %, height %, centre-x %,
+   bottom contact % against the target tolerances.
+4. Pose (measured on the front-corner arris): front % and
+   side % bands, lid present (never left to VLM estimation).
+5. Text zone: fixed ROI above the planned lid — luminance
+   p50 and p95 and Canny edge density against fixed ceilings
+   (percentiles, not means, so stray pixels cannot skew it).
+6. Non-regression (local patch edits):
+   - pixels outside the dilated edit mask + feather: L1 < 20
+     on at least 99% (by construction must be 100%);
+   - mullion vertical-line x positions (Hough) matching the
+     master M0 within 5 px, ≥90% agreement both ways;
+   - ORB feature displacement inside protected zones
+     median ≤ 2 px (catches model-induced reframing inside
+     the crop boundary);
+   - seam check: gradient energy along the mask boundary not
+     exceeding surrounding background levels materially.
+
+## 6.1 Mandatory multi-critic iteration loop before operator sight (1 Jan 2027)
+
+Operator standing rule (1 January 2027): "Have multiple subagents
+critique each iteration and improve it before passing to the user
+for final approval."
+
+1. EVERY iteration — every fresh draft, multi-turn edit, hard-mask
+   patch, cutout placement or 4K finish — MUST be reviewed by at
+   least TWO independent critic subagents before it is passed to
+   the operator. Showing unreviewed or singly-reviewed work is
+   prohibited.
+2. Each critic subagent receives the image files, a measured gate
+   summary and the current operator brief, with NO knowledge of
+   prior critic verdicts or round scores (so it judges fresh and
+   never rubber-stamps). At least one critic judges photographic
+   realism / architecture and at least one judges brand fit,
+   cuboid presence, desk grounding and overlay composition.
+3. On any REJECT from a critic (or on a code hard-gate failure):
+   NEVER show that candidate to the operator. Instead record the
+   named blockers verbatim, change ONE targeted thing at a time
+   (respecting section 9's two-fail method-change rule), re-run
+   code gates and send the improved candidate to a fresh set of
+   (or the resumed) multiple critic subagents.
+4. Repeat this critique → improve → re-critique loop until:
+   - code gates pass (or every remaining non-pass metric is
+     explicitly documented with a rulebook-sanctioned reason —
+     never hidden and never threshold-loosened), AND
+   - ALL reviewing critic subagents (minimum two independent
+     critics, with brand critic included) return `ACCEPT`, with
+     pairwise champion–challenger preference over the incumbent
+     `M_k` where an incumbent exists (ties keep `M_k`).
+5. ONLY then is the candidate passed to the operator for FINAL
+   APPROVAL, presented with its measured numbers, verbatim critic
+   caveats and costs. Operator final approval is still required
+   before any master installation, upscaling finish over an
+   unapproved draft, scene rebuild, commit or push (commit/push
+   additionally require explicit instruction in that turn).
+
+## 7. Subjective promotion — pairwise, never absolute scores
+
+1. Only subjective constructs (photographic realism, brand
+   fit, overall composition) are judged by VLM critics; hard
+   gates are already decided by code.
+2. Champion–challenger format: Candidate X and Candidate Y
+   are the INCUMBENT (last approved) and the CHALLENGER in
+   randomly assigned, neutral order. No filenames, no round
+   numbers, no previous scores or prose critiques in the
+   prompt.
+3. Each judge is asked twice with the order reversed. A
+   judge's vote counts only if consistent in both orders; a
+   flip counts as abstention and increments the position-flip
+   rate (if above ~15% on close pairs, escalate to the
+   operator).
+4. Promotion rule: all code gates pass, and two independent
+   critics (or a panel majority of consistent votes)
+   prefer the challenger with none consistently preferring
+   the incumbent. Default on any tie or uncertainty: KEEP
+   THE INCUMBENT. Nothing is shown to the operator as a
+   "winner" unless it has been promoted or is a brand-new
+   master M0 under presentation with its measured numbers.
+
+## 8. Iteration log and session handover (every candidate, no exceptions)
+
+Binding session-detail rule (`AGENTS.local.md` policy 6,
+operator instruction 1 January 2027): every image session
+keeps BOTH `session.json` (machine-readable per-call log) and
+`HANDOVER.md` (plain-language state summary plus "NEXT STEPS
+TO RESUME") updated continuously after every call, composite,
+gate run and critic round — so work can pause and resume days
+later at a different time with no loss of context. Include
+running spend in USD, all `interaction_id` links and branch
+parents, verbatim prompts/settings, mask and transform
+parameters, checkpoint SHA-256 hashes, critic scores/verdicts
+and operator feedback verbatim, code changes and uncommitted
+state, and what must NOT be repeated. On pause or task end,
+also write the `HANDOVER.md` path and short state summary
+into `docs/HERO_VIDEO_PIPELINE.md` so the repository itself
+points any fresh session to the exact resume point.
+
+Record each candidate in `session.json` / `HANDOVER.md` and
+in `docs/HERO_VIDEO_PIPELINE.md` (prompt verbatim, cost,
+balances, and parent paths always logged locally):
+
+```
+Candidate id / timestamp:
+Parent checkpoint (M_k path and approved interaction_id):
+Parent_interaction_id actually passed on this turn (MUST be
+  the approved M_k ID, never a rejected candidate's ID):
+Interaction ID returned by Google (or OpenRouter request ID):
+Model / endpoint (`gemini-nano-banana-3` on Google direct
+  `/v1beta/interactions`, or OpenRouter fallback) /
+  store flag / thinking_level / response_format JSON:
+Input images and their labelled roles (base_image vs mask vs
+  layout sketch vs clean original vs marked copy):
+Mask path, binary dilation and feather values (separate
+  model binary mask vs paste-back feathered mask):
+Pixel sizes: BASE_IMAGE, MASK, returned PNG (verify
+  BASE_IMAGE == returned PNG size on hard-mask turns):
+Single variable changed:
+Verbatim prompt:
+Code gate results (numbers, gate_config_hash) AND explicit
+  box/LED measurement output (see rulebook section 13.8.8):
+Pairwise votes (both orders, position-flip flag) and two
+  independent critic ACCEPT/REJECT verdicts:
+Outcome: rejected (kept incumbent M_k) / promoted M_(k+1) /
+  operator decision:
+Token usage (input, cached, thought, image output) and
+  computed USD cost (Google direct) or OpenRouter balance
+  before and after:
+```
+
+## 9. Stopping rules (prevents endless loops)
+
+- Same gate failing twice in a row from different prompts →
+  change method (binary hard mask → visual-markup soft mask →
+  RGBA cutout placed in code + masked harmonisation → layer
+  decomposition for clean background → re-render room with
+  geometry redesigned), never repeat the same prompt style a
+  third time. Remember: a different `interaction_id` branch
+  from `M_k` with the same wording is still the same method.
+- Budget and billing floors:
+  - On Google direct: Nano Banana 3 requires Paid Tier. Stop
+    immediately on HTTP 402 or HTTP 429 (quota/billing) and
+    report to the operator — never retry loops on 402/429.
+  - On OpenRouter fallback: stop paid calls below $1.50
+    balance; report the balance and stop. Do not spend the
+    last of the balance on speculative full-frame drafts.
+- Operator approval is always required before any master is
+  installed or rebuilt, and no commit or push happens without
+  explicit operator instruction in the current turn.

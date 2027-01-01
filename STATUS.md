@@ -2291,6 +2291,35 @@
         scale or push-in changes are trialled one scene at a
         time on preview (logged as pipeline item `57.`).
         Checker, site and private-data checks pass.
+144. **Canary Wharf night hero W3 4K + pair-matched Act 2 + single brief
+     LED pulse (1 January 2027):**
+     - Operator-approved W3 (`turn03_conversation_0.png`, 23.51%w hero
+       scale, warm low-key night artificial lighting, LED on right side
+       of front face, dimmed ceiling reflections) finished at 4K via
+       chained Google Nano Banana 3 `upscale` (`previous_interaction_id`
+       wire-verified on every step) into `canary_wharf_night_hw_hero_4x.png`
+       (`5376×3024`). Pair-matched Act 2 built on the same background
+       (monitor centred, matching appliance on the right) and finished
+       at 4K into `canary_wharf_night_desktop_4x.png` (`5376×3024`).
+     - Multi-turn anti-drift guardrails in code: `nb_hero_session.py`
+       enforces auto-chaining before `build_request` (fixing the earlier
+       build-before-guardrail bug that left requests unchained on the
+       wire), `reject` blocks branching from rejected turns, and
+       `verify_hero_lineage.py` (exit 0 on both 4K masters) verifies
+       exact model output SHA-256, wire ancestry free of rejected turns
+       and 3 distinct critic ACCEPT votes on the exact hash.
+     - Single brief LED pulse in Act 1 AND Act 2 (`led_pulse_style:
+       "single_brief"`, `led_glow_style: "pinpoint"`, `led_ripples: False`),
+       one unimodal swell peaking in Act 1 at frame 22 and in Act 2 at
+       frame 106 with calm settle — verified on encoded MP4 pixels and
+       live Chromium at 1920×930 and 390×664.
+     - Constants and cache-busters synced (`hw_box`, `hw_led`, `desk_scr`,
+       `desk_box`, `desk_led`, `ACT1_DESKTOP_BOX_TOP_MP4` `978.1`, desktop
+       `?v=34` URLs, `js/app.js?v=20270101a`); rebuilt only `--scene
+       canary-wharf-night --desktop-only` (MP4 3,080,432 bytes, 10.125 s;
+       mobile unchanged). `verify_hero_image_consistency.py`,
+       `verify_site.py` and `verify_no_private_data.py` all pass.
+       Full evidence in `docs/HERO_VIDEO_PIPELINE.md`.
 
 ## 2. Next
 

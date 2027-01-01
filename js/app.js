@@ -347,7 +347,7 @@ function initCinemaOpener() {
   // checker asserts every value against the builder again.
   const ACT1_DESKTOP_BOX_TOP_MP4 = {
     "city-office": 973.37,
-    "canary-wharf-night": 876.19,
+    "canary-wharf-night": 978.1,
     "hampstead-garden": 970.25,
     "mayfair-evening": 784.76,
     "harley-street-clinic": 676.19
