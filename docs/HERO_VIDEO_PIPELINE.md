@@ -2393,3 +2393,49 @@ Earlier V5 note above is historical and superseded.
   - `scripts/verify_hero_image_consistency.py` updated with `smooth_zoom`
     markers (`RESULT: PASS`); `verify_site.py` and
     `verify_no_private_data.py` both pass.
+
+### Morning Briefing (`mayfair-evening`) Act 1 device scale fix — 1 January
+2027 (`?v=36`)
+
+- Operator feedback: loves the image ("I love the image for the morning
+  briefing"), found the Act 1 device too big ("the device is too big in
+  act 1") and clarified it should still read as a hero ("I still expect
+  it to be bigger as it's a hero image just not that big").
+- Original `hw_box` `(426, 412, 932, 628)` was **37.65%w × 28.57%h**
+  (much larger than Canary 23.51%w and Hampstead 25.90%w).
+- Multi-turn lineage on Google direct Nano Banana 3 (policy 7, session
+  `~/.cache/heathandcity-hero-assets/sessions/mayfair-scale-2027-01-01/`):
+  Turn 1 `converse` anchor → Turn 2 `converse` resize
+(`turn02_conversation_0.png`,
+  `previous_interaction_id` wire-verified to Turn 1) → operator approved
+  (*"Yes that's better"*) → Turn 3 `upscale` 4K (`turn03_upscale_0.png`,
+  5376×3024, `previous_interaction_id` wire-verified to Turn 2).
+  Zero Python pixel compositing on the master; spend for the session
+  $0.2123.
+- Gate: `verify_hero_lineage.py` exited 0 on the exact 4K SHA-256
+  (`f8a23f4794d499ea...`, saved in `M2_4k_lineage_verification.json`)
+  with 4 distinct critic session ACCEPT votes recorded and 0 REJECTs.
+  Operator M2 approval plus multi-critic check satisfied before install.
+- Installed
+`~/.cache/heathandcity-hero-assets/upscaled_4x/mayfair_evening_hw_hero_4x.png`
+  (byte-identical SHA-256 to `turn03_upscale_0.png`); previous master
+  and desktop MP4/poster backed up in
+  `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_mayfair_2027_01_01/`.
+- Constants remeasured on 4K pixels, expressed in logical `1344×756`:
+  - `hw_box = (463.25, 432.75, 890.25, 628.75)` → **31.77%w × 25.93%h**,
+    centre x **50.35%**, top **57.24%**, bottom contact **83.17%**
+    (inside rulebook 83.1–87.3% band; hero proportion relative to Act 2
+    improved from 3.9× to 3.3×).
+  - `hw_led = (845.38, 497.72)` (amber LED on right side of front face).
+  - `ACT1_DESKTOP_BOX_TOP_MP4["mayfair-evening"] = 824.29` in `js/app.js`
+    (`432.75 × 1440 / 756`); desktop `?v=36` poster/video URLs in
+    `index.html`; `js/app.js?v=20270101b` cache-buster bumped.
+- Rebuilt `python3 scripts/build_hero_demo.py --scene mayfair-evening
+--desktop-only`
+  → `img/hero-mayfair-evening-desktop.mp4` = 3,354,530 bytes (3.35 MB,
+  <3.5 MB cap), poster 198,512 bytes. Mobile MP4/poster untouched (`?v=18`).
+- Verified: `verify_hero_image_consistency.py` `RESULT: PASS`,
+  `verify_site.py` pass, `verify_no_private_data.py` clean, and live
+  Playwright Chromium at 1920×930 and 390×664 confirmed callout/headline
+  alignment above the resized lid, LED glow anchored on `hw_led` and
+  seamless whip-pan to unchanged Act 2 room.

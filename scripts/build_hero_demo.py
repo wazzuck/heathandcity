@@ -246,9 +246,13 @@ TWO_SHOT_SCENES = {
     },
     "mayfair-evening": {
         "hw_base": "mayfair_evening_hw_hero_4x.png",
+        # Logical 1344x756 space on native 4K master (5376x3024,
+        # 4K hw_box [1853, 1731, 3561, 2515], 4K LED centroid
+        # (3381.53, 1990.86)). Reduced from 37.65%w to 31.77%w on
+        # operator approval 1 Jan 2027 (M2 -> chained 4K upscale).
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (426.0, 412.0, 932.0, 628.0),
-        "hw_led": (882.0, 484.0),
+        "hw_box": (463.25, 432.75, 890.25, 628.75),
+        "hw_led": (845.38, 497.72),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         # Mobile full-width sculptural crop (x0, x1) feathered into room.
         "mob_hw_x": (300.0, 1058.0),

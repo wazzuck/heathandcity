@@ -2336,6 +2336,21 @@
      - `verify_hero_image_consistency.py` (`RESULT: PASS`),
        `verify_site.py` and `verify_no_private_data.py` pass.
 
+146. **Morning Briefing (`mayfair-evening`) Act 1 hero scale reduced
+     (`?v=36`, 1 January 2027):**
+     - Operator approved M2 (`Yes that's better`) after reducing the
+       oversized 37.65%w Act 1 box to 31.77%w (hero scale preserved,
+       consistent with other non-St Paul's heroes). Generated via
+       policy-7 multi-turn `converse` then chained 4K `upscale` on
+       Google direct (`verify_hero_lineage.py` exit 0, 4 critic
+       ACCEPTs on exact SHA-256, no Python compositing).
+     - Updated `hw_box` `(463.25, 432.75, 890.25, 628.75)`, `hw_led`
+       `(845.38, 497.72)`, `ACT1_DESKTOP_BOX_TOP_MP4` `824.29` and
+       desktop `?v=36` URLs (`js/app.js?v=20270101b`); rebuilt Mayfair
+       desktop only (MP4 3.35 MB); mobile unchanged.
+     - `verify_hero_image_consistency.py`, `verify_site.py`,
+       `verify_no_private_data.py` and live Chromium checks pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
