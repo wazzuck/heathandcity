@@ -2358,3 +2358,38 @@ Earlier V5 note above is historical and superseded.
     MP4 playback, near-box headline alignment and fade at wake, pair-matched
     whip-pan and UI overlay on `desk_scr`.
 - NOT committed or pushed to Git (no git commit/push performed).
+
+
+### Smooth zoom fix (`smooth_zoom`) — 2027-01-01 17:07 UTC (`?v=35`)
+
+- Operator feedback: *"The images are good, but the zoom in motion is not
+  smooth."*
+- Root causes measured in the baked Two-Shot curves (not image quality):
+  1. Integer crop quantisation: `Image.crop((vx0, vy0, vx0 + cw, vy0 + ch))`
+     rounds float crop bounds to whole master pixels before resizing to
+     2560×1440, stepping magnification in irregular 0/1/2/5 px jumps.
+  2. Legacy whip-pan (`_whip_pan_frame`) froze both plates at constant
+     offsets (`-shift*0.5` and `+shift*0.5`) and crossfaded them while
+     blur radius jumped — a stop-flash rather than a camera pan.
+  3. Split wake/zoom curves (`0 → 0.04` linear over 18f then `0.04 → 1.0`
+     cubic over 28f) caused a post-whip hitch and peak feature travel of
+     **86.5 px/frame** at 2560px, which strobes on 24fps window lines.
+- Fix (scoped to `canary-wharf-night` via `hw_cfg["smooth_zoom"] = True`;
+  all other scenes verified bit-identical against HEAD):
+  - `_crop_resize_float()` uses `Image.transform` with a float `AFFINE`
+    matrix (sub-pixel continuous crop origin and scale; Act 1 scale curve
+    matches theory to RMS 0.000061 with 0 negative steps).
+  - `_whip_pan_continuous()` renders a true sliding rail pan over the same
+    8 frames (landslides `img_a` off left and brings `img_b` in from right,
+    motion blur proportional to per-frame travel).
+  - One continuous 46-frame `smootherstep` zoom curve from wake into the
+    60% sweet-spot (peak travel halved from 86.5 to 42 px/frame), exact
+    frame counts preserved (243 frames, 10.125 s), LED pulse unimodal
+    (`_single_brief_curve(k - 1, 0, 45, 14, 0.12)` across the 46 frames).
+  - `desk_crf` set to 29 (3,084,344 bytes = 3.08 MB, under 3.5 MB cap).
+  - Rebuilt `img/hero-canary-wharf-desktop.mp4` and poster (`--scene
+    canary-wharf-night --desktop-only`), bumped desktop URLs to `?v=35`
+    in `index.html`. Mobile untouched (`?v=18`).
+  - `scripts/verify_hero_image_consistency.py` updated with `smooth_zoom`
+    markers (`RESULT: PASS`); `verify_site.py` and
+    `verify_no_private_data.py` both pass.

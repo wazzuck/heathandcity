@@ -1482,6 +1482,9 @@ def check_canary_single_brief_led_pulse(
         '_single_brief_curve(i - 1, 0, 45, 14, 0.22)',
         'led_glow=lg',
         'if led_glow > 0.02:\n            # Single brief Act-2 LED pulse',
+        '"smooth_zoom": True',
+        'def _crop_resize_float(',
+        'def _whip_pan_continuous(',
     ]
     for marker in required_markers:
         ok = marker in builder_text

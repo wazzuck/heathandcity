@@ -2321,6 +2321,21 @@
        `verify_site.py` and `verify_no_private_data.py` all pass.
        Full evidence in `docs/HERO_VIDEO_PIPELINE.md`.
 
+145. **Canary Wharf smooth zoom and continuous rail whip-pan
+     (1 January 2027, `?v=35`):**
+     - Fixed non-smooth zoom reported on W3 installation by enabling
+       `smooth_zoom` on `canary-wharf-night`: floating-point affine
+       crops (`_crop_resize_float`, no integer PIL crop rounding), a
+       true sliding rail whip-pan (`_whip_pan_continuous`, replacing
+       the static crossfade-flash) and one continuous 46-frame
+       smootherstep glide from wake into the 60% sweet-spot (halving
+       peak travel from 86.5 to 42 px/frame).
+     - Other scenes verified bit-identical; frame count and 10.125 s
+       duration unchanged; `desk_crf` 29 keeps MP4 at 3.08 MB;
+       desktop URLs bumped to `?v=35`, mobile unchanged.
+     - `verify_hero_image_consistency.py` (`RESULT: PASS`),
+       `verify_site.py` and `verify_no_private_data.py` pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

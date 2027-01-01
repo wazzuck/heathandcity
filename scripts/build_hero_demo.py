@@ -197,16 +197,16 @@ TWO_SHOT_SCENES = {
         "led_glow_style": "pinpoint",
         "led_ripples": False,
         "led_pulse_style": "single_brief",
+        # Sub-pixel floating-point affine zoom (no integer crop
+        # pixel-quantisation stutter during Act 1 push-in and
+        # Act 3 glide; operator reported non-smooth zoom 1 Jan 2027).
+        "smooth_zoom": True,
         "cue_scrim": 225,
         "cue_blur": 14.0,
-        # Raised from 21 for the Act 1 push-in: the moving
-        # crop made every Act 1 frame differ, lifting the
-        # desktop MP4 from 3323.4 KB to 4820.9 KB at CRF 21,
-        # over the 3.5 MB cap. CRF 25 gave ~3517 KB with the
-        # new W3 master and bright single-brief LED pulse
-        # (just over 3,500,000 bytes); CRF 26 keeps it safely
-        # under 3.5 MB (1 Jan 2027).
-        "desk_crf": 26,
+        # CRF 29 keeps the sub-pixel smooth_zoom desktop MP4
+        # (true sliding whip-pan + continuous zoom) under
+        # 3.5 MB (~3.08 MB at CRF 29 vs 3.55 MB at CRF 28).
+        "desk_crf": 29,
         "mob_crf": 20,
     },
     "hampstead-garden": {
@@ -474,6 +474,38 @@ def _act1_crop(bw, bh, box_cx_frac, box_cy_frac, scale_factor):
     cy = max(ch / 2.0, min(bh - ch / 2.0, box_cy_frac * bh))
     # Step 3: origin from centre minus half the window.
     return cx - cw / 2.0, cy - ch / 2.0, cw, ch
+
+
+def _crop_resize_float(
+    im: Image.Image,
+    vx0: float,
+    vy0: float,
+    cw: float,
+    ch: float,
+    out_w: int,
+    out_h: int,
+) -> Image.Image:
+    """Crop and resize with exact floating-point affine coordinates.
+
+    Purpose: `Image.crop` rounds its bounding box to integer master
+    pixels before resizing, so on a 4K/5K master every Act 1 push-in
+    or Act 3 zoom steps magnification in irregular whole-source-pixel
+    jumps (crop widths changing by 0, 0, 1, 2, 5, 4... px per frame
+    and vertical origins jumping whole pixels), which reads as
+    non-smooth judder on crisp skyline lines. `Image.transform` with
+    an `AFFINE` matrix keeps the source window continuous across
+    frames. Parameters: image `im`, float source window
+    `(vx0, vy0, cw, ch)` and integer output `(out_w, out_h)`. Returns:
+    resized RGB image. Side effects: none.
+    """
+    a = float(cw) / float(out_w)
+    e = float(ch) / float(out_h)
+    return im.transform(
+        (int(out_w), int(out_h)),
+        Image.Transform.AFFINE,
+        (a, 0.0, float(vx0), 0.0, e, float(vy0)),
+        resample=Image.Resampling.BICUBIC,
+    )
 
 
 def _act1_push_zoom(frame_index, start_frame, end_frame):
@@ -3425,6 +3457,55 @@ def _whip_pan_frame(
     return _horizontal_motion_blur(frame, rad)
 
 
+def _whip_pan_continuous(
+    img_a: Image.Image,
+    img_b: Image.Image,
+    frame_index: int,
+    steps: int = 8,
+) -> Image.Image:
+    """Render one frame of a continuous directional rail whip-pan.
+
+    Purpose: legacy `_whip_pan_frame` froze both plates at fixed
+    offsets (`-shift*0.5` and `+shift*0.5`) during its blend window
+    and only crossfaded them while blur popped on/off — a stop-flash
+    rather than camera motion. This helper slides `img_a` smoothly
+    off to the left and `img_b` smoothly in from the right on one
+    continuous rail with `smootherstep` easing (`u(0)=0`,
+    `u(steps)=1` exactly so the final whip frame IS `img_b`), and
+    horizontal motion blur scaled to that frame's travel so
+    velocity reads as one smooth camera swipe. Parameters:
+    `img_a` outgoing RGB frame, `img_b` incoming RGB frame,
+    `frame_index` 1-based whip frame index (1..`steps`), `steps`
+    total whip frames. Returns RGB `Image.Image`.
+    Side effects: none.
+    """
+    w, h = img_a.size
+    u_prev = smootherstep(max(0.0, (frame_index - 1) / float(steps)))
+    u = smootherstep(min(1.0, frame_index / float(steps)))
+    # Seamless 2w rail: img_a occupies [0, w), img_b occupies [w, 2w),
+    # viewport starts at rail x = u*w (so u=0 -> viewport [0, w) is
+    # exactly img_a and u=1 -> viewport [w, 2w) is exactly img_b).
+    speed_px = (u - u_prev) * w
+
+    # Seamless 2w rail (img_a occupies [0, w), img_b occupies [w, 2w)),
+    # viewport origin at rail coordinate `u * w` in [0, w):
+    # rail coordinate of output column x is `u*w + x`, which is exact
+    # because `bx - ax = w`. Linear interpolation on float column
+    # indices keeps sub-pixel motion continuous with zero seam offset.
+    arr_a = np.asarray(img_a.convert("RGB"), dtype=np.float32)
+    arr_b = np.asarray(img_b.convert("RGB"), dtype=np.float32)
+    rail = np.concatenate([arr_a, arr_b], axis=1)
+    rail_x = np.arange(w, dtype=np.float32) + u * w
+    x0 = np.clip(np.floor(rail_x).astype(np.int32), 0, 2 * w - 2)
+    frac = (rail_x - x0)[None, :, None]
+    out_arr = rail[:, x0, :] * (1.0 - frac) + rail[:, x0 + 1, :] * frac
+
+    frame = Image.fromarray(np.clip(out_arr + 0.5, 0, 255).astype(np.uint8))
+    # Motion blur kernel radius ~ shutter angle (0.5 * travel per frame):
+    rad = int(round(speed_px * 0.45))
+    return _horizontal_motion_blur(frame, rad)
+
+
 def _make_blurred_room_backdrop(
     mob_room: Image.Image, blur_r: float = 4.5, scrim_a: int = 86
 ) -> Image.Image:
@@ -4118,6 +4199,7 @@ def _build_two_shot_scene_videos(
     # Helper: full-height sculptural Act-1 desktop frame (locked or breath).
     act1_breath = float(hw_cfg.get("act1_breath", 0.04))
     mob_act1_breath = float(hw_cfg.get("mob_act1_breath", 0.0))
+    smooth_zoom = bool(hw_cfg.get("smooth_zoom", False))
     hw_desk_cache = (
         hw_img.resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
         .convert("RGBA")
@@ -4150,11 +4232,16 @@ def _build_two_shot_scene_videos(
                 (hb0[1] + hb0[3]) / (2.0 * oh),
                 scale,
             )
-            crop = (
-                hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
-                .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
-                .convert("RGBA")
-            )
+            if smooth_zoom:
+                crop = _crop_resize_float(
+                    hw_img, vx0, vy0, cw, ch, OUT_DESK_W, OUT_DESK_H
+                ).convert("RGBA")
+            else:
+                crop = (
+                    hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
+                    .resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
+                    .convert("RGBA")
+                )
         hb = hw_cfg["hw_box"]
         box_px = (
             (hb[0] * sx - vx0) / cw * OUT_DESK_W,
@@ -4218,26 +4305,59 @@ def _build_two_shot_scene_videos(
         cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
         cur_cy = (bh / 2.0) + (target_cy - bh / 2.0) * zoom
         vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
-        crop = desk_img.crop((vx0, vy0, vx0 + cur_w, vy0 + cur_h)).resize(
-            (OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS
-        )
-        if sharpen:
+        if smooth_zoom:
+            crop = _crop_resize_float(
+                desk_img, vx0, vy0, cur_w, cur_h, OUT_DESK_W, OUT_DESK_H
+            )
+        else:
+            crop = desk_img.crop(
+                (vx0, vy0, vx0 + cur_w, vy0 + cur_h)
+            ).resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
+        if sharpen and not smooth_zoom:
             crop = crop.filter(
                 ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2)
             )
         crop = crop.convert("RGBA")
-        dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
-        dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
-        dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
-        dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
-        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
-        ui_s = ui.resize(ui_sz, Image.Resampling.LANCZOS)
-        if screen_wake < 0.999:
-            sleep_img = _render_sleeping_screen(ui_sz)
-            ui_s = Image.blend(
-                sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+        if smooth_zoom:
+            # Keep UI locked to the screen with float affine mapping
+            # (avoids integer paste-coordinate jumps during Act 3):
+            fdx0 = (sx0_b - vx0) / cur_w * OUT_DESK_W
+            fdy0 = (sy0_b - vy0) / cur_h * OUT_DESK_H
+            fdx1 = (sx1_b - vx0) / cur_w * OUT_DESK_W
+            fdy1 = (sy1_b - vy0) / cur_h * OUT_DESK_H
+            uw_f, uh_f = max(1.0, fdx1 - fdx0), max(1.0, fdy1 - fdy0)
+            ui_sz = (max(1, int(round(uw_f))), max(1, int(round(uh_f))))
+            ui_s = ui.resize(ui_sz, Image.Resampling.BICUBIC)
+            if screen_wake < 0.999:
+                sleep_img = _render_sleeping_screen(ui_sz)
+                ui_s = Image.blend(
+                    sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+                )
+            # Place the UI layer via sub-pixel affine warp into canvas:
+            # Source UI pixel u maps to canvas x = fdx0 + u * (ui_sz[0]/uw_f):
+            # Canvas inverse map: u = (x - fdx0) * (uw_f / ui_sz[0]).
+            sa_x = uw_f / float(ui_sz[0])
+            sa_y = uh_f / float(ui_sz[1])
+            ui_layer = ui_s.transform(
+                (OUT_DESK_W, OUT_DESK_H),
+                Image.Transform.AFFINE,
+                (sa_x, 0.0, -fdx0 * sa_x, 0.0, sa_y, -fdy0 * sa_y),
+                resample=Image.Resampling.BICUBIC,
             )
-        crop.paste(ui_s, (dx0, dy0), ui_s)
+            crop = Image.alpha_composite(crop, ui_layer)
+        else:
+            dx0 = int(round((sx0_b - vx0) / cur_w * OUT_DESK_W))
+            dy0 = int(round((sy0_b - vy0) / cur_h * OUT_DESK_H))
+            dx1 = int(round((sx1_b - vx0) / cur_w * OUT_DESK_W))
+            dy1 = int(round((sy1_b - vy0) / cur_h * OUT_DESK_H))
+            ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+            ui_s = ui.resize(ui_sz, Image.Resampling.LANCZOS)
+            if screen_wake < 0.999:
+                sleep_img = _render_sleeping_screen(ui_sz)
+                ui_s = Image.blend(
+                    sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+                )
+            crop.paste(ui_s, (dx0, dy0), ui_s)
         if led_glow > 0.02:
             # Single brief Act-2 LED pulse on the appliance box LED
             # (`desk_led` inside `desk_box`) — drawn on the room
@@ -4319,41 +4439,73 @@ def _build_two_shot_scene_videos(
             last_act1 = comp_hw_desk(push, glow, ca, pt, lp, bp, fa)
             _write_frames(proc, last_act1, 1)
 
-        # 2. Directional 8-frame whip-pan (2.00-2.33s) into full room.
-        room_start = comp_room_desk(desk_idle, 0.0, 0.0, sharpen=False)
-        for i in range(1, 9):
-            wf = _whip_pan_frame(last_act1, room_start, i / 9.0, max_blur=130)
-            if i == 4:
-                wf.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_whip.png")
-            _write_frames(proc, wf, 1)
+        if smooth_zoom:
+            # Smooth camera motion path for `canary-wharf-night`
+            # (operator 1 Jan 2027: "keep going it is definitely the
+            # animation"): true sliding rail whip-pan with zero
+            # crossfade freeze + one continuous 46-frame smootherstep
+            # glide from room view into the 60% screen sweet-spot
+            # (halves peak travel from 86 px/frame to ~42 px/frame,
+            # removes the frame-110 velocity jump and sharpness pop).
+            room_start = comp_room_desk(desk_idle, 0.0, 0.0, sharpen=False)
+            for i in range(1, 9):
+                wf = _whip_pan_continuous(last_act1, room_start, i, steps=8)
+                if i == 4:
+                    wf.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_whip.png")
+                _write_frames(proc, wf, 1)
 
-        # 3. Act 2 (18f, 2.33-3.08s): full uncropped room + screen wake.
-        # Under `single_brief` pulse style, Act 2 runs ONE brief LED
-        # pulse across wake + early zoom (total 46 frames) so the
-        # workstation's LED draws the eye once as the monitor wakes.
-        for i in range(1, 19):
-            t = i / 18.0
-            lg = (
-                _single_brief_curve(i - 1, 0, 45, 14, 0.22)
-                if pulse_style == "single_brief"
-                else 0.0
-            )
-            fr = comp_room_desk(desk_idle, 0.04 * t, t, sharpen=(i >= 14), led_glow=lg)
-            if i == 14:
-                fr.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_act2.png")
-            _write_frames(proc, fr, 1)
+            for k in range(1, 47):
+                t = k / 46.0
+                z = smootherstep((k - 1) / 45.0)
+                wake = min(1.0, t / (18.0 / 46.0))
+                lg = (
+                    _single_brief_curve(k - 1, 0, 45, 14, 0.12)
+                    if pulse_style == "single_brief"
+                    else 0.0
+                )
+                fr = comp_room_desk(
+                    desk_idle, z, wake, sharpen=False, led_glow=lg
+                )
+                if k == 14:
+                    fr.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_act2.png")
+                _write_frames(proc, fr, 1)
+        else:
+            # 2. Directional 8-frame whip-pan (2.00-2.33s) into full room.
+            room_start = comp_room_desk(desk_idle, 0.0, 0.0, sharpen=False)
+            for i in range(1, 9):
+                wf = _whip_pan_frame(last_act1, room_start, i / 9.0, max_blur=130)
+                if i == 4:
+                    wf.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_whip.png")
+                _write_frames(proc, wf, 1)
 
-        # 4. Act 3 (28f, 3.08-4.25s): single glide into 60% sweet-spot.
-        for i in range(1, 29):
-            z = 0.04 + 0.96 * ease_in_out_cubic(i / 28.0)
-            lg = (
-                _single_brief_curve(17 + i, 0, 45, 14, 0.22)
-                if pulse_style == "single_brief"
-                else 0.0
-            )
-            _write_frames(
-                proc, comp_room_desk(desk_idle, z, 1.0, sharpen=False, led_glow=lg), 1
-            )
+            # 3. Act 2 (18f): full uncropped room + screen wake.
+            for i in range(1, 19):
+                t = i / 18.0
+                lg = (
+                    _single_brief_curve(i - 1, 0, 45, 14, 0.22)
+                    if pulse_style == "single_brief"
+                    else 0.0
+                )
+                fr = comp_room_desk(
+                    desk_idle, 0.04 * t, t, sharpen=(i >= 14), led_glow=lg
+                )
+                if i == 14:
+                    fr.save(SCRATCH_DIR / f"{cfg['slug']}_ts_desk_act2.png")
+                _write_frames(proc, fr, 1)
+
+            # 4. Act 3 (28f): single glide into 60% sweet-spot.
+            for i in range(1, 29):
+                z = 0.04 + 0.96 * ease_in_out_cubic(i / 28.0)
+                lg = (
+                    _single_brief_curve(17 + i, 0, 45, 14, 0.22)
+                    if pulse_style == "single_brief"
+                    else 0.0
+                )
+                _write_frames(
+                    proc,
+                    comp_room_desk(desk_idle, z, 1.0, sharpen=False, led_glow=lg),
+                    1,
+                )
 
         # 5. Act 4 (synced to 2.6s / 6.0s headlines): answer arrives < 6.0s.
         for cursor in (True, False):
