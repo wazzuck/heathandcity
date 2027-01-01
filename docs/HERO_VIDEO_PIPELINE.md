@@ -2439,3 +2439,57 @@ Earlier V5 note above is historical and superseded.
   Playwright Chromium at 1920×930 and 390×664 confirmed callout/headline
   alignment above the resized lid, LED glow anchored on `hw_led` and
   seamless whip-pan to unchanged Act 2 room.
+
+### Canary Wharf native mobile Act 1 and Act 2 replacement — 1 January 2027
+(`?v=36` mobile)
+
+- Operator: *"The mobile photo currently for canary wharf seems wrong as
+  it's a corner room?"* — confirmed shipped mobile Act 2
+  (`canary_wharf_night_mobile_4x.png`) was a corner room (angled V-shaped
+  glass) and mobile Act 1 was an older river-view master with a different
+  box, both inconsistent with the approved desktop W3 flat-frontal scene.
+- Multi-turn lineage on Google direct Nano Banana 3 (policy 7, session
+  `~/.cache/heathandcity-hero-assets/sessions/canary-mobile-2027-01-01/`):
+  - Mobile Act 1: `turn06_conversation_0.png` (native 9:16 `2K` size
+    `1530×2720` from a `conversation` turn; wire chain `1 → 3 → 6` with
+    every non-root `previous_interaction_id` verified in
+    `request_settings`).
+  - Mobile Act 2 (pair-matched on the same room so Act 2 is also no
+    longer a corner room): `turn08_conversation_0.png` (native `2K`
+    `1530×2720`, wire chain `1 → 3 → 6 → 7 → 8`).
+  - Session recorded spend: $0.5056. Zero Python pixel compositing.
+- Anti-blur-band MAE gate (rulebook §5.1 rule 15): Act 2 ceiling soffit
+  carries a warm-lit ceiling band (muted, `frac_ge_240 = 0.0`, no white
+  border line, passes `top_edge` gate), giving deterministic MAE
+  **20.75** (`>= 20.0`) with installed Act 1 master. Masters installed
+  by **byte-identical `shutil.copy2`** (verified SHA-256) so MAE cannot
+  drift from re-encoding.
+- `verify_hero_lineage.py` exited **0** on `turn06_conversation_0.png`
+  (`SHA-256 e04e83f54c024ae3...`) with 3 distinct critic ACCEPT votes
+  (all `NIGHT_LIGHTING_VERDICT: PASS`) and 0 REJECT votes.
+- Builder constants (logical `756×1344`):
+  - `mob_hw_box = (149.22, 888.92, 588.99, 1181.44)` (width **58.17%**,
+    height **21.76%**, centre **48.82%**, top **66.14%**), `mob_hw_led =
+    (450.64, 1030.24)`, `orig_mob_hw_size = (756.0, 1344.0)`, `mob_crf = 26`.
+  - `NEW_SCENES["canary-wharf-night"]`: `mob_scr = (70.16, 797.01, 437.79,
+    1008.0)` (aspect 1.742, inside 1.5–2.05), `mob_box = (480.78, 940.31,
+    710.54, 1099.91)`, `mob_led = (684.85, 1003.55)`.
+  - `ACT1_MOBILE_BOX_TOP_MP4["canary-wharf-night"] = 634.94` in `js/app.js`
+    (`888.92 × 960 / 1344 = 634.94`); mobile poster/video URLs bumped to
+    `?v=36` in `index.html` (desktop stays `?v=35`); `js/app.js?v=20270101c`.
+- `smooth_zoom` extended to mobile path (`comp_hw_mob` float affine,
+  `comp_room_mob` float background + sub-pixel UI, `_whip_pan_continuous`
+  over the same 8 frames, single 42-frame `smootherstep` wake+glide
+  curve preserving exact legacy UI-blend timing from `k >= 27`). Non-smooth
+  scenes (`smooth_zoom=False`) verified bit-identical to HEAD.
+- Rebuilt with `python3 scripts/build_hero_demo.py --scene
+canary-wharf-night --mobile-only`:
+  `img/hero-canary-wharf-mobile.mp4` = **1,286,943 bytes (1.29 MB < 1.5 MB)**,
+  540×960, 235 frames = **9.791667 s** (duration unchanged); poster 104,284
+  bytes. Desktop MP4/poster untouched.
+- Verified: `verify_hero_image_consistency.py` `RESULT: PASS` (including
+  1530×2720 size and MAE gates), `verify_site.py` pass,
+  `verify_no_private_data.py` clean, live Playwright Chromium at `390×664`
+  confirmed `?v=36` playback, headline fade window `[3.79, 4.29]` and clean
+  UI card. Backups in
+`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_canary_mob_2027_01_01/`.

@@ -189,8 +189,11 @@ TWO_SHOT_SCENES = {
         # remapped by that exact crop.
         "mob_hw_base": "canary_wharf_night_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (93.98, 942.68, 662.02, 1291.0),
-        "mob_hw_led": (419.93, 1167.01),
+        # New flat-frontal native 2K portrait master (turn 6 of
+        # canary-mobile-2027-01-01, 1 Jan 2027), replacing corner
+        # room mismatch. Logical 756x1344 coords measured on 1530x2720.
+        "mob_hw_box": (149.22, 888.92, 588.99, 1181.44),
+        "mob_hw_led": (450.64, 1030.24),
         "act1_breath": 0.1304,
         "mob_act1_breath": 0.1304,
         "cue_tone": "light",
@@ -207,7 +210,8 @@ TWO_SHOT_SCENES = {
         # (true sliding whip-pan + continuous zoom) under
         # 3.5 MB (~3.08 MB at CRF 29 vs 3.55 MB at CRF 28).
         "desk_crf": 29,
-        "mob_crf": 20,
+        # CRF 26 keeps smooth_zoom mobile MP4 under 1.5 MB (~1.29 MB).
+        "mob_crf": 26,
     },
     "hampstead-garden": {
         "hw_base": "hampstead_garden_hw_hero_4x.png",
@@ -4595,11 +4599,16 @@ def _build_two_shot_scene_videos(
                 (mb[1] + mb[3]) / (2.0 * omh),
                 msf,
             )
-            canvas = (
-                mob_hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
-                .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
-                .convert("RGBA")
-            )
+            if smooth_zoom:
+                canvas = _crop_resize_float(
+                    mob_hw_img, vx0, vy0, cw, ch, MOB_W, MOB_H
+                ).convert("RGBA")
+            else:
+                canvas = (
+                    mob_hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
+                    .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+                    .convert("RGBA")
+                )
             msx, msy = bw2 / omw, bh2 / omh
             box_px = (
                 (mb[0] * msx - vx0) / cw * MOB_W,
@@ -4689,23 +4698,55 @@ def _build_two_shot_scene_videos(
         cur_cx = (bw / 2.0) + (scr_cx - bw / 2.0) * zoom
         cur_cy = (bh / 2.0) + (scr_cy - bh / 2.0) * zoom
         vx0, vy0 = cur_cx - cur_w / 2.0, cur_cy - cur_h / 2.0
-        crop = (
-            mob_img.crop((vx0, vy0, vx0 + cur_w, vy0 + cur_h))
-            .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
-            .convert("RGBA")
-        )
-        dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
-        dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
-        dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
-        dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
-        ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
-        ui_s = desk_idle.resize(ui_sz, Image.Resampling.LANCZOS)
-        if screen_wake < 0.999:
-            sleep_img = _render_sleeping_screen(ui_sz)
-            ui_s = Image.blend(
-                sleep_img, ui_s, ease_in_out_cubic(max(0.0, screen_wake))
+        if smooth_zoom:
+            crop = _crop_resize_float(
+                mob_img, vx0, vy0, cur_w, cur_h, MOB_W, MOB_H
+            ).convert("RGBA")
+            fdx0 = (sx0_b - vx0) / cur_w * MOB_W
+            fdy0 = (sy0_b - vy0) / cur_h * MOB_H
+            fdx1 = (sx1_b - vx0) / cur_w * MOB_W
+            fdy1 = (sy1_b - vy0) / cur_h * MOB_H
+            uw_f, uh_f = max(1.0, fdx1 - fdx0), max(1.0, fdy1 - fdy0)
+            ui_sz = (
+                max(1, int(round(uw_f))), max(1, int(round(uh_f)))
             )
-        crop.paste(ui_s, (dx0, dy0), ui_s)
+            ui_s = desk_idle.resize(ui_sz, Image.Resampling.BICUBIC)
+            if screen_wake < 0.999:
+                sleep_img = _render_sleeping_screen(ui_sz)
+                ui_s = Image.blend(
+                    sleep_img,
+                    ui_s,
+                    ease_in_out_cubic(max(0.0, screen_wake)),
+                )
+            sa_x = uw_f / float(ui_sz[0])
+            sa_y = uh_f / float(ui_sz[1])
+            ui_layer = ui_s.transform(
+                (MOB_W, MOB_H),
+                Image.Transform.AFFINE,
+                (sa_x, 0.0, -fdx0 * sa_x, 0.0, sa_y, -fdy0 * sa_y),
+                resample=Image.Resampling.BICUBIC,
+            )
+            crop = Image.alpha_composite(crop, ui_layer)
+        else:
+            crop = (
+                mob_img.crop((vx0, vy0, vx0 + cur_w, vy0 + cur_h))
+                .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)
+                .convert("RGBA")
+            )
+            dx0 = int(round((sx0_b - vx0) / cur_w * MOB_W))
+            dy0 = int(round((sy0_b - vy0) / cur_h * MOB_H))
+            dx1 = int(round((sx1_b - vx0) / cur_w * MOB_W))
+            dy1 = int(round((sy1_b - vy0) / cur_h * MOB_H))
+            ui_sz = (max(1, dx1 - dx0), max(1, dy1 - dy0))
+            ui_s = desk_idle.resize(ui_sz, Image.Resampling.LANCZOS)
+            if screen_wake < 0.999:
+                sleep_img = _render_sleeping_screen(ui_sz)
+                ui_s = Image.blend(
+                    sleep_img,
+                    ui_s,
+                    ease_in_out_cubic(max(0.0, screen_wake)),
+                )
+            crop.paste(ui_s, (dx0, dy0), ui_s)
         if led_glow > 0.02:
             mbox = cfg["mob_box"]
             box_px = (
@@ -4747,37 +4788,70 @@ def _build_two_shot_scene_videos(
         _write_frames(proc, last_m1, 1)
 
     m_room_0 = comp_room_mob(0.0, 0.0)
-    for i in range(1, 9):
-        wf = _whip_pan_frame(last_m1, m_room_0, i / 9.0, max_blur=72)
-        if i == 4:
-            wf.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_whip.png")
-        _write_frames(proc, wf, 1)
+    if smooth_zoom:
+        # Continuous mobile whip-pan (8 frames) + single smootherstep
+        # glide (42 frames total = 16 + 26) into full-screen mobile UI.
+        # Preserves exact total frame counts and blend-to-UI timing:
+        for i in range(1, 9):
+            wf = _whip_pan_continuous(last_m1, m_room_0, i, steps=8)
+            if i == 4:
+                wf.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_whip.png")
+            _write_frames(proc, wf, 1)
 
-    for i in range(1, 17):
-        t = i / 16.0
-        lg = (
-            _single_brief_curve(i - 1, 0, 41, 12, 0.22)
-            if pulse_style == "single_brief"
-            else 0.0
-        )
-        fr = comp_room_mob(0.03 * t, t, led_glow=lg)
-        if i == 12:
-            fr.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_act2.png")
-        _write_frames(proc, fr, 1)
+        for k in range(1, 43):
+            # k = 1..16 corresponds to Act 2 wake (16f), 17..42 Act 3:
+            # One single smootherstep curve from 0 -> 1 over 42 frames:
+            z = smootherstep((k - 1) / 41.0)
+            wake = min(1.0, k / 16.0)
+            lg = (
+                _single_brief_curve(k - 1, 0, 41, 12, 0.12)
+                if pulse_style == "single_brief"
+                else 0.0
+            )
+            base = comp_room_mob(z, wake, led_glow=lg)
+            # Blend to crisp mobile UI on the same frames as legacy
+            # loop (`t > 0.42` on frames 17..42 -> k >= 27):
+            if k >= 27:
+                t_equiv = (k - 16) / 26.0
+                blend = min(1.0, (t_equiv - 0.42) / 0.52)
+                base = Image.blend(
+                    base, mob_idle_rgb, ease_in_out_cubic(blend)
+                )
+            if k == 12:
+                base.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_act2.png")
+            _write_frames(proc, base, 1)
+    else:
+        for i in range(1, 9):
+            wf = _whip_pan_frame(last_m1, m_room_0, i / 9.0, max_blur=72)
+            if i == 4:
+                wf.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_whip.png")
+            _write_frames(proc, wf, 1)
 
-    for i in range(1, 27):
-        t = i / 26.0
-        z = 0.03 + 0.97 * ease_in_out_cubic(t)
-        lg = (
-            _single_brief_curve(15 + i, 0, 41, 12, 0.22)
-            if pulse_style == "single_brief"
-            else 0.0
-        )
-        base = comp_room_mob(z, 1.0, led_glow=lg)
-        if t > 0.42:
-            blend = min(1.0, (t - 0.42) / 0.52)
-            base = Image.blend(base, mob_idle_rgb, ease_in_out_cubic(blend))
-        _write_frames(proc, base, 1)
+        for i in range(1, 17):
+            t = i / 16.0
+            lg = (
+                _single_brief_curve(i - 1, 0, 41, 12, 0.22)
+                if pulse_style == "single_brief"
+                else 0.0
+            )
+            fr = comp_room_mob(0.03 * t, t, led_glow=lg)
+            if i == 12:
+                fr.save(SCRATCH_DIR / f"{cfg['slug']}_ts_mob_act2.png")
+            _write_frames(proc, fr, 1)
+
+        for i in range(1, 27):
+            t = i / 26.0
+            z = 0.03 + 0.97 * ease_in_out_cubic(t)
+            lg = (
+                _single_brief_curve(15 + i, 0, 41, 12, 0.22)
+                if pulse_style == "single_brief"
+                else 0.0
+            )
+            base = comp_room_mob(z, 1.0, led_glow=lg)
+            if t > 0.42:
+                blend = min(1.0, (t - 0.42) / 0.52)
+                base = Image.blend(base, mob_idle_rgb, ease_in_out_cubic(blend))
+            _write_frames(proc, base, 1)
 
     for cursor in (True, False):
         ui = render_scene_mobile_ui(

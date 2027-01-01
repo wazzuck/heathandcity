@@ -2351,6 +2351,22 @@
      - `verify_hero_image_consistency.py`, `verify_site.py`,
        `verify_no_private_data.py` and live Chromium checks pass.
 
+147. **Canary Wharf mobile corner-room replacement (`?v=36` mobile,
+     1 January 2027):**
+     - Replaced both corner-room / mismatched mobile masters with native
+       9:16 2K (`1530×2720`) flat-frontal room masters matching W3:
+       `turn06_conversation_0.png` (Act 1) and `turn08_conversation_0.png`
+       (pair-matched Act 2), installed byte-identically (MAE = 20.75).
+     - Generated via policy-7 wire-verified multi-turn `converse` on
+       Google direct; `verify_hero_lineage.py` exit 0 with 3 critic
+       ACCEPTs (night lighting PASS). `smooth_zoom` extended to mobile
+       curves/whip-pan preserving exact 235-frame 9.7917s duration and
+       UI blend timing; `mob_crf` 26 keeps MP4 at 1.29 MB (<1.5 MB).
+     - Synced `mob_hw_box`, `mob_hw_led`, `mob_scr`, `mob_box`, `mob_led`,
+       `ACT1_MOBILE_BOX_TOP_MP4` `634.94` and mobile `?v=36` URLs
+       (`js/app.js?v=20270101c`); desktop MP4/URLs unchanged (`?v=35`).
+       All checkers and live 390×664 Chromium checks pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

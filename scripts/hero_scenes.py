@@ -114,9 +114,12 @@ NEW_SCENES: Dict[str, dict] = {
         "desk_scr": (492.0, 329.0, 852.0, 553.5),
         "desk_box": (888.0, 511.5, 1149.25, 652.5),
         "desk_led": (1123.25, 554.34),
-        "mob_scr": (134, 698, 620, 971),
-        "mob_box": (509, 988, 635, 1076),
-        "mob_led": (617.0, 1055.0),
+        # Pair-matched flat-frontal mobile Act 2 room (turn 8 of
+        # canary-mobile-2027-01-01, 1 Jan 2027, 1530x2720 master;
+        # logical 756x1344 coordinates).
+        "mob_scr": (70.16, 797.01, 437.79, 1008.0),
+        "mob_box": (480.78, 940.31, 710.54, 1099.91),
+        "mob_led": (684.85, 1003.55),
         "desk_pad_x": 96.0,
         "mob_pad_w": 28.0,
         "out_prefix": "hero-canary-wharf",

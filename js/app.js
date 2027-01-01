@@ -331,7 +331,7 @@ function initCinemaOpener() {
   // two copies describe the same pixels.
   const ACT1_MOBILE_BOX_TOP_MP4 = {
     "city-office": 680.9,
-    "canary-wharf-night": 673.34,
+    "canary-wharf-night": 634.94,
     "hampstead-garden": 714.93,
     "mayfair-evening": 619.54,
     "harley-street-clinic": 528.08
