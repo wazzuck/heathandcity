@@ -2422,3 +2422,87 @@ dot on the metallic strip, and legible headline/callout. - Cache tags:
 **`?v=45`** (was `?v=18` — guaranteed cache miss on Android phones);
 `desktopPoster`/`desktopVideo` stay `?v=44`; `js/app.js` script tag bumped to
 `?v=20270102h`.
+
+---
+
+## Rebuild record — Morning Briefing mobile Act 1 brightness (`?v=46`)
+
+Date: 2 January 2027.
+
+Operator instruction (verbatim): *"I think the morning briefing act 1 device
+mobile image needs to be brighter too."* Desktop Morning Briefing Act 1 was not
+flagged by the operator and is left completely unchanged (`?v=36`,
+`led_glow_style` default `"halo"` on desktop preserved,
+`ACT1_DESKTOP_BOX_TOP_MP4` `824.29` unchanged).
+
+Measured defect on the old mobile master (`mayfair_evening_hw_mob_4x.png`):
+under the bright silver lid, the dark ribbed front grille had mean luminance
+**13.8** and median **15.3** (`p10` 1.0 out of 255) — effectively black on a
+phone at 50% brightness.
+
+Master regeneration on Google direct Nano Banana 3 (`scripts/nb_hero_session.py
+converse`, policy 7 — master PNG is exact model output, zero Python
+compositing): session `mayfair-mob-bright-act1-2027-01-02`. Turn 1 root anchor
+(`1530×2720` native 2K `role: conversation` via `--ref-image`); Turn 2
+`converse` relight from 1; Turn 3 relight from 2; Turn 6 `converse`
+material-finish brightening (`medium` thinking) chained to approved Turn 3.
+Promoted master `turn06_conversation_0.png` (`1530×2720`, `role: conversation`),
+full SHA-256 `915224055e157ac4266276b806a3ebe69b758218b6cb2f850d76d702a8279cb0`.
+
+Lineage chain: `1 → 2 → 3 → 6` — all `role: conversation`, HTTP 200,
+`request_settings.previous_interaction_id` on the wire verified on every
+non-root step, `rejected_interaction_ids` empty, sibling branches Turns 4 and 5
+(off Turn 3) excluded from ancestry. Active approved turn = Turn 6. Method
+lesson: pure lighting/relight prompts protecting black hardware albedo stalled
+the front grille at mean luminance ~35.8; framing it as a material finish change
+to warm graphite-pewter anodised metal with a painted material-tone
+`--ref-image` guide lifted it cleanly.
+
+Critics and lineage gate: 3 critic ACCEPT votes recorded on exact Turn 6 SHA-256
+(`ses_d2bc2d8afffe12lKHfrNSdCVgb`, `ses_d2bc2d8acffeOOHxA52rZeU94A`,
+`ses_d2bc2d8aeffey3oWwg2nFLCIHL`); `scripts/verify_hero_lineage.py` exited
+**0**. Installed byte-identically to
+`~/.cache/heathandcity-hero-assets/upscaled_4x/mayfair_evening_hw_mob_4x.png`
+(SHA-256 verified equal; old master and MP4 backed up in `~/.cache/heathandcity-
+hero-assets/upscaled_4x_bak_mayfair_mob_bright_2027_01_02/`).
+
+Mobile constants and mobile-only glow: `mob_hw_box` stays `(84.74, 867.35,
+671.49, 1165.56)` (pixel-aligned old → candidate; native gates width 77.61%,
+height 22.19%, centre x 50.02%, top 64.53% all pass). `mob_hw_led` updated from
+`(594.91, 1004.66)` to exact measured centroid **`(595.11, 1003.09)`** (inside
+`mob_hw_box`). `ACT1_MOBILE_BOX_TOP_MP4["mayfair-evening"]` stays **`619.54`**
+(`round(867.35*960/1344, 2)`); push-in bottom-anchored (`cy_frac` 0.7563 >
+0.5652, JS minus builder top <0.005 MP4 px at push 0, 0.5 and 1.0).
+
+To prevent the legacy `"halo"` box-backlight ellipse and ripple rings from
+drawing a glowing arc along the top line of the mobile box (measured on Mayfair
+mobile: `"halo"` changed 63,231 px including **16,429** in the top band, max
+diff 59), added optional mobile-only keys `mob_led_glow_style` and
+`mob_led_ripples` in `comp_hw_mob` of `scripts/build_hero_demo.py` (defaulting
+to `led_glow_style` and `led_ripples` so other scenes and desktop are
+bit-identical unless set) and set `"mob_led_glow_style": "pinpoint"` and
+`"mob_led_ripples": False` on `TWO_SHOT_SCENES["mayfair-evening"]`. Verified:
+mobile `pinpoint` changes only 367 px around the LED with **0** px in the top
+band, and desktop `led_glow_style` on `mayfair-evening` remains unset (default
+`"halo"`).
+
+Rebuild and verification: sequential `python3 scripts/build_hero_demo.py --scene
+mayfair-evening --mobile-only` (`mob_crf` 20). Both
+`hero-mayfair-evening-desktop.mp4` and
+`hero-mayfair-evening-poster-desktop.webp` SHA-256 verified **bit-identical**
+before and after (desktop `?v=36` untouched). Encoded mobile MP4
+`img/hero-mayfair-evening-mobile.mp4`: **1,092,960 bytes** (1.09 MB), duration
+**9.500000 s**, MP4 SHA-256
+`b89423e8115709111443e7c51026288f17ad83faa803f9bb0e958aa19f2ede05`; poster
+`hero-mayfair-evening-poster-mobile.webp` 60,172 bytes. Measured on encoded MP4
+pixels: Act 1 frame mean luminance **87.5–88.8** (median **80.5–86.2**) and
+front grille mean luminance **51.7** / median **58.3** (up from 13.8 / 15.3).
+`top_strip_mae` = 35.869 (≥20 gate).
+
+Live mobile Chromium verification on `?v=46` at `t=1.20` and `t=2.40` (with
+simulated 50% linear-backlight previews): ribbed grille and lower slot band
+clearly legible at 50% brightness, one pin-point LED glowing on the front-right
+of the grille with no top-line halo or ring ripple, callout and headline clear
+of the lid. Mobile poster and video URLs bumped to fresh **`?v=46`** (`?v=18`
+was the old tag and `?v=44/45` are used by `harley-street-clinic`); `js/app.js`
+script tag bumped to `?v=20270102i`.

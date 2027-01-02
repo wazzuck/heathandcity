@@ -386,7 +386,14 @@ TWO_SHOT_SCENES = {
         "mob_hw_base": "mayfair_evening_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
         "mob_hw_box": (84.74, 867.35, 671.49, 1165.56),
-        "mob_hw_led": (594.91, 1004.66),
+        "mob_hw_led": (595.11, 1003.09),
+        # Mobile-only pinpoint LED glow without ripple rings
+        # (operator 2 Jan 2027: Mayfair mobile Act 1 brightness
+        # lift — prevents legacy halo backlight ellipse and
+        # ripple rings drawing a glowing arc along the top line
+        # on mobile while leaving desktop glow untouched).
+        "mob_led_glow_style": "pinpoint",
+        "mob_led_ripples": False,
         "act1_breath": 0.1304,
         "mob_act1_breath": 0.1304,
         "cue_tone": "light",
@@ -4837,7 +4844,12 @@ def _build_two_shot_scene_videos(
         if led_glow > 0.02:
             canvas = _apply_box_glow(
                 canvas, box_px, (lx, ly), led_glow, True,
-                glow_style=str(hw_cfg.get("led_glow_style", "halo")),
+                glow_style=str(
+                    hw_cfg.get(
+                        "mob_led_glow_style",
+                        hw_cfg.get("led_glow_style", "halo"),
+                    )
+                ),
             )
         if cue_alpha > 0.02:
             canvas = _apply_device_cue(
@@ -4855,7 +4867,12 @@ def _build_two_shot_scene_videos(
                 scrim_alpha=int(hw_cfg.get("cue_scrim", 86)),
                 bg_blur=float(hw_cfg.get("cue_blur", 0.0)),
                 tone=str(hw_cfg.get("cue_tone", "light")),
-                led_ripples=bool(hw_cfg.get("led_ripples", True)),
+                led_ripples=bool(
+                    hw_cfg.get(
+                        "mob_led_ripples",
+                        hw_cfg.get("led_ripples", True),
+                    )
+                ),
                 static_bg_key=(
                     f"{cfg['slug']}_hw_mob"
                     if mob_hw_img is not None

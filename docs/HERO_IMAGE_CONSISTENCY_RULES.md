@@ -427,7 +427,7 @@ box extents on the encoded MP4s):
 | `city-office` | 35.20% | 17.65% | 49.97% | 67.58% | 85.23% | `?v=38` / `?v=32` |
 | `canary-wharf-night` | 23.51% | 19.94% | 49.89% | 67.92% | 87.86% | `?v=37` / `?v=39` |
 | `hampstead-garden` | 25.81% | 16.28% | 50.11% | 68.72% | 85.00% | `?v=39` / `?v=18` |
-| `mayfair-evening` | 31.77% | 25.93% | 50.35% | 57.24% | 83.17% | `?v=36` / `?v=18` |
+| `mayfair-evening` | 31.77% | 25.93% | 50.35% | 57.24% | 83.17% | `?v=36` / `?v=46` |
 | `harley-street-clinic` | 15.09% | 41.99% | 49.95% | 43.10% | 85.10% | `?v=44` / `?v=45` |
 
 Earlier 31 December 2026 measurements (`30.5%`, `19.9%`,
@@ -746,24 +746,24 @@ taken directly from the current constants:
 - Tallest tower top at about 4.2% of height.
 - Desk back edge at about 76.9%; desk share 23.1%.
 
-The four converted scenes (mobile `?v=15`, 31 December
-2026), measured from the installed constants. All five
-scenes pass the cross-scene gates in rules 1 to 4 (the
-city tighter gates in rules 5 to 7 are a subset, so
-`city-office` passes both regimes):
+The four converted scenes' current native mobile reference values below
+(re-measured 2 January 2027 directly from `TWO_SHOT_SCENES` `mob_hw_box` and
+`mob_hw_led` — superseding the 31 December `?v=15` snapshot figures which were
+stale after the 1–2 January mobile plate revisions). All five scenes pass the
+native mobile gates (rules 1 to 4 and the native share ranges in
+`scripts/verify_hero_image_consistency.py`):
 
-- `canary-wharf-night`: `mob_hw_box` (167.12, 1045.96,
-  588.88, 1304.64); `mob_hw_led` (409.13, 1212.56);
-  width 55.79%, height 19.25%, centre 50.00%.
-- `hampstead-garden`: `mob_hw_box` (169.56, 1100.55,
-  587.55, 1288.42); `mob_hw_led` (559.84, 1201.69);
-  width 55.29%, height 13.98%, centre 50.07%.
-- `mayfair-evening`: `mob_hw_box` (115.4, 919.92,
-  637.34, 1185.24); `mob_hw_led` (569.22, 1042.09);
-  width 69.04%, height 19.74%, centre 49.78%.
-- `harley-street-clinic`: `mob_hw_box` (240.36,
-  763.76, 543.71, 1215.54); `mob_hw_led` (446.19,
-  1142.89); width 40.13%, height 33.61%, centre 51.86%.
+- `canary-wharf-night`: `mob_hw_box` (149.22, 888.92, 588.99, 1181.44);
+`mob_hw_led` (451.72, 1029.94); width 58.17%, height 21.76%, centre 48.82%.
+
+- `hampstead-garden`: `mob_hw_box` (83.65, 1000.9, 672.53, 1265.67);
+`mob_hw_led` (633.49, 1143.44); width 77.89%, height 19.70%, centre 50.01%.
+
+- `mayfair-evening`: `mob_hw_box` (84.74, 867.35, 671.49, 1165.56); `mob_hw_led`
+(595.11, 1003.09); width 77.61%, height 22.19%, centre 50.02%.
+
+- `harley-street-clinic`: `mob_hw_box` (222.85, 741.18, 533.65, 1200.21);
+`mob_hw_led` (508.94, 1132.59); width 41.11%, height 34.15%, centre 50.03%.
 
 No-blur MAE measured values (rule 15, top strip rows
 10 to 119, threshold 20.0): `city-office` 71.49,
@@ -832,6 +832,30 @@ relit masters): `mob_hw_box` = `(149.22, 888.92, 588.99, 1181.44)`, `mob_hw_led`
 = `(480.78, 940.31, 710.54, 1099.91)`, `mob_led` = `(685.13, 1002.75)`,
 `ACT1_MOBILE_BOX_TOP_MP4` = `634.94`.
 
+
+**Mayfair (`mayfair-evening`) mobile Act 1 brightness and pinpoint glow rule
+(operator, 2 January 2027: *"I think the morning briefing act 1 device mobile
+image needs to be brighter too"*):** on the mobile Act 1 master
+(`mayfair_evening_hw_mob_4x.png`), the dark ribbed front grille must be bright
+enough to read clearly on a phone at 50% brightness (front grille mean luminance
+around 50–65 and median ~55–62, with crisp vertical rib grooves and warm-lit rib
+faces in warm graphite-bronze finish — never a near-black `lum ~15` front panel
+under a bright silver lid). Mobile Act 1 must use `pinpoint` LED glow without
+ripple rings on mobile only (`mob_led_glow_style: "pinpoint"` and
+`mob_led_ripples: False` in `TWO_SHOT_SCENES["mayfair-evening"]`, read by
+`comp_hw_mob` via `hw_cfg.get("mob_led_glow_style", ...)` and
+`hw_cfg.get("mob_led_ripples", ...)`): legacy `"halo"` glow drew a warm amber
+backlight arc along the top line of the box on mobile (16,429 changed pixels in
+the top band and max diff 59 on 540×960 vs **0** for `mob_led_glow_style:
+"pinpoint"`), and desktop `mayfair-evening` desktop Act 1 (`?v=36`, desktop
+`led_glow_style` left unset so default `"halo"` stays active on desktop) is
+intentionally unchanged. Current reference values on mobile `?v=46` (master
+`turn06_conversation_0.png` of `mayfair-mob-bright-act1-2027-01-02`, 1530×2720
+native 2K, chain `1 → 2 → 3 → 6`): `mob_hw_box` = `(84.74, 867.35, 671.49,
+1165.56)` (77.61%w × 22.19%h — native share calc `(671.49-84.74)/756 = 77.61%`,
+centre 50.02%, top 64.53%, bottom 86.69%), `mob_hw_led` = `(595.11, 1003.09)`
+(inside `mob_hw_box` on front-right of grille),
+`ACT1_MOBILE_BOX_TOP_MP4["mayfair-evening"]` = `619.54`.
 ### 5.2 Band-derived mobile Act 1 (`mob_hw_x`): fallback only
 
 This form is NOT a shipped standard for any scene. It

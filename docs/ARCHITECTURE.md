@@ -63,66 +63,64 @@
 
 The public static site centres on `index.html` and runs sequentially:
 
-1. **Full-Screen Multi-Scene Two-Shot Cinema Opener**: Five London day and
-   night scenarios (`city-office`, `canary-wharf-night`, `hampstead-garden`,
+1. **Full-Screen Multi-Scene Two-Shot Cinema Opener**: Five London day and night
+   scenarios (`city-office`, `canary-wharf-night`, `hampstead-garden`,
    `mayfair-evening`, and `harley-street-clinic`) encoded from 5K
    neural-upscaled PNG masters into `2560x1440` Quad High Definition (QHD)
    desktop `16:9` MP4 cuts (with `2x` super-sampled vector UI) and portrait
    mobile `9:16` MP4 cuts plus Frame-0 WebP posters
    (`scripts/build_hero_demo.py`, `scripts/hero_scenes.py`). Every scenario
-   follows Two-Shot Architectural Cinema: Act 1 opens on a dedicated
-   sculptural hardware hero plate displaying a boxless `LOCAL AI · OFFLINE`
-   Floating Architectural Hairline Rule (`Inter-SemiBold`, feathered local
-   optical bokeh, dual-layer feathered atmospheric scrim, three-layer
-   optical shadow, and dark-slate ink with burnished antique gold on sunlit
-   plaster walls), then executes a horizontal whip-pan to the full room
-   where the sleeping monitor wakes and glides to a `60%` sweet-spot zoom,
-   stopping cleanly on the completed answer (no loop or pull-back). A
-   pre-paint script selects a scene randomly while avoiding back-to-back
-   repeats (`sessionStorage`) and supports `?scene=<id>`. Three unified
-   headline beats (*"Local private AI on your desk."* plus two
-   scene-specific selling points at `3.7s` and `7.4s`) share identical font
-   size and vertical alignment over an editorial radial scrim. Once a film
-   ends, the monitor remains purely visual and non-interactive,
-   `#cinema-explore-cue` switches to *"Find out more"*, and clicking
-   anywhere on `.cinema-opener__stage` scrolls smoothly to `#top`. A
-   manual-only left-edge vertical chapter rail (`176px`, numbered `01`–`05`
-   with a `2px` Champagne Gold active left accent bar) sits cleanly beside
-   the zoomed-in monitor bezel using practice labels (`Accounts & FX`,
-   `Payment Fraud`, `Lease Archive`, `Morning Briefing`, `Medical
-   Reporting`); narrow, tall, or short viewports hide the rail and use
-   `#bridge-scene-select` inside the Follow-Up Bridge instead. Every desk
-   shot (desktop and mobile) includes a matching wireless keyboard and
-   mouse on `desk_base` and `mob_base` in front of the monitor stand
-   base, enforced by `ACT2_KEYBOARD_MOUSE` and
-   `verify_hero_image_consistency.py`. Act 1 callout boxes, LED glow and
-   motion profiles are per scene (`TWO_SHOT_SCENES` in
-   `scripts/build_hero_demo.py`): Canary Wharf uses `pinpoint` LED glow,
-   `led_ripples: False` and a single brief LED pulse (`led_pulse_style:
-   "single_brief"`) on both acts with `smooth_zoom` (sub-pixel float
-   affine `_crop_resize_float`, continuous rail whip-pan
-   `_whip_pan_continuous` and `_act1_mobile_smooth_crop` on mobile Act 1
-   to prevent crop-clamp lateral wobble); Medical Reporting uses a
-   single round LED on the box's solid matte dark right metallic trim
-   strip (cream front panel blank, `pinpoint` glow, `act2_led_glow`
-   True on both desktop and mobile — with cream front panel blank and
-   `mob_hw_led` on the strip LED on mobile too) on a tall tower posed
-   with a non-flat perspective top line and hidden lid matching Act 2's
-   proportions; Accounts & FX desktop Act 1
-   is head-on with a visible lid band; Morning Briefing Act 1 is 31.77%
-   width; Lease Archive uses black Crittall steel frames with
-   `smooth_zoom` and `zoom_sharpen_strong`. Canary Wharf's mobile
-   plates (`mob_hw_base` and `mob_base`) carry a matched warm interior
-   ambient exposure lift so both acts stay legible on phones at 50%
-   brightness while keeping a deep navy night sky. The pause button switches
-   to a play/replay arrow when paused or ended, decoding pauses once
-   covered by the rising sheet, and `prefers-reduced-motion` is
+   follows Two-Shot Architectural Cinema: Act 1 opens on a dedicated sculptural
+   hardware hero plate displaying a boxless `LOCAL AI · OFFLINE` Floating
+   Architectural Hairline Rule (`Inter-SemiBold`, feathered local optical bokeh,
+   dual-layer feathered atmospheric scrim, three-layer optical shadow, and
+   dark-slate ink with burnished antique gold on sunlit plaster walls), then
+   executes a horizontal whip-pan to the full room where the sleeping monitor
+   wakes and glides to a `60%` sweet-spot zoom, stopping cleanly on the
+   completed answer (no loop or pull-back). A pre-paint script selects a scene
+   randomly while avoiding back-to-back repeats (`sessionStorage`) and supports
+   `?scene=<id>`. Three unified headline beats (*"Local private AI on your
+   desk."* plus two scene-specific selling points at `3.7s` and `7.4s`) share
+   identical font size and vertical alignment over an editorial radial scrim.
+   Once a film ends, the monitor remains purely visual and non-interactive,
+   `#cinema-explore-cue` switches to *"Find out more"*, and clicking anywhere on
+   `.cinema-opener__stage` scrolls smoothly to `#top`. A manual-only left-edge
+   vertical chapter rail (`176px`, numbered `01`–`05` with a `2px` Champagne
+   Gold active left accent bar) sits cleanly beside the zoomed-in monitor bezel
+   using practice labels (`Accounts & FX`, `Payment Fraud`, `Lease Archive`,
+   `Morning Briefing`, `Medical Reporting`); narrow, tall, or short viewports
+   hide the rail and use `#bridge-scene-select` inside the Follow-Up Bridge
+   instead. Every desk shot (desktop and mobile) includes a matching wireless
+   keyboard and mouse on `desk_base` and `mob_base` in front of the monitor
+   stand base, enforced by `ACT2_KEYBOARD_MOUSE` and
+   `verify_hero_image_consistency.py`. Act 1 callout boxes, LED glow and motion
+   profiles are per scene (`TWO_SHOT_SCENES` in `scripts/build_hero_demo.py`):
+   Canary Wharf uses `pinpoint` LED glow, `led_ripples: False` and a single
+   brief LED pulse (`led_pulse_style: "single_brief"`) on both acts with
+   `smooth_zoom` (sub-pixel float affine `_crop_resize_float`, continuous rail
+   whip-pan `_whip_pan_continuous` and `_act1_mobile_smooth_crop` on mobile Act
+   1 to prevent crop-clamp lateral wobble); Medical Reporting uses a single
+   round LED on the box's solid matte dark right metallic trim strip (cream
+   front panel blank, `pinpoint` glow, `act2_led_glow` True on both desktop and
+   mobile — with cream front panel blank and `mob_hw_led` on the strip LED on
+   mobile too) on a tall tower posed with a non-flat perspective top line and
+   hidden lid matching Act 2's proportions; Accounts & FX desktop Act 1 is
+   head-on with a visible lid band; Morning Briefing Act 1 is 31.77% width;
+   Lease Archive uses black Crittall steel frames with `smooth_zoom` and
+   `zoom_sharpen_strong`. Canary Wharf's mobile plates (`mob_hw_base` and
+   `mob_base`) carry a matched warm interior ambient exposure lift so both acts
+   stay legible on phones at 50% brightness while keeping a deep navy night sky.
+   Morning Briefing's mobile Act 1 grille uses a brighter warm graphite-pewter
+   finish with mobile-only `mob_led_glow_style: "pinpoint"` (`mob_led_ripples`
+   False) so mobile Act 1 gets pinpoint glow without altering desktop glow. The
+   pause button switches to a play/replay arrow when paused or ended, decoding
+   pauses once covered by the rising sheet, and `prefers-reduced-motion` is
    honoured. Full production steps are documented in
-   `docs/HERO_VIDEO_PIPELINE.md`; per-scene plate briefs and benchmark
-   tables live in `docs/HERO_PLATE_SPECIFICATIONS.md` and
-   `docs/HERO_IMAGE_CONSISTENCY_RULES.md` and are updated in the same
-   commit as every hero plate or film change (`AGENTS.local.md`
-   policy 8).
+   `docs/HERO_VIDEO_PIPELINE.md`; per-scene plate briefs and benchmark tables
+   live in `docs/HERO_PLATE_SPECIFICATIONS.md` and
+   `docs/HERO_IMAGE_CONSISTENCY_RULES.md` and are updated in the same commit as
+   every hero plate or film change (`AGENTS.local.md` policy 8).
+
 2. **Bottom-Docked Sticky Header, Hardware Tour & Warm Paper Sheet**:
    Compact two-row mobile header shared by `.page-home` and `.page-demo`.
    Immediately beneath the film and docked header, `<main id="top">` opens

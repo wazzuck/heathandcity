@@ -774,3 +774,27 @@ beyond callout stem, zero amber on cream panel, single amber cluster on metallic
 strip), bump mobile to a fresh never-used `?v=` tag (e.g. `?v=45` replacing
 `?v=18`) so Android Chrome's cached range requests cannot serve the old MP4, and
 complete the policy 8 doc update in the same commit.
+
+
+### 10.9 Brightening a near-black hardware grille and mobile-only glow profiles
+
+When `converse` is asked to relight or lift exposure on a near-black anodised
+front grille (sRGB median ~15), the model's material prior protects black metal
+albedo and lifts only surrounding room light — across successive
+visual-exposure-guide turns (`mayfair-mob-bright-act1-2027-01-02` Turns 2, 3, 4
+and sibling 5) the grille mean stayed in the 23–39 range while the room
+brightened. Framing the exact same edit as a **material finish change** ("change
+the front grille finish from near-black to a lighter warm graphite-pewter
+anodised finish") with a painted material-tone `--ref-image` guide broke through
+on the next turn (`turn06`, chain `1 → 2 → 3 → 6`): grille mean rose to 52.8,
+median 60.6, with crisp groove/ridge contrast and zero geometry shift.
+
+Changing `led_glow_style` on `TWO_SHOT_SCENES[scene]` changes BOTH desktop Act 1
+and mobile Act 1 (`comp_hw_desk` and `comp_hw_mob` both read `led_glow_style`).
+When an operator asks for a mobile-only brightness or glow change and says
+desktop is fine, never flip `led_glow_style` globally — use the mobile-only
+override keys `mob_led_glow_style` and `mob_led_ripples` added to `comp_hw_mob`
+(they default to `led_glow_style` and `led_ripples` when absent, so existing
+scenes and desktop renders are bit-identical unless explicitly set). Verify
+desktop MP4 SHA-256 before and after the `--mobile-only` rebuild and bump mobile
+to a fresh unused `?v=` tag.

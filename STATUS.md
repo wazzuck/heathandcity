@@ -2517,6 +2517,34 @@
        `js/app.js` bumped to `?v=20270102h`. Policy 8 documentation updated in
        the same commit.
 
+154. **Morning Briefing mobile Act 1 brighter grille (`?v=46` mobile only,
+     desktop `?v=36` untouched, 2 January 2027):**
+     - Operator: "I think the morning briefing act 1 device mobile image needs
+       to be brighter too." On the old mobile master the dark ribbed front
+       grille had mean luminance 13.8 and median 15.3 (`p10` 1.0 out of 255)
+       under its bright silver lid — unreadable at 50% phone brightness.
+     - New mobile master `turn06_conversation_0.png` from
+       `mayfair-mob-bright-act1-2027-01-02` (`1530×2720` native 2K
+       `conversation`, chain `1→2→3→6` wire-verified, zero rejected turns,
+       SHA-256 `915224055e157ac4…`, 3 critic ACCEPTs and
+       `verify_hero_lineage.py` exit 0) installed byte-identically. Grille
+       finish lifted to warm graphite-pewter anodised metal (mean 52.8, median
+       60.6, crisp vertical ribs), blue-hour sky and silver lid preserved. Act 2
+       unchanged (critic-verified modest whip-pan fall into the dark-monitor
+       room keeps the white-screen wake beat).
+     - Glow and geometry: `mob_hw_box` `(84.74, 867.35, 671.49, 1165.56)` and
+       `ACT1_MOBILE_BOX_TOP_MP4` `619.54` unchanged (`mob_hw_led` updated to
+       `(595.11, 1003.09)`). Added mobile-only `mob_led_glow_style: "pinpoint"`
+       and `mob_led_ripples: False` via `mob_led_glow_style`/`mob_led_ripples`
+       override keys in `comp_hw_mob` (prevents legacy halo top-line ring and
+       ripple rings on mobile; desktop `led_glow_style` stays unset so desktop
+       `?v=36` MP4 and poster SHA-256 verified bit-identical).
+     - Encoded mobile MP4 verified (1,092,960 bytes, 9.500 s, `mob_crf` 20;
+       grille mean lum 51.7 / median 58.3 on encoded pixels; frame mean
+       87.5–88.8). Live Chromium mobile verified at `?v=46` including simulated
+       50% brightness. Fresh mobile `?v=46` tag, `js/app.js?v=20270102i`, and
+       full policy 8 docs updated in the same commit.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository
