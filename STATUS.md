@@ -2418,7 +2418,7 @@
        All checkers and live browser checks pass.
 
 151. **Medical Reporting single metallic-strip LED and pinpoint glow
-     (`?v=41` desktop, 2 January 2027):**
+     (`?v=42` desktop, 2 January 2027):**
      - Operator: only one glowing LED on right side, and it must sit ON the
        vertical metallic trim strip on the right side of the box (cream
        front panel completely blank); remove the tear-shaped "drop of
@@ -2431,7 +2431,8 @@
        metallic strip; `led_glow_style` `pinpoint`, `led_ripples` False,
        opt-in `act2_led_glow` True (default False elsewhere).
        `ACT1_DESKTOP_BOX_TOP_MP4`
-       `677.71`, desktop `?v=41` (MP4 3.04 MB), mobile unchanged (`?v=18`).
+       `677.71`, desktop `?v=42` (MP4 rebuilt cleanly and verified on encoded
+       pixels), mobile unchanged (`?v=18`).
        All checkers and live Chromium checks pass.
 
 ## 2. Next
