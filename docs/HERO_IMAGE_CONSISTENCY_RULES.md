@@ -416,19 +416,27 @@ for head-on elevated lid view; mobile `mob_hw_box` unchanged):
 
 ### 3.1 Cross-scene desktop benchmark and allowed signatures
 
-Measured 31 December 2026 from `t=1.5 s` Act 1 and
-`t=4.72 s` Act 2 frames of all five installed desktop
-MP4s, compared side by side. Desktop Act 1 box shares:
+Re-measured 2 January 2027 directly from the live builder
+`TWO_SHOT_SCENES` `hw_box` / `orig_hw_size` values of the
+installed Act 1 desktop masters (all five `hw_box` sets are
+in 1344×756 logical coordinates, which matches the frame-0
+box extents on the encoded MP4s):
 
-| Scene | Box width | Box height |
-| :--- | :--- | :--- |
-| `city-office` | 30.5% | 15.3% |
-| `canary-wharf-night` | 19.9% | 23.3% |
-| `hampstead-garden` | 22.5% | 15.3% |
-| `mayfair-evening` | 37.6% | 28.6% |
-| `harley-street-clinic` | 15.0% | 38.5% |
+| Scene | Box width | Box height | Centre x | Top | Bottom | Live desktop / mobile `?v=` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `city-office` | 35.20% | 17.65% | 49.97% | 67.58% | 85.23% | `?v=38` / `?v=32` |
+| `canary-wharf-night` | 23.51% | 19.94% | 49.89% | 67.92% | 87.86% | `?v=37` / `?v=39` |
+| `hampstead-garden` | 25.81% | 16.28% | 50.11% | 68.72% | 85.00% | `?v=39` / `?v=18` |
+| `mayfair-evening` | 31.77% | 25.93% | 50.35% | 57.24% | 83.17% | `?v=36` / `?v=18` |
+| `harley-street-clinic` | 15.09% | 41.99% | 49.95% | 43.10% | 85.10% | `?v=44` / `?v=18` |
 
-1. `city-office` detail: bottom 87.1%, centre 50.0%.
+Earlier 31 December 2026 measurements (`30.5%`, `19.9%`,
+`22.5%`, `37.6%`, `15.0%` widths) were superseded by the
+per-scene hero-plate revisions of 1–2 January 2027 and must
+never be quoted as current values (AGENTS.local.md policy 8).
+Per-scene full briefs live in `docs/HERO_PLATE_SPECIFICATIONS.md`.
+
+1. `city-office` detail: bottom 85.23%, centre 49.97%.
    Its prominence is already consistent with the other
    low-profile hardware scenes: `hampstead-garden` has
    the same 15.3% height at a narrower width.
@@ -451,9 +459,12 @@ MP4s, compared side by side. Desktop Act 1 box shares:
      be changed for this rule.
 2. MUST NOT enlarge or re-crop a desktop Act 1 plate
    merely to chase cube-shaped box areas. MUST preserve
-   each appliance's true chassis proportions (the tall
-   `harley-street-clinic` tower appliance is a scene
-   signature) while meeting the cross-scene gates:
+   each appliance's true chassis proportions and keep
+   them consistent between that scene's Act 1 and Act 2
+   plates (`harley-street-clinic` Act 1 tower uses the
+   slender front-dominated proportions of its Act 2 tower,
+   front width / front height ≈ 0.48 — never the old
+   side-on 0.38 ratio) while meeting the cross-scene gates:
    centre 50% plus or minus 1.5%, bottom 78% to 89%,
    height at least 14%, width at least 14%.
 3. Allowed scene signatures, explicitly NOT defects:
@@ -487,6 +498,45 @@ MP4s, compared side by side. Desktop Act 1 box shares:
      with `hw_led` / `desk_led` on the exact centre of that
      round metallic-strip LED so no ring halo or lava-drop
      smear appears.
+   - `harley-street-clinic` Act 1 angle, proportion and strip
+     finish rules (operator, 2 January 2027):
+     - Top line: *"the top line of the medical reporting hero
+       shot is perfectly horizontal which I think looks
+       unnatural. The top should remain hidden for this hero
+       shot but the positioning of the device should be such
+       that the top line is not perfectly flat."* Camera sits
+       just below the lid rim so **the top lid surface stays
+       hidden** while the top silhouette slopes naturally in
+       perspective around a gentle front-arrises peak (y≈326
+       logical) to right corner (y≈335) — never a ruler-flat
+       horizontal line and never a visible top slab.
+     - Size proportion: *"the size proportion might have been
+       slightly different between the act 1 and act 2 device."*
+       Confirmed and corrected — Act 1 must show the same
+       slender front-dominated tower proportions as Act 2
+       (`side/front` ≈ 0.30–0.34, pixel `W/H` ≈ 0.64 vs Act 2's
+       ≈ 0.66), not the older 0.80 `side/front` side-on pose.
+     - Solid dark strip finish: *"the metallic strip has a
+       reflection gradient when it's facing away from the light
+       source. Make it a solid darker strip that matches the
+       colour of the act 2 vertical strip."* The vertical trim
+       strip MUST be a uniform matte dark charcoal-bronze band
+       matching Act 2's strip (measured on 4K: mean RGB around
+       `[92, 85, 76]`, band luminance ≈ 86 top-to-bottom, max
+       band-to-band luminance spread ≤ 6 units — zero specular
+       gradient). Prompt adjectives alone failed four times;
+       painted flat-RGB stripe reference guides on `converse`
+       `--ref-image` with `medium` thinking achieved it.
+     - Current reference values (2 January 2027, master
+       `turn13_conversation_0.png` of session
+       `medical-top-angle-2027-01-02`, 5440×3060 native 4K):
+       `hw_box` = `(569.96, 325.87, 772.8, 643.34)`,
+       `hw_led` = `(755.44, 596.1)` (inside `hw_box` on strip),
+       `desk_box` = `(877, 481, 956, 604)`,
+       `desk_led` = `(947.6, 583.04)` (Act 2 unchanged),
+       `ACT1_DESKTOP_BOX_TOP_MP4["harley-street-clinic"]` =
+       `620.7`, `led_glow_style` `"pinpoint"`, `led_ripples`
+       `False`, `act2_led_glow` `True`.
 5. Desktop Act 2 benchmark at `t=4.72 s`: the
    `city-office` monitor sits centred, waking with a
    white UI; `DESK_SCR` takes 22.8% of master width by
@@ -715,6 +765,48 @@ centred and resized to 1530x2720 with Lanczos
 resampling (zero stretch). The cropped plates were
 installed as new master files; no existing master
 was overwritten.
+
+**Mobile Act 1 push-in lateral smoothness rule (operator, 2 January 2027, Canary
+Wharf — "The mobile movie zoom in for Canary wharf moves just a tiny bit left
+and right which makes the zoom in look wobbly and not smooth"):** on every
+`smooth_zoom: True` mobile Act 1 push-in, horizontal centring MUST use
+`_act1_mobile_smooth_crop` in `scripts/build_hero_demo.py`, never raw
+`_act1_crop` clamping. Reason: when `mob_hw_box` centre is slightly left of
+frame centre (Canary `cx_frac = 0.4882`), `_act1_crop` pins `vx0 = 0` for frames
+0–21 and releases at frame 22, making left skyline features drift right by 3.96
+px and then snap left (`-12.75 px`) — measured on the old `?v=37` MP4 as 13/54
+wrong-direction push frames. `_act1_mobile_smooth_crop` blends `cx_eff_frac =
+0.5 + (cx_frac - 0.5) * zoom` and keeps `vy0` bottom-anchored identically to
+`_act1_crop` (so `ACT1_MOBILE_BOX_TOP_MP4` and `js/app.js` headline tracking are
+unchanged). Verified on the rebuilt smooth-zoom MP4 (`?v=38`, carried forward
+unchanged in motion into `?v=39`): 0/54 wrong-direction frames, 0 backward
+reversals, monotonic outward drift. Enforced offline by
+`check_smooth_mobile_act1_no_wobble` in
+`scripts/verify_hero_image_consistency.py`.
+
+**Mobile night-scene legibility at 50% screen brightness (`canary-wharf-night` —
+operator, 2 January 2027: "Also I think that the canary wharf images appears too
+dark on mobile as a lot of people may have their bright at 50% or less."):**
+mobile Act 1 (`mob_hw_base`) and mobile Act 2 (`mob_base`) night plates MUST
+have lifted warm interior ambient exposure so the dark cuboid body, vent slots,
+window mullions, sleeping monitor bezel, keyboard keycaps and mouse read clearly
+on a phone at 50% brightness, while remaining an unmistakable night scene (warm
+artificial interior light on dark hardware — never a pale daylight-lit cuboid;
+deep navy night sky with mean luminance ~50–60, never grey or daylight; crisp
+lit tower windows without bloom or starburst). Benchmark on the installed 2K
+mobile masters (`canary-mob-bright-act1-2027-01-02` Turn 7 and
+`canary-mob-bright-act2-2027-01-02` Turn 2): frame mean luminance ≈ **79–82**
+and median ≈ **65** (up from mean 55 and median 34 before relight), mullion
+luminance ~63, desk wood ~135–138. Both mobile acts MUST be lifted together so
+the mobile whip-pan shows no brightness jump, and the no-blurred-band
+`top_strip_mae` gate (≥20.0 against `make_blurred_room_backdrop(mob_base)`) must
+still pass (20.815 measured after the Turn 7 ceiling soffit shadow refinement).
+
+Current Canary mobile reference values on `?v=39` (centroids measured on the
+relit masters): `mob_hw_box` = `(149.22, 888.92, 588.99, 1181.44)`, `mob_hw_led`
+= `(451.72, 1029.94)`, `mob_scr` = `(70.40, 798.15, 437.49, 1007.43)`, `mob_box`
+= `(480.78, 940.31, 710.54, 1099.91)`, `mob_led` = `(685.13, 1002.75)`,
+`ACT1_MOBILE_BOX_TOP_MP4` = `634.94`.
 
 ### 5.2 Band-derived mobile Act 1 (`mob_hw_x`): fallback only
 

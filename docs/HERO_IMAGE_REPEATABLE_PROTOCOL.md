@@ -594,3 +594,147 @@ Token usage (input, cached, thought, image output) and
 - Operator approval is always required before any master is
   installed or rebuilt, and no commit or push happens without
   explicit operator instruction in the current turn.
+---
+
+## 10. Lessons log — 1–2 January 2027 film-plate and motion batch
+
+Added under `AGENTS.local.md` policy 8 (mandatory full movie and image
+documentation update on completion). These lessons apply to every future hero
+plate or film iteration.
+
+### 10.1 Wire-level `previous_interaction_id` verification (runner bug fixed)
+
+`nb_hero_session.py` previously built the JSON request body before running
+multi-turn guardrails, so auto-chaining mutated `args.previous_interaction_id`
+after `build_request` had already serialised the body — early Canary multi-turn
+sessions (turns 1–7 of `canary-multiturn-2027-01-01`) were stateless on the wire
+despite session logs showing a parent ID. Fixed in `_run_locked`: guardrails run
+before `build_request`, and a fail-closed wire assertion checks outgoing
+`body["previous_interaction_id"]`. Always cross-check
+`turn["request_settings"]["previous_interaction_id"]` (which records the wire
+value) on disk, and keep `scripts/verify_hero_lineage.py` `trace_ancestry`
+cross-checking it on every non-root chain step. `upscale` (`task: "upscale"`) is
+permitted by the lineage gate but requires `previous_interaction_id` (or
+auto-chain to active approved) and 3 critic ACCEPTs on its exact SHA-256; prefer
+native `converse` at target `--image-size` so producing turns are `conversation`
+and `1530×2720` (2K `9:16` `upscale` returns 1512×2688 instead of native
+1530×2720).
+
+### 10.2 Painted visual target guides beat adjectives on `converse`
+
+Two stubborn edits only converged once a visual target was painted onto a
+separate reference copy of the image and passed via `--ref-image` to `converse`
+(never composited into the candidate — the master PNG stays an exact unmodified
+model output):
+
+- Solid dark trim strip without reflection gradient (Medical Reporting
+  `harley-street-clinic` Act 1, session `medical-top-angle-2027-01-02`): the
+  narrow vertical metallic trim strip faces away from the left window, so four
+  prompt-only turns describing "matte / no gradient / solid dark RGB [92,85,77]"
+  (including matte-black anodised wording, `minimal` and `medium` thinking and
+  an Act 2 swatch photo) still produced 20–33 luminance vertical gradients.
+  Drawing a flat RGB `(92, 85, 77)` stripe on the strip interior on a separate
+  `--ref-image` guide got 1K bands `[80.2, 79.5, 78.3, 78.3]` (max spread 1.9
+  lum) in one turn. Caution: a subsequent native 4K turn at `minimal` thinking
+  reintroduced a 15-lum gradient; repeating the flat-stripe guide at 4K with
+  `medium` thinking (Turn 13) delivered 4K band luminance `85.9 / 86.3 / 86.5 /
+  81.9` (max spread 4.6 lum) — verified on the encoded MP4 as `[84.4, 84.8,
+  85.1, 78.7]`. - Low-brightness mobile night plates (Canary Wharf mobile
+  brightness relight, 2 January 2027 — operator: *"too dark on mobile as a lot
+  of people may have their bright at 50% or less"*): prompt-only exposure lifts
+  (even `high` thinking with target EV stops, sRGB swatch charts and numeric
+  band targets) stalled at frame median luminance ~39–43 out of 255. Generating
+  a target exposure curve guide (`--ref-image` with a smooth monotone
+  shadow-lift curve raising median to ~80–90) and asking `converse` (`medium`
+  thinking, native `2K` `9:16`) to match that reference exposure jumped frame
+  median to ~65 and mean to ~82 on both Act 1 and Act 2 on the first attempt,
+  with <0.11 logical px geometry drift (verified by Sobel-gradient NCC template
+  matching on subregions, not whole-patch pixel L1).
+
+### 10.3 Non-flat top line with hidden lid and chassis proportion parity
+
+- From a camera just below the lid rim, a natural non-horizontal top silhouette
+  forms a shallow peak at the nearest front vertical arris and slopes away on
+  both sides (arris peak ~y = 326 logical, right corner ~y = 335, far-left back
+  corner lower) — asking for a single left-higher-than-right edge while the side
+  face stays narrow fights perspective geometry. A cyan wireframe overlay plus a
+  clean 3D silhouette schematic passed as two `--ref-image` guides produced this
+  exact peaked perspective on Turn 5 with lid surface hidden. - Check chassis
+  proportions (`side/front` width ratio and front-face width/height ratio)
+  against Act 2's tower when re-angling Act 1: Medical Act 1 had drifted to
+  `side/front ≈ 0.80` (boxy side-on) vs Act 2's `~0.24–0.26` (`front/height ≈
+  0.48`). Re-posing to Act 2's slender proportions fixed the cross-act size
+  mismatch.
+
+### 10.4 Build-race and encoded-MP4 verification rules
+
+- Never run `python3 scripts/build_hero_demo.py` rebuilds in parallel with
+  `edit` calls to `scripts/build_hero_demo.py`. A concurrent edit caused Medical
+  Reporting `?v=41` to encode an MP4 with a stale `hw_led` (drawing a second
+  glowing LED on the cream panel from the old position while the master already
+  had one LED on the metallic strip). Always: edit constants → `py_compile` →
+  rebuild sequentially → verify encoded MP4 pixels directly (`ffmpeg` decode
+  frames to raw RGB and measure amber clusters inside cream panel ROI = 0, strip
+  LED glow cluster > 0, strip band luminance uniformity on the MP4 itself using
+  `_act1_crop` projection so you do not sample contact shadow below the
+  pushed-in box) → bump a fresh `?v=` tag never previously used for a different
+  build (never reuse locally tested intermediate tags like `?v=43`). - Never
+  `shutil.copy2` onto symlinked master paths without unlinking the symlink
+  first; verify SHA-256 equality of installed master and session PNG.
+
+### 10.5 Mobile push-in lateral wobble from crop edge clamping
+
+Operator report on Canary mobile: *"The mobile movie zoom in for Canary wharf
+moves just a tiny bit left and right which makes the zoom in look wobbly and not
+smooth."* Root cause: `_act1_crop` clamps the crop centre `cx` to `cw / 2`,
+pinning `vx0 = 0` while `box_cx_frac < 0.5` and the window is wide (Canary
+`box_cx_frac = 0.4882` pinned `vx0 = 0` for push frames 0–21 and released at
+frame 22). On the encoded `?v=37` MP4 the left skyline band moved right by +3.96
+px in frames 8–20 (13 wrong-direction frames) and then snapped left by 12.75 px.
+Fix: `_act1_mobile_smooth_crop` for `smooth_zoom` scenes blends `cx_eff_frac =
+0.5 + (cx_frac - 0.5) * zoom` smoothly with no clamp release and keeps `vy0`
+bottom-anchored identically to `_act1_crop` (so `ACT1_MOBILE_BOX_TOP_MP4` and
+`js/app.js` headline tracking do not change). Verified on encoded `?v=38` MP4: 0
+wrong-direction frames, 0 backward reversals. Enforced by
+`check_smooth_mobile_act1_no_wobble` in `verify_hero_image_consistency.py`.
+
+### 10.6 Real-photograph texture references for shallow-depth-of-field gardens
+
+When a background needs photographic micro-texture at zoom (Hampstead garden
+foliage behind glass), generate the plate on `converse` with a genuine
+real-photograph texture reference (`--ref-image`) rather than trying to sharpen
+a painted/AI-smoothed background in code; pair with `zoom_sharpen_strong` and
+`smooth_zoom` (`_crop_resize_float`) and remove yellow-pine framing by explicit
+replacement to black Crittall steel and off-white plaster across BOTH `hw_base`
+and `desk_base` so pair continuity holds.
+
+### 10.7 Paired low-brightness mobile relights and the blurred-band MAE gate
+
+Operator report (Canary Wharf mobile, 2 January 2027): *"Also I think that the
+canary wharf images appears too dark on mobile as a lot of people may have their
+bright at 50% or less."*
+
+- Always relight mobile Act 1 (`mob_hw_base`) and mobile Act 2 (`mob_base`)
+together to matching frame mean and median luminance targets so the mobile
+whip-pan does not jump in exposure between acts. Keep night coherence: deep navy
+night sky (`lum` ~53–55), warm interior bounce light on the matte dark cuboid
+(not pale daylight), crisp unblown tower windows (no bloom or starburst) and
+dark matte sleeping monitor screen in Act 2 (UI is composited by the builder). -
+A single smooth monotone sRGB shadow-lift LUT painted on a copy of the master
+passed via `--ref-image` to `converse` (`medium` thinking, native `2K` `9:16`)
+raised frame mean/median luminance from ~55 / 34 to ~82 / 65 on both masters on
+the first attempt, after five prompt-only black-point and exposure adjective
+attempts had stalled below median 43. - Watch `top_strip_mae` (rulebook §5.1
+rule 15, ≥ 20.0 gate against `make_blurred_room_backdrop(mob_base)`): lifting
+the top ceiling soffit of mobile Act 1 (`y` ~14–55 logical) raised its top-strip
+mean brightness toward the scrim-dimmed blurred room reference and dropped
+`top_strip_mae` to 18.715 even though the master was sharp and native. Fixed
+model-side on Turn 7 of `canary-mob-bright-act1-2027-01-02` with a `converse`
+turn giving the ceiling soffit above the window head a natural warm shadow tone
+— restored `top_strip_mae` to **20.815** with zero geometry shift (NCC 0.9997)
+and no change to `mob_hw_box` or `ACT1_MOBILE_BOX_TOP_MP4`. Never lower the MAE
+gate threshold to accommodate an exposure change. - Re-measure LED centroids on
+relit masters and sync `mob_hw_led` and `mob_led` to the background-subtracted
+centroid (not single-pixel peak), and micro-check `mob_scr` inner screen
+rectangle (on the relit pair: `mob_hw_led` (451.72, 1029.94), `mob_led` (685.13,
+1002.75), `mob_scr` (70.40, 798.15, 437.49, 1007.43)).

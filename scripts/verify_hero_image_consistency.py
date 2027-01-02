@@ -1511,6 +1511,65 @@ def check_canary_single_brief_led_pulse(
     return failures
 
 
+def check_smooth_mobile_act1_no_wobble(builder_text: str, ns: dict) -> list:
+    """Verify smooth_zoom mobile Act 1 push-in has zero horizontal reversal.
+
+    Operator 2 January 2027 on Canary Wharf mobile: *"The mobile
+    movie zoom in for Canary wharf moves just a tiny bit left and
+    right which makes the zoom in look wobbly and not smooth."*
+    Cause was `_act1_crop` left-edge clamp (`vx0 = 0`) releasing
+    mid-push for `mob_hw_box` centres left of 50%, so left
+    features drifted right then reversed left. Smooth scenes
+    must use `_act1_mobile_smooth_crop` and produce strictly
+    monotonic left/right feature drift on frames 0..68 and a
+    bottom-anchored `vy0` identical to `_act1_crop`.
+    """
+    failures = []
+    marker = "vx0, vy0, cw, ch = _act1_mobile_smooth_crop("
+    if marker not in builder_text:
+        print(f"[FAIL] smooth mobile Act 1 marker {marker!r}")
+        failures.append("smooth mobile Act 1 helper call missing")
+    fn = ns.get("_act1_mobile_smooth_crop")
+    crop_old = ns.get("_act1_crop")
+    push_fn = ns.get("_act1_push_zoom")
+    if fn is None or crop_old is None or push_fn is None:
+        print("[FAIL] smooth mobile Act 1 helper missing from builder namespace")
+        return failures + ["smooth mobile Act 1 helper missing"]
+    cfg = ns["TWO_SHOT_SCENES"].get("canary-wharf-night", {})
+    mb = cfg.get("mob_hw_box")
+    omw, omh = cfg.get("orig_mob_hw_size", (756.0, 1344.0))
+    breath = float(cfg.get("mob_act1_breath", 0.1304))
+    if not mb:
+        print("[FAIL] canary mob_hw_box missing for wobble check")
+        return failures + ["canary mob_hw_box missing"]
+    bw2, bh2 = 1530.0, 2720.0
+    cx_frac = (mb[0] + mb[2]) / (2.0 * omw)
+    cy_frac = (mb[1] + mb[3]) / (2.0 * omh)
+    l_xs, r_xs = [], []
+    for i in range(69):
+        z = push_fn(i, 0, 68)
+        msf = 1.0 - breath * z
+        vx0, vy0, cw, ch = fn(bw2, bh2, cx_frac, cy_frac, msf, z)
+        _, vy0_ref, _, _ = crop_old(bw2, bh2, cx_frac, cy_frac, msf)
+        if abs(vy0 - vy0_ref) > 1e-6:
+            print(f"[FAIL] smooth mobile vy0 diverges from bottom clamp at f{i}")
+            failures.append("smooth mobile vy0 diverges from bottom clamp")
+            break
+        l_xs.append(((0.25 * bw2) - vx0) / cw * 540.0)
+        r_xs.append(((0.75 * bw2) - vx0) / cw * 540.0)
+    l_mono = all(l_xs[i + 1] <= l_xs[i] + 1e-7 for i in range(len(l_xs) - 1))
+    r_mono = all(r_xs[i + 1] >= r_xs[i] - 1e-7 for i in range(len(r_xs) - 1))
+    ok = l_mono and r_mono
+    print(
+        f"[{'PASS' if ok else 'FAIL'}] canary mobile Act 1 smooth_zoom "
+        f"monotonic lateral motion (left feature {l_xs[0]:.2f}->{l_xs[-1]:.2f}, "
+        f"right feature {r_xs[0]:.2f}->{r_xs[-1]:.2f})"
+    )
+    if not ok:
+        failures.append("canary mobile Act 1 monotonic lateral motion")
+    return failures
+
+
 def _patch_micro_contrast(rgb_float, roi, logical_w, logical_h):
     """Mean p90-p10 contrast over 12x6 sub-tiles in canonical space."""
     import cv2
@@ -1960,6 +2019,7 @@ def main(argv=None):
         ns: dict = {"__file__": str(builder_path)}
         exec(compile(builder_text, str(builder_path), "exec"), ns)
         failures.extend(check_canary_single_brief_led_pulse(builder_text, ns))
+        failures.extend(check_smooth_mobile_act1_no_wobble(builder_text, ns))
     except Exception as error:
         print(f"[FAIL] canary single-brief check error: {error}")
         failures.append("canary single-brief check error")

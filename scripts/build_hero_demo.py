@@ -299,11 +299,12 @@ TWO_SHOT_SCENES = {
         # remapped by that exact crop.
         "mob_hw_base": "canary_wharf_night_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        # New flat-frontal native 2K portrait master (turn 6 of
-        # canary-mobile-2027-01-01, 1 Jan 2027), replacing corner
-        # room mismatch. Logical 756x1344 coords measured on 1530x2720.
+        # Relit flat-frontal native 2K portrait master (turn07 of
+        # canary-mob-bright-act1-2027-01-02, 2 Jan 2027 — lifted for
+        # 50% phone brightness on the flat-frontal master).
+        # Logical 756x1344 coords measured on 1530x2720.
         "mob_hw_box": (149.22, 888.92, 588.99, 1181.44),
-        "mob_hw_led": (450.64, 1030.24),
+        "mob_hw_led": (451.72, 1029.94),
         "act1_breath": 0.1304,
         "mob_act1_breath": 0.1304,
         "cue_tone": "light",
@@ -397,14 +398,13 @@ TWO_SHOT_SCENES = {
     "harley-street-clinic": {
         "hw_base": "harley_street_clinic_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        # Single clean round amber LED on right of cream front face
-        # (operator 2 Jan 2027: remove second left LED and the elongated
-        # vertical slit on bevel that caused a "drop of lava" glow).
-        # LED on vertical metallic trim strip on right of box
-        # (operator 2 Jan 2027: cream panel completely blank; only
-        # one round LED on the metallic strip, round pinpoint glow).
-        "hw_box": (570.5, 355.8, 772.06, 644.33),
-        "hw_led": (755.67, 596.54),
+        # Natural arris-peak top slope with lid hidden, Act-2
+        # slender proportions and solid matte dark metallic
+        # strip (no reflection gradient — operator 2 Jan 2027);
+        # LED on strip, cream panel blank, pinpoint glow.
+        # Master turn13 of medical-top-angle-2027-01-02 (5440x3060).
+        "hw_box": (569.96, 325.87, 772.8, 643.34),
+        "hw_led": (755.44, 596.1),
         "led_glow_style": "pinpoint",
         "led_ripples": False,
         "act2_led_glow": True,
@@ -605,6 +605,42 @@ def _act1_crop(bw, bh, box_cx_frac, box_cy_frac, scale_factor):
     cx = max(cw / 2.0, min(bw - cw / 2.0, box_cx_frac * bw))
     cy = max(ch / 2.0, min(bh - ch / 2.0, box_cy_frac * bh))
     # Step 3: origin from centre minus half the window.
+    return cx - cw / 2.0, cy - ch / 2.0, cw, ch
+
+
+def _act1_mobile_smooth_crop(
+    bw, bh, box_cx_frac, box_cy_frac, scale_factor, zoom
+):
+    """Return a wobble-free box-centred crop window for mobile Act 1.
+
+    Purpose: ``_act1_crop`` clamps the window centre to ``cw / 2``.
+    When a box sits slightly left of frame centre (Canary mobile
+    ``box_cx_frac = 0.4882``), the left edge pins ``vx0 = 0`` for
+    the first ~21 push-in frames and then releases mid-push, so
+    left skyline features first drift right (+3.2 px on 540w)
+    and then snap left (-16 px) — the left-right wobble the
+    operator reported on Canary Wharf mobile zoom (2 January
+    2027). Here the horizontal centre blends smoothly with
+    smootherstep ``zoom`` from frame centre (``zoom = 0`` ->
+    ``vx0 = 0``) to ``box_cx_frac`` with no clamp release, and
+    ``vy0`` uses the exact same clamp as ``_act1_crop`` so it
+    stays bottom-anchored bit-for-bit and JS headline tracking
+    (``ACT1_MOBILE_BOX_TOP_MP4``) is unchanged.
+
+    Args:
+        bw, bh: Master width and height in pixels.
+        box_cx_frac, box_cy_frac: Box centre fractions (0 to 1).
+        scale_factor: Crop size as a fraction of full frame.
+        zoom: Eased push-in progress in [0, 1].
+
+    Returns:
+        ``(vx0, vy0, cw, ch)`` float crop window in master pixels.
+    """
+    cw = float(bw) * float(scale_factor)
+    ch = float(bh) * float(scale_factor)
+    cx_eff_frac = 0.5 + (float(box_cx_frac) - 0.5) * float(zoom)
+    cx = max(cw / 2.0, min(bw - cw / 2.0, cx_eff_frac * bw))
+    cy = max(ch / 2.0, min(bh - ch / 2.0, box_cy_frac * bh))
     return cx - cw / 2.0, cy - ch / 2.0, cw, ch
 
 
@@ -4733,17 +4769,24 @@ def _build_two_shot_scene_videos(
             omw, omh = hw_cfg["orig_mob_hw_size"]
             mb = hw_cfg["mob_hw_box"]
             msf = 1.0 - mob_act1_breath * zoom
-            vx0, vy0, cw, ch = _act1_crop(
-                bw2, bh2,
-                (mb[0] + mb[2]) / (2.0 * omw),
-                (mb[1] + mb[3]) / (2.0 * omh),
-                msf,
-            )
             if smooth_zoom:
+                vx0, vy0, cw, ch = _act1_mobile_smooth_crop(
+                    bw2, bh2,
+                    (mb[0] + mb[2]) / (2.0 * omw),
+                    (mb[1] + mb[3]) / (2.0 * omh),
+                    msf,
+                    zoom,
+                )
                 canvas = _crop_resize_float(
                     mob_hw_img, vx0, vy0, cw, ch, MOB_W, MOB_H
                 ).convert("RGBA")
             else:
+                vx0, vy0, cw, ch = _act1_crop(
+                    bw2, bh2,
+                    (mb[0] + mb[2]) / (2.0 * omw),
+                    (mb[1] + mb[3]) / (2.0 * omh),
+                    msf,
+                )
                 canvas = (
                     mob_hw_img.crop((vx0, vy0, vx0 + cw, vy0 + ch))
                     .resize((MOB_W, MOB_H), Image.Resampling.LANCZOS)

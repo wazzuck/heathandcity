@@ -2418,7 +2418,8 @@
        All checkers and live browser checks pass.
 
 151. **Medical Reporting single metallic-strip LED and pinpoint glow
-     (`?v=42` desktop, 2 January 2027):**
+     (`?v=42` intermediate, superseded same day by `?v=44` in item 152,
+     2 January 2027):**
      - Operator: only one glowing LED on right side, and it must sit ON the
        vertical metallic trim strip on the right side of the box (cream
        front panel completely blank); remove the tear-shaped "drop of
@@ -2433,7 +2434,58 @@
        `ACT1_DESKTOP_BOX_TOP_MP4`
        `677.71`, desktop `?v=42` (MP4 rebuilt cleanly and verified on encoded
        pixels), mobile unchanged (`?v=18`).
-       All checkers and live Chromium checks pass.
+       All checkers and live Chromium checks pass. (Geometry, top angle
+       and strip finish later revised on 2 January 2027 — see item 152
+       below for the current installed `?v=44` master and constants.)
+
+152. **Medical Reporting `?v=44` desktop top angle / Act-2 proportions / solid
+    dark strip, and Canary Wharf `?v=39` mobile smooth-zoom wobble fix +
+    50%-brightness relight (plus policy 8 doc policy, 2 January 2027):**
+    - Medical Reporting desktop Act 1 (`turn13_conversation_0.png` from
+      `medical-top-angle-2027-01-02`, `5440×3060` native 4K `conversation`,
+      chain `1→5→6→11→13`, wire-verified `previous_interaction_id`, rejected
+      Turn 3 excluded; `verify_hero_lineage.py` exit 0 with 3 critic ACCEPTs;
+      installed byte-identically): natural peaked top edge with top lid hidden
+      (was ruler-flat), slender Act-2-matched proportions (`front/height` ~0.48
+      vs old 0.38), and solid uniform matte dark metallic trim strip (`RGB
+      ~[92,85,76]`, no reflection gradient) with ONE round LED on the strip
+      (`hw_led` `(755.44, 596.1)`), cream panel blank. `hw_box` `(569.96,
+      325.87, 772.8, 643.34)` (15.09%w × 41.99%h, centre 49.95%, bottom 85.10%),
+      `ACT1_DESKTOP_BOX_TOP_MP4` `620.7`, `pinpoint` glow, `led_ripples` False,
+      `act2_led_glow` True. Desktop `?v=44` (MP4 3,173,319 bytes, duration 9.833
+      s — cream-panel amber pixels verified 0 and strip lum uniform on encoded
+      MP4); mobile unchanged (`?v=18`).
+    - Canary Wharf mobile (`?v=39` — combines wobble fix and brightness relight;
+      desktop untouched at `?v=37`): (a) Added `_act1_mobile_smooth_crop` for
+      `smooth_zoom` mobile Act 1 to eliminate `_act1_crop` left-edge
+      clamp-release reversal (old `?v=37` had 13/54 wrong-direction push frames;
+      `?v=39` has 0/54 and 0 reversals measured on encoded MP4). Enforced by
+      `check_smooth_mobile_act1_no_wobble` in
+      `verify_hero_image_consistency.py`. (b) Relit both mobile Act 1 and mobile
+      Act 2 via multi-turn `converse` with visual exposure target guides
+      (`canary-mob-bright-act1-2027-01-02` `turn07` SHA `2207a5101ac1d7…`, chain
+      `1→2→5→6→7`, and `canary-mob-bright-act2-2027-01-02` `turn02` SHA
+      `888701ce6ae7bb…`, chain `1→2` — both `1530×2720` `conversation`, lineage
+      exit 0 with 3 critic ACCEPTs each, installed byte-identically). Frame
+      median luminance lifted from ~34 to ~65 (mean ~79–82) for 50%
+      phone-brightness legibility while keeping deep navy night sky and crisp
+      windows. `mob_hw_led` `(451.72, 1029.94)`, `mob_led` `(685.13, 1002.75)`,
+      `mob_scr` `(70.40, 798.15, 437.49, 1007.43)`; `mob_hw_box` and
+      `ACT1_MOBILE_BOX_TOP_MP4` `634.94` unchanged. MP4 1,244,539 bytes,
+      duration 9.792 s, `top_strip_mae` 20.815 (≥20 gate). Live Chromium
+      verified at 50% simulated brightness.
+    - New policy 8 in `AGENTS.local.md` (operator verbatim: "When complete
+      update all documentation for the different movies. Make this a policy when
+      working with the movies / images."): all movie/image docs
+      (`HERO_IMAGE_CONSISTENCY_RULES.md` benchmark tables and rules,
+      `HERO_PLATE_SPECIFICATIONS.md` per-scene briefs and §3.1 current values,
+      `HERO_VIDEO_PIPELINE.md` rebuild record,
+      `HERO_IMAGE_REPEATABLE_PROTOCOL.md` §10 lessons log, `ARCHITECTURE.md`,
+      `STATUS.md` and handover files) updated and committed in the same push.
+      `js/app.js` script tag bumped to `?v=20270102g`. All checkers
+      (`verify_hero_image_consistency.py`, `verify_site.py`,
+      `verify_no_private_data.py`) pass.
+
 
 ## 2. Next
 

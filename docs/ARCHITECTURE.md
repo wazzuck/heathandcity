@@ -92,11 +92,35 @@ The public static site centres on `index.html` and runs sequentially:
    `Payment Fraud`, `Lease Archive`, `Morning Briefing`, `Medical
    Reporting`); narrow, tall, or short viewports hide the rail and use
    `#bridge-scene-select` inside the Follow-Up Bridge instead. Every desk
-   shot includes a matching wireless keyboard and mouse. The pause button
-   switches to a play/replay arrow when paused or ended, decoding pauses
-   once covered by the rising sheet, and `prefers-reduced-motion` is
+   shot (desktop and mobile) includes a matching wireless keyboard and
+   mouse on `desk_base` and `mob_base` in front of the monitor stand
+   base, enforced by `ACT2_KEYBOARD_MOUSE` and
+   `verify_hero_image_consistency.py`. Act 1 callout boxes, LED glow and
+   motion profiles are per scene (`TWO_SHOT_SCENES` in
+   `scripts/build_hero_demo.py`): Canary Wharf uses `pinpoint` LED glow,
+   `led_ripples: False` and a single brief LED pulse (`led_pulse_style:
+   "single_brief"`) on both acts with `smooth_zoom` (sub-pixel float
+   affine `_crop_resize_float`, continuous rail whip-pan
+   `_whip_pan_continuous` and `_act1_mobile_smooth_crop` on mobile Act 1
+   to prevent crop-clamp lateral wobble); Medical Reporting uses a
+   single round LED on the box's solid matte dark right metallic trim
+   strip (cream front panel blank, `pinpoint` glow, `act2_led_glow`
+   True) on a tall tower posed with a non-flat perspective top line and
+   hidden lid matching Act 2's proportions; Accounts & FX desktop Act 1
+   is head-on with a visible lid band; Morning Briefing Act 1 is 31.77%
+   width; Lease Archive uses black Crittall steel frames with
+   `smooth_zoom` and `zoom_sharpen_strong`. Canary Wharf's mobile
+   plates (`mob_hw_base` and `mob_base`) carry a matched warm interior
+   ambient exposure lift so both acts stay legible on phones at 50%
+   brightness while keeping a deep navy night sky. The pause button switches
+   to a play/replay arrow when paused or ended, decoding pauses once
+   covered by the rising sheet, and `prefers-reduced-motion` is
    honoured. Full production steps are documented in
-   `docs/HERO_VIDEO_PIPELINE.md`.
+   `docs/HERO_VIDEO_PIPELINE.md`; per-scene plate briefs and benchmark
+   tables live in `docs/HERO_PLATE_SPECIFICATIONS.md` and
+   `docs/HERO_IMAGE_CONSISTENCY_RULES.md` and are updated in the same
+   commit as every hero plate or film change (`AGENTS.local.md`
+   policy 8).
 2. **Bottom-Docked Sticky Header, Hardware Tour & Warm Paper Sheet**:
    Compact two-row mobile header shared by `.page-home` and `.page-demo`.
    Immediately beneath the film and docked header, `<main id="top">` opens

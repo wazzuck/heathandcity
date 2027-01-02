@@ -78,29 +78,111 @@ Each entry must record, in this order:
 
 | Scene | Act 1 desktop hero | Act 1 mobile hero | Act 2 desktop room | Act 2 mobile room | Specification status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `city-office` | `city_office_hw_hero_4x.png` | `city_office_hw_mob_4x.png` | `city_office_desktop_4x.png` | `city_office_mobile_4x.png` | To be completed |
-| `canary-wharf-night` | `canary_wharf_night_hw_hero_4x.png` | `canary_wharf_night_hw_mob_4x.png` | `canary_wharf_night_desktop_4x.png` | `canary_wharf_night_mobile_4x.png` | Act 1 desktop specified (§4); others to be completed |
-| `hampstead-garden` | `hampstead_garden_hw_hero_4x.png` | `hampstead_garden_hw_mob_4x.png` | `hampstead_garden_desktop_4x.png` | `hampstead_garden_mobile_4x.png` | To be completed |
-| `mayfair-evening` | `mayfair_evening_hw_hero_4x.png` | `mayfair_evening_hw_mob_4x.png` | `mayfair_evening_desktop_4x.png` | `mayfair_evening_mobile_4x.png` | To be completed |
-| `harley-street-clinic` | `harley_street_clinic_hw_hero_4x.png` | `harley_street_clinic_hw_mob_4x.png` | `harley_street_clinic_desktop_4x.png` | `harley_street_clinic_mobile_4x.png` | To be completed |
+| `city-office` | `city_office_hw_hero_4x.png` | `city_office_hw_mob_4x.png` | `city_office_desktop_4x.png` | `city_office_mobile_4x.png` | Act 1 desktop brief §4.2; current values for all plates in §3.1 |
+| `canary-wharf-night` | `canary_wharf_night_hw_hero_4x.png` | `canary_wharf_night_hw_mob_4x.png` | `canary_wharf_night_desktop_4x.png` | `canary_wharf_night_mobile_4x.png` | Desktop history in §4/§4.0 (current state note at top of §4 governs); mobile Act 1 & Act 2 brightness/motion state and all live values in §3.1 |
+| `hampstead-garden` | `hampstead_garden_hw_hero_4x.png` | `hampstead_garden_hw_mob_4x.png` | `hampstead_garden_desktop_4x.png` | `hampstead_garden_mobile_4x.png` | Act 1 desktop and Act 2 framing brief §4.3; current values in §3.1 |
+| `mayfair-evening` | `mayfair_evening_hw_hero_4x.png` | `mayfair_evening_hw_mob_4x.png` | `mayfair_evening_desktop_4x.png` | `mayfair_evening_mobile_4x.png` | Act 1 desktop scale brief §4.4; current values in §3.1 |
+| `harley-street-clinic` | `harley_street_clinic_hw_hero_4x.png` | `harley_street_clinic_hw_mob_4x.png` | `harley_street_clinic_desktop_4x.png` | `harley_street_clinic_mobile_4x.png` | Act 1 angle/proportion/strip and Act 2 LED brief §4.5; current values in §3.1 |
 
-Current builder constants for every plate live in
-`scripts/build_hero_demo.py` (`TWO_SHOT_SCENES`, Act 1) and
-`scripts/hero_scenes.py` (`NEW_SCENES`, Act 2), with `city-office`
-Act 2 constants in `scripts/build_hero_demo.py`. An entry is not
-complete until its measured current values are copied here.
+Current builder constants for every plate live in `scripts/build_hero_demo.py`
+(`TWO_SHOT_SCENES`, Act 1, and `DESK_*` / `MOB_*` for `city-office`) and
+`scripts/hero_scenes.py` (`NEW_SCENES`, Act 2 for the other four scenes). Under
+`AGENTS.local.md` policy 8 (2 January 2027), this file, the rulebook §3.1
+benchmark table, `HERO_VIDEO_PIPELINE.md`, `HERO_IMAGE_REPEATABLE_PROTOCOL.md`,
+`ARCHITECTURE.md`, `STATUS.md` and the handover files are updated together in
+the same commit as every hero plate or film change.
+
+### 3.1 Current installed values for every scene (2 January 2027)
+
+All `hw_box` and `hw_led` values below are in 1344×756 logical coordinates.
+`DESK` values for `city-office` use the same 1344×756 logical basis; mobile
+coordinates use 756×1344.
+
+| Scene | Master size (Act 1 desk / Act 2 desk) | `hw_box` | `hw_led` | Box share W × H | Centre x / bottom | `desk_scr` / `desk_box` (`city-office` uses `DESK_*`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `city-office` | 5440×3060 / 5440×3060 | (435.07, 510.92, 908.19, 644.33) | (482.26, 588.0) | 35.20% × 17.65% | 49.97% / 85.23% | `DESK_SCR` (519.56, 402.21, 825.42, 570.95); `DESK_BOX` (899.54, 544.02, 1173.04, 640.87) |
+| `canary-wharf-night` | 5376×3024 / 5440×3060 | (512.5, 513.5, 828.5, 664.25) | (710.97, 561.4) | 23.51% × 19.94% | 49.89% / 87.86% | `desk_scr` (492.0, 329.0, 852.0, 553.5); `desk_box` (888.0, 511.5, 1149.25, 652.5); `desk_led` (1123.25, 554.34) |
+| `hampstead-garden` | 5440×3060 / 5440×3060 | (500.05, 519.56, 846.92, 642.6) | (825.67, 581.33) | 25.81% × 16.28% | 50.11% / 85.00% | `desk_scr` (498.0, 333.0, 843.0, 529.0); `desk_box` (874.0, 528.0, 1047.0, 607.0); `desk_led` (1033.0, 581.0) |
+| `mayfair-evening` | 5376×3024 / 5376×3024 | (463.25, 432.75, 890.25, 628.75) | (845.38, 497.72) | 31.77% × 25.93% | 50.35% / 83.17% | `desk_scr` (493, 288, 849, 490); `desk_box` (848, 514, 978, 577); `desk_led` (960.0, 544.0) |
+| `harley-street-clinic` | 5440×3060 / 5440×3060 | (569.96, 325.87, 772.8, 643.34) | (755.44, 596.1) | 15.09% × 41.99% | 49.95% / 85.10% | `desk_scr` (471, 267, 872, 495); `desk_box` (877, 481, 956, 604); `desk_led` (947.6, 583.04) |
+
+Live URL cache tags and motion/glow settings:
+
+| Scene | Desktop `?v=` | Mobile `?v=` | `ACT1_DESKTOP_BOX_TOP_MP4` | `ACT1_MOBILE_BOX_TOP_MP4` | Act 1 glow / pulse | Motion options |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `city-office` | 38 | 32 | 973.18 | 680.9 | `halo` / default pulse | `smooth_zoom` False, `act1_breath` 0.1304 |
+| `canary-wharf-night` | 37 | 39 | 978.1 | 634.94 | `pinpoint` / `single_brief`, `led_ripples` False | `smooth_zoom` True (mobile Act 1 uses `_act1_mobile_smooth_crop`) |
+| `hampstead-garden` | 39 | 18 | 989.64 | 714.93 | `halo` / default | `smooth_zoom` True, `zoom_sharpen_strong` True |
+| `mayfair-evening` | 36 | 18 | 824.29 | 619.54 | `halo` / default | `smooth_zoom` False |
+| `harley-street-clinic` | 44 | 18 | 620.7 | 528.08 | `pinpoint`, `led_ripples` False, `act2_led_glow` True | `smooth_zoom` False |
+
+`js/app.js` script tag: `js/app.js?v=20270102g`. Encoding CRF:
+`canary-wharf-night` `desk_crf` 29 and `mob_crf` 26; `hampstead-garden`
+`desk_crf` 27; `city-office` `desk_crf` 25; default CRF elsewhere. All desktop
+MP4s are below 3.5 MB.
+
+Native mobile masters (`mob_hw_base` and `mob_base`):
+
+- `city-office`: `city_office_hw_mob_4x.png` (1530×2720), `mob_hw_box` (140.77,
+  953.26, 616.09, 1143.56) — approved as the reference head-on elevated lid
+  angle. Mobile `?v=32`.
+
+- `canary-wharf-night` (mobile `?v=39`, `mob_crf` 26): mobile Act 1 master is
+  relit `turn07_conversation_0.png` (1530×2720) from
+  `canary-mob-bright-act1-2027-01-02` (chain `1 → 2 → 5 → 6 → 7`, Turn 6 relit
+  for 50% brightness and Turn 7 added the warm ceiling soffit shadow balance so
+  `top_strip_mae` = 20.815 ≥ 20.0) and mobile Act 2 master is relit
+  `turn02_conversation_0.png` (1530×2720) from
+  `canary-mob-bright-act2-2027-01-02` (chain `1 → 2`), both relit on 2 January
+  2027 for 50% phone-brightness legibility (frame mean luminance ~79–82, median
+  ~65 on both, deep navy night sky `lum` ~53–55, warm desk wood ~137 — up from
+  mean 55, median 34). Flat frontal glass wall on both mobile acts (no corner
+  room). `mob_hw_box` (149.22, 888.92, 588.99, 1181.44), `mob_hw_led` (451.72,
+  1029.94); `mob_scr` (70.40, 798.15, 437.49, 1007.43), `mob_box` (480.78,
+  940.31, 710.54, 1099.91), `mob_led` (685.13, 1002.75) — LED coords and inner
+  screen rect micro-updated to exact measured centroids/edges on the relit
+  masters (overall geometry drift <0.11 logical px, NCC 0.91–0.9997). Act 2
+  keyboard/mouse micro-contrast on relit `mob_base`: keyboard 43.7 (≥25), mouse
+  27.1 (≥20). Mobile Act 1 push-in uses `_act1_mobile_smooth_crop` so the zoom
+  has zero left-right wobble.
+
+- `hampstead-garden`: `hampstead_garden_hw_mob_4x.png` (1530×2720), `mob_hw_box`
+  (83.65, 1000.9, 672.53, 1265.67), mobile `?v=18`.
+
+- `mayfair-evening`: `mayfair_evening_hw_mob_4x.png` (1530×2720), `mob_hw_box`
+  (84.74, 867.35, 671.49, 1165.56), mobile `?v=18`.
+
+- `harley-street-clinic`: `harley_street_clinic_hw_mob_4x.png` (1530×2720),
+  `mob_hw_box` (220.13, 739.31, 536.29, 1210.13), mobile `?v=18`.
+
+Cross-scene Act 2 keyboard and mouse rule (rulebook §3.1): every `desk_base` and
+`mob_base` (all five desktop and all five mobile Act 2 masters) has a wireless
+keyboard and mouse on the desk in front of the monitor stand base, verified by
+`ACT2_KEYBOARD_MOUSE` in `scripts/build_hero_demo.py` and
+`check_act2_keyboard_and_mouse_rule` in
+`scripts/verify_hero_image_consistency.py`.
+
 
 ---
 
 ## 4. `canary-wharf-night` — Act 1 desktop hero
 
-Status: specified 31 December 2026; box-size target (field 7b)
-and front-mainly hero angle (field 3, corrected same day)
-confirmed by the operator on 31 December 2026. Stage A trial
-failed its inspection (field 10). The FLUX plate installed
-on 31 December 2026 was reverted on operator review the
-same day; the shipped master is unchanged and the view must
-be replaced by a real photograph (field 10 outcome).
+Status (current 2 January 2027): the live installed Canary Wharf
+desktop Act 1 master is the native 4K `W3` flat-frontal glass-wall
+hero (`hw_box` (512.5, 513.5, 828.5, 664.25) = **23.51%w ×
+19.94%h**, centre 49.89%, bottom 87.86%, `hw_led` (710.97, 561.4),
+`pinpoint` glow, `led_ripples` False, `single_brief` pulse,
+`smooth_zoom` True, `desk_crf` 29, `ACT1_DESKTOP_BOX_TOP_MP4`
+978.1, live desktop `?v=37`). Mobile Act 1 uses
+`canary-mob-bright-act1-2027-01-02` Turn 7 (relit for 50% phone
+brightness plus soffit shadow balance, live mobile `?v=39`).
+
+Historical status below preserved for audit trail — the field 7b
+15% width target, the §4.1 Stage B 15% prompt, and §4.0 items 12–13's
+25.3% / 25.9% / 37.65% snapshot are SUPERSEDED by the live values
+above and in §3.1. The earlier statement that the shipped master was
+still the pre-replacement view is likewise superseded (the `W3`
+native 4K pair was installed 1 January 2027).
 
 1. **Film moment.** Act 1 opening hero on desktop. The lone
    appliance fills the first shot with the baked-in
@@ -459,311 +541,285 @@ still apply unless updated in the same change.
    (matching shipped Act 1 at about 73%) so at least 10
    percentage points of desk surface lie behind and beneath
    `hw_box` bottom contact. Also fix builder LED glow to a
-   subtle pinpoint profile (`led_glow_style: "pinpoint"` in
-   `scripts/build_hero_demo.py` for canary desktop Act 1):
-   tiny warm amber point with a small local aura, removing
-   the big whole-box backlight haze and bright desk flood
-   pool (`_apply_box_glow` backlight alpha 165 / bounce alpha
-   175 / LED bloom radius 38*gs was too strong).
 
-8. Glass reflections subtle and restrained (operator,
-   1 January 2027):
-- Glass reflections subtle: interior ceiling / coffer
-   reflections in the glass MUST be faint and restrained
-   ("reflections of the ceiling in the mirror are a bit too
-   heavy handed... making the reflection fainter would be
-   less distracting" — operator, 1 January 2027). Glass must
-   still read as real reflective glass (subtle soft warm
-   ghost of ceiling lines rather than bold bright diagonal
-   bars or high-contrast stencil shapes); never go to flat
-   matte panes. Judge on upper glass ROI before/after and
-   by critic review.
+---
+## 4.2 `city-office` — Accounts & FX — Act 1 desktop hero (and mobile reference)
 
-9. Foreground building brightness parity and shadow integrity
-   (operator, 1 January 2027 — verbatim: "the building at the
-   front is still much darker than the other buildings which
-   is distracting. Also the box doesn't quite look right, it
-   doesn't look like it's sitting on the desk as the shadowing
-   underneath the box shows tears and it doesn't look like it's
-   actually on the desk"):
-   - The midground building directly behind the cuboid MUST
-     have overall brightness and window occupancy comparable
-     to the surrounding lit office buildings — NOT noticeably
-     darker than them. Code-measured gate: mean luminance of
-     its facade ROI within the band `[0.70, 1.35]` times the
-     mean luminance of flanking facade reference ROIs at the
-     same heights (and lit-window pixel fraction within
-     reasonable band). Text legibility is provided by the
-     builder's `cue_blur`/`cue_scrim` and the CSS pill, never by
-     darkening this building.
-   - Shadow and desk contact integrity: the cuboid's contact
-     shadow, ambient occlusion and desk reflection MUST be a
-     single continuous natural photographic shadow rendered
-     together with the cuboid on the clean room (one generous
-     binary mask with `medium` thinking and wide smooth feather
-     on clean wood) — NEVER spliced or blended in from another
-     render, and never cut by tight binary mask edges. Torn,
-     stepped, streaky, polygonal or discontinuous shadows under
-     the base, or a box that floats/slides off the desk plane,
-     are an automatic rejection.
+1. **Film moment.** Act 1 opening hero on desktop: lone compact low-profile
+   workstation cuboid on the desk with the baked-in `LOCAL AI · OFFLINE`
+   hairline callout above its lid; camera pushes in box-centred from 1.00× to
+   1.15× over frames 0–68, then whip-pans to the Act 2 City suite. All Act 1
+   gates are measured at frame 0 (`zoom = 0`).
 
-10. LED placement off to one side like a real computer
-   (operator, 1 January 2027: "Also the led should be off to the
-   side like a real computer make this a rule"):
-   - The tiny amber LED pin-light MUST sit OFF to one side on
-     the front face (like a real workstation/PC power indicator
-     near a bottom corner or upper corner — for this angular
-     cuboid, near the RIGHT side of the front face, as on real
-     workstation towers, and never dead centre horizontally on
-     the front face).
-   - Code gate: LED position within the FRONT FACE width
-     (from box left edge to front-side arris, not full bounding
-     box width) MUST lie outside the central 30% band — i.e.
-     front-face LED relative x fraction either <0.32 or >0.68.
-     On `canary-wharf-night` Act 1 desktop the target is on the
-     right third of the front face (0.75 to 0.90 of front-face
-     width, inside the box with margin). `hw_led` must always
-     match the physical LED pixel on the master so the builder's
-     pinpoint glow and callout leader stay anchored to it.
-   - LED must remain tiny, unbranded-looking and subtle (no
-     text next to it, no glowing brand badge, no halo baked
-     into the master).
+2. **Master file and size.** `city_office_hw_hero_4x.png`, 5440×3060 px native
+   4K (`conversation` output from multi-turn session
+   `city-desk-lid-2027-01-01`); stored in the external assets directory
+   `~/.cache/heathandcity-hero-assets/upscaled_4x/`. Logical coordinate basis
+   1344×756. Constants in `TWO_SHOT_SCENES["city-office"]`
+   (`scripts/build_hero_demo.py`) and `ACT1_DESKTOP_BOX_TOP_MP4` in `js/app.js`.
 
-11. Workstation industrial design research from real 2025–2026
-   workstations (operator, 1 January 2027: "Also the led should
-   be off to the side like a real computer make this a rule. Analsyse
-   pictures of real 2026 workstation computers to generate a more
-   realistic image"):
-   - Research and download real product photographs of 2025–2026
-     workstation computers before generating the hero appliance:
-     analysed this session: Lenovo ThinkStation PGX (150x150x50.5 mm,
-     honeycomb 3D intake grille, machined vertical arris strip),
-     Apple Mac Studio M3 Ultra / 2025–2026 (197x197x95 mm, micro-
-     perforated lower base intake mesh, tiny white LED off to the
-     FAR RIGHT of the front face) and NVIDIA DGX Spark / ASUS Ascent
-     GX10 / GB10 class (150x150x50.5 mm, porous metal-foam or mesh
-     front intake, no front power button, no front port clutter).
-   - Feed 2–3 real workstation product photographs into Nano
-     Banana 3 as industrial-design reference inputs (design cues
-     ONLY — zero brand names, logos, Citi/ThinkStation/Lenovo/PGX
-     lettering, zero copied colour logos such as red Lenovo badges).
-   - Target hero design synthesis for Canary Wharf:
-     - Compact precision-engineered matte-black (or dark graphite)
-       anodised/powder-coated workstation cuboid — width-to-height
-       ratio around 1.3–1.6 for a composed low-profile desk appliance
-       (visually substantial and wide enough to look like a serious
-       workstation, not a tiny tall box and not a flat 3:1 slab), full
-       flat lid with machined chamfer edge catching a thin soft
-       highlight, full back corner visible.
-     - Front face: a real 3D perforated / micro-mesh intake grille
-       band (fine honeycomb or fine micro-perforated metal mesh,
-       showing real depth and texture at 100% magnification, NOT a
-       flat black lozenge sticker and NOT a smooth solid bar) running
-       low across the front face, or clean upper face with textured
-       intake band below.
-     - LED: tiny unlit amber status pin-light OFF TO ONE SIDE on the
-       front face — placed near the far RIGHT of the front face
-       (like Mac Studio's corner status LED) around 78–88% of
-       front-face width, never centred on the front face, no halo
-       baked in and no text or logo beside it.
-     - Chassis base sits on tiny low feet / bevelled base plinth with
-       realistic ambient occlusion underneath so it physically
-       sits ON the desk wood with contact shadow and a soft
-       reflection rendered coherently in the same pass (no pasted
-       cutout, no torn shadow edges).
+3. **Subject.** One matte dark unbranded low-profile workstation cuboid on a
+   walnut desk, single amber LED (`hw_led` (482.26, 588.0) inside `hw_box`,
+   default `halo` glow and `led_ripples` True). Mobile `mob_hw_base` has the
+   same cuboid.
 
-12. Night lighting on the cuboid and multi-turn iteration method
-   (operator, 1 January 2027 — V8 REJECTED with verbatim feedback:
-   "no I do not approve. The lighting is totally wrong as it appears
-   to be daylight lighting in the box when in fact it's artificiaal
-   light with a nighttime backdrop", followed by "Note are we using
-   the google api features to iterate correctly?"):
-   - Rejection recorded: candidate V8 (`CAND_V8_hero_scale_1K.png`,
-     although it passed 3 critic subagents and numeric gates) was
-     REJECTED by the operator on lighting: the box looked studio /
-     daylight-lit (bright grey-white lid top and evenly lit pale
-     front face like a bright softbox product render) inside a dark
-     night backdrop lit by artificial interior light and night city
-     lights. Operator rejection OVERRIDES critic ACCEPTs — record
-     critic blind spot: critics must judge lighting temperature and
-     key-to-fill contrast against a night room explicitly, not only
-     general realism scores.
-   - Lighting MUST rules on the cuboid in a night scene:
-     - NO bright daylight/studio softbox lighting on the cuboid.
-       Front face must sit in warm, dark, low-key shadow lit by
-       subtle warm artificial interior light (cove/lamp bounce
-       from above/one side), NOT flat bright neutral-grey studio
-       illumination.
-     - Lid top must NOT be a bright pale grey slab — at night it
-       catches only subdued warm interior sheen (dark bronze/
-       warm-grey reflections, darker than daytime neutral grey)
-       with soft falloff toward the back.
-     - Directional light pool from the room's warm ceiling/cove
-       lights gives a gentle warm gradient and natural soft cast
-       shadow (not a uniform ambient ring), plus a faint cool
-       blue rim from the night skyline/window on the edge facing
-       the glass — tying interior and night view into ONE exposure
-       (§7 rule 9 one-photograph coherence).
-   - Root-cause method correction (recorded honestly): V6–V8 used
-     transparent RGBA cutouts placed in Python (`numpy`/`cv2`)
-     with hand-coded Gaussian shadows and standalone one-shot
-     `mask-edit` calls WITHOUT `previous_interaction_id`. A cutout
-     is generated on a studio-lit product canvas and pasted into
-     a night room — Python shadows cannot light a body for the
-     room's light. Going forward:
-     - Iterate the hero scene itself on Google direct via
-       **stateful multi-turn `converse` with `previous_interaction_id`**
-       (`store: true`, `model: "gemini-nano-banana-3"`), resending
-       `response_format` and `generation_config` every turn.
-     - Use SOFT-MASK semantic lighting/relighting edits
-       (`thinking_level: "medium"`, visual-markup reference or
-       explicit prose on lighting) — Google's official docs
-       recommend soft-mask semantic editing over binary masks for
-       lighting harmony because binary masks prevent surrounding
-       light and shadows from adjusting.
-     - Always branch from the APPROVED checkpoint's `interaction_id`
-       (never a rejected candidate's ID), log every interaction ID
-       and parent in `session.json` and `HANDOVER.md`, and keep
-       the 3-critic pre-presentation loop plus explicit lighting
-       criterion in critic briefs.
-   (operator, 1 January 2027: "The box is too small on the desk in
-   the wide shot. I believe that we had agreed on making it bigger
-   in hero shots? Is this a rule. Also look at the other boxes (not
-   the st pauls one) as I find that they have good sizes / consistency
-   already."):
-   - Measured directly from frame 0 of the installed non-St Paul's
-     Act 1 desktop MP4s (`builder hw_box` values and pixel shares):
-     - `canary-wharf-night` current shipped `?v=18`: `hw_box`
-       (502, 460, 842, 660) -> width 25.30%, height 26.46%,
-       centre 50.0%, top 60.85%, bottom contact 87.30%.
-     - `hampstead-garden`: `hw_box` (497.84, 509.38, 845.87, 643.06)
-       -> width 25.90%, height 17.68%, centre 50.0%, bottom 85.06%.
-     - `mayfair-evening`: `hw_box` (426, 412, 932, 628) -> width
-       37.65%, height 28.57%, centre 50.52%, bottom 83.07%.
-     - `harley-street-clinic` (tall narrow tower chassis): width
-       15.03% with height 38.49% — hero scale comes from large
-       linear dimension, NOT small 15% width on a compact box.
-   - Rule: `canary-wharf-night` Act 1 desktop is a HERO CLOSE-UP —
-     its appliance at frame 0 (scale 1.0, before the 1.15x push-in)
-     MUST have hero presence comparable to Hampstead (25.9% wide),
-     Canary Wharf's own shipped `?v=18` (25.3% wide x 26.5% high) and
-     Mayfair (37.7% wide). Target box width **23% to 27% of frame
-     width** (ideal ~25%) with true chassis aspect preserved
-     preserving uniform scale AND rulebook minimum height >=14%
-     (for a ~2.0:1 workstation silhouette, width ~25% gives ~12.5%
-     height which fails the >=14% height gate, so choose width
-     ~22.5–24.5% OR chassis aspect <=1.65 so width >=24% still gives
-     height >=15%; hard rulebook minimums
-     width >=14% and height >=14% and bottom contact 83–88% must ALL
-     hold, with box top band measured so callout + headline sit
-     above lid). Never shrink Canary Wharf Act 1 to 15% width.
-   - Recorded earlier narrow `195–205 px` (15%) target in field 7b
-     below is SUPERSEDED by this rule.
+4. **Camera and composition.** Head-on front pose with camera slightly elevated
+   so a clearly visible band (~10–14 logical px) of the top lid surface shows
+   above the front bevel. Measured `hw_box` = **(435.07, 510.92, 908.19,
+   644.33)**: width **35.20%**, height **17.65%**, centre x **49.97%**, top
+   **67.58%**, bottom contact **85.23%**. `ACT1_DESKTOP_BOX_TOP_MP4` =
+   **973.18** (`round(510.92*1440/756, 2)`).
 
-13. Act 1 hero scale benchmark — match the OTHER scenes, not St Paul's
-   (operator, 1 January 2027: "The box is too small on the desk in
-   the wide shot. I believe that we had agreed on making it bigger
-   in hero shots? Is this a rule. Also look at the other boxes (not
-   the st pauls one) as I find that they have good sizes / consistency
-   already"):
-   - Measured from frame 0 of installed non-St Paul's Act 1 desktop
-     MP4s: `canary-wharf-night` shipped `?v=18` `hw_box` (502, 460,
-     842, 660) = width 25.30%, height 26.46%, bottom 87.30%;
-     `hampstead-garden` width 25.90%, height 17.68%, bottom 85.06%;
-     `mayfair-evening` width 37.65%, height 28.57%, bottom 83.07%;
-     `harley-street-clinic` tall tower width 15.03% height 38.49%.
-   - Target for `canary-wharf-night` Act 1 desktop at frame 0:
-     width **~23–26%** (ideal ~24–25%) with true uniform chassis
-     aspect and height ≥18% (well above the ≥14% hard gate), centre
-     50%, bottom contact ~85–88%. Field 7b's old 15% (195–205 px)
-     target is superseded.
+5. **Background.** Full-height glazed City of London suite with glass to the top
+   of frame (allowed scene signature, rulebook §3.1 item 3), Portland stone
+   piers and mullions, bookcase sliver at left, City skyline beyond and desk
+   horizon near 49%. Act 2 (`city_office_desktop_4x.png`, 5440×3060) shares the
+   room; `DESK_SCR` (519.56, 402.21, 825.42, 570.95), `DESK_BOX` (899.54,
+   544.02, 1173.04, 640.87), and keyboard and mouse on desk per
+   `ACT2_KEYBOARD_MOUSE["city-office"]`.
 
-### 4.1 Edit prompt (Stage B, active route)
+6. **Light and grade.** Crisp daylight City office light, clean highlights on
+   the lid band, sharp cuboid edges, clean desk grain to bottom border, natural
+   soft contact shadow.
 
-> Edit the supplied reference images. Reference 1 locks the
-> camera position, framing, viewpoint, room, floor-to-ceiling
-> glazing, mullions, horizon, desk geometry and lighting
-> exactly. Reference 2 locks the exact design and materials
-> of the matte-black cuboid (its orientation is changed below,
-> per the hero-angle instruction). Keep the room unchanged.
-> Remove only the monitor, its stand, the keyboard, the mouse
-> and the small appliance beside the monitor from reference 1,
-> and rebuild the clean window and desk behind them
-> seamlessly. Landscape 16:9, native high resolution.
->
-> Change only two things:
->
-> 1. **Appliance scale and angle.** The same cuboid, smaller
->    and mainly front-facing with a slight three-quarter
->    turn: the front face dominates (about two-thirds of the
->    visible width), with the top face and one side face
->    visible; the corner must not point directly at the
->    camera. Approximately 15% of frame width and 17% of
->    frame height (about 200×130 in 1344×756 logical
->    coordinates, measured as the bounding box),
->    horizontally centred at 50% of frame width, with its
->    bottom contact point on the desk unchanged at about 87%
->    of frame height. More desk surface and cityscape become
->    visible around it; keep a natural contact shadow under
->    the footprint. The amber LED is a tiny unlit pin-light
->    on the front face, with no halo or flare.
->
-> 2. **Cityscape grade.** Make the night skyline cinematic
->    and realistic but restrained and clean: lower the
->    luminance of the lit windows so highlights roll off
->    below blown-out white, with no sparkle, bloom or
->    starburst glare; tower silhouettes and edges stay
->    crisp; muted cool-blue night tones with soft warm
->    window points; interior cove lighting kept subtle.
->    Clean, low-noise rendering with no gritty texture or
->    heavy grain. The cuboid remains the sharpest element;
->    the distant towers are only very slightly softer.
->
-> No people, no logos or branding, no readable text, no
-> monitor, no second appliance, no extra furniture or props,
-> and nothing cropped awkwardly at the frame edges.
+7. **Defects resolved.** Previously the desktop Act 1 plate lacked a visible top
+   lid. Operator 1 January 2027 (*"The desktop act 1 device doesn't the correct
+   angle to show the top lid of the device. Mobile is fine... like the head on
+   front for this device I just want to see some of the top of the device"*):
+   corrected to head-on front with visible lid band. Mobile `mob_hw_base`
+   (`city_office_hw_mob_4x.png`, 1530×2720, `mob_hw_box` (140.77, 953.26,
+   616.09, 1143.56)) was approved as-is and left unchanged.
 
-  subtle pinpoint profile (`led_glow_style: "pinpoint"` in
-   `scripts/build_hero_demo.py` for canary desktop Act 1):
-   tiny warm amber point with a small local aura, removing
-   the big whole-box backlight haze and bright desk flood
-   pool (`_apply_box_glow` backlight alpha 165 / bounce alpha
-   175 / LED bloom radius 38*gs was too strong).
+8. **Forbidden.** Turning the desktop pose three-quarter side-on without the lid
+   band; enlarging box area to chase cube shares; second LEDs; people, logos or
+   readable text baked into the room (UI on Act 2 screen only).
 
-   - Glass reflections subtle: interior ceiling / coffer
-     reflections in the glass MUST be faint and restrained
-     ("reflections of the ceiling in the mirror are a bit too
-     heavy handed... making the reflection fainter would be
-     less distracting" — operator, 1 January 2027). Glass must
-     still read as real reflective glass (subtle soft warm
-     ghost of ceiling lines rather than bold bright diagonal
-     bars or high-contrast stencil shapes); never go to flat
-     matte panes. Judge on upper glass ROI before/after and
-     by critic review.
-8. Foreground building brightness parity and shadow integrity
-   (operator, 1 January 2027 — verbatim: "the building at the
-   front is still much darker than the other buildings which
-   is distracting. Also the box doesn't quite look right, it
-   doesn't look like it's sitting on the desk as the shadowing
-   underneath the box shows tears and it doesn't look like it's
-   actually on the desk"):
-   - The midground building directly behind the cuboid MUST
-     have overall brightness and window occupancy comparable
-     to the surrounding lit office buildings — NOT noticeably
-     darker than them. Code-measured gate: mean luminance of
-     its facade ROI within the band `[0.70, 1.35]` times the
-     mean luminance of flanking facade reference ROIs at the
-     same heights (and lit-window pixel fraction within
-     reasonable band). Text legibility is provided by the
-     builder's `cue_blur`/`cue_scrim` and the CSS pill, never by
-     darkening this building.
-   - Shadow and desk contact integrity: the cuboid's contact
-     shadow, ambient occlusion and desk reflection MUST be a
-     single continuous natural photographic shadow rendered
-     together with the cuboid on the clean room (one generous
-     binary mask with `medium` thinking and wide smooth feather
-     on clean wood) — NEVER spliced or blended in from another
-     render, and never cut by tight binary mask edges. Torn,
-     stepped, streaky, polygonal or discontinuous shadows under
-     the base, or a box that floats/slides off the desk plane,
-     are an automatic rejection.
+9. **Acceptance.** Passed `verify_hero_lineage.py` (exit 0, 3 critic ACCEPTs on
+   exact 4K SHA-256, clean `conversation` ancestry),
+   `verify_hero_image_consistency.py` (`RESULT: PASS`) and `verify_site.py`.
+   Installed desktop `?v=38` (`desk_crf` 25); mobile unchanged at `?v=32`.
+
+10. **Generation notes.** Stateful multi-turn `converse` on Google direct Nano
+    Banana 3 (`gemini-nano-banana-3`, `store: true`, PNG) via
+    `scripts/nb_hero_session.py` with wire-verified `previous_interaction_id`
+    (policy 7); zero Python compositing on master PNGs.
+
+---
+
+## 4.3 `hampstead-garden` — Lease Archive — Act 1 desktop hero (and Act 2
+framing)
+
+1. **Film moment.** Act 1 opening hero on desktop for Lease Archive
+   (`?scene=hampstead-garden`): hardware cuboid centred against the garden
+   Crittall window with `LOCAL AI · OFFLINE` callout above lid, push-in 1.00× →
+   1.15× over frames 0–68, continuous smooth whip-pan and glide (`smooth_zoom`
+   True) to the Act 2 room and screen wake.
+
+2. **Master file and size.** `hampstead_garden_hw_hero_4x.png`, 5440×3060 px
+   native 4K (`turn09_conversation_0.png` of
+   `hampstead-door-frames-2027-01-01`), `role: conversation`. Logical basis
+   1344×756. Constants in `TWO_SHOT_SCENES["hampstead-garden"]` (`smooth_zoom`
+   True, `zoom_sharpen_strong` True, `desk_crf` 27) and Act 2 constants in
+   `hero_scenes.py` `NEW_SCENES["hampstead-garden"]`.
+
+3. **Subject.** Compact unbranded dark workstation cuboid with amber LED on
+   front right (`hw_led` (825.67, 581.33) inside `hw_box`, default `halo` glow),
+   sitting cleanly on a wooden desk with smooth natural contact shadow.
+
+4. **Camera and composition.** Front-mainly pose on the hero close-up: `hw_box`
+   = **(500.05, 519.56, 846.92, 642.6)** → width **25.81%**, height **16.28%**,
+   centre x **50.11%**, top **68.72%**, bottom **85.00%**.
+   `ACT1_DESKTOP_BOX_TOP_MP4` = **989.64**. Smooth zoom enabled via
+   `smooth_zoom` True (`_crop_resize_float`).
+
+5. **Background.** Garden room with **black Crittall steel door and window
+   frames** and **off-white lime/plaster walls** (operator 2 January 2027:
+   replace the earlier yellow-pine door frames — pine framing is forbidden on
+   this scene). Garden greenery beyond glass uses real-photograph texture
+   reference so the push-in zoom (`zoom_sharpen_strong` True) resolves crisp
+   foliage detail instead of painterly smear. Act 2 master
+   `hampstead_garden_desktop_4x.png` (5440×3060) replaced in the same pair
+   (`turn10_conversation_0.png`, black Crittall frames + keyboard/mouse in Act
+   2, `desk_scr` (498.0, 333.0, 843.0, 529.0), `desk_box` (874.0, 528.0, 1047.0,
+   607.0), `desk_led` (1033.0, 581.0)).
+
+6. **Light and grade.** Soft natural British daylight from the garden windows,
+   off-white warm-neutral plaster (not yellow cast), clean dark steel lines,
+   sharp foreground cuboid and crisp garden texture in zoomed frames.
+
+7. **Defects resolved.** (a) Yellow-pine door/window framing replaced by black
+   Crittall steel frames with off-white plaster on both Act 1 and Act 2. (b)
+   Soft painterly garden detail on zoom replaced with sharper real-photo foliage
+   texture and `zoom_sharpen_strong` True. (c) Act 2 keyboard and mouse verified
+   on `desk_base` and `mob_base` per cross-scene rule.
+
+8. **Forbidden.** Yellow pine framing; painterly smeared garden foliage; hard
+   integer-pixel zoom steps (`smooth_zoom` True); missing keyboard/mouse on Act
+   2.
+
+9. **Acceptance.** Both Act 1 and Act 2 passed `verify_hero_lineage.py` exit 0
+   with 3 critic ACCEPTs and clean wire-verified `conversation` ancestry;
+   `ACT2_KEYBOARD_MOUSE` gates pass; `verify_hero_image_consistency.py` `RESULT:
+   PASS`. Installed desktop `?v=39` (`desk_crf` 27, MP4 ~3.35 MB < 3.5 MB);
+   mobile unchanged at `?v=18`.
+
+10. **Generation notes.** Multi-turn `converse` on Google direct Nano Banana 3
+    via `nb_hero_session.py` (policy 7, wire-verified
+    `previous_interaction_id`); real-photograph texture references used only as
+    `--ref-image` guidance on `converse` turns (never pasted or composited in
+    Python). Mobile master `hampstead_garden_hw_mob_4x.png` (1530×2720,
+    `mob_hw_box` (83.65, 1000.9, 672.53, 1265.67)) unchanged.
+
+---
+
+## 4.4 `mayfair-evening` — Morning Briefing — Act 1 desktop hero
+
+1. **Film moment.** Act 1 opening hero on desktop for Morning Briefing
+   (`?scene=mayfair-evening`): hero cuboid on desk with `LOCAL AI · OFFLINE`
+   callout above lid, push-in 1.00× → 1.15× over frames 0–68 (`act1_breath`
+   0.1304), standard 9-frame whip pan (`smooth_zoom` False) to Act 2
+   workstation.
+
+2. **Master file and size.** `mayfair_evening_hw_hero_4x.png`, 5376×3024 px
+   (from multi-turn `converse` session `mayfair-scale-2027-01-01` on Google
+   direct Nano Banana 3; `verify_hero_lineage.py` verified before install).
+   Logical basis 1344×756. Constants in `TWO_SHOT_SCENES["mayfair-evening"]` and
+   `NEW_SCENES["mayfair-evening"]`.
+
+3. **Subject.** Hero workstation cuboid (still hero-sized after scale reduction)
+   with amber LED at `hw_led` = **(845.38, 497.72)** inside `hw_box`, default
+   `halo` glow, `led_ripples` True.
+
+4. **Camera and composition.** `hw_box` = **(463.25, 432.75, 890.25, 628.75)** →
+   width **31.77%**, height **25.93%**, centre x **50.35%**, top **57.24%**,
+   bottom contact **83.17%**. `ACT1_DESKTOP_BOX_TOP_MP4` = **824.29**.
+
+5. **Background.** Warm Mayfair evening room (period cornice, warm interior
+   light, walnut desk) matching Act 2 `mayfair_evening_desktop_4x.png`
+   (5376×3024): `desk_scr` (493, 288, 849, 490), `desk_box` (848, 514, 978,
+   577), `desk_led` (960.0, 544.0), keyboard and mouse present in Act 2
+   (`ACT2_KEYBOARD_MOUSE["mayfair-evening"]`).
+
+6. **Light and grade.** Warm evening interior tone, clean highlights on lid,
+   crisp cuboid body edges and natural shadow on desk, light `LOCAL AI ·
+   OFFLINE` callout with pill scrim.
+
+7. **Defects resolved.** Operator 1 January 2027 asked to reduce an oversized
+   Morning Briefing Act 1 box from **37.65%w** to a smaller still-hero scale:
+   reduced to **31.77%w × 25.93%h** (live desktop `?v=36`), centre x 50.35% and
+   bottom 83.17% preserved. Earlier 37.65% references in rulebook §3.1 and §4.0
+   are marked superseded (policy 8 cleanup).
+
+8. **Forbidden.** Shrinking below hero presence; off-centre box (>50% ± 1.5%);
+   installing unverified master files.
+
+9. **Acceptance.** `verify_hero_image_consistency.py` `RESULT: PASS` (geometry,
+   `ACT1_DESKTOP_BOX_TOP_MP4` 824.29 exact, `ACT2_KEYBOARD_MOUSE`); desktop live
+   at `?v=36`; mobile unchanged at `?v=18` (`mob_hw_box` (84.74, 867.35, 671.49,
+   1165.56) on `mayfair_evening_hw_mob_4x.png` 1530×2720).
+
+10. **Generation notes.** Multi-turn `converse` session
+    `mayfair-scale-2027-01-01` on Google direct Nano Banana 3 (policy 7). Mobile
+    `mob_hw_base` untouched.
+
+---
+
+## 4.5 `harley-street-clinic` — Medical Reporting — Act 1 and Act 2
+
+1. **Film moment.** Act 1 opening hero on desktop for Medical Reporting
+   (`?scene=harley-street-clinic`): tall slender tower workstation centred on
+   walnut desk with dark-slate `LOCAL AI · OFFLINE` callout (`cue_tone`
+   `"dark"`, `cue_scrim` 0 on light panelling — contrast >8.5:1) above its lid,
+   push-in 1.00× → 1.15× over frames 0–68 (`act1_breath` 0.1304, crop
+   bottom-anchored because `cy_frac = 0.6410 > 0.5652` — JS
+   `syncAct1HeadlinePosition` matches builder `_act1_crop` to <0.01 MP4 px at
+   push 0, 0.5 and 1.0), whip-pan to Act 2 room with `act2_led_glow` True
+   metallic-strip LED glow.
+
+2. **Master file and size.** Act 1: `harley_street_clinic_hw_hero_4x.png`,
+   **5440×3060** native 4K `turn13_conversation_0.png` from session
+   `medical-top-angle-2027-01-02`, `role: conversation`, wire chain `1 → 5 → 6 →
+   11 → 13` (Turn 1 root; Turn 5 slender peaked-top repose from 1; Turn 6 native
+   4K; Turn 11 flat-strip guide pass; Turn 13 native 4K solid-strip pass
+   `medium` thinking; rejected Turn 3 and sibling Turns 7–10 and 12 not in
+   ancestry). Installed byte-identically (SHA-256 `4c3402940e18c47f…`, verified
+   by `verify_hero_lineage.py` exit 0 with 3 fresh critic ACCEPTs on exact
+   hash). Act 2: `harley_street_clinic_desktop_4x.png` (5440×3060) from
+   `medical-led-act2-2027-01-02` Turn 6 (unchanged in the top-line/strip
+   revision).
+
+3. **Subject.** Tall white/cream tower workstation with narrow vented left side
+   face, **completely blank cream front panel** (zero dots or LEDs on cream),
+   **solid uniform matte dark charcoal-bronze vertical metallic trim strip** on
+   the right (x ≈ 750–760 logical, mean RGB around `[91, 85, 76]`, band
+   luminance ~85 top to bottom, max band spread ≤ 6 lum on 4K — no reflection
+   gradient facing away from the window), and **ONE single small round amber LED
+   bead** centred on that strip: `hw_led` = **(755.44, 596.1)** (round, no
+   vertical slit). Glow profile: `led_glow_style` `"pinpoint"`, `led_ripples`
+   False (no rings, no teardrop/lava smear) and `act2_led_glow` True so the
+   single strip LED also glows in Act 2 on `desk_led` (947.6, 583.04).
+
+4. **Camera and composition.** Camera eye-level **just below the front lid rim**
+   so the **top lid surface stays hidden**, with the top silhouette forming a
+   natural perspective peak at the front arris (~y = 325.87 logical) sloping
+   gently down to the right front top corner (~y = 335 logical) and receding
+   down to the left back corner — never ruler-flat horizontal. Chassis
+   proportions matched to Act 2's slender front-dominated tower: pixel `W/H` ≈
+   0.64 (Act 2 ≈ 0.66), front-face width/height ≈ 0.48 (Act 2 ≈ 0.476),
+   `side/front` ≈ 0.34 (old side-on master had 0.80). `hw_box` = **(569.96,
+   325.87, 772.8, 643.34)** → width **15.09%**, height **41.99%**, centre x
+   **49.95%**, top **43.10%**, bottom contact **85.10%**.
+   `ACT1_DESKTOP_BOX_TOP_MP4` = **620.7**. `hw_led` (755.44, 596.1) lies
+   strictly inside `hw_box` on the strip.
+
+5. **Background.** Sunlit Harley Street consulting room with sash window and
+   curtains left, botanical framed print on the panelling left of the tower
+   (unoccluded), warm table lamp and white armchair, clean wall mouldings behind
+   the box (zero ghost lines), bookshelves right and brown notebook on the
+   walnut desk. Matches Act 2 (`desk_scr` (471, 267, 872, 495), `desk_box` (877,
+   481, 956, 604), `desk_led` (947.6, 583.04); room landmarks register with Act
+   2 at (0, 0) shift, NCC 0.95–0.99). Keyboard and mouse verified in Act 2.
+
+6. **Light and grade.** Soft natural daylight from the left window on satin
+   cream and vented side face; matte dark strip on the shaded right side kept
+   **solid and non-reflective**; warm amber pinpoint LED glow; smooth natural
+   contact shadow under the feet on the walnut desk.
+
+7. **Defects resolved (operator reports on 2 January 2027).** (a) Two LEDs /
+   teardrop "drop of lava" glow — fixed by putting one round LED only on the
+   vertical metallic strip and blanking the cream panel on both Act 1 and Act 2,
+   plus `pinpoint` and `led_ripples` False. (b) Ruler-flat horizontal top line
+   and mismatched Act 1/Act 2 size proportions — fixed by the Turn 5 repose with
+   hidden lid, sloping peaked top silhouette and Act-2-matched slender
+   proportions. (c) Metallic strip reflection gradient facing away from the
+   window — fixed by Turns 11 and 13 using a painted flat-RGB `[92, 85, 77]`
+   stripe reference guide on `converse --ref-image` with `medium` thinking (four
+   prompt-only attempts left 20–33 lum gradients; `minimal` thinking on the 4K
+   pass also reintroduced a 15-lum gradient — lesson in
+   `HERO_IMAGE_REPEATABLE_PROTOCOL.md`).
+
+8. **Forbidden.** Any LED on the cream front panel; a second LED; vertical-slit
+   LEDs; ring halo or ripple glow (`led_ripples` False); ruler-flat horizontal
+   top line; visible top lid surface on this hero shot; side-on boxy chassis
+   proportions (`side/front` ~0.8); reflection gradient on the metallic strip.
+   Never run `build_hero_demo.py` rebuilds in parallel with `edit` calls to
+   `build_hero_demo.py` (that race caused the stale-`hw_led` `?v=41` MP4
+   defect).
+
+9. **Acceptance.** `verify_hero_lineage.py` exit 0 on exact `turn13` SHA-256
+   with 3 distinct critic ACCEPT votes and clean `1 → 5 → 6 → 11 → 13`
+   `conversation` ancestry. Encoded MP4 pixels verified directly (cream panel
+   amber pixels = 0; strip interior band luminance `[84.4, 84.8, 85.1, 78.7]`,
+   RGB ~ `[91, 84, 75]`). Live Chromium desktop check at 1920×930 on `?v=44`
+   confirmed solid dark strip, sloping top with hidden lid, one glowing strip
+   LED and callout/headline clear of lid. Desktop MP4 3,173,319 bytes (3.17 MB <
+   3.5 MB); live desktop `?v=44`, mobile unchanged at `?v=18` (`mob_hw_box`
+   (220.13, 739.31, 536.29, 1210.13) on `harley_street_clinic_hw_mob_4x.png`
+   1530×2720, `ACT1_MOBILE_BOX_TOP_MP4` 528.08).
+
+10. **Generation notes.** All turns via `scripts/nb_hero_session.py` `converse`
+    on Google direct Nano Banana 3 (policy 7, wire `previous_interaction_id`
+    verified on every turn). Painted guides used ONLY as `--ref-image` visual
+    prompts on `converse` — candidate and master PNGs are exact unmodified model
+    outputs (zero Python compositing).
+

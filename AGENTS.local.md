@@ -276,6 +276,48 @@ supplies them. Renumbering below is local to this file.
 
 ---
 
+
+8. **Mandatory full movie/image documentation update on completion
+   (binding, operator instruction 2 January 2027).**
+   - Operator verbatim: *"When complete update all documentation for
+     the different movies. Make this a policy when working with the
+     movies / images."*
+   - Whenever work on any hero/movie image (`hw_base`, `desk_base`,
+     `mob_hw_base`, `mob_base` masters), hero geometry (`hw_box`,
+     `hw_led`, `desk_*`, `mob_*` constants), glow/LED or motion curves
+     in `scripts/build_hero_demo.py`, film MP4s/posters in `img/`, or
+     film timing/headline maps in `js/app.js` / `index.html` is
+     completed (and especially whenever any change is committed or
+     pushed), the session MUST update ALL of the following in the
+     same commit / push:
+     1. `docs/HERO_IMAGE_CONSISTENCY_RULES.md` — new or changed visual,
+        lighting, LED, size, angle, framing and motion rules in the
+        relevant sections and benchmark tables (replace stale
+        reference measurements with current measured values).
+     2. `docs/HERO_PLATE_SPECIFICATIONS.md` — per-scene brief for the
+        affected scene(s) (`city-office`, `canary-wharf-night`,
+        `hampstead-garden`, `mayfair-evening`, `harley-street-clinic`):
+        background, pose, LED position and glow, box size/angle,
+        keyboard/mouse, defects corrected and acceptance evidence.
+     3. `docs/HERO_VIDEO_PIPELINE.md` — rebuild record with master
+        hashes, lineage chain IDs, measurements, constants, CRF,
+        file sizes, durations and verification evidence.
+     4. `docs/HERO_IMAGE_REPEATABLE_PROTOCOL.md` — if generation
+        method, multi-turn guardrails, critic loop or prompts changed
+        or produced a reusable lesson (add the lesson to the log).
+     5. `docs/ARCHITECTURE.md` and `STATUS.md` — reflect current hero
+        film state and itemised completed-work record.
+     6. Session `HANDOVER.md` and
+        `~/.cache/heathandcity-hero-assets/sessions/LATEST_HANDOVER.md`
+        (standing policy 6) plus `docs/HERO_VIDEO_PIPELINE.md` active
+        session pointer when a session is still open.
+   - Never leave `HERO_PLATE_SPECIFICATIONS.md` or benchmark tables
+     describing a superseded master after a plate change; update or
+     mark superseded explicitly in the same commit. Verify
+     `python3 scripts/verify_site.py` (80-col rule) and
+     `python3 scripts/verify_hero_image_consistency.py` pass before
+     committing.
+
 ## 2. Project facts (Heath & City)
 
 1. **Language & Tone (Strict British Professional English):** This

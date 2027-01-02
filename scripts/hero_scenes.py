@@ -117,9 +117,12 @@ NEW_SCENES: Dict[str, dict] = {
         # Pair-matched flat-frontal mobile Act 2 room (turn 8 of
         # canary-mobile-2027-01-01, 1 Jan 2027, 1530x2720 master;
         # logical 756x1344 coordinates).
-        "mob_scr": (70.16, 797.01, 437.79, 1008.0),
+        # Measured on relit Canary mobile Act 2 master
+        # (canary-mob-bright-act2-2027-01-02 Turn 2, 2 Jan 2027):
+        # inner screen rect and LED centroid on relit plate.
+        "mob_scr": (70.40, 798.15, 437.49, 1007.43),
         "mob_box": (480.78, 940.31, 710.54, 1099.91),
-        "mob_led": (684.85, 1003.55),
+        "mob_led": (685.13, 1002.75),
         "desk_pad_x": 96.0,
         "mob_pad_w": 28.0,
         "out_prefix": "hero-canary-wharf",
