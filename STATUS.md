@@ -2487,6 +2487,36 @@
       `verify_no_private_data.py`) pass.
 
 
+153. **Medical Reporting mobile sunrise glow along the Act 1 top line removed
+     (`?v=45` mobile only, desktop `?v=44` untouched, 2 January 2027):**
+     - Root cause proven on pixels: `?v=18` mobile MP4 (encoded 31 December,
+       never rebuilt during the `--desktop-only` LED/pinpoint passes) still used
+       legacy `halo` glow in `_apply_box_glow` — a wide amber ellipse around
+       `box_px` with an inner cutout that leaves a warm arc hugging the box's
+       top edge and pulsing in sync with the LED (`halo` changed 8,437 top-band
+       pixels at 540×960 vs 0 for `pinpoint`). The old mobile master also had
+       two LEDs (cream dot at `(434.8, 1130.5)` and strip slit at `(507.5,
+       1133)`) and `mob_hw_led` `(434.65, 1134.41)` pointed at the cream-panel
+       dot.
+     - Fixed on mobile: new master `turn02_conversation_0.png` (`1530×2720`
+       native 2K `conversation`, chain `1→2` in
+       `medical-mob-top-glow-2027-01-02`, SHA-256 `6f490dbbdcb00c09…`,
+       rejected-branch siblings 3–4 excluded; 3 critic ACCEPTs and
+       `verify_hero_lineage.py` exit 0) installed byte-identically — cream panel
+       blank, one round LED on the metallic strip at `mob_hw_led` `(508.94,
+       1132.59)` (FWHM 4.94×4.94 logical px). `mob_hw_box` updated to `(222.85,
+       741.18, 533.65, 1200.21)` and `ACT1_MOBILE_BOX_TOP_MP4` to `529.41`.
+       Rebuilt `--mobile-only` sequentially; desktop MP4 SHA-256 verified
+       unchanged (`?v=44`).
+     - Verification: encoded mobile MP4 (713,864 bytes, 9.500 s, `mob_crf` 20)
+       has top-band warmth excess within [-0.26, +0.20] (no sunrise glow), no
+       cream-panel glow and a single pin-point glow on the strip LED;
+       `top_strip_mae` 43.176 (≥20 gate). Verified in Chromium on a Pixel 7
+       Android viewport (412×915, DPR 2.625) playing `?v=45` at four timestamps.
+       Fresh mobile `?v=45` tag bypasses Android's cached `?v=18` video;
+       `js/app.js` bumped to `?v=20270102h`. Policy 8 documentation updated in
+       the same commit.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

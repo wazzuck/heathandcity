@@ -13,25 +13,25 @@ Each scenario pairs a `16:9` desktop MP4 (`1440x810`) and a `9:16` portrait
 mobile MP4 (`540x960`) with matching Frame-0 WebP posters:
 
 1. **`city-office`** — Sunlit City executive office (Day) - Device: small
-brushed-silver unbranded generic mini-PC - Assets:
-`img/hero-office-{desktop,mobile}.mp4` and matching posters - On-screen
-workflow: FX Revenue Ledger (`GBP 2,478,660`) - Follow-Up Bridge link:
-`demo/#accounts` 2. **`canary-wharf-night`** — Canary Wharf glass corner office
-(Night) - Device: larger angular matte-black unbranded workstation cuboid -
-Assets: `img/hero-canary-wharf-{desktop,mobile}.mp4` and posters - On-screen
-workflow: Fraud Guardrails (`94/100` hold) - Follow-Up Bridge link:
-`demo/#guardrails` 3. **`hampstead-garden`** — Hampstead garden studio home
-office (Day) - Device: small slim matte-white unbranded generic mini-PC -
-Assets: `img/hero-hampstead-garden-{desktop,mobile}.mp4` and posters - On-screen
-workflow: Cited Lease Archive (3 PDFs) - Follow-Up Bridge link: `demo/#archive`
-4. **`mayfair-evening`** — Georgian drawing-room study (Twilight) - Device:
-larger two-tone silver & black horizontal studio workstation - Assets:
-`img/hero-mayfair-evening-{desktop,mobile}.mp4` and posters - On-screen
-workflow: 08:00 Morning Briefing (`P0`/`P1`) - Follow-Up Bridge link:
-`demo/#threads` 5. **`harley-street-clinic`** — Harley Street doctor's lounge
-(Day) - Device: larger warm-white & silver upright studio tower - Assets:
-`img/hero-harley-street-{desktop,mobile}.mp4` and posters - On-screen workflow:
-Part 35 & Fee Check - Follow-Up Bridge link: `demo/#voice`
+  brushed-silver unbranded generic mini-PC - Assets:
+  `img/hero-office-{desktop,mobile}.mp4` and matching posters - On-screen
+  workflow: FX Revenue Ledger (`GBP 2,478,660`) - Follow-Up Bridge link:
+  `demo/#accounts` 2. **`canary-wharf-night`** — Canary Wharf glass corner
+  office (Night) - Device: larger angular matte-black unbranded workstation
+  cuboid - Assets: `img/hero-canary-wharf-{desktop,mobile}.mp4` and posters -
+  On-screen workflow: Fraud Guardrails (`94/100` hold) - Follow-Up Bridge link:
+  `demo/#guardrails` 3. **`hampstead-garden`** — Hampstead garden studio home
+  office (Day) - Device: small slim matte-white unbranded generic mini-PC -
+  Assets: `img/hero-hampstead-garden-{desktop,mobile}.mp4` and posters -
+  On-screen workflow: Cited Lease Archive (3 PDFs) - Follow-Up Bridge link:
+  `demo/#archive` 4. **`mayfair-evening`** — Georgian drawing-room study
+  (Twilight) - Device: larger two-tone silver & black horizontal studio
+  workstation - Assets: `img/hero-mayfair-evening-{desktop,mobile}.mp4` and
+  posters - On-screen workflow: 08:00 Morning Briefing (`P0`/`P1`) - Follow-Up
+  Bridge link: `demo/#threads` 5. **`harley-street-clinic`** — Harley Street
+  doctor's lounge (Day) - Device: larger warm-white & silver upright studio
+  tower - Assets: `img/hero-harley-street-{desktop,mobile}.mp4` and posters -
+  On-screen workflow: Part 35 & Fee Check - Follow-Up Bridge link: `demo/#voice`
 
 Preview any scene directly via `?scene=<scene-id>`. On normal visits, an inline
 pre-paint script selects randomly while excluding
@@ -45,17 +45,17 @@ Every base image (`1344x756` desktop, `756x1344` mobile) must satisfy strict
 geometry so the animated UI sits flat inside the monitor bezel:
 
 1. **Camera angle:** Perfectly straight-on eye level, symmetrical 1-point
-perspective, zero horizontal/vertical tilt or rotation. 2. **Monitor surface:**
-Slim matte-black bezel, strictly rectangular, parallel to the image borders,
-displaying a uniform solid dark-charcoal blank screen (`#1a1d22`) with zero
-text, icons, wallpaper, or reflections. 3. **Hardware placement:** Unbranded
-local AI mini workstation beside the monitor on the desk with one tiny amber
-front LED pin-light. 4. **Safe framing ratios:** - Desktop `16:9`: monitor spans
-roughly `26%–36%` of frame width so architectural/garden backgrounds frame all
-four sides cleanly. - Mobile `9:16`: monitor spans roughly `50%–75%` of frame
-width in the middle/lower-middle third, leaving tall background vista above. 5.
-**Privacy & tone:** Zero people, zero clutter, zero real client logos or
-readable personal information.
+  perspective, zero horizontal/vertical tilt or rotation. 2. **Monitor
+  surface:** Slim matte-black bezel, strictly rectangular, parallel to the image
+  borders, displaying a uniform solid dark-charcoal blank screen (`#1a1d22`)
+  with zero text, icons, wallpaper, or reflections. 3. **Hardware placement:**
+  Unbranded local AI mini workstation beside the monitor on the desk with one
+  tiny amber front LED pin-light. 4. **Safe framing ratios:** - Desktop `16:9`:
+  monitor spans roughly `26%–36%` of frame width so architectural/garden
+  backgrounds frame all four sides cleanly. - Mobile `9:16`: monitor spans
+  roughly `50%–75%` of frame width in the middle/lower-middle third, leaving
+  tall background vista above. 5. **Privacy & tone:** Zero people, zero clutter,
+  zero real client logos or readable personal information.
 
 ### 2.1 Nano Banana 3 API route and multi-turn iteration rules
 
@@ -69,163 +69,167 @@ subsection records the binding Nano Banana 3 API and multi-turn rules so no
 session accidentally drops conversation history or breaks a passing plate.
 
 1. **Use Google's direct Gemini API for iterative work, not OpenRouter
-`/images`.** OpenRouter's `/images` endpoint exposes no
-`previous_interaction_id`, no native binary mask, no thought-signature state, no
-layer decomposition and no direct upsampling task — which is why earlier edits
-kept re-imagining the frame and breaking passing rules. For iterative hero-plate
-work, call: - `POST
-https://generativelanguage.googleapis.com/v1beta/interactions` with headers
-`x-goog-api-key` (read by path from `~/vunderland/keys/google.txt` — never print
-the key and never assume the `GEMINI_API_KEY` environment variable is the same
-key), `Content-Type: application/json` and `Api-Revision: 2026-05-20`. - Model
-`"gemini-nano-banana-3"` on every turn of a chain (never mix models inside one
-multi-turn conversation — thought signatures are model-specific and mixing
-returns HTTP 400). - Free Tier quota for `gemini-nano-banana-3` is **zero**:
-Paid Tier billing with Prepay balance above $0 (and linked eligible credits) is
-required. Confirm Paid Tier with at most one cheap 1K smoke test ($0.0336) or an
-active Paid Tier confirmation in the current session, and stop immediately on
-HTTP 402 or HTTP 429 rather than retrying.
+  `/images`.** OpenRouter's `/images` endpoint exposes no
+  `previous_interaction_id`, no native binary mask, no thought-signature state,
+  no layer decomposition and no direct upsampling task — which is why earlier
+  edits kept re-imagining the frame and breaking passing rules. For iterative
+  hero-plate work, call: - `POST
+  https://generativelanguage.googleapis.com/v1beta/interactions` with headers
+  `x-goog-api-key` (read by path from `~/vunderland/keys/google.txt` — never
+  print the key and never assume the `GEMINI_API_KEY` environment variable is
+  the same key), `Content-Type: application/json` and `Api-Revision:
+  2026-05-20`. - Model `"gemini-nano-banana-3"` on every turn of a chain (never
+  mix models inside one multi-turn conversation — thought signatures are
+  model-specific and mixing returns HTTP 400). - Free Tier quota for
+  `gemini-nano-banana-3` is **zero**: Paid Tier billing with Prepay balance
+  above $0 (and linked eligible credits) is required. Confirm Paid Tier with at
+  most one cheap 1K smoke test ($0.0336) or an active Paid Tier confirmation in
+  the current session, and stop immediately on HTTP 402 or HTTP 429 rather than
+  retrying.
 
 2. **Multi-turn chaining (`previous_interaction_id`) keeps prompts, rules and
-reasoning together.** - Turn 1 sets `store: true` (default) and returns `id`.
-Every conversational follow-up passes `"previous_interaction_id": "<prior
-approved turn id>"`, `"model": "gemini-nano-banana-3"`, and only the new
-instruction in `"input"`. Google manages prior images, prompt/rule history and
-`thought` steps with encrypted signatures server-side (retained 55 days on Paid
-Tier). - **Configuration is NOT inherited:** `response_format`,
-`generation_config`, `system_instruction` and `tools` apply to one request only.
-Resend `response_format` with `type` `"image"`, `mime_type` `"image/png"`,
-`image_size` `"1K"` or `"2K"` and `aspect_ratio` `"16:9"` (or `"9:16"` on
-mobile) and `generation_config` (`{"thinking_level":
-"minimal"|"medium"|"high"}`) explicitly on **every** follow-up turn. Omitting
-`image_size` on a 2K input drops output to 1K; omitting `aspect_ratio` on major
-scene changes risks a changed frame ratio. - **`store: false` disables
-`previous_interaction_id`.** If stateless mode is required, send the ordered
-`Step` history in `input` (`user_input`, `thought` with `signature`,
-`model_output`, then the new `user_input`) and never send a top-level `steps`
-field (HTTP 400). On legacy `generateContent` REST, append the entire prior
-model `Content` with every `thoughtSignature` verbatim — Nano Banana 3 enforces
-thought signatures in multi-turn edits with HTTP 400, including at `minimal`
-thinking. - **Branch only from approved checkpoints:** to retry a failed change,
-point `previous_interaction_id` at the **approved checkpoint's**
-`interaction_id`, never a rejected candidate's ID. Persist `session.json`
-(outside Git, under `~/.cache/heathandcity-hero-assets/sessions/...`) atomically
-after every API response so the `interaction_id` chain, checkpoints, prompts,
-settings, gate hashes and costs survive context compaction or restarts.
+  reasoning together.** - Turn 1 sets `store: true` (default) and returns `id`.
+  Every conversational follow-up passes `"previous_interaction_id": "<prior
+  approved turn id>"`, `"model": "gemini-nano-banana-3"`, and only the new
+  instruction in `"input"`. Google manages prior images, prompt/rule history and
+  `thought` steps with encrypted signatures server-side (retained 55 days on
+  Paid Tier). - **Configuration is NOT inherited:** `response_format`,
+  `generation_config`, `system_instruction` and `tools` apply to one request
+  only. Resend `response_format` with `type` `"image"`, `mime_type`
+  `"image/png"`, `image_size` `"1K"` or `"2K"` and `aspect_ratio` `"16:9"` (or
+  `"9:16"` on mobile) and `generation_config` (`{"thinking_level":
+  "minimal"|"medium"|"high"}`) explicitly on **every** follow-up turn. Omitting
+  `image_size` on a 2K input drops output to 1K; omitting `aspect_ratio` on
+  major scene changes risks a changed frame ratio. - **`store: false` disables
+  `previous_interaction_id`.** If stateless mode is required, send the ordered
+  `Step` history in `input` (`user_input`, `thought` with `signature`,
+  `model_output`, then the new `user_input`) and never send a top-level `steps`
+  field (HTTP 400). On legacy `generateContent` REST, append the entire prior
+  model `Content` with every `thoughtSignature` verbatim — Nano Banana 3
+  enforces thought signatures in multi-turn edits with HTTP 400, including at
+  `minimal` thinking. - **Branch only from approved checkpoints:** to retry a
+  failed change, point `previous_interaction_id` at the **approved
+  checkpoint's** `interaction_id`, never a rejected candidate's ID. Persist
+  `session.json` (outside Git, under
+  `~/.cache/heathandcity-hero-assets/sessions/...`) atomically after every API
+  response so the `interaction_id` chain, checkpoints, prompts, settings, gate
+  hashes and costs survive context compaction or restarts.
 
 3. **Parameter and format hard rules (HTTP 400 if broken).** - Never send
-`seed`, `temperature`, `top_p`, `top_k`, `logprobs` or `max_output_tokens` on
-Nano Banana 3. `thinking_level` is the only quality and latency lever:
-`"minimal"` for tight background preservation and straightforward local edits,
-`"medium"` (default) for lighting and shadow integration, `"high"` for complex
-spatial layouts and layer decomposition. - Always set `response_format`
-`mime_type` to `"image/png"` — omitting it defaults opaque outputs to
-`image/jpeg`, which degrades protected pixels. - Preset `image_size` values in
-`response_format` are `"1K"`, `"2K"`, `"4K"`, `"8K"` (uppercase `K`). Exact 16:9
-tiers are `1344x756` (1K), `2720x1530` (2K) and `5440x3060` (4K); exact 9:16
-tiers are `756x1344` (1K), `1530x2720` (2K — exact mobile master size) and
-`3060x5440` (4K). Exact preset `aspect_ratio` values are `16:9`, `9:16` and the
-other 12 listed in rulebook section 13.8.2. - Extract images from `steps`
-entries with `type == "model_output"` by collecting `content` items with `type
-== "image"` (multi-image tasks such as layer decomposition return multiple
-images — do not read only `output_image`). Check `status` / finish reason before
-saving bytes.
+  `seed`, `temperature`, `top_p`, `top_k`, `logprobs` or `max_output_tokens` on
+  Nano Banana 3. `thinking_level` is the only quality and latency lever:
+  `"minimal"` for tight background preservation and straightforward local edits,
+  `"medium"` (default) for lighting and shadow integration, `"high"` for complex
+  spatial layouts and layer decomposition. - Always set `response_format`
+  `mime_type` to `"image/png"` — omitting it defaults opaque outputs to
+  `image/jpeg`, which degrades protected pixels. - Preset `image_size` values in
+  `response_format` are `"1K"`, `"2K"`, `"4K"`, `"8K"` (uppercase `K`). Exact
+  16:9 tiers are `1344x756` (1K), `2720x1530` (2K) and `5440x3060` (4K); exact
+  9:16 tiers are `756x1344` (1K), `1530x2720` (2K — exact mobile master size)
+  and `3060x5440` (4K). Exact preset `aspect_ratio` values are `16:9`, `9:16`
+  and the other 12 listed in rulebook section 13.8.2. - Extract images from
+  `steps` entries with `type == "model_output"` by collecting `content` items
+  with `type == "image"` (multi-image tasks such as layer decomposition return
+  multiple images — do not read only `output_image`). Check `status` / finish
+  reason before saving bytes.
 
 4. **Hard binary masks (`BASE_IMAGE` + `MASK`) for local fixes up to 2K.** - Use
-native binary masks (not whole-frame prompt edits) for local defects such as the
-bottom desk lip, a blemish in one sky patch, or replacing or re-posing the
-cuboid in place. - Pass three `input` blocks: base PNG tagged with `annotations`
-(`type: "image_metadata"`, `reference_type: "base_image"`), mask PNG with
-`reference_type: "mask"`, and a `{"type": "text", ...}` instruction. Always tag
-both images (mandatory when any extra reference image is present). -
-Constraints: base image fully opaque PNG between ~`512x512` and the 2K budget
-(~4.2 MP, up to `2720x1530` at 16:9); mask lossless `image/png` (JPEG fails HTTP
-400), exact same `WxH` (EXIF-oriented first), binary white >127 = edit, black
-<=127 = keep, at least 1 white pixel. At most 1 `MASK` and 1 `BASE_IMAGE` per
-turn; incompatible with `task: "upscale"`, `task: "svg_layering"` and
-`system_instruction`. - **Omit `image_size` and `aspect_ratio`** on masked
-edits: output pixels are always pinned to exact `BASE_IMAGE` dimensions
-(`"4K"`/`"8K"` returns HTTP 400; `"1K"`/`"2K"`/`aspect_ratio` are ignored).
-Verify returned `PIL.Image.size` equals the base dimensions. - Masks blend
-softly at the boundary and do not update shadows outside the mask: **dilate
-masks past cast shadows, reflections and spill**, use `thinking_level:
-"minimal"` first, and **paste the returned patch back into checkpoint `M_k`
-through a separate feathered paste-back mask** so pixels outside the feather are
-bit-identical by construction.
+  native binary masks (not whole-frame prompt edits) for local defects such as
+  the bottom desk lip, a blemish in one sky patch, or replacing or re-posing the
+  cuboid in place. - Pass three `input` blocks: base PNG tagged with
+  `annotations` (`type: "image_metadata"`, `reference_type: "base_image"`), mask
+  PNG with `reference_type: "mask"`, and a `{"type": "text", ...}` instruction.
+  Always tag both images (mandatory when any extra reference image is present).
+  - Constraints: base image fully opaque PNG between ~`512x512` and the 2K
+  budget (~4.2 MP, up to `2720x1530` at 16:9); mask lossless `image/png` (JPEG
+  fails HTTP 400), exact same `WxH` (EXIF-oriented first), binary white >127 =
+  edit, black <=127 = keep, at least 1 white pixel. At most 1 `MASK` and 1
+  `BASE_IMAGE` per turn; incompatible with `task: "upscale"`, `task:
+  "svg_layering"` and `system_instruction`. - **Omit `image_size` and
+  `aspect_ratio`** on masked edits: output pixels are always pinned to exact
+  `BASE_IMAGE` dimensions (`"4K"`/`"8K"` returns HTTP 400;
+  `"1K"`/`"2K"`/`aspect_ratio` are ignored). Verify returned `PIL.Image.size`
+  equals the base dimensions. - Masks blend softly at the boundary and do not
+  update shadows outside the mask: **dilate masks past cast shadows, reflections
+  and spill**, use `thinking_level: "minimal"` first, and **paste the returned
+  patch back into checkpoint `M_k` through a separate feathered paste-back
+  mask** so pixels outside the feather are bit-identical by construction.
 
 5. **Soft masks and visual markup when lighting must harmonise.** For edits
-needing natural cast-shadow or reflection changes (or above 2K), draw a bold
-circle/box/arrow on a copy of the frame (or pass clean Image 1 plus marked Image
-2 with explicit roles: "Image 1 is the clean original; Image 2 marks where to
-edit — make only that change with no markup") and `thinking_level` set to
-`"medium"`. Give every reference image an explicit role (up to 14 images per
-turn, 10 object references at high fidelity). Pair geometry requests with a
-labelled layout sketch and scene-relative prose — never bare percentages.
+  needing natural cast-shadow or reflection changes (or above 2K), draw a bold
+  circle/box/arrow on a copy of the frame (or pass clean Image 1 plus marked
+  Image 2 with explicit roles: "Image 1 is the clean original; Image 2 marks
+  where to edit — make only that change with no markup") and `thinking_level`
+  set to `"medium"`. Give every reference image an explicit role (up to 14
+  images per turn, 10 object references at high fidelity). Pair geometry
+  requests with a labelled layout sketch and scene-relative prose — never bare
+  percentages.
 
 6. **Exact box size and clean backgrounds without polygon chopping.** -
-Transparent cutouts (`response_format` with `background: "transparent"` and
-`mime_type: "image/png"`, prompt for "original canvas position and scale")
-extract a clean RGBA cuboid so exact width, height, centre-x and bottom-contact
-row are set in code, with the lid back corner intact — followed by a masked
-harmonisation pass over cuboid and contact shadow only (treat `alpha < 16` as
-empty when measuring bounding boxes). - Layer decomposition (`thinking_level:
-"high"`, `mime_type: "image/png"`, omit `background` or set `"auto"` — setting
-`"transparent"` makes Layer 0 transparent too) returns Layer 0 = inpainted
-background plus foreground RGBA layers. Layer 0 is regenerated across the whole
-frame, so blend it into the original **only inside a dilated mask** of removed
-objects.
+  Transparent cutouts (`response_format` with `background: "transparent"` and
+  `mime_type: "image/png"`, prompt for "original canvas position and scale")
+  extract a clean RGBA cuboid so exact width, height, centre-x and
+  bottom-contact row are set in code, with the lid back corner intact — followed
+  by a masked harmonisation pass over cuboid and contact shadow only (treat
+  `alpha < 16` as empty when measuring bounding boxes). - Layer decomposition
+  (`thinking_level: "high"`, `mime_type: "image/png"`, omit `background` or set
+  `"auto"` — setting `"transparent"` makes Layer 0 transparent too) returns
+  Layer 0 = inpainted background plus foreground RGBA layers. Layer 0 is
+  regenerated across the whole frame, so blend it into the original **only
+  inside a dilated mask** of removed objects.
 
 7. **Native 4K finish: direct upsampling, never a "recreate at 4K" prompt.** -
-Set `generation_config` to `{"image_config": {"task": "upscale"}}` and
-`response_format` to `type: "image"` with `image_size: "4K"` and `mime_type:
-"image/png"`, and pass `previous_interaction_id` of the approved checkpoint turn
-(1K or 2K) or 1 to 14 image-only inputs. - **Send NO text prompt, NO
-`aspect_ratio`, NO `system_instruction`, NO search tools and NO
-`BASE_IMAGE`/`MASK` annotations** — any of these returns HTTP 400.
-`thinking_level` is ignored (0 thinking tokens billed). Allow at least 300 s
-client timeout. - Output preserves composition and aspect ratio: a `2720x1530`
-2K 16:9 plate upscales to `5440x3060` at `"4K"`; a `1344x756` 1K plate upscales
-4x to `5376x3024` (both established desktop master sizes in rulebook section 2
-rule 5). `8K` requires an input of at least 2K-class (~2.1 MP or long side
->=4096 px); go 1K -> 2K -> 8K if ever needed. - After upsampling, re-measure
-`hw_box`/`hw_led` from pixels and re-run all numeric gates and non-regression
-checks (section 8 rule 3) before install. - **Draft-then-finish economy
-(operator-approved workflow, 1 January 2027):** iterate composition cheaply at
-`"image_size": "1K"` first ($0.0336 per image — desktop 1K 16:9 is `1344x756`,
-literally the logical builder space, so pixel measurements equal logical
-constants directly), using 1K hard masks or small crop masks (base at least 512
-px on both sides) for local fixes and `thinking_level: "minimal"` for tight
-follow-ups. Only step to a 2K (`"2K"`, $0.0504) refinement turn if finer
-material or lighting planning is needed — and re-gate and re-critic it, because
-switching `image_size` re-renders the image rather than merely enlarging it.
-Once the operator approves the composition checkpoint, pay once for the
-expensive high-quality finish via direct upsampling (`task: "upscale"` with
-`image_size` `"4K"`, `$0.1134`, chained with `previous_interaction_id` and **no
-text prompt**), which preserves the approved composition. Do **not** spend 4K
-prompts on trial-and-error composition, and do **not** ask for a prompt-based 4K
-re-creation as the default finish.
+  Set `generation_config` to `{"image_config": {"task": "upscale"}}` and
+  `response_format` to `type: "image"` with `image_size: "4K"` and `mime_type:
+  "image/png"`, and pass `previous_interaction_id` of the approved checkpoint
+  turn (1K or 2K) or 1 to 14 image-only inputs. - **Send NO text prompt, NO
+  `aspect_ratio`, NO `system_instruction`, NO search tools and NO
+  `BASE_IMAGE`/`MASK` annotations** — any of these returns HTTP 400.
+  `thinking_level` is ignored (0 thinking tokens billed). Allow at least 300 s
+  client timeout. - Output preserves composition and aspect ratio: a `2720x1530`
+  2K 16:9 plate upscales to `5440x3060` at `"4K"`; a `1344x756` 1K plate
+  upscales 4x to `5376x3024` (both established desktop master sizes in rulebook
+  section 2 rule 5). `8K` requires an input of at least 2K-class (~2.1 MP or
+  long side >=4096 px); go 1K -> 2K -> 8K if ever needed. - After upsampling,
+  re-measure `hw_box`/`hw_led` from pixels and re-run all numeric gates and
+  non-regression checks (section 8 rule 3) before install. - **Draft-then-finish
+  economy (operator-approved workflow, 1 January 2027):** iterate composition
+  cheaply at `"image_size": "1K"` first ($0.0336 per image — desktop 1K 16:9 is
+  `1344x756`, literally the logical builder space, so pixel measurements equal
+  logical constants directly), using 1K hard masks or small crop masks (base at
+  least 512 px on both sides) for local fixes and `thinking_level: "minimal"`
+  for tight follow-ups. Only step to a 2K (`"2K"`, $0.0504) refinement turn if
+  finer material or lighting planning is needed — and re-gate and re-critic it,
+  because switching `image_size` re-renders the image rather than merely
+  enlarging it. Once the operator approves the composition checkpoint, pay once
+  for the expensive high-quality finish via direct upsampling (`task: "upscale"`
+  with `image_size` `"4K"`, `$0.1134`, chained with `previous_interaction_id`
+  and **no text prompt**), which preserves the approved composition. Do **not**
+  spend 4K prompts on trial-and-error composition, and do **not** ask for a
+  prompt-based 4K re-creation as the default finish.
 
 8. **Cost logging, gates and approval remain binding.** - Google direct Paid
-Tier unit prices: $0.0336 (1K), $0.0504 (2K), $0.1134 (4K) and $0.3402 (8K) per
-output image, plus $1.50 per 1M input tokens ($0.00168 per 1,120-token reference
-image) and $7.50 per 1M text/thinking tokens. Log token usage, computed cost and
-HTTP status per call in `session.json` and `docs/HERO_VIDEO_PIPELINE.md`. - Code
-gates (`hero_gates.py`, updated 1 January 2027): box geometry, pose and LED
-gates are now implemented in `scripts/hero_gates.py` and `--config` merges
-partial JSON over defaults (rulebook section 13.8.8). Always supply
-`box_target_roi` tightly around the cuboid and enable
-`bottom_lip_inner_min_ratio: 0.75` (`bottom_lip_scan_rows: 40`) to catch
-interior lip stripes at rows `h-30..h-16`, and still verify box, pose and LED on
-a magenta/cyan overlay and 100% crop (never exit code 0 alone). Use
-`scripts/nb_hero_session.py` for API calls (locked session writes, key by path,
-no retries on HTTP 402/429). - Every candidate must pass frozen code gates and
-two independent critic ACCEPTs (plus pairwise champion-challenger promotion over
-`M_k`, with ties/flips keeping `M_k`) before being shown to the operator. Never
-install a master, overwrite `upscaled_4x/`, commit or push without master backup
-(`upscaled_4x_bak_<ver>_pre_<change>/`) and explicit operator approval in the
-current turn. Follow rulebook section 11 and section 13.6 for same-commit
-constant/`js/app.js` map sync, cache-busting `?v=` bumps, single-scene rebuild
-and verification.
+  Tier unit prices: $0.0336 (1K), $0.0504 (2K), $0.1134 (4K) and $0.3402 (8K)
+  per output image, plus $1.50 per 1M input tokens ($0.00168 per 1,120-token
+  reference image) and $7.50 per 1M text/thinking tokens. Log token usage,
+  computed cost and HTTP status per call in `session.json` and
+  `docs/HERO_VIDEO_PIPELINE.md`. - Code gates (`hero_gates.py`, updated 1
+  January 2027): box geometry, pose and LED gates are now implemented in
+  `scripts/hero_gates.py` and `--config` merges partial JSON over defaults
+  (rulebook section 13.8.8). Always supply `box_target_roi` tightly around the
+  cuboid and enable `bottom_lip_inner_min_ratio: 0.75` (`bottom_lip_scan_rows:
+  40`) to catch interior lip stripes at rows `h-30..h-16`, and still verify box,
+  pose and LED on a magenta/cyan overlay and 100% crop (never exit code 0
+  alone). Use `scripts/nb_hero_session.py` for API calls (locked session writes,
+  key by path, no retries on HTTP 402/429). - Every candidate must pass frozen
+  code gates and two independent critic ACCEPTs (plus pairwise
+  champion-challenger promotion over `M_k`, with ties/flips keeping `M_k`)
+  before being shown to the operator. Never install a master, overwrite
+  `upscaled_4x/`, commit or push without master backup
+  (`upscaled_4x_bak_<ver>_pre_<change>/`) and explicit operator approval in the
+  current turn. Follow rulebook section 11 and section 13.6 for same-commit
+  constant/`js/app.js` map sync, cache-busting `?v=` bumps, single-scene rebuild
+  and verification.
 
 ---
 
@@ -234,10 +238,10 @@ and verification.
 Before encoding any scene, measure two pixel coordinates on the base image:
 
 - `SCR = (x0, y0, x1, y1)`: inner blank screen rectangle (strictly inside the
-bezel frame). Verify aspect ratio is close to `16:9` on desktop. - `LED = (lx,
-ly)`: centre pixel of the amber power pin-light on the front face of the AI
-hardware box (restrict search strictly inside the box face so desk reflections
-are not misdetected).
+  bezel frame). Verify aspect ratio is close to `16:9` on desktop. - `LED = (lx,
+  ly)`: centre pixel of the amber power pin-light on the front face of the AI
+  hardware box (restrict search strictly inside the box face so desk reflections
+  are not misdetected).
 
 Draw a bright magenta rectangle over `SCR` and a cyan circle over `LED` onto a
 scratch preview PNG and inspect visually before committing to upscaling or video
@@ -252,15 +256,16 @@ during zoom produces visible JPEG blocks and coarse grain. To keep zoomed
 backgrounds razor-sharp:
 
 1. Store model weights and upscaled masters **outside** the Git repository
-(under `~/.cache/huggingface` and the conversation artifact directory). 2. Run
-tiled 4x neural super-resolution using `onnxruntime` CPU inference with
-`JoPmt/Real_Esrgan_x2_Onnx_Tflite_Tfjs` (`ano_test/realesr-general-x4v3.onnx`,
-`4.87 MB`, dynamic NCHW float32): - `tile = 256`, `overlap = 24`, linear ramp
-feathering on inner tile edges so zero tile seams appear. - Output lossless PNG
-masters: `5376x3024` desktop, `3024x5376` mobile. 3. Run at most 1 sequential
-process on ARM64 CPU (~3.5 minutes per image) to avoid `onnxruntime` thread
-contention. 4. During `zoom = 1.0`, the compositor now **downscales** (`~0.68x`)
-from `~2116x1190` px to `1440x810` instead of upscaling from JPEG.
+  (under `~/.cache/huggingface` and the conversation artifact directory). 2. Run
+  tiled 4x neural super-resolution using `onnxruntime` CPU inference with
+  `JoPmt/Real_Esrgan_x2_Onnx_Tflite_Tfjs` (`ano_test/realesr-general-x4v3.onnx`,
+  `4.87 MB`, dynamic NCHW float32): - `tile = 256`, `overlap = 24`, linear ramp
+  feathering on inner tile edges so zero tile seams appear. - Output lossless
+  PNG masters: `5376x3024` desktop, `3024x5376` mobile. 3. Run at most 1
+  sequential process on ARM64 CPU (~3.5 minutes per image) to avoid
+  `onnxruntime` thread contention. 4. During `zoom = 1.0`, the compositor now
+  **downscales** (`~0.68x`) from `~2116x1190` px to `1440x810` instead of
+  upscaling from JPEG.
 
 ---
 
@@ -269,42 +274,43 @@ from `~2116x1190` px to `1440x810` instead of upscaling from JPEG.
 Primary scripts in the repository:
 
 - `scripts/build_hero_demo.py`: portable Command-Line Interface (CLI) encoder
-(`--scene all|new|<scene-id>`, `--assets-dir`, `--scratch-dir`), Pillow vector
-User Interface (UI) engine (`Inter-Medium` for the boxless editorial callout
-plus `Roboto` and `DejaVuSansMono` resolved across ChromeOS and Debian paths),
-5K coordinate scaling, multi-layer amber-gold opening box glow
-(`_apply_box_glow`), and system `ffmpeg` piping (with `imageio-ffmpeg`
-fallback). - `scripts/hero_scenes.py`: structured configs and UI renderers for
-the four additional scenarios (`canary-wharf-night`, `hampstead-garden`,
-`mayfair-evening`, `harley-street-clinic`) with measured screen, box, and
-Light-Emitting Diode (LED) coordinates plus dynamic badge pill widths.
+  (`--scene all|new|<scene-id>`, `--assets-dir`, `--scratch-dir`), Pillow vector
+  User Interface (UI) engine (`Inter-Medium` for the boxless editorial callout
+  plus `Roboto` and `DejaVuSansMono` resolved across ChromeOS and Debian paths),
+  5K coordinate scaling, multi-layer amber-gold opening box glow
+  (`_apply_box_glow`), and system `ffmpeg` piping (with `imageio-ffmpeg`
+  fallback). - `scripts/hero_scenes.py`: structured configs and UI renderers for
+  the four additional scenarios (`canary-wharf-night`, `hampstead-garden`,
+  `mayfair-evening`, `harley-street-clinic`) with measured screen, box, and
+  Light-Emitting Diode (LED) coordinates plus dynamic badge pill widths.
 
 Key invariants:
 
 1. **Coordinate scaling:** Store original `1344x756` / `756x1344` coordinates
-and scale automatically by `bw / orig_w` and `bh / orig_h`. 2. **Opening
-attention glow, sleeping monitor & editorial hairline cue:** Each video opens
-cleanly on the lone appliance glowing softly before whip-panning to the sleeping
-monitor (matte charcoal glass). A tiny champagne-gold anchor dot rises into a
-whisper-thin vertical hairline and symmetrical horizontal baseline rule as
-tracked uppercase `Inter-Medium` lettering (`LOCAL AI · OFFLINE`) lifts into
-view over a wide, invisible feathered radial scrim and tight optical drop shadow
-(no boxed sticker), then fades gently before the transition. 3. **Zoomed-in
-finish (no pull-back, no loop):** Once zoomed in and the interaction and
-follow-up chips finish, hold `18 frames` (`0.75s`) on the sharp completed answer
-screen and end the MP4 cleanly there. 4. **Zoom safe margins:** Desktop uses a
-uniform `60%` sweet-spot zoom (`target_h = scr_h / 0.60`, `target_cy = sy0_b +
-0.270 * target_h`, giving `23.0%` top headroom and `17.0%` bottom margin) so the
-editorial headline stays crisp above the monitor bezel across laptops and wide
-screens. Mobile uses `pad_top=108, pad_bot=92`. 5. **Encoding flags (`24 fps`,
-audio stripped, fast start):** - `libx264 -profile:v high -pix_fmt yuv420p -crf
-20 -preset medium` - `-movflags +faststart -an` - Use `-crf 21` or `22` with
-`-preset slow` if dense foliage/architecture pushes desktop MP4 size over `2.5
-MB` or mobile over `1.3 MB`. 6. **Frame-0 WebP posters:** Exported from the wide
-establishing shot at `quality=84..86, method=6` for instant paint before video
-buffering. 7. **Synthetic data only:** `.example` domains, Ofcom drama phone
-numbers (`020 7946 0xxx` / `07700 900xxx`), fictional names, zero GMC/NHS
-numbers.
+  and scale automatically by `bw / orig_w` and `bh / orig_h`. 2. **Opening
+  attention glow, sleeping monitor & editorial hairline cue:** Each video opens
+  cleanly on the lone appliance glowing softly before whip-panning to the
+  sleeping monitor (matte charcoal glass). A tiny champagne-gold anchor dot
+  rises into a whisper-thin vertical hairline and symmetrical horizontal
+  baseline rule as tracked uppercase `Inter-Medium` lettering (`LOCAL AI ·
+  OFFLINE`) lifts into view over a wide, invisible feathered radial scrim and
+  tight optical drop shadow (no boxed sticker), then fades gently before the
+  transition. 3. **Zoomed-in finish (no pull-back, no loop):** Once zoomed in
+  and the interaction and follow-up chips finish, hold `18 frames` (`0.75s`) on
+  the sharp completed answer screen and end the MP4 cleanly there. 4. **Zoom
+  safe margins:** Desktop uses a uniform `60%` sweet-spot zoom (`target_h =
+  scr_h / 0.60`, `target_cy = sy0_b + 0.270 * target_h`, giving `23.0%` top
+  headroom and `17.0%` bottom margin) so the editorial headline stays crisp
+  above the monitor bezel across laptops and wide screens. Mobile uses
+  `pad_top=108, pad_bot=92`. 5. **Encoding flags (`24 fps`, audio stripped, fast
+  start):** - `libx264 -profile:v high -pix_fmt yuv420p -crf 20 -preset medium`
+  - `-movflags +faststart -an` - Use `-crf 21` or `22` with `-preset slow` if
+  dense foliage/architecture pushes desktop MP4 size over `2.5 MB` or mobile
+  over `1.3 MB`. 6. **Frame-0 WebP posters:** Exported from the wide
+  establishing shot at `quality=84..86, method=6` for instant paint before video
+  buffering. 7. **Synthetic data only:** `.example` domains, Ofcom drama phone
+  numbers (`020 7946 0xxx` / `07700 900xxx`), fictional names, zero GMC/NHS
+  numbers.
 
 Example command:
 
@@ -320,77 +326,80 @@ python3 scripts/build_hero_demo.py --scene all \ --assets-dir
 Files wired for the hero opener and companion demo suite:
 
 1. **`index.html`:** - Non-looping `<video id="hero-cinema-video">` (no `loop`
-attribute) so every scenario stops cleanly zoomed in on the completed answer
-screen. - Pre-paint inline `<script>` inside `#cinema-top` defines `SCENES`,
-exposes `window.__HC_HERO_SCENES`, honours `?scene=<id|index>`, avoids
-consecutive repeats via `sessionStorage.hc_last_hero_scene`, updates `<picture>`
-and `<video>` sources (preserving `prefers-reduced-motion` media guards), calls
-`vid.load()`, and exposes `window.__HC_HERO_SCENE`. - Single-line headline
-(`#cinema-headline`) with no small eyebrow line, opening every video with
-`"Local private AI on your desk."` (`0.0–2.7s`) before two unique selling-point
-lines (`2.7–5.8s` and `>= 5.8s` / ended), all at identical font size and
-vertical position: - `city-office`: `"Instant answers."` -> `"Nothing leaves
-your office."` - `canary-wharf-night`: `"On-premises. Zero cloud."` -> `"No
-monthly fees. Owned outright."` - `hampstead-garden`: `"Every answer cited."` ->
-`"Your files. Your rules."` - `mayfair-evening`: `"Works while you sleep."` ->
-`"Reports ready before breakfast."` - `harley-street-clinic`: `"Customised to
-your needs."` -> `"Installed in person."` Never duplicates the single `<h1>`. -
-Purely visual end frame with click-to-continue: the monitor inside the hero
-video stays non-interactive. Once `video.ended` fires, `.cinema-opener__stage`
-gains `.is-ended` (`cursor: pointer`) and clicking anywhere on the animation
-performs the same action as clicking `#cinema-explore-cue` (scrolling smoothly
-to `#top`). - Explore cue (`#cinema-explore-cue`) switches to `"Find out more"`
-on `ended`. - Left-edge vertical chapter rail (`<nav
-class="cinema-scene-selector">`, `176px` frosted obsidian-slate panel anchored
-at `left: 1.15rem; top: 50%`) holds `Examples` plus numbered chapters `01`–`05`
-(`Accounts & FX`, `Payment Fraud`, `Lease Archive`, `Morning Briefing`, `Medical
-Reporting`) with a `2px` Champagne Gold active left accent bar. Sits cleanly in
-the left margin beside the zoomed-in monitor bezel and hides automatically on
-narrow, tall, or short viewports (`max-width: 1099px`, `max-aspect-ratio: 4/3`,
-or `max-height: 480px`), where visitors switch via `#bridge-scene-select` below
-the film. Videos never auto-advance or change unless a visitor clicks a
-selector. - Warm Paper Follow-Up Bridge includes `#bridge-scene-select` so
-mobile and desktop visitors reading below the film can switch examples. -
-`#cinema-pause-btn` holds both pause bars (`.cinema-icon-pause`) and a
-right-pointing play arrow (`.cinema-icon-play`). - Bump `?v=` query strings on
-updated desktop MP4/WebP (`?v=14` across all five scenes), mobile MP4/WebP
-(`?v=14` across all five scenes), CSS (`?v=48` unified across all 37 HTML files,
-`features.css?v=2`), and JS (`?v=20261230b`) URLs. 2. **`css/styles.css`:** -
-`.page-home` and `.page-demo` share the compact 2-row mobile header. - Explicit
-`.cinema-pause-btn.is-paused` / `:not(.is-paused)` SVG rules guarantee clean
-pause-bar vs. right-arrow toggling. - `@media (min-aspect-ratio: 12/5)` switches
-video/poster to `object-fit: contain` on ultrawide displays. - `@media
-(max-width: 720px), (max-aspect-ratio: 3/4)` switches portrait/mobile video and
-poster to `object-fit: contain` (`object-position: center top`, `12px` bottom
-reserve) so shorter phone viewports never crop the typing prompt behind bottom
-controls. - `@media (prefers-reduced-motion: reduce)` hides the opener and
-replay link so static Warm Paper copy renders immediately. 3. **`js/app.js`:** -
-`initCinemaOpener()`: loads each video's three-line sequence
-(`applySceneHeadlines()` — shared `"Local private AI on your desk."` opener
-followed by two unique selling points), switching at `3.7s` and `7.4s` with
-identical font size and vertical alignment (poster fallback cycles all three
-lines every `2.8s` when autoplay is blocked; `.is-zoomed` triggers at `3.8s` for
-the very-short-phone fade guard below `540px` viewport height); switches
-`#cinema-explore-cue` to `"Find out more"` and marks `.cinema-opener__stage` as
-`.is-ended` (`cursor: pointer`) on `ended` so clicking anywhere on the finished
-animation triggers the same scroll to `#top` (no onscreen monitor
-interactivity); wires manual-only `selectScene()` on the five desktop selector
-pills and bidirectional `#bridge-scene-select` (never auto-switches on `ended`
-or scroll); syncs `#cinema-pause-btn` on `play`, `playing`, `pause`, `ended`,
-and click (`"Replay office film"` on end, restarting from `currentTime = 0` on
-click or via `.hero-replay-link`); guards initial `video.play()` promise with
-`if (userPaused) video.pause()`; pauses decoding via passive scroll check when
-`.warm-paper-sheet` covers the docked header and never auto-restarts a finished
-video on scroll. - `BRIDGE_SCENES`: synchronises the Follow-Up Bridge heading, 3
-prompts, and `/demo/#<workflow>` deep-link with the active hero scene. 4.
-**Companion pages:** - `/demo/` 8-workflow suite (`demo/demos-data.js`,
-`demo/demos-suite.css`, `demo/demos-suite.js`; leave `demo/data.js` and
-`demo/app.js` intact). - `/tools/hardware-matcher/` static Office Hardware
-Matcher tool. 5. **Mandatory checks after every update:** ```bash python3
-scripts/verify_site.py python3 scripts/verify_no_private_data.py python3
-scripts/serve_local.py ``` Verify all changed routes at `1280x800` and `360x800`
-in headless Chrome for `0` console errors, `0` horizontal overflow, `readyState
->= 3`, and clean visual rendering before committing.
+  attribute) so every scenario stops cleanly zoomed in on the completed answer
+  screen. - Pre-paint inline `<script>` inside `#cinema-top` defines `SCENES`,
+  exposes `window.__HC_HERO_SCENES`, honours `?scene=<id|index>`, avoids
+  consecutive repeats via `sessionStorage.hc_last_hero_scene`, updates
+  `<picture>` and `<video>` sources (preserving `prefers-reduced-motion` media
+  guards), calls `vid.load()`, and exposes `window.__HC_HERO_SCENE`. -
+  Single-line headline (`#cinema-headline`) with no small eyebrow line, opening
+  every video with `"Local private AI on your desk."` (`0.0–2.7s`) before two
+  unique selling-point lines (`2.7–5.8s` and `>= 5.8s` / ended), all at
+  identical font size and vertical position: - `city-office`: `"Instant
+  answers."` -> `"Nothing leaves your office."` - `canary-wharf-night`:
+  `"On-premises. Zero cloud."` -> `"No monthly fees. Owned outright."` -
+  `hampstead-garden`: `"Every answer cited."` -> `"Your files. Your rules."` -
+  `mayfair-evening`: `"Works while you sleep."` -> `"Reports ready before
+  breakfast."` - `harley-street-clinic`: `"Customised to your needs."` ->
+  `"Installed in person."` Never duplicates the single `<h1>`. - Purely visual
+  end frame with click-to-continue: the monitor inside the hero video stays
+  non-interactive. Once `video.ended` fires, `.cinema-opener__stage` gains
+  `.is-ended` (`cursor: pointer`) and clicking anywhere on the animation
+  performs the same action as clicking `#cinema-explore-cue` (scrolling smoothly
+  to `#top`). - Explore cue (`#cinema-explore-cue`) switches to `"Find out
+  more"` on `ended`. - Left-edge vertical chapter rail (`<nav
+  class="cinema-scene-selector">`, `176px` frosted obsidian-slate panel anchored
+  at `left: 1.15rem; top: 50%`) holds `Examples` plus numbered chapters
+  `01`–`05` (`Accounts & FX`, `Payment Fraud`, `Lease Archive`, `Morning
+  Briefing`, `Medical Reporting`) with a `2px` Champagne Gold active left accent
+  bar. Sits cleanly in the left margin beside the zoomed-in monitor bezel and
+  hides automatically on narrow, tall, or short viewports (`max-width: 1099px`,
+  `max-aspect-ratio: 4/3`, or `max-height: 480px`), where visitors switch via
+  `#bridge-scene-select` below the film. Videos never auto-advance or change
+  unless a visitor clicks a selector. - Warm Paper Follow-Up Bridge includes
+  `#bridge-scene-select` so mobile and desktop visitors reading below the film
+  can switch examples. - `#cinema-pause-btn` holds both pause bars
+  (`.cinema-icon-pause`) and a right-pointing play arrow (`.cinema-icon-play`).
+  - Bump `?v=` query strings on updated desktop MP4/WebP (`?v=14` across all
+  five scenes), mobile MP4/WebP (`?v=14` across all five scenes), CSS (`?v=48`
+  unified across all 37 HTML files, `features.css?v=2`), and JS (`?v=20261230b`)
+  URLs. 2. **`css/styles.css`:** - `.page-home` and `.page-demo` share the
+  compact 2-row mobile header. - Explicit `.cinema-pause-btn.is-paused` /
+  `:not(.is-paused)` SVG rules guarantee clean pause-bar vs. right-arrow
+  toggling. - `@media (min-aspect-ratio: 12/5)` switches video/poster to
+  `object-fit: contain` on ultrawide displays. - `@media (max-width: 720px),
+  (max-aspect-ratio: 3/4)` switches portrait/mobile video and poster to
+  `object-fit: contain` (`object-position: center top`, `12px` bottom reserve)
+  so shorter phone viewports never crop the typing prompt behind bottom
+  controls. - `@media (prefers-reduced-motion: reduce)` hides the opener and
+  replay link so static Warm Paper copy renders immediately. 3. **`js/app.js`:**
+  - `initCinemaOpener()`: loads each video's three-line sequence
+  (`applySceneHeadlines()` — shared `"Local private AI on your desk."` opener
+  followed by two unique selling points), switching at `3.7s` and `7.4s` with
+  identical font size and vertical alignment (poster fallback cycles all three
+  lines every `2.8s` when autoplay is blocked; `.is-zoomed` triggers at `3.8s`
+  for the very-short-phone fade guard below `540px` viewport height); switches
+  `#cinema-explore-cue` to `"Find out more"` and marks `.cinema-opener__stage`
+  as `.is-ended` (`cursor: pointer`) on `ended` so clicking anywhere on the
+  finished animation triggers the same scroll to `#top` (no onscreen monitor
+  interactivity); wires manual-only `selectScene()` on the five desktop selector
+  pills and bidirectional `#bridge-scene-select` (never auto-switches on `ended`
+  or scroll); syncs `#cinema-pause-btn` on `play`, `playing`, `pause`, `ended`,
+  and click (`"Replay office film"` on end, restarting from `currentTime = 0` on
+  click or via `.hero-replay-link`); guards initial `video.play()` promise with
+  `if (userPaused) video.pause()`; pauses decoding via passive scroll check when
+  `.warm-paper-sheet` covers the docked header and never auto-restarts a
+  finished video on scroll. - `BRIDGE_SCENES`: synchronises the Follow-Up Bridge
+  heading, 3 prompts, and `/demo/#<workflow>` deep-link with the active hero
+  scene. 4. **Companion pages:** - `/demo/` 8-workflow suite
+  (`demo/demos-data.js`, `demo/demos-suite.css`, `demo/demos-suite.js`; leave
+  `demo/data.js` and `demo/app.js` intact). - `/tools/hardware-matcher/` static
+  Office Hardware Matcher tool. 5. **Mandatory checks after every update:**
+  ```bash python3 scripts/verify_site.py python3
+  scripts/verify_no_private_data.py python3 scripts/serve_local.py ``` Verify
+  all changed routes at `1280x800` and `360x800` in headless Chrome for `0`
+  console errors, `0` horizontal overflow, `readyState >= 3`, and clean visual
+  rendering before committing.
 
 ---
 
@@ -399,410 +408,418 @@ in headless Chrome for `0` console errors, `0` horizontal overflow, `readyState
 All 5 hero scenarios were regenerated and re-encoded with:
 
 1. **Prominent opening AI-box glow:** Multi-layer double-swell amber-gold glow
-(masked elliptical backlight halo, under-glow desk bounce, and radiant
-three-ring LED flare) across `54 frames` (`2.25s`) desktop and `48 frames`
-(`2.0s`) mobile before zooming smoothly into the monitor. 2. **Zoomed-in finish
-(no pull-back, no loop):** Removed the final pull-back zoom across all 5 desktop
-and 5 mobile MP4s and removed `loop` from `<video>`. Each video holds cleanly on
-the completed answer screen until the visitor replays via `#cinema-pause-btn` or
-`.hero-replay-link`. 3. **Five distinct unbranded generic hardware boxes:**
-Replaced all Apple / Mac Studio silhouettes with five distinct unbranded
-housings mixing small mini-PCs and larger studio-sized boxes across silver,
-white, and black: brushed-silver mini-PC (`city-office`), angular matte-black
-cuboid (`canary-wharf-night`), slim matte-white mini-PC (`hampstead-garden`),
-two-tone silver/black horizontal studio box (`mayfair-evening`), and
-warm-white/silver upright studio tower (`harley-street-clinic`). 4. **Portable
-build pipeline:** System `ffmpeg` preferred with `imageio-ffmpeg` fallback,
-ChromeOS/Debian Roboto font resolution, and external `--assets-dir` /
-`--scratch-dir` options (5K masters kept out of Git under
-`~/.cache/heathandcity-hero-assets/upscaled_4x`). 5. **Complete desk peripherals
-& manual selector:** All 10 desktop and mobile shots now include matching
-unbranded matte-black wireless keyboards and mice (`hampstead-garden` desktop
-regenerated; four mobile shots composited 5K-to-5K with soft contact shadows
-from each scene's own desktop master). Added a manual-only bottom video selector
-synced with the Follow-Up Bridge (`?v=4`), hidden on mobile and portrait video
-viewports. 6. **Live on-screen interactive monitor hand-off:** Replaced the
-floating `#cinema-end-overlay` pop-up with `#cinema-live-screen`, a
-pixel-aligned Warm Paper interactive screen inside `.cinema-opener__stage`
-across all five desktop and mobile scenarios (`css/styles.css?v=36`,
-`js/app.js?v=20261229g`). 7. **2560x1440 QHD desktop sharpness & full monitor
-interactivity:** Upgraded all five desktop MP4s and Frame-0 WebP posters from
-`1440x810` to native `2560x1440` Quad High Definition (QHD) with High Profile
-Level 5.0 (`+faststart`), `2x` (`2880x1620`) super-sampled vector desktop UI
-(`ScaledDraw`), and subtle optical unsharp filtering (`UnsharpMask(radius=0.85,
-percent=42, threshold=2)`) so both wide establishing shots and zoomed-in frames
-stay crisp on large monitors (`?v=5` desktop URLs; mobile `?v=4` unchanged).
-Made every control inside `#cinema-live-screen` interactive: all five `RECENT`
-sidebar threads per scene, `+ New private chat` view with four starter prompts,
-on-site status/privacy popover, clickable summary rows/cards, live prompt
-composer with keyword-matched local replies, and follow-up buttons. 8.
-**Three-register affordance system & coherent interaction model:** Refined
-`#cinema-live-screen` with strict visual separation between flat chrome,
-verified local evidence (including a unified mobile ledger sheet), and tactile
-Deep British Racing Teal interactive controls with visible resting chevrons,
-info/disclosure glyphs, and a single calm display-unlock sweep
-(`prefers-reduced-motion` compliant). Added 17 dedicated per-row drill-downs
-(`rowDetails`), instantaneous `RECENT` thread switching (`0ms` spinner) with
-contextual workspace chips, spatially anchored status/privacy popovers with
-`document`-level dismissal and focus return, a mobile `+` New Chat button,
-disabled empty composer state, and a four-stage local composer resolver
-(practice overview intents, stop-word-filtered scene search, cross- scene switch
-hints, and honest browser-preview fallback). 9. **Simplified post-animation flow
-(29 December 2026):** Removed `#cinema-live-screen` and all onscreen monitor
-interactivity so the final zoomed-in video frame remains purely visual. Renamed
-the ended explore cue to `"Find out more"` and wired clicks anywhere on
-`.cinema-opener__stage` after `video.ended` to perform the same scroll action
-(`css/styles.css?v=37`, `js/app.js?v=20261229h`; `2560x1440` desktop `?v=5`
-assets unchanged). 10. **Mobile 16:9 monitor aspect-ratio correction (29
-December 2026):** Extended the matte-black monitor bezels upward on the three
-mobile 5K masters that had ultrawide (`2.24–2.48:1`) screens
-(`canary-wharf-night` → `1.780:1`, `hampstead-garden` → `1.776:1`,
-`mayfair-evening` → `1.775:1`), updated `mob_scr` in `scripts/hero_scenes.py`,
-added `--mobile-only` to `scripts/build_hero_demo.py`, and re-encoded those
-three mobile MP4s and Frame-0 WebP posters (`?v=5`). 11. **Single-line four-beat
-intro headlines (29 December 2026):** Removed `.cinema-headline__eyebrow` so
-only one large line of text appears at a time across all five scenarios. Folded
-all four messages (`"Private AI on your desk."`, `"On-premises. Zero cloud."`,
-`"Client-owned hardware."`, `"Nothing leaves your office."`) cleanly across the
-full `~9s` film with `.is-zoomed` top-margin framing and a short-phone fade
-guard (`css/styles.css?v=38`, `js/app.js?v=20261229i`). 12. **Two rotating
-single-line headlines per video (29 December 2026):** Narrowed each video to
-strictly two calm beats — Pair 0 (`[0, 3]`: `"Private AI on your desk."` then
-`"Nothing leaves your office."`) and Pair 1 (`[1, 2]`: `"On-premises. Zero
-cloud."` then `"Client-owned hardware."`) — handing off at `3.8s` and rotating
-on every video switch and session refresh (`hc_last_headline_pair`), preserving
-`.is-zoomed` bezel clearance (`js/app.js?v=20261229j`). 13. **Unified headline
-font size & unique per-video pairs (29 December 2026):** Removed the
-`.is-zoomed` font-size reduction so Line 1 and Line 2 render at the exact same
-size on desktop and mobile. Replaced the two-pair rotation with five unique
-two-line selling-point pairs defined per scene in `SCENES`, synced pre-paint in
-`index.html` and on scene switches via `applySceneHeadlines()`
-(`css/styles.css?v=40`, `js/app.js?v=20261229k`). 14. **Exact vertical alignment
-between Line 1 and Line 2 (29 December 2026):** Removed the `.is-zoomed` padding
-shift so Line 1 and Line 2 share the exact same vertical position on desktop and
-mobile with zero jump (`css/styles.css?v=40`). 15. **Looser zoom headroom &
-frosted gold-bordered headline plaque (29 December 2026):** Re-framed all five
-desktop MP4s (`target_h = scr_h / 0.54`, `26.5%` top headroom, `19.5%` bottom
-margin) and expanded mobile `pad_top` to `108` (`scripts/build_hero_demo.py`,
-`scripts/hero_scenes.py`) so the headline never overlaps the zoomed-in monitor
-bezel across real laptop and desktop Chrome viewports. Styled `#cinema-headline`
-beats as frosted obsidian-slate architectural plaques (`12px` radius,
-burnished-gold hairline border, `backdrop-filter: blur(14px)`) with
-`object-position: center 46%` (`?v=6` assets, `css/styles.css?v=41`,
-`js/app.js?v=20261229l`). 16. **Editorial radial scrim & 60% sweet-spot zoom (29
-December 2026):** Replaced the dark bordered headline box with the modern luxury
-editorial standard: an invisible soft elliptical radial scrim
-(`radial-gradient`) paired with a 3-layer optical `text-shadow` and warm
-off-white type (`#f8f7f3`), preserving bright edge architecture with zero harsh
-borders or cartoon-like outlines. Tightened desktop zoom slightly from `54%` to
-`60%` (`23.0%` top headroom, `17.0%` bottom margin) and re-encoded all five
-desktop QHD MP4s (`?v=7`, `css/styles.css?v=42`, `js/app.js?v=20261229m`). 17.
-**Shared local private AI opening line (29 December 2026):** Added `"Local
-private AI on your desk."` as the universal first line across all five intro
-videos ahead of each scene's two unique selling points (`0.0–2.7s`, `2.7–5.8s`,
-`>= 5.8s` / ended), with pre-paint sync and 3-beat poster fallback cycling
-(`js/app.js?v=20261229s`). 18. **Sleeping monitor wake-up & subtle LOCAL AI
-focus cue (29 December 2026):** Added `_render_sleeping_screen()`,
-`_apply_device_cue()`, and `_opening_wake_and_cue()` in
-`scripts/build_hero_demo.py` so every desktop and mobile opener starts with the
-monitor asleep while the Mini-PC draws focus via its warm amber glow, delicate
-concentric LED ripples, and a compact slate-and-gold `LOCAL AI` hairline
-callout. The cue fades cleanly as the monitor wakes smoothly to Warm Paper
-before the single zoom glide (`?v=8` desktop, `?v=7` mobile,
-`js/app.js?v=20261229s`). 19. **Progressive "Originate & Unfurl" LOCAL AI cue
-(29 December 2026):** Added `_draw_partial_polyline()` and
-`_rounded_rect_halves()` in `scripts/build_hero_demo.py` so Frame 0 opens
-cleanly on the sleeping monitor and glowing Mini-PC, then a gold hairline draws
-outward from the device and splits symmetrically to trace the rounded `LOCAL AI`
-border as its slate fill and copy unfurl before fading out as the monitor wakes
-(`?v=9` desktop, `?v=8` mobile, `js/app.js?v=20261229t`). 20. **Warm Paper
-contrast upgrade for LOCAL AI cue (29 December 2026):** Updated
-`_apply_device_cue()` in `scripts/build_hero_demo.py` from dark slate to Warm
-Paper ivory (`#faf9f6`) with Deep Slate (`#0f172a`) monospace copy, a
-burnished-gold status dot and symmetrical border trace, and a soft blurred drop
-shadow composited beneath the tag so the callout lifts cleanly off dark and
-light scenes alike. Re-encoded all five desktop Quad High Definition (QHD) and
-five mobile MP4s plus Frame-0 WebP posters (`?v=10` desktop, `?v=9` mobile,
-`js/app.js?v=20261229u`). 21. **Mobile portrait framing fix for bottom cue
-overlap (29 December 2026):** Switched portrait/mobile video and poster rules
-inside `@media (max-width: 720px), (max-aspect-ratio: 3/4)` to `object-fit:
-contain; object-position: center top;` with a `12px` bottom reserve, tightened
-mobile `.cinema-headline` padding (`0.85rem 0.75rem 1.5rem`) and bottom control
-offset (`0.45rem`, keeping `44px` touch targets), and lowered the short-phone
-headline fade guard to `max-height: 540px` (`css/styles.css?v=43`). On phones
-with browser address bars, the typing prompt bar and `Office AI` header now
-remain completely uncropped and clear of `"Find out more"` and the pause/replay
-button. 22. **Wes Anderson lateral-pan prototype on city-office & flat matte
-sleeping screen (29 December 2026):** Removed the diagonal reflection polygon
-from `_render_sleeping_screen()` in `scripts/build_hero_demo.py` so powered-off
-monitors show clean flat matte charcoal. Generated and 4x-upscaled
-`city_office_pano_4x.png` (`5376x3024`, wide continuous oak desk separating the
-lone unbranded brushed-silver Mini-PC on the left from the monitor, keyboard,
-and mouse on the right). Added `ease_in_out_quint()`,
-`compose_pano_desktop_frame()`, `compose_pano_mobile_wide()`, and the panoramic
-Act-1 -> level lateral-pan -> Act-3 zoom pipeline for `city-office` (`?v=11`
-desktop, `?v=10` mobile, `js/app.js?v=20261229v`). 23. **Two-Shot Architectural
-Cinema on mayfair-evening & interactive Hardware Tour section (29 December
-2026):** Generated and 4x-upscaled `mayfair_evening_hw_hero_4x.png`
-(`5376x3024`, unbranded sculptural workstation alone on the walnut desk beneath
-the full-height twilight Georgian study). Added `TWO_SHOT_SCENES`,
-`_horizontal_motion_blur()`, `_whip_pan_frame()`, motion-gated `UnsharpMask`,
-`-preset slow`, `LOCAL AI · OFFLINE` callout support, and a live blurred-room
-mobile UI backdrop (`backdrop_bg` in `scripts/hero_scenes.py`) inside
-`scripts/build_hero_demo.py`. Re-encoded `mayfair-evening` desktop and mobile
-(`?v=12` / `?v=11` after extending Act 1 to `3.50s` desktop / `3.33s` mobile and
-supersampling `_apply_device_cue()` at 4x with `rounded_rectangle` border
-completion and `20`-step arcs), added per-scene headline timings (`3.7s` /
-`7.4s` for Mayfair, `2.6s` / `6.0s` default), exported
-`img/hardware-appliance-tour.webp` (`1280x720`), and added the self-paced
-`#hardware-tour` section below the hero. 24. **Unified Two-Shot Architectural
-Cinema across all five scenes (30 December 2026):** Generated and 4x-upscaled
-dedicated sculptural Act-1 hardware hero plates (`5376x3024`, stored outside
-Git) for `city-office`, `canary-wharf-night`, `hampstead-garden`, and
-`harley-street-clinic`. Added all four to `TWO_SHOT_SCENES`, added
-`_build_two_shot_city_videos()` and blurred-room `backdrop_bg` support to
-`render_mobile_ui()`, unified `DEFAULT_BEAT_TIMINGS` in `js/app.js?v=20261229y`
-to `3.7s` / `7.4s` (`z=5.5s`), and re-encoded all four desktop Quad High
-Definition (QHD) and mobile MP4s plus Frame-0 WebP posters (`?v=12` desktop,
-`?v=11` mobile across all five scenes). 25. **Boxless Floating Architectural
-Hairline Rule callout (30 December 2026):** Replaced the boxed monospace Warm
-Paper sticker inside `_apply_device_cue()` (`scripts/build_hero_demo.py`) with a
-boxless Floating Architectural Hairline Rule matching the hero headline
-aesthetic: uppercase `Inter-Medium` (`FONT_EDITORIAL`) with wide tracking
-(`0.22`), warm alabaster ink, a delicate champagne-gold anchor dot and vertical
-stem sweeping into a symmetrical horizontal baseline rule, a wide feathered
-elliptical radial scrim (with per-scene `cue_scrim` tuning for
-`canary-wharf-night` and `harley-street-clinic`), and a tight optical glyph
-shadow rendered at 4x Region of Interest (ROI) supersampling with Lanczos
-downsampling. Re-encoded all five desktop Quad High Definition (QHD) and mobile
-MP4s (`?v=13` desktop, `?v=12` mobile, `js/app.js?v=20261229z`). 26. **Hardware
-tour moved to top of main body (30 December 2026):** Moved `#hardware-tour` to
-open `<main id="top">` immediately below the intro film and docked header, above
-`.hero-section--sheet`. Switched its image to `loading="eager"`, flipped
-`.hero-tour-link` to point upward (`&uarr;`), replaced undefined
-`var(--bg-paper)` with `var(--bg-primary)`, moved the divider rule to
-`border-bottom`, and matched desktop/mobile vertical padding
-(`css/styles.css?v=45`). 27. **Boxless callout contrast upgrade (30 December
-2026):** Upgraded `_apply_device_cue()` in `scripts/build_hero_demo.py` to keep
-the `LOCAL AI · OFFLINE` callout completely boxless while raising contrast over
-busy textures: switched `FONT_EDITORIAL` to `Inter-SemiBold.otf` (`16.5` desktop
-/ `12.2` mobile, tracking `0.20`), added feathered local optical bokeh scaled by
-`fill_a * cue_alpha` so backgrounds return razor-sharp before the whip-pan,
-introduced a dual-layer feathered atmospheric scrim, added a three-layer optical
-glyph shadow for light ink, and added a dark-slate ink / burnished antique-gold
-variant (`cue_tone: "dark"`) for sunlit plaster walls (`city-office` and
-`harley-street-clinic`). Re-encoded all five scenes with verified H.264 `24`
-frames per second (fps) output inside size budgets (`city-office`: `2788 KB`
-desktop, `532 KB` mobile; `canary-wharf-night`: `3324 KB` desktop, `612 KB`
-mobile; `hampstead-garden`: `3240 KB` desktop, `920 KB` mobile;
-`mayfair-evening`: `3188 KB` desktop, `680 KB` mobile; `harley-street-clinic`:
-`2948 KB` desktop, `532 KB` mobile), unified on `?v=14` desktop / `?v=13`
-mobile. 28. **Left floating chapter rail replaces bottom selector (30 December
-2026):** Moved `.cinema-scene-selector` off the bottom-centre of
-`.cinema-opener` (where it overlapped the zoomed-in monitor bezel and prompt bar
-on laptop/desktop browser viewports such as `1366x660` and `1440x740`) into a
-`176px` vertical frosted obsidian-slate chapter rail (`left: 1.15rem; top: 50%`)
-with numbered `01`–`05` buttons and a `2px` Champagne Gold active left accent
-bar (`css/styles.css?v=47` unified across all HTML pages). Hides cleanly on
-narrow/tall/short viewports (`max-width: 1099px`, `max-aspect-ratio: 4/3`, or
-`max-height: 480px`), deferring to `#bridge-scene-select` below the film. 29.
-**Mobile callout scale-up & site-wide mobile aesthetic pass (30 December
-2026):** Scaled up the mobile-only branch of `_apply_device_cue()` in
-`scripts/build_hero_demo.py` to `21px` `Inter-SemiBold` (`0.15` tracking,
-`1.8px` hairline rule, `3.2px` dot, proportionally padded bokeh/scrim; desktop
-geometry unchanged) and re-encoded all five `540x960` mobile MP4s (`?v=14`,
-`js/app.js?v=20261230b`: `city-office` `536 KB`, `canary-wharf-night` `628 KB`,
-`hampstead-garden` `928 KB`, `mayfair-evening` `688 KB`, `harley-street-clinic`
-`536 KB`). Completed a site-wide mobile aesthetic audit (`390x844` and
-`360x800`), promoting the sleek `103px` 12-column two-row header across all 36
-pages with action buttons, fixing `.digest-badge` and `.eyebrow` wrapping,
-correcting mobile `<h1>` vs. `<h2>` hierarchy, making `.hero-actions` full width
-on `<= 560px`, adding footer link touch padding, and tightening mobile spacing
-in `features/features.css?v=2` (`css/styles.css?v=48` unified across all 37 HTML
-files). 30. **Hybrid City of London master upgrade (`city-office`, 30 December
-2026):** Rebuilt all three `city-office` source plates (Act-1 hardware hero,
-Act-2/3 desktop workstation, and mobile portrait) via OpenRouter's Unified Image
-Application Programming Interface (API) using a two-stage hybrid workflow:
-`openai/gpt-image-2.6-sunburst` (`high`) for dead-level composition and accurate
-City of London landmarks (22 Bishopsgate, 122 Leadenhall Street / The
-Cheesegrater, 30 St Mary Axe / The Gherkin, classical Portland-stone rooftops
-and Wren spires), upgraded with `google/gemini-nano-banana-3` at native `4K`
-(`5440x3060` desktop) and `2K` (`1530x2720` mobile). Updated `DESK_SCR`,
-`DESK_BOX`, `DESK_LED`, `MOB_SCR`, `MOB_BOX`, `MOB_LED`, and
-`TWO_SHOT_SCENES["city-office"]` (`act1_breath: 0.0`, `cue_tone: "light"`,
-`cue_scrim: 185`, `desk_crf: 24`) in `scripts/build_hero_demo.py`, and
-re-encoded `hero-office` MP4s and posters (`3114 KB` desktop, `866 KB` mobile;
-`?v=15`, `js/app.js?v=20261230c`). 31. **Warm golden-sunlit `city-office`
-rebuild & full-bleed `9:16` mobile Act-1 fix (30 December 2026):** Replaced the
-overcast pale `city-office` plates with warm golden-morning clear-blue-sky City
-of London masters via the same two-stage OpenRouter pipeline
-(`openai/gpt-image-2.6-sunburst` followed by `google/gemini-nano-banana-3` at
-`5440x3060` desktop and `1530x2720` mobile), omitting the asymmetrical chair
-back from Act 1. Added a dedicated full-bleed `9:16` portrait Act-1 plate
-(`city_office_hw_mob_4x.png`) and native `mob_hw_base` handling in
-`comp_hw_mob()` inside both `_build_two_shot_city_videos()` and
-`_build_two_shot_scene_videos()`, eliminating the blurred top and bottom
-letterbox bands on mobile. Updated `city-office` coordinates, Light-Emitting
-Diode (LED) anchors, and `cue_blur: 12.0`, `mob_crf: 20` in
-`scripts/build_hero_demo.py`, and re-encoded `hero-office` MP4s and posters
-(`3417.0 KB` desktop, `1032.1 KB` mobile; `?v=16`, `js/app.js?v=20261230d`). 32.
-**Natural `10:30 AM` daylight `city-office` & zero-blur editorial straight cut
-(30 December 2026):** Relit all four `city-office` masters (`5440x3060` desktop,
-`1530x2720` mobile) from overly warm golden-hour sunset to crisp, realistic
-late-morning clear-sky London daylight via OpenRouter
-(`google/gemini-nano-banana-3`), removing orange sunset flare and keeping
-restrained neutral silver, Portland stone, and oak tones. Replaced the `8`-frame
-horizontal whip-pan inside `_build_two_shot_city_videos()` only (leaving the
-other four scenes untouched) with a unified `150`-frame (`6.25 s`) editorial
-straight cut at `24` frames per second (fps): locked-off `84`-frame Act 1 with
-`smoothstep` callout fade-out, `4`-frame micro-breath hold, instant cut at frame
-`88`, `8`-frame still room hold with subtle amber Light-Emitting Diode (LED)
-hand-off on the right-hand Mini-PC, `18`-frame stationary monitor wake (`0%`
-zoom), `36`-frame quintic `smootherstep` glide, and clean post-zoom mobile card
-handover (`2908.8 KB` desktop, `905.2 KB` mobile, `10.375 s`; `?v=17`,
-`SCENE_BEAT_TIMINGS["city-office"]` in `js/app.js?v=20261230e`). 33. **Bespoke
-City of London appliance, optical-centre Act 1 & bokeh redesign (`city-office`,
-30 December 2026):** Designed a characterful, non-generic City of London
-appliance via Google AI Pro (`image-generator` subagent) and recomposed all four
-matched `city-office` plates in native `4K`/`2K` via OpenRouter
-(`google/gemini-nano-banana-3`, `5440x3060` desktop, `1530x2720` mobile). Act 1
-centres a satin dark-bronze and fluted smoked-walnut appliance with
-brushed-brass upper bevel, knurled power button, pinhole amber Light-Emitting
-Diode (LED), and milled port bay at `y=45%-71%` against calm `f/1.8` London
-skyline bokeh in realistic `10:30 AM` daylight. Act 2 pairs it with a unique
-coordinated City workstation: stitched dark-espresso leather desk mat,
-dark-bronze studio display, executive dark-bronze mechanical keyboard with brass
-rotary dial, and matching sculpted mouse. Updated coordinates and `alt` copy,
-leaving the other four scenes untouched (`1936.6 KB` desktop, `563.0 KB` mobile;
-`?v=18`, `js/app.js?v=20261230f`). 34. **Real `4K` City of London skyline
-backdrop & builder acceleration (`city-office`, 30 December 2026):** Composited
-a real `4K` daytime City of London photograph (`cand4_2024_no_cranes.jpg`,
-`4032x3024`, Matt Brown, 5 October 2024, Creative Commons Attribution 2.0 (`CC
-BY 2.0`), zero ShareAlike or non-commercial restriction) deterministically
-behind all four `city-office` office windows using Pillow and NumPy with zero
-Artificial Intelligence (AI) regeneration over the photograph, preserving
-authentic skyscraper glass reflections. Applied gentle keystone straightening,
-restrained `10:30 AM` daylight grading, linear-light circular disc optical bokeh
-(`f/1.8` Act 1, `f/3.2` Act 2), exact outer polygon masks for the appliance lid,
-monitor bezel, tapered stand, and ceramic mug rim, and a discreet `CC BY 2.0`
-footer credit in `index.html`. Accelerated `scripts/build_hero_demo.py` with
-static Act-1/Act-2 plate caching, `4`-core `ThreadPoolExecutor` zoom rendering,
-and an optional `--fast` Intel Video Acceleration Application Programming
-Interface (VA-API) encoder (`h264_vaapi` on `/dev/dri/renderD128`) while keeping
-`libx264 -preset slow` as the production default (`2m42s` for both `--fast` and
-production vs. `3m39s` baseline, showing per-frame Python/Pillow Act-1
-compositing is the next bottleneck). Production Quad High Definition (QHD)
-assets: `1738.5 KB` desktop (`2560x1440`, `144.8 KB` poster) and `604.0 KB`
-mobile (`540x960`, `38.3 KB` poster), `24` frames per second (fps), `10.375 s`;
-`?v=19`, `js/app.js?v=20261230g`; other four scenes untouched. 35. **Full Intel
-`i3-9100T` builder optimisation (`build_hero_demo.py`, 30 December 2026):**
-Eliminated full-frame `2560x1440` `RGBA` allocations and repeated `GaussianBlur`
-passes inside `_apply_box_glow()` and `_apply_device_cue()` using thread-safe
-Region of Interest (ROI) LRU caches (`_BOX_GLOW_CACHE`, `_CUE_BOKEH_CACHE`,
-`_CUE_SCRIM_CACHE`, `_CUE_TEXT_CACHE`, plus optional `static_bg_key` for
-locked-off Act-1 plates). Added `_AsyncFrameWriter` (bounded background queue
-overlapping Pillow rendering with `ffmpeg` encoding) and extended `4`-core
-`ThreadPoolExecutor` parallelism across Act 1 (`84` frames), Act 2 wake (`18`
-frames), Act 3 zoom (`36` frames), and Act 4 UI frames (with thread-local font
-loaders). Single-scene `city-office` benchmarks on the 4-core `i3-9100T` dropped
-from `3m39s` baseline (`2m42s` after initial caching) to **`32.9 s`** with
-`--fast` Intel VA-API (`6.6x` faster) and **`38.4 s`** with production `libx264
--preset slow` (`5.7x` faster). Visually verified zero regression in
-`city_ts_desk_cue.png` and `city_ts_mob_cue.png`; existing `?v=19` assets left
-intact pending `city-office` `?v=20` regeneration
-(`docs/CITY_OFFICE_V20_HANDOVER.md`). 36. **`city-office` `?v=20` low-desk,
-locked-camera regeneration (30 December 2026):** Regenerated the four
-`city-office` plates with `google/gemini-nano-banana-3` through OpenRouter (`8`
-generations, about `$0.85`): desktop anchors `B_v20_desk_4k.jpg` and mobile
-`C_v20_mob_desk_2k.jpg`, with `A_v20_hw_4k.jpg` and `D_v20_mob_hw_2k.jpg`
-derived with locked cameras. Desk back edge at about `83%` of height (`~17%`
-desk) on desktop and `78%` on mobile; mullions and desk edge match within
-`0.05%` between acts. Composited the real `4K` City of London photograph
-(`cand4_2024_no_cranes.jpg`, `CC BY 2.0`) with zero AI over the photo: no
-exposure lift, highlight shoulder keeping the 98th percentile at `204/255`,
-calibrated midtone lift, and a blue-sky-only saturation boost after both
-Critique Gate B reviewers judged the sky dull. Act 1 and Act 2 use identical
-source crops and destination rectangles. Updated `DESK_SCR/BOX/LED`,
-`MOB_SCR/BOX/LED`, `TWO_SHOT_SCENES` boxes and both `cue_*` settings
-(`cue_scrim` `115`, `cue_blur` `3.0`) in `scripts/build_hero_demo.py`.
-Production assets: `1646.7 KB` desktop (`2560x1440`, `178.1 KB` poster) and
-`632.2 KB` mobile (`540x960`, `42.0 KB` poster), `24` fps, `10.375 s`, built in
-`39 s`; `?v=20`, `js/app.js?v=20261230i`; other four scenes untouched. 37.
-**`city-office` `?v=21` elevated-skyline regeneration (30 December 2026):**
-Replaced the ground-level skyline with an elevated view from St Paul's
-Cathedral's gallery (LittleRoamingChief, `CC BY 2.0`, `5472x3648`), trimmed at
-`y=3137` to remove the low-rise foreground. Generated four new office plates
-with `openai/gpt-5.4-image-2` through OpenRouter (about `$0.17` total) using the
-trimmed photograph as backdrop, then upscaled with tiled Real-ESRGAN to
-`5440x3060` desktop and `1530x2720` mobile. Measured new screen, appliance and
-LED coordinates and updated `scripts/build_hero_demo.py`. Production assets:
-`1854.6 KB` desktop (`2560x1440`, `224.8 KB` poster) and `823.6 KB` mobile
-(`540x960`, `60.3 KB` poster), `24` fps, `10.375 s`, built in `38 s`; `?v=21`,
-`js/app.js?v=20261230j`; footer attribution updated; other four scenes
-untouched. 38. **`city-office` `?v=22` transition and screen-edge fix (30
-December 2026):** Replaced the editorial straight cut between Act 1 and Act 2
-with the same 8-frame directional whip-pan used by the other four scenes
-(`max_blur=130` desktop, `72` mobile). Corrected the v21 screen overlay to use
-the inner monitor rectangle inside the bezel groove (desktop
-`2101,1627,3343,2310`, mobile `440,1752,1029,2052`), added `_paste_screen_ui()`
-rounded-corner clipping, and rebuilt assets: `2201.4 KB` desktop and `956.1 KB`
-mobile, `24` fps, `10.375 s`; `?v=22`, `js/app.js?v=20261230k`; other four
-scenes untouched. 39. **`city-office` `?v=23` straight-verticals skyline fix (30
-December 2026):** The v21/v22 skyline was an image-model repaint upscaled with
-Real-ESRGAN; the upscaler exaggerated the model's uneven facade striping into
-visibly warped vertical lines in the Act 3 zoom. Replaced the glass area of the
-v21 office plates with the exact trimmed St Paul's photograph at full master
-resolution (pane-specific masks, per-plate desk horizons, identical world
-placement within each pair), keeping the generated office foreground. Tower
-verticals are now the photograph's own. Rebuilt assets: `1722.3 KB` desktop
-(`2560x1440`, `130.4 KB` poster) and `630.4 KB` mobile (`540x960`, `29.6 KB`
-poster), `24` fps, `10.375 s`; `?v=23`, `js/app.js?v=20261230l`; other four
-scenes untouched. 40. **`city-office` `?v=24` straight-verticals without
-Real-ESRGAN (30 December 2026):** `?v=23` replaced the skyline with the raw
-photograph, which the operator rejected. Reverted to the liked v21
-OpenAI-generated plates (`openai/gpt-5.4-image-2` via OpenRouter, generated
-using the trimmed St Paul's skyline as backdrop) and replaced the Real-ESRGAN 4x
-upscale with plain Lanczos plus mild `UnsharpMask` (`radius=1.1`, `percent=45`,
-`threshold=2`). Side-by-side crops proved Real-ESRGAN, not the raw plate, caused
-the warped facade verticals. Result: the exact liked skyline with straight
-verticals, plus the whip-pan transition and bezel screen fit from `?v=22`.
-Rebuilt assets: `1976.9 KB` desktop (`200.3 KB` poster) and `899.7 KB` mobile
-(`61.0 KB` poster), `24` fps, `10.375 s`; `?v=24`, `js/app.js?v=20261230m`;
-other four scenes untouched. Operator's model reference for regenerating images
-on OpenRouter: - Latest elevated-skyline plates (`?v=21` to `?v=23`): generate
-with `openai/gpt-5.4-image-2` (about `$0.17` for four plates); avoid Real-ESRGAN
-on fine vertical facades (causes warping), or verify verticals after upscaling.
-- Earlier two-stage hybrid drafts (`?v=15` to `?v=16`):
-`openai/gpt-image-2.6-sunburst` at high quality, followed by
-`google/gemini-nano-banana-3` for the `4K`/`2K` finish. 41. **`city-office`
-`?v=25` native-resolution skyline finish (30 December 2026):** `?v=24` fixed the
-warped lines but the zoom was still soft and JPEG-artefacted because the OpenAI
-plates were only `1536x864` (`~572` source pixels across a `2560` zoomed frame).
-Finished the liked plates to native `4K`/`2K` with `google/gemini-nano-banana-3`
-(`4K` for desktop `B` and Act 1 `A`, `2K` for mobile Act 2 `C`), keeping
-identical framing and positions. Mobile Act 1 `D` remains the Lanczos-upscaled
-v21 plate because OpenRouter returned HTTP `402` on the fourth call. Updated
-`DESK_SCR` to `(519.56, 402.21, 825.42, 570.95)`. Rebuilt assets: `2085.1 KB`
-desktop (`2560x1440`, `205.5 KB` poster) and `872.4 KB` mobile (`540x960`, `61.0
-KB` poster), `24` fps, `10.375 s`, `43 s` build; `?v=25`,
-`js/app.js?v=20261230n`; other four scenes untouched. 42. **`city-office`
-`?v=26` layered real-photo background and office foreground (30 December
-2026):** Used the exact St Paul's photograph (trimmed, `0.95x` desktop / `0.83x`
-mobile placement aligned to the liked composition's tower positions) as the
-full-resolution background layer, with the AI-generated office (piers, mullions,
-desk, mug, monitor and appliance) matted out with object-shaped polygons and
-composited in front. Desktop foregrounds are the native `4K` gemini-nano-
-banana-3 finishes from `?v=25`; mobile Act 2 is native `2K`. Zero AI over the
-skyline photograph, straight photographic verticals, no rectangular cut-out
-gaps, identical placement within each Act 1/Act 2 pair. Keeps the whip-pan
-transition and bezel screen fit. Rebuilt assets: `2012.7 KB` desktop (`179.4 KB`
-poster) and `656.4 KB` mobile (`36.2 KB` poster), `24` fps, `10.375 s`; `?v=26`,
-`js/app.js?v=20261230o`; other four scenes untouched. 43. **`city-office`
-`?v=27` eye-level horizon and plumb-vertical fix (31 December 2026):** In
-`?v=26` the background photograph's true distant horizon sat at `77.5%` of frame
-height against Plate B's `48.9%` desk vanishing point (VP), about a `29%`
-conflict, with `+9.88°` upward camera tilt leaning `22 Bishopsgate` beside
-dead-plumb window mullions.
+  (masked elliptical backlight halo, under-glow desk bounce, and radiant
+  three-ring LED flare) across `54 frames` (`2.25s`) desktop and `48 frames`
+  (`2.0s`) mobile before zooming smoothly into the monitor. 2. **Zoomed-in
+  finish (no pull-back, no loop):** Removed the final pull-back zoom across all
+  5 desktop and 5 mobile MP4s and removed `loop` from `<video>`. Each video
+  holds cleanly on the completed answer screen until the visitor replays via
+  `#cinema-pause-btn` or `.hero-replay-link`. 3. **Five distinct unbranded
+  generic hardware boxes:** Replaced all Apple / Mac Studio silhouettes with
+  five distinct unbranded housings mixing small mini-PCs and larger studio-sized
+  boxes across silver, white, and black: brushed-silver mini-PC (`city-office`),
+  angular matte-black cuboid (`canary-wharf-night`), slim matte-white mini-PC
+  (`hampstead-garden`), two-tone silver/black horizontal studio box
+  (`mayfair-evening`), and warm-white/silver upright studio tower
+  (`harley-street-clinic`). 4. **Portable build pipeline:** System `ffmpeg`
+  preferred with `imageio-ffmpeg` fallback, ChromeOS/Debian Roboto font
+  resolution, and external `--assets-dir` / `--scratch-dir` options (5K masters
+  kept out of Git under `~/.cache/heathandcity-hero-assets/upscaled_4x`). 5.
+  **Complete desk peripherals & manual selector:** All 10 desktop and mobile
+  shots now include matching unbranded matte-black wireless keyboards and mice
+  (`hampstead-garden` desktop regenerated; four mobile shots composited 5K-to-5K
+  with soft contact shadows from each scene's own desktop master). Added a
+  manual-only bottom video selector synced with the Follow-Up Bridge (`?v=4`),
+  hidden on mobile and portrait video viewports. 6. **Live on-screen interactive
+  monitor hand-off:** Replaced the floating `#cinema-end-overlay` pop-up with
+  `#cinema-live-screen`, a pixel-aligned Warm Paper interactive screen inside
+  `.cinema-opener__stage` across all five desktop and mobile scenarios
+  (`css/styles.css?v=36`, `js/app.js?v=20261229g`). 7. **2560x1440 QHD desktop
+  sharpness & full monitor interactivity:** Upgraded all five desktop MP4s and
+  Frame-0 WebP posters from `1440x810` to native `2560x1440` Quad High
+  Definition (QHD) with High Profile Level 5.0 (`+faststart`), `2x`
+  (`2880x1620`) super-sampled vector desktop UI (`ScaledDraw`), and subtle
+  optical unsharp filtering (`UnsharpMask(radius=0.85, percent=42,
+  threshold=2)`) so both wide establishing shots and zoomed-in frames stay crisp
+  on large monitors (`?v=5` desktop URLs; mobile `?v=4` unchanged). Made every
+  control inside `#cinema-live-screen` interactive: all five `RECENT` sidebar
+  threads per scene, `+ New private chat` view with four starter prompts,
+  on-site status/privacy popover, clickable summary rows/cards, live prompt
+  composer with keyword-matched local replies, and follow-up buttons. 8.
+  **Three-register affordance system & coherent interaction model:** Refined
+  `#cinema-live-screen` with strict visual separation between flat chrome,
+  verified local evidence (including a unified mobile ledger sheet), and tactile
+  Deep British Racing Teal interactive controls with visible resting chevrons,
+  info/disclosure glyphs, and a single calm display-unlock sweep
+  (`prefers-reduced-motion` compliant). Added 17 dedicated per-row drill-downs
+  (`rowDetails`), instantaneous `RECENT` thread switching (`0ms` spinner) with
+  contextual workspace chips, spatially anchored status/privacy popovers with
+  `document`-level dismissal and focus return, a mobile `+` New Chat button,
+  disabled empty composer state, and a four-stage local composer resolver
+  (practice overview intents, stop-word-filtered scene search, cross- scene
+  switch hints, and honest browser-preview fallback). 9. **Simplified
+  post-animation flow (29 December 2026):** Removed `#cinema-live-screen` and
+  all onscreen monitor interactivity so the final zoomed-in video frame remains
+  purely visual. Renamed the ended explore cue to `"Find out more"` and wired
+  clicks anywhere on `.cinema-opener__stage` after `video.ended` to perform the
+  same scroll action (`css/styles.css?v=37`, `js/app.js?v=20261229h`;
+  `2560x1440` desktop `?v=5` assets unchanged). 10. **Mobile 16:9 monitor
+  aspect-ratio correction (29 December 2026):** Extended the matte-black monitor
+  bezels upward on the three mobile 5K masters that had ultrawide
+  (`2.24–2.48:1`) screens (`canary-wharf-night` → `1.780:1`, `hampstead-garden`
+  → `1.776:1`, `mayfair-evening` → `1.775:1`), updated `mob_scr` in
+  `scripts/hero_scenes.py`, added `--mobile-only` to
+  `scripts/build_hero_demo.py`, and re-encoded those three mobile MP4s and
+  Frame-0 WebP posters (`?v=5`). 11. **Single-line four-beat intro headlines (29
+  December 2026):** Removed `.cinema-headline__eyebrow` so only one large line
+  of text appears at a time across all five scenarios. Folded all four messages
+  (`"Private AI on your desk."`, `"On-premises. Zero cloud."`, `"Client-owned
+  hardware."`, `"Nothing leaves your office."`) cleanly across the full `~9s`
+  film with `.is-zoomed` top-margin framing and a short-phone fade guard
+  (`css/styles.css?v=38`, `js/app.js?v=20261229i`). 12. **Two rotating
+  single-line headlines per video (29 December 2026):** Narrowed each video to
+  strictly two calm beats — Pair 0 (`[0, 3]`: `"Private AI on your desk."` then
+  `"Nothing leaves your office."`) and Pair 1 (`[1, 2]`: `"On-premises. Zero
+  cloud."` then `"Client-owned hardware."`) — handing off at `3.8s` and rotating
+  on every video switch and session refresh (`hc_last_headline_pair`),
+  preserving `.is-zoomed` bezel clearance (`js/app.js?v=20261229j`). 13.
+  **Unified headline font size & unique per-video pairs (29 December 2026):**
+  Removed the `.is-zoomed` font-size reduction so Line 1 and Line 2 render at
+  the exact same size on desktop and mobile. Replaced the two-pair rotation with
+  five unique two-line selling-point pairs defined per scene in `SCENES`, synced
+  pre-paint in `index.html` and on scene switches via `applySceneHeadlines()`
+  (`css/styles.css?v=40`, `js/app.js?v=20261229k`). 14. **Exact vertical
+  alignment between Line 1 and Line 2 (29 December 2026):** Removed the
+  `.is-zoomed` padding shift so Line 1 and Line 2 share the exact same vertical
+  position on desktop and mobile with zero jump (`css/styles.css?v=40`). 15.
+  **Looser zoom headroom & frosted gold-bordered headline plaque (29 December
+  2026):** Re-framed all five desktop MP4s (`target_h = scr_h / 0.54`, `26.5%`
+  top headroom, `19.5%` bottom margin) and expanded mobile `pad_top` to `108`
+  (`scripts/build_hero_demo.py`, `scripts/hero_scenes.py`) so the headline never
+  overlaps the zoomed-in monitor bezel across real laptop and desktop Chrome
+  viewports. Styled `#cinema-headline` beats as frosted obsidian-slate
+  architectural plaques (`12px` radius, burnished-gold hairline border,
+  `backdrop-filter: blur(14px)`) with `object-position: center 46%` (`?v=6`
+  assets, `css/styles.css?v=41`, `js/app.js?v=20261229l`). 16. **Editorial
+  radial scrim & 60% sweet-spot zoom (29 December 2026):** Replaced the dark
+  bordered headline box with the modern luxury editorial standard: an invisible
+  soft elliptical radial scrim (`radial-gradient`) paired with a 3-layer optical
+  `text-shadow` and warm off-white type (`#f8f7f3`), preserving bright edge
+  architecture with zero harsh borders or cartoon-like outlines. Tightened
+  desktop zoom slightly from `54%` to `60%` (`23.0%` top headroom, `17.0%`
+  bottom margin) and re-encoded all five desktop QHD MP4s (`?v=7`,
+  `css/styles.css?v=42`, `js/app.js?v=20261229m`). 17. **Shared local private AI
+  opening line (29 December 2026):** Added `"Local private AI on your desk."` as
+  the universal first line across all five intro videos ahead of each scene's
+  two unique selling points (`0.0–2.7s`, `2.7–5.8s`, `>= 5.8s` / ended), with
+  pre-paint sync and 3-beat poster fallback cycling (`js/app.js?v=20261229s`).
+  18. **Sleeping monitor wake-up & subtle LOCAL AI focus cue (29 December
+  2026):** Added `_render_sleeping_screen()`, `_apply_device_cue()`, and
+  `_opening_wake_and_cue()` in `scripts/build_hero_demo.py` so every desktop and
+  mobile opener starts with the monitor asleep while the Mini-PC draws focus via
+  its warm amber glow, delicate concentric LED ripples, and a compact
+  slate-and-gold `LOCAL AI` hairline callout. The cue fades cleanly as the
+  monitor wakes smoothly to Warm Paper before the single zoom glide (`?v=8`
+  desktop, `?v=7` mobile, `js/app.js?v=20261229s`). 19. **Progressive "Originate
+  & Unfurl" LOCAL AI cue (29 December 2026):** Added `_draw_partial_polyline()`
+  and `_rounded_rect_halves()` in `scripts/build_hero_demo.py` so Frame 0 opens
+  cleanly on the sleeping monitor and glowing Mini-PC, then a gold hairline
+  draws outward from the device and splits symmetrically to trace the rounded
+  `LOCAL AI` border as its slate fill and copy unfurl before fading out as the
+  monitor wakes (`?v=9` desktop, `?v=8` mobile, `js/app.js?v=20261229t`). 20.
+  **Warm Paper contrast upgrade for LOCAL AI cue (29 December 2026):** Updated
+  `_apply_device_cue()` in `scripts/build_hero_demo.py` from dark slate to Warm
+  Paper ivory (`#faf9f6`) with Deep Slate (`#0f172a`) monospace copy, a
+  burnished-gold status dot and symmetrical border trace, and a soft blurred
+  drop shadow composited beneath the tag so the callout lifts cleanly off dark
+  and light scenes alike. Re-encoded all five desktop Quad High Definition (QHD)
+  and five mobile MP4s plus Frame-0 WebP posters (`?v=10` desktop, `?v=9`
+  mobile, `js/app.js?v=20261229u`). 21. **Mobile portrait framing fix for bottom
+  cue overlap (29 December 2026):** Switched portrait/mobile video and poster
+  rules inside `@media (max-width: 720px), (max-aspect-ratio: 3/4)` to
+  `object-fit: contain; object-position: center top;` with a `12px` bottom
+  reserve, tightened mobile `.cinema-headline` padding (`0.85rem 0.75rem
+  1.5rem`) and bottom control offset (`0.45rem`, keeping `44px` touch targets),
+  and lowered the short-phone headline fade guard to `max-height: 540px`
+  (`css/styles.css?v=43`). On phones with browser address bars, the typing
+  prompt bar and `Office AI` header now remain completely uncropped and clear of
+  `"Find out more"` and the pause/replay button. 22. **Wes Anderson lateral-pan
+  prototype on city-office & flat matte sleeping screen (29 December 2026):**
+  Removed the diagonal reflection polygon from `_render_sleeping_screen()` in
+  `scripts/build_hero_demo.py` so powered-off monitors show clean flat matte
+  charcoal. Generated and 4x-upscaled `city_office_pano_4x.png` (`5376x3024`,
+  wide continuous oak desk separating the lone unbranded brushed-silver Mini-PC
+  on the left from the monitor, keyboard, and mouse on the right). Added
+  `ease_in_out_quint()`, `compose_pano_desktop_frame()`,
+  `compose_pano_mobile_wide()`, and the panoramic Act-1 -> level lateral-pan ->
+  Act-3 zoom pipeline for `city-office` (`?v=11` desktop, `?v=10` mobile,
+  `js/app.js?v=20261229v`). 23. **Two-Shot Architectural Cinema on
+  mayfair-evening & interactive Hardware Tour section (29 December 2026):**
+  Generated and 4x-upscaled `mayfair_evening_hw_hero_4x.png` (`5376x3024`,
+  unbranded sculptural workstation alone on the walnut desk beneath the
+  full-height twilight Georgian study). Added `TWO_SHOT_SCENES`,
+  `_horizontal_motion_blur()`, `_whip_pan_frame()`, motion-gated `UnsharpMask`,
+  `-preset slow`, `LOCAL AI · OFFLINE` callout support, and a live blurred-room
+  mobile UI backdrop (`backdrop_bg` in `scripts/hero_scenes.py`) inside
+  `scripts/build_hero_demo.py`. Re-encoded `mayfair-evening` desktop and mobile
+  (`?v=12` / `?v=11` after extending Act 1 to `3.50s` desktop / `3.33s` mobile
+  and supersampling `_apply_device_cue()` at 4x with `rounded_rectangle` border
+  completion and `20`-step arcs), added per-scene headline timings (`3.7s` /
+  `7.4s` for Mayfair, `2.6s` / `6.0s` default), exported
+  `img/hardware-appliance-tour.webp` (`1280x720`), and added the self-paced
+  `#hardware-tour` section below the hero. 24. **Unified Two-Shot Architectural
+  Cinema across all five scenes (30 December 2026):** Generated and 4x-upscaled
+  dedicated sculptural Act-1 hardware hero plates (`5376x3024`, stored outside
+  Git) for `city-office`, `canary-wharf-night`, `hampstead-garden`, and
+  `harley-street-clinic`. Added all four to `TWO_SHOT_SCENES`, added
+  `_build_two_shot_city_videos()` and blurred-room `backdrop_bg` support to
+  `render_mobile_ui()`, unified `DEFAULT_BEAT_TIMINGS` in
+  `js/app.js?v=20261229y` to `3.7s` / `7.4s` (`z=5.5s`), and re-encoded all four
+  desktop Quad High Definition (QHD) and mobile MP4s plus Frame-0 WebP posters
+  (`?v=12` desktop, `?v=11` mobile across all five scenes). 25. **Boxless
+  Floating Architectural Hairline Rule callout (30 December 2026):** Replaced
+  the boxed monospace Warm Paper sticker inside `_apply_device_cue()`
+  (`scripts/build_hero_demo.py`) with a boxless Floating Architectural Hairline
+  Rule matching the hero headline aesthetic: uppercase `Inter-Medium`
+  (`FONT_EDITORIAL`) with wide tracking (`0.22`), warm alabaster ink, a delicate
+  champagne-gold anchor dot and vertical stem sweeping into a symmetrical
+  horizontal baseline rule, a wide feathered elliptical radial scrim (with
+  per-scene `cue_scrim` tuning for `canary-wharf-night` and
+  `harley-street-clinic`), and a tight optical glyph shadow rendered at 4x
+  Region of Interest (ROI) supersampling with Lanczos downsampling. Re-encoded
+  all five desktop Quad High Definition (QHD) and mobile MP4s (`?v=13` desktop,
+  `?v=12` mobile, `js/app.js?v=20261229z`). 26. **Hardware tour moved to top of
+  main body (30 December 2026):** Moved `#hardware-tour` to open `<main
+  id="top">` immediately below the intro film and docked header, above
+  `.hero-section--sheet`. Switched its image to `loading="eager"`, flipped
+  `.hero-tour-link` to point upward (`&uarr;`), replaced undefined
+  `var(--bg-paper)` with `var(--bg-primary)`, moved the divider rule to
+  `border-bottom`, and matched desktop/mobile vertical padding
+  (`css/styles.css?v=45`). 27. **Boxless callout contrast upgrade (30 December
+  2026):** Upgraded `_apply_device_cue()` in `scripts/build_hero_demo.py` to
+  keep the `LOCAL AI · OFFLINE` callout completely boxless while raising
+  contrast over busy textures: switched `FONT_EDITORIAL` to `Inter-SemiBold.otf`
+  (`16.5` desktop / `12.2` mobile, tracking `0.20`), added feathered local
+  optical bokeh scaled by `fill_a * cue_alpha` so backgrounds return razor-sharp
+  before the whip-pan, introduced a dual-layer feathered atmospheric scrim,
+  added a three-layer optical glyph shadow for light ink, and added a dark-slate
+  ink / burnished antique-gold variant (`cue_tone: "dark"`) for sunlit plaster
+  walls (`city-office` and `harley-street-clinic`). Re-encoded all five scenes
+  with verified H.264 `24` frames per second (fps) output inside size budgets
+  (`city-office`: `2788 KB` desktop, `532 KB` mobile; `canary-wharf-night`:
+  `3324 KB` desktop, `612 KB` mobile; `hampstead-garden`: `3240 KB` desktop,
+  `920 KB` mobile; `mayfair-evening`: `3188 KB` desktop, `680 KB` mobile;
+  `harley-street-clinic`: `2948 KB` desktop, `532 KB` mobile), unified on
+  `?v=14` desktop / `?v=13` mobile. 28. **Left floating chapter rail replaces
+  bottom selector (30 December 2026):** Moved `.cinema-scene-selector` off the
+  bottom-centre of `.cinema-opener` (where it overlapped the zoomed-in monitor
+  bezel and prompt bar on laptop/desktop browser viewports such as `1366x660`
+  and `1440x740`) into a `176px` vertical frosted obsidian-slate chapter rail
+  (`left: 1.15rem; top: 50%`) with numbered `01`–`05` buttons and a `2px`
+  Champagne Gold active left accent bar (`css/styles.css?v=47` unified across
+  all HTML pages). Hides cleanly on narrow/tall/short viewports (`max-width:
+  1099px`, `max-aspect-ratio: 4/3`, or `max-height: 480px`), deferring to
+  `#bridge-scene-select` below the film. 29. **Mobile callout scale-up &
+  site-wide mobile aesthetic pass (30 December 2026):** Scaled up the
+  mobile-only branch of `_apply_device_cue()` in `scripts/build_hero_demo.py` to
+  `21px` `Inter-SemiBold` (`0.15` tracking, `1.8px` hairline rule, `3.2px` dot,
+  proportionally padded bokeh/scrim; desktop geometry unchanged) and re-encoded
+  all five `540x960` mobile MP4s (`?v=14`, `js/app.js?v=20261230b`:
+  `city-office` `536 KB`, `canary-wharf-night` `628 KB`, `hampstead-garden` `928
+  KB`, `mayfair-evening` `688 KB`, `harley-street-clinic` `536 KB`). Completed a
+  site-wide mobile aesthetic audit (`390x844` and `360x800`), promoting the
+  sleek `103px` 12-column two-row header across all 36 pages with action
+  buttons, fixing `.digest-badge` and `.eyebrow` wrapping, correcting mobile
+  `<h1>` vs. `<h2>` hierarchy, making `.hero-actions` full width on `<= 560px`,
+  adding footer link touch padding, and tightening mobile spacing in
+  `features/features.css?v=2` (`css/styles.css?v=48` unified across all 37 HTML
+  files). 30. **Hybrid City of London master upgrade (`city-office`, 30 December
+  2026):** Rebuilt all three `city-office` source plates (Act-1 hardware hero,
+  Act-2/3 desktop workstation, and mobile portrait) via OpenRouter's Unified
+  Image Application Programming Interface (API) using a two-stage hybrid
+  workflow: `openai/gpt-image-2.6-sunburst` (`high`) for dead-level composition
+  and accurate City of London landmarks (22 Bishopsgate, 122 Leadenhall Street /
+  The Cheesegrater, 30 St Mary Axe / The Gherkin, classical Portland-stone
+  rooftops and Wren spires), upgraded with `google/gemini-nano-banana-3` at
+  native `4K` (`5440x3060` desktop) and `2K` (`1530x2720` mobile). Updated
+  `DESK_SCR`, `DESK_BOX`, `DESK_LED`, `MOB_SCR`, `MOB_BOX`, `MOB_LED`, and
+  `TWO_SHOT_SCENES["city-office"]` (`act1_breath: 0.0`, `cue_tone: "light"`,
+  `cue_scrim: 185`, `desk_crf: 24`) in `scripts/build_hero_demo.py`, and
+  re-encoded `hero-office` MP4s and posters (`3114 KB` desktop, `866 KB` mobile;
+  `?v=15`, `js/app.js?v=20261230c`). 31. **Warm golden-sunlit `city-office`
+  rebuild & full-bleed `9:16` mobile Act-1 fix (30 December 2026):** Replaced
+  the overcast pale `city-office` plates with warm golden-morning clear-blue-sky
+  City of London masters via the same two-stage OpenRouter pipeline
+  (`openai/gpt-image-2.6-sunburst` followed by `google/gemini-nano-banana-3` at
+  `5440x3060` desktop and `1530x2720` mobile), omitting the asymmetrical chair
+  back from Act 1. Added a dedicated full-bleed `9:16` portrait Act-1 plate
+  (`city_office_hw_mob_4x.png`) and native `mob_hw_base` handling in
+  `comp_hw_mob()` inside both `_build_two_shot_city_videos()` and
+  `_build_two_shot_scene_videos()`, eliminating the blurred top and bottom
+  letterbox bands on mobile. Updated `city-office` coordinates, Light-Emitting
+  Diode (LED) anchors, and `cue_blur: 12.0`, `mob_crf: 20` in
+  `scripts/build_hero_demo.py`, and re-encoded `hero-office` MP4s and posters
+  (`3417.0 KB` desktop, `1032.1 KB` mobile; `?v=16`, `js/app.js?v=20261230d`).
+  32. **Natural `10:30 AM` daylight `city-office` & zero-blur editorial straight
+  cut (30 December 2026):** Relit all four `city-office` masters (`5440x3060`
+  desktop, `1530x2720` mobile) from overly warm golden-hour sunset to crisp,
+  realistic late-morning clear-sky London daylight via OpenRouter
+  (`google/gemini-nano-banana-3`), removing orange sunset flare and keeping
+  restrained neutral silver, Portland stone, and oak tones. Replaced the
+  `8`-frame horizontal whip-pan inside `_build_two_shot_city_videos()` only
+  (leaving the other four scenes untouched) with a unified `150`-frame (`6.25
+  s`) editorial straight cut at `24` frames per second (fps): locked-off
+  `84`-frame Act 1 with `smoothstep` callout fade-out, `4`-frame micro-breath
+  hold, instant cut at frame `88`, `8`-frame still room hold with subtle amber
+  Light-Emitting Diode (LED) hand-off on the right-hand Mini-PC, `18`-frame
+  stationary monitor wake (`0%` zoom), `36`-frame quintic `smootherstep` glide,
+  and clean post-zoom mobile card handover (`2908.8 KB` desktop, `905.2 KB`
+  mobile, `10.375 s`; `?v=17`, `SCENE_BEAT_TIMINGS["city-office"]` in
+  `js/app.js?v=20261230e`). 33. **Bespoke City of London appliance,
+  optical-centre Act 1 & bokeh redesign (`city-office`, 30 December 2026):**
+  Designed a characterful, non-generic City of London appliance via Google AI
+  Pro (`image-generator` subagent) and recomposed all four matched `city-office`
+  plates in native `4K`/`2K` via OpenRouter (`google/gemini-nano-banana-3`,
+  `5440x3060` desktop, `1530x2720` mobile). Act 1 centres a satin dark-bronze
+  and fluted smoked-walnut appliance with brushed-brass upper bevel, knurled
+  power button, pinhole amber Light-Emitting Diode (LED), and milled port bay at
+  `y=45%-71%` against calm `f/1.8` London skyline bokeh in realistic `10:30 AM`
+  daylight. Act 2 pairs it with a unique coordinated City workstation: stitched
+  dark-espresso leather desk mat, dark-bronze studio display, executive
+  dark-bronze mechanical keyboard with brass rotary dial, and matching sculpted
+  mouse. Updated coordinates and `alt` copy, leaving the other four scenes
+  untouched (`1936.6 KB` desktop, `563.0 KB` mobile; `?v=18`,
+  `js/app.js?v=20261230f`). 34. **Real `4K` City of London skyline backdrop &
+  builder acceleration (`city-office`, 30 December 2026):** Composited a real
+  `4K` daytime City of London photograph (`cand4_2024_no_cranes.jpg`,
+  `4032x3024`, Matt Brown, 5 October 2024, Creative Commons Attribution 2.0 (`CC
+  BY 2.0`), zero ShareAlike or non-commercial restriction) deterministically
+  behind all four `city-office` office windows using Pillow and NumPy with zero
+  Artificial Intelligence (AI) regeneration over the photograph, preserving
+  authentic skyscraper glass reflections. Applied gentle keystone straightening,
+  restrained `10:30 AM` daylight grading, linear-light circular disc optical
+  bokeh (`f/1.8` Act 1, `f/3.2` Act 2), exact outer polygon masks for the
+  appliance lid, monitor bezel, tapered stand, and ceramic mug rim, and a
+  discreet `CC BY 2.0` footer credit in `index.html`. Accelerated
+  `scripts/build_hero_demo.py` with static Act-1/Act-2 plate caching, `4`-core
+  `ThreadPoolExecutor` zoom rendering, and an optional `--fast` Intel Video
+  Acceleration Application Programming Interface (VA-API) encoder (`h264_vaapi`
+  on `/dev/dri/renderD128`) while keeping `libx264 -preset slow` as the
+  production default (`2m42s` for both `--fast` and production vs. `3m39s`
+  baseline, showing per-frame Python/Pillow Act-1 compositing is the next
+  bottleneck). Production Quad High Definition (QHD) assets: `1738.5 KB` desktop
+  (`2560x1440`, `144.8 KB` poster) and `604.0 KB` mobile (`540x960`, `38.3 KB`
+  poster), `24` frames per second (fps), `10.375 s`; `?v=19`,
+  `js/app.js?v=20261230g`; other four scenes untouched. 35. **Full Intel
+  `i3-9100T` builder optimisation (`build_hero_demo.py`, 30 December 2026):**
+  Eliminated full-frame `2560x1440` `RGBA` allocations and repeated
+  `GaussianBlur` passes inside `_apply_box_glow()` and `_apply_device_cue()`
+  using thread-safe Region of Interest (ROI) LRU caches (`_BOX_GLOW_CACHE`,
+  `_CUE_BOKEH_CACHE`, `_CUE_SCRIM_CACHE`, `_CUE_TEXT_CACHE`, plus optional
+  `static_bg_key` for locked-off Act-1 plates). Added `_AsyncFrameWriter`
+  (bounded background queue overlapping Pillow rendering with `ffmpeg` encoding)
+  and extended `4`-core `ThreadPoolExecutor` parallelism across Act 1 (`84`
+  frames), Act 2 wake (`18` frames), Act 3 zoom (`36` frames), and Act 4 UI
+  frames (with thread-local font loaders). Single-scene `city-office` benchmarks
+  on the 4-core `i3-9100T` dropped from `3m39s` baseline (`2m42s` after initial
+  caching) to **`32.9 s`** with `--fast` Intel VA-API (`6.6x` faster) and
+  **`38.4 s`** with production `libx264 -preset slow` (`5.7x` faster). Visually
+  verified zero regression in `city_ts_desk_cue.png` and `city_ts_mob_cue.png`;
+  existing `?v=19` assets left intact pending `city-office` `?v=20` regeneration
+  (`docs/CITY_OFFICE_V20_HANDOVER.md`). 36. **`city-office` `?v=20` low-desk,
+  locked-camera regeneration (30 December 2026):** Regenerated the four
+  `city-office` plates with `google/gemini-nano-banana-3` through OpenRouter
+  (`8` generations, about `$0.85`): desktop anchors `B_v20_desk_4k.jpg` and
+  mobile `C_v20_mob_desk_2k.jpg`, with `A_v20_hw_4k.jpg` and
+  `D_v20_mob_hw_2k.jpg` derived with locked cameras. Desk back edge at about
+  `83%` of height (`~17%` desk) on desktop and `78%` on mobile; mullions and
+  desk edge match within `0.05%` between acts. Composited the real `4K` City of
+  London photograph (`cand4_2024_no_cranes.jpg`, `CC BY 2.0`) with zero AI over
+  the photo: no exposure lift, highlight shoulder keeping the 98th percentile at
+  `204/255`, calibrated midtone lift, and a blue-sky-only saturation boost after
+  both Critique Gate B reviewers judged the sky dull. Act 1 and Act 2 use
+  identical source crops and destination rectangles. Updated `DESK_SCR/BOX/LED`,
+  `MOB_SCR/BOX/LED`, `TWO_SHOT_SCENES` boxes and both `cue_*` settings
+  (`cue_scrim` `115`, `cue_blur` `3.0`) in `scripts/build_hero_demo.py`.
+  Production assets: `1646.7 KB` desktop (`2560x1440`, `178.1 KB` poster) and
+  `632.2 KB` mobile (`540x960`, `42.0 KB` poster), `24` fps, `10.375 s`, built
+  in `39 s`; `?v=20`, `js/app.js?v=20261230i`; other four scenes untouched. 37.
+  **`city-office` `?v=21` elevated-skyline regeneration (30 December 2026):**
+  Replaced the ground-level skyline with an elevated view from St Paul's
+  Cathedral's gallery (LittleRoamingChief, `CC BY 2.0`, `5472x3648`), trimmed at
+  `y=3137` to remove the low-rise foreground. Generated four new office plates
+  with `openai/gpt-5.4-image-2` through OpenRouter (about `$0.17` total) using
+  the trimmed photograph as backdrop, then upscaled with tiled Real-ESRGAN to
+  `5440x3060` desktop and `1530x2720` mobile. Measured new screen, appliance and
+  LED coordinates and updated `scripts/build_hero_demo.py`. Production assets:
+  `1854.6 KB` desktop (`2560x1440`, `224.8 KB` poster) and `823.6 KB` mobile
+  (`540x960`, `60.3 KB` poster), `24` fps, `10.375 s`, built in `38 s`; `?v=21`,
+  `js/app.js?v=20261230j`; footer attribution updated; other four scenes
+  untouched. 38. **`city-office` `?v=22` transition and screen-edge fix (30
+  December 2026):** Replaced the editorial straight cut between Act 1 and Act 2
+  with the same 8-frame directional whip-pan used by the other four scenes
+  (`max_blur=130` desktop, `72` mobile). Corrected the v21 screen overlay to use
+  the inner monitor rectangle inside the bezel groove (desktop
+  `2101,1627,3343,2310`, mobile `440,1752,1029,2052`), added
+  `_paste_screen_ui()` rounded-corner clipping, and rebuilt assets: `2201.4 KB`
+  desktop and `956.1 KB` mobile, `24` fps, `10.375 s`; `?v=22`,
+  `js/app.js?v=20261230k`; other four scenes untouched. 39. **`city-office`
+  `?v=23` straight-verticals skyline fix (30 December 2026):** The v21/v22
+  skyline was an image-model repaint upscaled with Real-ESRGAN; the upscaler
+  exaggerated the model's uneven facade striping into visibly warped vertical
+  lines in the Act 3 zoom. Replaced the glass area of the v21 office plates with
+  the exact trimmed St Paul's photograph at full master resolution
+  (pane-specific masks, per-plate desk horizons, identical world placement
+  within each pair), keeping the generated office foreground. Tower verticals
+  are now the photograph's own. Rebuilt assets: `1722.3 KB` desktop
+  (`2560x1440`, `130.4 KB` poster) and `630.4 KB` mobile (`540x960`, `29.6 KB`
+  poster), `24` fps, `10.375 s`; `?v=23`, `js/app.js?v=20261230l`; other four
+  scenes untouched. 40. **`city-office` `?v=24` straight-verticals without
+  Real-ESRGAN (30 December 2026):** `?v=23` replaced the skyline with the raw
+  photograph, which the operator rejected. Reverted to the liked v21
+  OpenAI-generated plates (`openai/gpt-5.4-image-2` via OpenRouter, generated
+  using the trimmed St Paul's skyline as backdrop) and replaced the Real-ESRGAN
+  4x upscale with plain Lanczos plus mild `UnsharpMask` (`radius=1.1`,
+  `percent=45`, `threshold=2`). Side-by-side crops proved Real-ESRGAN, not the
+  raw plate, caused the warped facade verticals. Result: the exact liked skyline
+  with straight verticals, plus the whip-pan transition and bezel screen fit
+  from `?v=22`. Rebuilt assets: `1976.9 KB` desktop (`200.3 KB` poster) and
+  `899.7 KB` mobile (`61.0 KB` poster), `24` fps, `10.375 s`; `?v=24`,
+  `js/app.js?v=20261230m`; other four scenes untouched. Operator's model
+  reference for regenerating images on OpenRouter: - Latest elevated-skyline
+  plates (`?v=21` to `?v=23`): generate with `openai/gpt-5.4-image-2` (about
+  `$0.17` for four plates); avoid Real-ESRGAN on fine vertical facades (causes
+  warping), or verify verticals after upscaling. - Earlier two-stage hybrid
+  drafts (`?v=15` to `?v=16`): `openai/gpt-image-2.6-sunburst` at high quality,
+  followed by `google/gemini-nano-banana-3` for the `4K`/`2K` finish. 41.
+  **`city-office` `?v=25` native-resolution skyline finish (30 December 2026):**
+  `?v=24` fixed the warped lines but the zoom was still soft and JPEG-artefacted
+  because the OpenAI plates were only `1536x864` (`~572` source pixels across a
+  `2560` zoomed frame). Finished the liked plates to native `4K`/`2K` with
+  `google/gemini-nano-banana-3` (`4K` for desktop `B` and Act 1 `A`, `2K` for
+  mobile Act 2 `C`), keeping identical framing and positions. Mobile Act 1 `D`
+  remains the Lanczos-upscaled v21 plate because OpenRouter returned HTTP `402`
+  on the fourth call. Updated `DESK_SCR` to `(519.56, 402.21, 825.42, 570.95)`.
+  Rebuilt assets: `2085.1 KB` desktop (`2560x1440`, `205.5 KB` poster) and
+  `872.4 KB` mobile (`540x960`, `61.0 KB` poster), `24` fps, `10.375 s`, `43 s`
+  build; `?v=25`, `js/app.js?v=20261230n`; other four scenes untouched. 42.
+  **`city-office` `?v=26` layered real-photo background and office foreground
+  (30 December 2026):** Used the exact St Paul's photograph (trimmed, `0.95x`
+  desktop / `0.83x` mobile placement aligned to the liked composition's tower
+  positions) as the full-resolution background layer, with the AI-generated
+  office (piers, mullions, desk, mug, monitor and appliance) matted out with
+  object-shaped polygons and composited in front. Desktop foregrounds are the
+  native `4K` gemini-nano- banana-3 finishes from `?v=25`; mobile Act 2 is
+  native `2K`. Zero AI over the skyline photograph, straight photographic
+  verticals, no rectangular cut-out gaps, identical placement within each Act
+  1/Act 2 pair. Keeps the whip-pan transition and bezel screen fit. Rebuilt
+  assets: `2012.7 KB` desktop (`179.4 KB` poster) and `656.4 KB` mobile (`36.2
+  KB` poster), `24` fps, `10.375 s`; `?v=26`, `js/app.js?v=20261230o`; other
+  four scenes untouched. 43. **`city-office` `?v=27` eye-level horizon and
+  plumb-vertical fix (31 December 2026):** In `?v=26` the background
+  photograph's true distant horizon sat at `77.5%` of frame height against Plate
+  B's `48.9%` desk vanishing point (VP), about a `29%` conflict, with `+9.88°`
+  upward camera tilt leaning `22 Bishopsgate` beside dead-plumb window mullions.
 
 Strategy: Option A, an elevated real photograph. The initially calibrated
 Horizon 22 candidate (`cand5_h22_stpauls`) was set aside because the source
@@ -1579,14 +1596,14 @@ this branch numbered 55. The `STATUS.md` close-out is recorded on `main`, with
 no specific item number cited.
 
 56. **Act 1 device scale matched to Act 2 and canary focus bokeh (`?v=33`) (31
-December 2026):** The operator confirmed happiness with the city-office and St
-Paul's image: its masters, videos and URLs are UNCHANGED (zero city-office
-binary changes; all four `hero-office-*` URLs stayed at `?v=32`, see URLs
-below). The operator reported the boxes still too big in the first images for
-Lease Archive (`hampstead-garden`), Morning Briefing (`mayfair-evening`) and
-Medical Reporting (`harley-street-clinic`), and had earlier flagged the Canary
-Wharf (Payment Fraud) box as giant on the same desk, plus many artefacts in the
-canary zoomed-in background.
+  December 2026):** The operator confirmed happiness with the city-office and St
+  Paul's image: its masters, videos and URLs are UNCHANGED (zero city-office
+  binary changes; all four `hero-office-*` URLs stayed at `?v=32`, see URLs
+  below). The operator reported the boxes still too big in the first images for
+  Lease Archive (`hampstead-garden`), Morning Briefing (`mayfair-evening`) and
+  Medical Reporting (`harley-street-clinic`), and had earlier flagged the Canary
+  Wharf (Payment Fraud) box as giant on the same desk, plus many artefacts in
+  the canary zoomed-in background.
 
 Scale audit: Act 1 against Act 2 box height ratios on the old plates measured
 2.37x to 3.43x on desktop and 3.96x to 4.86x on mobile for these scenes
@@ -1683,10 +1700,10 @@ operator final approval). Full state, spend log, prompts, `interaction_id`
 lineage, checkpoint hashes, critic votes and exact next steps live in:
 
 - `/home/neville/.cache/heathandcity-hero-assets/sessions/LATEST_HANDOVER.md` -
-Session folder (under
-`/home/neville/.cache/heathandcity-hero-assets/sessions/`):
-`canary-cw-inside-2027-01-01/` containing `HANDOVER.md`, `session.json`,
-candidate `CAND_V5_clean_final_1K.png` and render `V5f_t1p5_1920x1080.png`.
+  Session folder (under
+  `/home/neville/.cache/heathandcity-hero-assets/sessions/`):
+  `canary-cw-inside-2027-01-01/` containing `HANDOVER.md`, `session.json`,
+  candidate `CAND_V5_clean_final_1K.png` and render `V5f_t1p5_1920x1080.png`.
 
 Latest state (W3 installed locally, 1 January 2027): operator approved W3 and
 asked to build the rest out. W3 4K and pair-matched Act 2 4K are installed
@@ -1702,360 +1719,368 @@ V5 note above is historical and superseded.
 ### W3 master rebuild and installation — 2027-01-01 16:17 UTC
 
 - Operator-approved composition: W3 (`turn03_conversation_0.png`, logical size
-23.51% wide × ~20% high, centre 49.85%, bottom contact ~88.1%), approved by the
-operator (*"Yes W3 was the best. Now build the rest out."*) in session
-`canary-multiturn-wired-2027-01-01` on Google direct Nano Banana 3
-(`gemini-nano-banana-3`). - Stateful multi-turn lineage (wire-verified via
-`request_settings.previous_interaction_id` on every non-root step): - Turn 1
-root anchor (`W1`) → Turn 2 `converse` (`W2`) → Turn 3 `converse` (`W3`,
-approved master) → Turn 8 `upscale` (4K Act 1, `5376×3024`,
-`turn08_upscale_0.png`, SHA-256 prefix `b247c83ac6c94b33`). - Pair-matched Act 2
-branched from W3 (`turn03`): Turn 9 `converse` (`turn09_conversation_0.png`) →
-Turn 10 `upscale` (4K Act 2, `5376×3024`, `turn10_upscale_0.png`, SHA-256 prefix
-`56e64090f6556fa3`). - Guardrail enforcement: `scripts/verify_hero_lineage.py`
-exited 0 on BOTH 4K masters (`turn08_upscale_0.png` and `turn10_upscale_0.png`)
-with 3 distinct critic session ACCEPT votes recorded on each exact SHA-256 hash
-via `record-critic` and zero REJECT votes. Zero Python pixel compositing on any
-master. - Installed masters (backups in
-`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_w3_2027_01_01/`): -
-`canary_wharf_night_hw_hero_4x.png` (`5376×3024`, byte-identical to
-`turn08_upscale_0.png`). - `canary_wharf_night_desktop_4x.png` (`5376×3024`,
-byte-identical to `turn10_upscale_0.png`). - Constants remeasured on the 4K
-pixels and committed in logical `1344×756` space (`orig_hw_size = (1344.0,
-756.0)`, `orig_desk_size = (1344, 756)`): -
-`TWO_SHOT_SCENES["canary-wharf-night"]`: `hw_box = (512.5, 513.5, 828.5,
-664.25)` (23.51%w × 19.94%h, centre 49.89%, bottom 87.86%), `hw_led = (710.97,
-561.4)`. - `NEW_SCENES["canary-wharf-night"]` (in `scripts/hero_scenes.py`):
-`desk_scr = (492.0, 329.0, 852.0, 553.5)`, `desk_box = (888.0, 511.5, 1149.25,
-652.5)`, `desk_led = (1123.25, 554.34)`. -
-`ACT1_DESKTOP_BOX_TOP_MP4["canary-wharf-night"]` in `js/app.js` = `978.1` (=
-`513.5 × 1440 / 756`); `js/app.js?v=20270101a` cache-buster bumped in
-`index.html`. - `index.html` `canary-wharf-night` desktop poster/video URLs
-bumped to `?v=34`; `alt` text updated to the flat frontal office night view with
-AI-generated architectural visualisation disclosure (§4.0 item 5). Mobile URLs
-and mobile MP4s remain untouched (`?v=18`). - Single brief LED pulse (operator
-rule, 1 January 2027): - `led_pulse_style: "single_brief"` on
-`canary-wharf-night`: `_opening_glow(i, 84, style="single_brief")` peaks once at
-frame 22 and settles to `0.12` by frame 58; Act 2 draws `_apply_box_glow` on
-`desk_led` with `_single_brief_curve` across wake + early Act 3 (peak frame
-106). Verified on encoded MP4 pixels: Act 1 LED lift `0 → +53.7` mean lum around
-LED at peak → `~5.7` settle; Act 2 warm aura mean lum `33 → 110 → settling`. No
-repeating double-swell, no ripple rings (`led_ripples: False`), tight `pinpoint`
-profile (other scenes' `halo` profile verified bit-identical to HEAD). -
-`desk_crf` raised from 25 to 26 so MP4 stays under 3.5 MB. - Rebuild: `python3
-scripts/build_hero_demo.py --scene canary-wharf-night --desktop-only` →
-`img/hero-canary-wharf-desktop.mp4` = **3,080,432 bytes (3.08 MB)**, 2560×1440,
-243 frames, 10.125 s duration; poster
-`img/hero-canary-wharf-poster-desktop.webp` = 317,542 bytes. - Verification
-gates (all PASS): - `python3 scripts/verify_hero_image_consistency.py` →
-`RESULT: PASS` - `python3 scripts/verify_site.py` → ALL VERIFICATION CHECKS
-PASSED - `python3 scripts/verify_no_private_data.py` → clean - Live Playwright
-Chromium at 1920×930 (`t=0.92, 1.6, 3.81, 4.42, 4.72, 10.2 s`) and 390×664
-(`t=1.6, 3.81, 4.72, 10.2 s`) confirmed `?v=34` desktop MP4 playback, near-box
-headline alignment and fade at wake, pair-matched whip-pan and UI overlay on
-`desk_scr`. - NOT committed or pushed to Git (no git commit/push performed).
+  23.51% wide × ~20% high, centre 49.85%, bottom contact ~88.1%), approved by
+  the operator (*"Yes W3 was the best. Now build the rest out."*) in session
+  `canary-multiturn-wired-2027-01-01` on Google direct Nano Banana 3
+  (`gemini-nano-banana-3`). - Stateful multi-turn lineage (wire-verified via
+  `request_settings.previous_interaction_id` on every non-root step): - Turn 1
+  root anchor (`W1`) → Turn 2 `converse` (`W2`) → Turn 3 `converse` (`W3`,
+  approved master) → Turn 8 `upscale` (4K Act 1, `5376×3024`,
+  `turn08_upscale_0.png`, SHA-256 prefix `b247c83ac6c94b33`). - Pair-matched Act
+  2 branched from W3 (`turn03`): Turn 9 `converse` (`turn09_conversation_0.png`)
+  → Turn 10 `upscale` (4K Act 2, `5376×3024`, `turn10_upscale_0.png`, SHA-256
+  prefix `56e64090f6556fa3`). - Guardrail enforcement:
+  `scripts/verify_hero_lineage.py` exited 0 on BOTH 4K masters
+  (`turn08_upscale_0.png` and `turn10_upscale_0.png`) with 3 distinct critic
+  session ACCEPT votes recorded on each exact SHA-256 hash via `record-critic`
+  and zero REJECT votes. Zero Python pixel compositing on any master. -
+  Installed masters (backups in
+  `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_w3_2027_01_01/`): -
+  `canary_wharf_night_hw_hero_4x.png` (`5376×3024`, byte-identical to
+  `turn08_upscale_0.png`). - `canary_wharf_night_desktop_4x.png` (`5376×3024`,
+  byte-identical to `turn10_upscale_0.png`). - Constants remeasured on the 4K
+  pixels and committed in logical `1344×756` space (`orig_hw_size = (1344.0,
+  756.0)`, `orig_desk_size = (1344, 756)`): -
+  `TWO_SHOT_SCENES["canary-wharf-night"]`: `hw_box = (512.5, 513.5, 828.5,
+  664.25)` (23.51%w × 19.94%h, centre 49.89%, bottom 87.86%), `hw_led = (710.97,
+  561.4)`. - `NEW_SCENES["canary-wharf-night"]` (in `scripts/hero_scenes.py`):
+  `desk_scr = (492.0, 329.0, 852.0, 553.5)`, `desk_box = (888.0, 511.5, 1149.25,
+  652.5)`, `desk_led = (1123.25, 554.34)`. -
+  `ACT1_DESKTOP_BOX_TOP_MP4["canary-wharf-night"]` in `js/app.js` = `978.1` (=
+  `513.5 × 1440 / 756`); `js/app.js?v=20270101a` cache-buster bumped in
+  `index.html`. - `index.html` `canary-wharf-night` desktop poster/video URLs
+  bumped to `?v=34`; `alt` text updated to the flat frontal office night view
+  with AI-generated architectural visualisation disclosure (§4.0 item 5). Mobile
+  URLs and mobile MP4s remain untouched (`?v=18`). - Single brief LED pulse
+  (operator rule, 1 January 2027): - `led_pulse_style: "single_brief"` on
+  `canary-wharf-night`: `_opening_glow(i, 84, style="single_brief")` peaks once
+  at frame 22 and settles to `0.12` by frame 58; Act 2 draws `_apply_box_glow`
+  on `desk_led` with `_single_brief_curve` across wake + early Act 3 (peak frame
+  106). Verified on encoded MP4 pixels: Act 1 LED lift `0 → +53.7` mean lum
+  around LED at peak → `~5.7` settle; Act 2 warm aura mean lum `33 → 110 →
+  settling`. No repeating double-swell, no ripple rings (`led_ripples: False`),
+  tight `pinpoint` profile (other scenes' `halo` profile verified bit-identical
+  to HEAD). - `desk_crf` raised from 25 to 26 so MP4 stays under 3.5 MB. -
+  Rebuild: `python3 scripts/build_hero_demo.py --scene canary-wharf-night
+  --desktop-only` → `img/hero-canary-wharf-desktop.mp4` = **3,080,432 bytes
+  (3.08 MB)**, 2560×1440, 243 frames, 10.125 s duration; poster
+  `img/hero-canary-wharf-poster-desktop.webp` = 317,542 bytes. - Verification
+  gates (all PASS): - `python3 scripts/verify_hero_image_consistency.py` →
+  `RESULT: PASS` - `python3 scripts/verify_site.py` → ALL VERIFICATION CHECKS
+  PASSED - `python3 scripts/verify_no_private_data.py` → clean - Live Playwright
+  Chromium at 1920×930 (`t=0.92, 1.6, 3.81, 4.42, 4.72, 10.2 s`) and 390×664
+  (`t=1.6, 3.81, 4.72, 10.2 s`) confirmed `?v=34` desktop MP4 playback, near-box
+  headline alignment and fade at wake, pair-matched whip-pan and UI overlay on
+  `desk_scr`. - NOT committed or pushed to Git (no git commit/push performed).
 
 
 ### Smooth zoom fix (`smooth_zoom`) — 2027-01-01 17:07 UTC (`?v=35`)
 
 - Operator feedback: *"The images are good, but the zoom in motion is not
-smooth."* - Root causes measured in the baked Two-Shot curves (not image
-quality): 1. Integer crop quantisation: `Image.crop((vx0, vy0, vx0 + cw, vy0 +
-ch))` rounds float crop bounds to whole master pixels before resizing to
-2560×1440, stepping magnification in irregular 0/1/2/5 px jumps. 2. Legacy
-whip-pan (`_whip_pan_frame`) froze both plates at constant offsets (`-shift*0.5`
-and `+shift*0.5`) and crossfaded them while blur radius jumped — a stop-flash
-rather than a camera pan. 3. Split wake/zoom curves (`0 → 0.04` linear over 18f
-then `0.04 → 1.0` cubic over 28f) caused a post-whip hitch and peak feature
-travel of **86.5 px/frame** at 2560px, which strobes on 24fps window lines. -
-Fix (scoped to `canary-wharf-night` via `hw_cfg["smooth_zoom"] = True`; all
-other scenes verified bit-identical against HEAD): - `_crop_resize_float()` uses
-`Image.transform` with a float `AFFINE` matrix (sub-pixel continuous crop origin
-and scale; Act 1 scale curve matches theory to RMS 0.000061 with 0 negative
-steps). - `_whip_pan_continuous()` renders a true sliding rail pan over the same
-8 frames (landslides `img_a` off left and brings `img_b` in from right, motion
-blur proportional to per-frame travel). - One continuous 46-frame `smootherstep`
-zoom curve from wake into the 60% sweet-spot (peak travel halved from 86.5 to 42
-px/frame), exact frame counts preserved (243 frames, 10.125 s), LED pulse
-unimodal (`_single_brief_curve(k - 1, 0, 45, 14, 0.12)` across the 46 frames). -
-`desk_crf` set to 29 (3,084,344 bytes = 3.08 MB, under 3.5 MB cap). - Rebuilt
-`img/hero-canary-wharf-desktop.mp4` and poster (`--scene canary-wharf-night
---desktop-only`), bumped desktop URLs to `?v=35` in `index.html`. Mobile
-untouched (`?v=18`). - `scripts/verify_hero_image_consistency.py` updated with
-`smooth_zoom` markers (`RESULT: PASS`); `verify_site.py` and
-`verify_no_private_data.py` both pass.
+  smooth."* - Root causes measured in the baked Two-Shot curves (not image
+  quality): 1. Integer crop quantisation: `Image.crop((vx0, vy0, vx0 + cw, vy0 +
+  ch))` rounds float crop bounds to whole master pixels before resizing to
+  2560×1440, stepping magnification in irregular 0/1/2/5 px jumps. 2. Legacy
+  whip-pan (`_whip_pan_frame`) froze both plates at constant offsets
+  (`-shift*0.5` and `+shift*0.5`) and crossfaded them while blur radius jumped —
+  a stop-flash rather than a camera pan. 3. Split wake/zoom curves (`0 → 0.04`
+  linear over 18f then `0.04 → 1.0` cubic over 28f) caused a post-whip hitch and
+  peak feature travel of **86.5 px/frame** at 2560px, which strobes on 24fps
+  window lines. - Fix (scoped to `canary-wharf-night` via `hw_cfg["smooth_zoom"]
+  = True`; all other scenes verified bit-identical against HEAD): -
+  `_crop_resize_float()` uses `Image.transform` with a float `AFFINE` matrix
+  (sub-pixel continuous crop origin and scale; Act 1 scale curve matches theory
+  to RMS 0.000061 with 0 negative steps). - `_whip_pan_continuous()` renders a
+  true sliding rail pan over the same 8 frames (landslides `img_a` off left and
+  brings `img_b` in from right, motion blur proportional to per-frame travel). -
+  One continuous 46-frame `smootherstep` zoom curve from wake into the 60%
+  sweet-spot (peak travel halved from 86.5 to 42 px/frame), exact frame counts
+  preserved (243 frames, 10.125 s), LED pulse unimodal (`_single_brief_curve(k -
+  1, 0, 45, 14, 0.12)` across the 46 frames). - `desk_crf` set to 29 (3,084,344
+  bytes = 3.08 MB, under 3.5 MB cap). - Rebuilt
+  `img/hero-canary-wharf-desktop.mp4` and poster (`--scene canary-wharf-night
+  --desktop-only`), bumped desktop URLs to `?v=35` in `index.html`. Mobile
+  untouched (`?v=18`). - `scripts/verify_hero_image_consistency.py` updated with
+  `smooth_zoom` markers (`RESULT: PASS`); `verify_site.py` and
+  `verify_no_private_data.py` both pass.
 
 ### Morning Briefing (`mayfair-evening`) Act 1 device scale fix — 1 January 2027
 (`?v=36`)
 
 - Operator feedback: loves the image ("I love the image for the morning
-briefing"), found the Act 1 device too big ("the device is too big in act 1")
-and clarified it should still read as a hero ("I still expect it to be bigger as
-it's a hero image just not that big"). - Original `hw_box` `(426, 412, 932,
-628)` was **37.65%w × 28.57%h** (much larger than Canary 23.51%w and Hampstead
-25.90%w). - Multi-turn lineage on Google direct Nano Banana 3 (policy 7, session
-`~/.cache/heathandcity-hero-assets/sessions/mayfair-scale-2027-01-01/`): Turn 1
-`converse` anchor → Turn 2 `converse` resize (`turn02_conversation_0.png`,
-`previous_interaction_id` wire-verified to Turn 1) → operator approved (*"Yes
-that's better"*) → Turn 3 `upscale` 4K (`turn03_upscale_0.png`, 5376×3024,
-`previous_interaction_id` wire-verified to Turn 2). Zero Python pixel
-compositing on the master; spend for the session $0.2123. - Gate:
-`verify_hero_lineage.py` exited 0 on the exact 4K SHA-256
-(`f8a23f4794d499ea...`, saved in `M2_4k_lineage_verification.json`) with 4
-distinct critic session ACCEPT votes recorded and 0 REJECTs. Operator M2
-approval plus multi-critic check satisfied before install. - Installed
-`~/.cache/heathandcity-hero-assets/upscaled_4x/mayfair_evening_hw_hero_4x.png`
-(byte-identical SHA-256 to `turn03_upscale_0.png`); previous master and desktop
-MP4/poster backed up in
-`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_mayfair_2027_01_01/`. -
-Constants remeasured on 4K pixels, expressed in logical `1344×756`: - `hw_box =
-(463.25, 432.75, 890.25, 628.75)` → **31.77%w × 25.93%h**, centre x **50.35%**,
-top **57.24%**, bottom contact **83.17%** (inside rulebook 83.1–87.3% band; hero
-proportion relative to Act 2 improved from 3.9× to 3.3×). - `hw_led = (845.38,
-497.72)` (amber LED on right side of front face). -
-`ACT1_DESKTOP_BOX_TOP_MP4["mayfair-evening"] = 824.29` in `js/app.js` (`432.75 ×
-1440 / 756`); desktop `?v=36` poster/video URLs in `index.html`;
-`js/app.js?v=20270101b` cache-buster bumped. - Rebuilt `python3
-scripts/build_hero_demo.py --scene mayfair-evening --desktop-only` →
-`img/hero-mayfair-evening-desktop.mp4` = 3,354,530 bytes (3.35 MB, <3.5 MB cap),
-poster 198,512 bytes. Mobile MP4/poster untouched (`?v=18`). - Verified:
-`verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py` pass,
-`verify_no_private_data.py` clean, and live Playwright Chromium at 1920×930 and
-390×664 confirmed callout/headline alignment above the resized lid, LED glow
-anchored on `hw_led` and seamless whip-pan to unchanged Act 2 room.
+  briefing"), found the Act 1 device too big ("the device is too big in act 1")
+  and clarified it should still read as a hero ("I still expect it to be bigger
+  as it's a hero image just not that big"). - Original `hw_box` `(426, 412, 932,
+  628)` was **37.65%w × 28.57%h** (much larger than Canary 23.51%w and Hampstead
+  25.90%w). - Multi-turn lineage on Google direct Nano Banana 3 (policy 7,
+  session
+  `~/.cache/heathandcity-hero-assets/sessions/mayfair-scale-2027-01-01/`): Turn
+  1 `converse` anchor → Turn 2 `converse` resize (`turn02_conversation_0.png`,
+  `previous_interaction_id` wire-verified to Turn 1) → operator approved (*"Yes
+  that's better"*) → Turn 3 `upscale` 4K (`turn03_upscale_0.png`, 5376×3024,
+  `previous_interaction_id` wire-verified to Turn 2). Zero Python pixel
+  compositing on the master; spend for the session $0.2123. - Gate:
+  `verify_hero_lineage.py` exited 0 on the exact 4K SHA-256
+  (`f8a23f4794d499ea...`, saved in `M2_4k_lineage_verification.json`) with 4
+  distinct critic session ACCEPT votes recorded and 0 REJECTs. Operator M2
+  approval plus multi-critic check satisfied before install. - Installed
+  `~/.cache/heathandcity-hero-assets/upscaled_4x/mayfair_evening_hw_hero_4x.png`
+  (byte-identical SHA-256 to `turn03_upscale_0.png`); previous master and
+  desktop MP4/poster backed up in
+  `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_mayfair_2027_01_01/`. -
+  Constants remeasured on 4K pixels, expressed in logical `1344×756`: - `hw_box
+  = (463.25, 432.75, 890.25, 628.75)` → **31.77%w × 25.93%h**, centre x
+  **50.35%**, top **57.24%**, bottom contact **83.17%** (inside rulebook
+  83.1–87.3% band; hero proportion relative to Act 2 improved from 3.9× to
+  3.3×). - `hw_led = (845.38, 497.72)` (amber LED on right side of front face).
+  - `ACT1_DESKTOP_BOX_TOP_MP4["mayfair-evening"] = 824.29` in `js/app.js`
+  (`432.75 × 1440 / 756`); desktop `?v=36` poster/video URLs in `index.html`;
+  `js/app.js?v=20270101b` cache-buster bumped. - Rebuilt `python3
+  scripts/build_hero_demo.py --scene mayfair-evening --desktop-only` →
+  `img/hero-mayfair-evening-desktop.mp4` = 3,354,530 bytes (3.35 MB, <3.5 MB
+  cap), poster 198,512 bytes. Mobile MP4/poster untouched (`?v=18`). - Verified:
+  `verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py` pass,
+  `verify_no_private_data.py` clean, and live Playwright Chromium at 1920×930
+  and 390×664 confirmed callout/headline alignment above the resized lid, LED
+  glow anchored on `hw_led` and seamless whip-pan to unchanged Act 2 room.
 
 ### Canary Wharf native mobile Act 1 and Act 2 replacement — 1 January 2027
 (`?v=36` mobile)
 
 - Operator: *"The mobile photo currently for canary wharf seems wrong as it's a
-corner room?"* — confirmed shipped mobile Act 2
-(`canary_wharf_night_mobile_4x.png`) was a corner room (angled V-shaped glass)
-and mobile Act 1 was an older river-view master with a different box, both
-inconsistent with the approved desktop W3 flat-frontal scene. - Multi-turn
-lineage on Google direct Nano Banana 3 (policy 7, session
-`~/.cache/heathandcity-hero-assets/sessions/canary-mobile-2027-01-01/`): -
-Mobile Act 1: `turn06_conversation_0.png` (native 9:16 `2K` size `1530×2720`
-from a `conversation` turn; wire chain `1 → 3 → 6` with every non-root
-`previous_interaction_id` verified in `request_settings`). - Mobile Act 2
-(pair-matched on the same room so Act 2 is also no longer a corner room):
-`turn08_conversation_0.png` (native `2K` `1530×2720`, wire chain `1 → 3 → 6 → 7
-→ 8`). - Session recorded spend: $0.5056. Zero Python pixel compositing. -
-Anti-blur-band MAE gate (rulebook §5.1 rule 15): Act 2 ceiling soffit carries a
-warm-lit ceiling band (muted, `frac_ge_240 = 0.0`, no white border line, passes
-`top_edge` gate), giving deterministic MAE **20.75** (`>= 20.0`) with installed
-Act 1 master. Masters installed by **byte-identical `shutil.copy2`** (verified
-SHA-256) so MAE cannot drift from re-encoding. - `verify_hero_lineage.py` exited
-**0** on `turn06_conversation_0.png` (`SHA-256 e04e83f54c024ae3...`) with 3
-distinct critic ACCEPT votes (all `NIGHT_LIGHTING_VERDICT: PASS`) and 0 REJECT
-votes. - Builder constants (logical `756×1344`): - `mob_hw_box = (149.22,
-888.92, 588.99, 1181.44)` (width **58.17%**, height **21.76%**, centre
-**48.82%**, top **66.14%**), `mob_hw_led = (450.64, 1030.24)`, `orig_mob_hw_size
-= (756.0, 1344.0)`, `mob_crf = 26`. - `NEW_SCENES["canary-wharf-night"]`:
-`mob_scr = (70.16, 797.01, 437.79, 1008.0)` (aspect 1.742, inside 1.5–2.05),
-`mob_box = (480.78, 940.31, 710.54, 1099.91)`, `mob_led = (684.85, 1003.55)`. -
-`ACT1_MOBILE_BOX_TOP_MP4["canary-wharf-night"] = 634.94` in `js/app.js` (`888.92
-× 960 / 1344 = 634.94`); mobile poster/video URLs bumped to `?v=36` in
-`index.html` (desktop stays `?v=35`); `js/app.js?v=20270101c`. - `smooth_zoom`
-extended to mobile path (`comp_hw_mob` float affine, `comp_room_mob` float
-background + sub-pixel UI, `_whip_pan_continuous` over the same 8 frames, single
-42-frame `smootherstep` wake+glide curve preserving exact legacy UI-blend timing
-from `k >= 27`). Non-smooth scenes (`smooth_zoom=False`) verified bit-identical
-to HEAD. - Rebuilt with `python3 scripts/build_hero_demo.py --scene
-canary-wharf-night --mobile-only`: `img/hero-canary-wharf-mobile.mp4` =
-**1,286,943 bytes (1.29 MB < 1.5 MB)**, 540×960, 235 frames = **9.791667 s**
-(duration unchanged); poster 104,284 bytes. Desktop MP4/poster untouched. -
-Verified: `verify_hero_image_consistency.py` `RESULT: PASS` (including 1530×2720
-size and MAE gates), `verify_site.py` pass, `verify_no_private_data.py` clean,
-live Playwright Chromium at `390×664` confirmed `?v=36` playback, headline fade
-window `[3.79, 4.29]` and clean UI card. Backups in
-`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_canary_mob_2027_01_01/`.
+  corner room?"* — confirmed shipped mobile Act 2
+  (`canary_wharf_night_mobile_4x.png`) was a corner room (angled V-shaped glass)
+  and mobile Act 1 was an older river-view master with a different box, both
+  inconsistent with the approved desktop W3 flat-frontal scene. - Multi-turn
+  lineage on Google direct Nano Banana 3 (policy 7, session
+  `~/.cache/heathandcity-hero-assets/sessions/canary-mobile-2027-01-01/`): -
+  Mobile Act 1: `turn06_conversation_0.png` (native 9:16 `2K` size `1530×2720`
+  from a `conversation` turn; wire chain `1 → 3 → 6` with every non-root
+  `previous_interaction_id` verified in `request_settings`). - Mobile Act 2
+  (pair-matched on the same room so Act 2 is also no longer a corner room):
+  `turn08_conversation_0.png` (native `2K` `1530×2720`, wire chain `1 → 3 → 6 →
+  7 → 8`). - Session recorded spend: $0.5056. Zero Python pixel compositing. -
+  Anti-blur-band MAE gate (rulebook §5.1 rule 15): Act 2 ceiling soffit carries
+  a warm-lit ceiling band (muted, `frac_ge_240 = 0.0`, no white border line,
+  passes `top_edge` gate), giving deterministic MAE **20.75** (`>= 20.0`) with
+  installed Act 1 master. Masters installed by **byte-identical `shutil.copy2`**
+  (verified SHA-256) so MAE cannot drift from re-encoding. -
+  `verify_hero_lineage.py` exited **0** on `turn06_conversation_0.png` (`SHA-256
+  e04e83f54c024ae3...`) with 3 distinct critic ACCEPT votes (all
+  `NIGHT_LIGHTING_VERDICT: PASS`) and 0 REJECT votes. - Builder constants
+  (logical `756×1344`): - `mob_hw_box = (149.22, 888.92, 588.99, 1181.44)`
+  (width **58.17%**, height **21.76%**, centre **48.82%**, top **66.14%**),
+  `mob_hw_led = (450.64, 1030.24)`, `orig_mob_hw_size = (756.0, 1344.0)`,
+  `mob_crf = 26`. - `NEW_SCENES["canary-wharf-night"]`: `mob_scr = (70.16,
+  797.01, 437.79, 1008.0)` (aspect 1.742, inside 1.5–2.05), `mob_box = (480.78,
+  940.31, 710.54, 1099.91)`, `mob_led = (684.85, 1003.55)`. -
+  `ACT1_MOBILE_BOX_TOP_MP4["canary-wharf-night"] = 634.94` in `js/app.js`
+  (`888.92 × 960 / 1344 = 634.94`); mobile poster/video URLs bumped to `?v=36`
+  in `index.html` (desktop stays `?v=35`); `js/app.js?v=20270101c`. -
+  `smooth_zoom` extended to mobile path (`comp_hw_mob` float affine,
+  `comp_room_mob` float background + sub-pixel UI, `_whip_pan_continuous` over
+  the same 8 frames, single 42-frame `smootherstep` wake+glide curve preserving
+  exact legacy UI-blend timing from `k >= 27`). Non-smooth scenes
+  (`smooth_zoom=False`) verified bit-identical to HEAD. - Rebuilt with `python3
+  scripts/build_hero_demo.py --scene canary-wharf-night --mobile-only`:
+  `img/hero-canary-wharf-mobile.mp4` = **1,286,943 bytes (1.29 MB < 1.5 MB)**,
+  540×960, 235 frames = **9.791667 s** (duration unchanged); poster 104,284
+  bytes. Desktop MP4/poster untouched. - Verified:
+  `verify_hero_image_consistency.py` `RESULT: PASS` (including 1530×2720 size
+  and MAE gates), `verify_site.py` pass, `verify_no_private_data.py` clean, live
+  Playwright Chromium at `390×664` confirmed `?v=36` playback, headline fade
+  window `[3.79, 4.29]` and clean UI card. Backups in
+  `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_canary_mob_2027_01_01/`.
 
 ### Canary Wharf Act 2 keyboard + mouse rule across all scenes — 1 January 2027
 (`?v=37`)
 
 - Operator: *"We are so close but in act two there is no keyboard / mouse in
-front of the screen the rest of the image is fine. This should be a rule across
-the board."* - Cross-scene audit: all other four Two-Shot scenes (`city-office`,
-`hampstead-garden`, `mayfair-evening`, `harley-street-clinic`) already had a
-keyboard and mouse in both desktop and mobile Act 2 masters; Canary Wharf was
-the only scene missing them on both. - Rule added to `AGENTS.local.md` policy 5
-and rulebook section 3.1, and enforced in code in
-`scripts/verify_hero_image_consistency.py` (`check_act2_keyboard_and_mouse_rule`
-reading `ACT2_KEYBOARD_MOUSE` from `scripts/build_hero_demo.py`). For all 5
-scenes × 2 form factors (10 masters) it verifies keyboard and mouse ROI geometry
-(inside frame, non-overlapping with `desk_scr`/`mob_scr`, `desk_box`/`mob_box`
-and each other) and — when masters are staged — measures keycap micro-contrast
-in keyboard and mouse patches vs adjacent bare wood (`wood_ref`) with per-scene
-calibrated floors. Verified to PASS all 8 non-canary masters and to FAIL the
-keyboard-free canary Act 2 masters before replacement. - Multi-turn generation
-(policy 7, Google direct `converse` with `previous_interaction_id`
-wire-verified): - Desktop Act 2: Turn 11 `converse`
-(`turn11_conversation_0.png`, chained to approved `turn10`) → Turn 12 `upscale`
-**rejected** (lip check failed) → Turn 13 `converse` native `4K` (`5440×3060`,
-`turn13_conversation_0.png`, wire-chained directly to Turn 11 — turn 12 excluded
-from ancestry). - Mobile Act 2: Turn 9 `converse` native `2K` (`1530×2720`,
-`turn09_conversation_0.png`, wire-chained to Turn 8; MAE vs Act 1 `turn06` =
-**21.09**, passes ≥20.0). - Masters installed byte-identically (`shutil.copy2` +
-SHA-256 check); previous masters and MP4s backed up in
-`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_kbd_2027_01_01/`. -
-`verify_hero_lineage.py` exited **0** on BOTH masters (3 distinct critic ACCEPT
-votes each, `NIGHT_LIGHTING_VERDICT=PASS` on all three). - Constants:
-`desk_scr`/`desk_box`/`desk_led` and `mob_scr`/`mob_box`/`mob_led` unchanged
-(`orig_desk_size` `(1344, 756)` per-axis scaling handles `5440×3060` natively).
-Desktop MP4 rebuilt = 2,963,977 bytes (2.96 MB); mobile MP4 rebuilt = 1,307,137
-bytes (1.31 MB); both durations unchanged. Desktop and mobile URLs bumped to
-`?v=37` (desktop and mobile together since both films were rebuilt). -
-`hero_gates.py` `bottom_lip` moving-mean window now scales proportionally to
-`scan_rows` so natural wood grain at 4K resolution does not trip a 1K-calibrated
-window size while real lips still fail (Turn 2 still fails). - Verified:
-`verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py` pass,
-`verify_no_private_data.py` clean, live Chromium at 1920×930 and 390×664
-confirmed `?v=37` playback and keyboard/mouse present in Act 2.
+  front of the screen the rest of the image is fine. This should be a rule
+  across the board."* - Cross-scene audit: all other four Two-Shot scenes
+  (`city-office`, `hampstead-garden`, `mayfair-evening`, `harley-street-clinic`)
+  already had a keyboard and mouse in both desktop and mobile Act 2 masters;
+  Canary Wharf was the only scene missing them on both. - Rule added to
+  `AGENTS.local.md` policy 5 and rulebook section 3.1, and enforced in code in
+  `scripts/verify_hero_image_consistency.py`
+  (`check_act2_keyboard_and_mouse_rule` reading `ACT2_KEYBOARD_MOUSE` from
+  `scripts/build_hero_demo.py`). For all 5 scenes × 2 form factors (10 masters)
+  it verifies keyboard and mouse ROI geometry (inside frame, non-overlapping
+  with `desk_scr`/`mob_scr`, `desk_box`/`mob_box` and each other) and — when
+  masters are staged — measures keycap micro-contrast in keyboard and mouse
+  patches vs adjacent bare wood (`wood_ref`) with per-scene calibrated floors.
+  Verified to PASS all 8 non-canary masters and to FAIL the keyboard-free canary
+  Act 2 masters before replacement. - Multi-turn generation (policy 7, Google
+  direct `converse` with `previous_interaction_id` wire-verified): - Desktop Act
+  2: Turn 11 `converse` (`turn11_conversation_0.png`, chained to approved
+  `turn10`) → Turn 12 `upscale` **rejected** (lip check failed) → Turn 13
+  `converse` native `4K` (`5440×3060`, `turn13_conversation_0.png`, wire-chained
+  directly to Turn 11 — turn 12 excluded from ancestry). - Mobile Act 2: Turn 9
+  `converse` native `2K` (`1530×2720`, `turn09_conversation_0.png`, wire-chained
+  to Turn 8; MAE vs Act 1 `turn06` = **21.09**, passes ≥20.0). - Masters
+  installed byte-identically (`shutil.copy2` + SHA-256 check); previous masters
+  and MP4s backed up in
+  `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_kbd_2027_01_01/`. -
+  `verify_hero_lineage.py` exited **0** on BOTH masters (3 distinct critic
+  ACCEPT votes each, `NIGHT_LIGHTING_VERDICT=PASS` on all three). - Constants:
+  `desk_scr`/`desk_box`/`desk_led` and `mob_scr`/`mob_box`/`mob_led` unchanged
+  (`orig_desk_size` `(1344, 756)` per-axis scaling handles `5440×3060`
+  natively). Desktop MP4 rebuilt = 2,963,977 bytes (2.96 MB); mobile MP4 rebuilt
+  = 1,307,137 bytes (1.31 MB); both durations unchanged. Desktop and mobile URLs
+  bumped to `?v=37` (desktop and mobile together since both films were rebuilt).
+  - `hero_gates.py` `bottom_lip` moving-mean window now scales proportionally to
+  `scan_rows` so natural wood grain at 4K resolution does not trip a
+  1K-calibrated window size while real lips still fail (Turn 2 still fails). -
+  Verified: `verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py`
+  pass, `verify_no_private_data.py` clean, live Chromium at 1920×930 and 390×664
+  confirmed `?v=37` playback and keyboard/mouse present in Act 2.
 
 ### City of London (Accounts & FX) Act 1 desktop lid angle fix — 1 January 2027
 (`?v=38` desktop)
 
 - Operator request: *"Look at the Account and FX page. The desktop act 1 device
-doesn't the correct angle to show the top lid of the device. Mobile is fine.
-It's just the desktop image. Note that like the head on front for this device I
-just want to see some of the top of the device."* - Problem: on the installed
-desktop master the camera was dead level with the box lid, leaving only a ~2 px
-razor line of lid visible. Mobile (`city_office_hw_mob_4x.png`) already had the
-approved slightly elevated head-on angle and is unchanged. - Multi-turn
-generation on Google direct Nano Banana 3 (policy 7, session
-`~/.cache/heathandcity-hero-assets/sessions/city-desk-lid-2027-01-01/`): - Turn
-1 root anchor (`turn01_conversation_0.png`) on current desktop master + approved
-mobile master as angle reference. - Turn 2 `converse`
-(`turn02_conversation_0.png`, wire-chained to Turn 1): raised camera elevation
-on device, head-on front face. - Turn 3 `converse --image-size 4K`
-(`turn03_conversation_0.png`, `5440×3060` native `4K` `conversation` turn,
-wire-chained to Turn 2). - Session recorded spend: $0.2357. Zero Python pixel
-compositing. - Rule added to `docs/HERO_IMAGE_CONSISTENCY_RULES.md` §3.1 item 1:
-`city-office` Act 1 desktop must present a head-on front pose with a clearly
-visible band of top lid (~10–14 logical px on 1344×756). - Measurements on the
-4K master (logical `1344×756`): - `hw_box = (435.07, 510.92, 908.19, 644.33)` →
-width **35.20%**, height **17.65%**, centre x **49.97%**, top **67.58%**, bottom
-**85.23%** (inside all cross-scene gates). Lid band ~10 logical px above bevel
-(was ~2 px). `hw_led = (482.26, 588.0)` (left side of front face, within ~1.5 px
-of old `483.71, 587.75`). - `ACT1_DESKTOP_BOX_TOP_MP4["city-office"] = 973.18`
-in `js/app.js` (old `973.37` — 0.19 finished-px shift; checker tolerance 0.05
-px). - Pair parity vs old desktop master: mullions within ≤0.3 logical px, desk
-back edge 75.36–75.39% vs 75.33–75.36% (≤0.065% change, well within the 0.5%
-pair gate — Act 1/Act 2 baseline drift unchanged); mug and coaster untouched;
-skyline/clouds mean diff 4.78. - Installed `city_office_hw_hero_4x.png`
-byte-identically to `turn03_conversation_0.png` (`SHA-256 9650b5f0b101...`);
-previous master and desktop MP4/poster backed up in
-`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_city_lid_2027_01_01/`. -
-`verify_hero_lineage.py` exited **0** on `turn03_conversation_0.png` (chain `1 →
-2 → 3` all `conversation` with wire `previous_interaction_id`, 3 distinct critic
-session ACCEPT votes recorded, 0 REJECT votes). - Rebuilt `python3
-scripts/build_hero_demo.py --scene city-office --desktop-only`: `city-office`
-`desk_crf` set to **25** so `hero-office-desktop.mp4` is 3,344,691 bytes (3.34
-MB < 3.5 MB cap; CRF 24 gave 3.74 MB), 249 frames, **10.375 s** duration
-unchanged. Mobile MP4/poster untouched (`?v=32`). - `index.html` `city-office`
-desktop poster/video URLs bumped to `?v=38` (both inline `<picture>`/`<video>`
-tags and scene JSON fields); `js/app.js` bumped to `?v=20270101d`. - Verified:
-`verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py` pass,
-`verify_no_private_data.py` clean, and live Playwright Chromium on Accounts & FX
-at 1920×930 confirmed `hero-office-desktop.mp4?v=38` playback with the visible
-lid surface, aligned callout/headline and clean mug/LED placement.
+  doesn't the correct angle to show the top lid of the device. Mobile is fine.
+  It's just the desktop image. Note that like the head on front for this device
+  I just want to see some of the top of the device."* - Problem: on the
+  installed desktop master the camera was dead level with the box lid, leaving
+  only a ~2 px razor line of lid visible. Mobile (`city_office_hw_mob_4x.png`)
+  already had the approved slightly elevated head-on angle and is unchanged. -
+  Multi-turn generation on Google direct Nano Banana 3 (policy 7, session
+  `~/.cache/heathandcity-hero-assets/sessions/city-desk-lid-2027-01-01/`): -
+  Turn 1 root anchor (`turn01_conversation_0.png`) on current desktop master +
+  approved mobile master as angle reference. - Turn 2 `converse`
+  (`turn02_conversation_0.png`, wire-chained to Turn 1): raised camera elevation
+  on device, head-on front face. - Turn 3 `converse --image-size 4K`
+  (`turn03_conversation_0.png`, `5440×3060` native `4K` `conversation` turn,
+  wire-chained to Turn 2). - Session recorded spend: $0.2357. Zero Python pixel
+  compositing. - Rule added to `docs/HERO_IMAGE_CONSISTENCY_RULES.md` §3.1 item
+  1: `city-office` Act 1 desktop must present a head-on front pose with a
+  clearly visible band of top lid (~10–14 logical px on 1344×756). -
+  Measurements on the 4K master (logical `1344×756`): - `hw_box = (435.07,
+  510.92, 908.19, 644.33)` → width **35.20%**, height **17.65%**, centre x
+  **49.97%**, top **67.58%**, bottom **85.23%** (inside all cross-scene gates).
+  Lid band ~10 logical px above bevel (was ~2 px). `hw_led = (482.26, 588.0)`
+  (left side of front face, within ~1.5 px of old `483.71, 587.75`). -
+  `ACT1_DESKTOP_BOX_TOP_MP4["city-office"] = 973.18` in `js/app.js` (old
+  `973.37` — 0.19 finished-px shift; checker tolerance 0.05 px). - Pair parity
+  vs old desktop master: mullions within ≤0.3 logical px, desk back edge
+  75.36–75.39% vs 75.33–75.36% (≤0.065% change, well within the 0.5% pair gate —
+  Act 1/Act 2 baseline drift unchanged); mug and coaster untouched;
+  skyline/clouds mean diff 4.78. - Installed `city_office_hw_hero_4x.png`
+  byte-identically to `turn03_conversation_0.png` (`SHA-256 9650b5f0b101...`);
+  previous master and desktop MP4/poster backed up in
+  `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_city_lid_2027_01_01/`. -
+  `verify_hero_lineage.py` exited **0** on `turn03_conversation_0.png` (chain `1
+  → 2 → 3` all `conversation` with wire `previous_interaction_id`, 3 distinct
+  critic session ACCEPT votes recorded, 0 REJECT votes). - Rebuilt `python3
+  scripts/build_hero_demo.py --scene city-office --desktop-only`: `city-office`
+  `desk_crf` set to **25** so `hero-office-desktop.mp4` is 3,344,691 bytes (3.34
+  MB < 3.5 MB cap; CRF 24 gave 3.74 MB), 249 frames, **10.375 s** duration
+  unchanged. Mobile MP4/poster untouched (`?v=32`). - `index.html` `city-office`
+  desktop poster/video URLs bumped to `?v=38` (both inline `<picture>`/`<video>`
+  tags and scene JSON fields); `js/app.js` bumped to `?v=20270101d`. - Verified:
+  `verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py` pass,
+  `verify_no_private_data.py` clean, and live Playwright Chromium on Accounts &
+  FX at 1920×930 confirmed `hero-office-desktop.mp4?v=38` playback with the
+  visible lid surface, aligned callout/headline and clean mug/LED placement.
 
 ### Hampstead (Lease Archive) door framing and desktop zoom sharpness — 2
 January 2027 (`?v=39` desktop)
 
 - Operator: *"The lease archive photos seems to have pine door frames. I'm not
-sure if that would master sense and they should be something more appropriate
-for this type of door. Look at similar photos to find out what this should be
-and then re do the photos. Note also that the zoomed in photo looks a bit low
-rez on the desktop version."* - Reference research: real London Crittall / black
-steel glazed French door installations pair the black steel doors with matching
-slim matte-black powder-coated steel perimeter frames and smooth plaster wall
-returns and ceilings — not chunky bare yellow pine posts and exposed pine beams.
-Also used a real Pexels photograph (`13915491`, white climbing roses on an
-English brick wall) strictly as a texture/focus reference in `converse` so
-foliage and brick render with fine photographic detail. - Multi-turn lineage
-(policy 7, Google direct `converse`, wire-verified `previous_interaction_id` on
-every non-root turn; session
-`~/.cache/heathandcity-hero-assets/sessions/hampstead-door-frames-2027-01-01/`):
-- Act 1 master: `turn09_conversation_0.png` (`5440×3060` native `4K`
-`conversation`, chain `1 → 2 → 4 → 9`, rejected Turn 3 excluded). - Act 2
-master: `turn10_conversation_0.png` (`5440×3060` native `4K` `conversation`,
-chain `1 → 2 → 4 → 10`). Both generated with high `thinking_level` and
-real-photograph texture reference. - Pair continuity measured by critics: desk
-back edge at **72.61%** on both Act 1 and Act 2 (identical row), all
-mullion/jamb/pillar positions match to **0.00pp** difference — zero wall/desk
-jump at whip-pan. - Both masters passed `verify_hero_lineage.py` with exit 0 (3
-distinct critic session ACCEPT votes recorded on each exact SHA-256 hash). -
-Masters installed byte-identically (SHA-256 verified against `session.json`);
-pre-pine backups in
-`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_hampstead_pine_2027_01_02/`.
-- Constants and builder changes: - `TWO_SHOT_SCENES["hampstead-garden"]`:
-`hw_box = (500.05, 519.56, 846.92, 642.6)` (25.81%w × 16.27%h, centre x 50.11%,
-bottom 85.00%), `hw_led = (825.67, 581.33)`. - `NEW_SCENES["hampstead-garden"]`
-(`hero_scenes.py`): `desk_scr = (498.0, 333.0, 843.0, 529.0)` (aspect 1.76),
-`desk_box = (874.0, 528.0, 1047.0, 607.0)`, `desk_led = (1033.0, 581.0)`. -
-`ACT1_DESKTOP_BOX_TOP_MP4["hampstead-garden"] = 989.64` in `js/app.js` (`519.56
-× 1440 / 756`). - `ACT2_KEYBOARD_MOUSE["hampstead-garden"]["desk"]` updated to
-the new keyboard/mouse ROIs (`(486, 647, 846, 698)`, `(881, 649, 915, 696)`,
-`wood_ref (486, 706, 846, 720)`); cross-scene keyboard/mouse gate passes. -
-`smooth_zoom: True` (sub-pixel float affine crops, continuous rail whip-pan,
-single 46-frame smootherstep glide — verified duration stays `9.833333 s` / 236
-frames and `ACT1_WAKE_FADE` `[3.79, 4.29]` passes) and opt-in
-`zoom_sharpen_strong: True` (`UnsharpMask(radius=1.1, percent=72, threshold=1)`
-on desktop room frames; default False for all other scenes so other scenes
-remain bit-identical). - `desk_crf` set to **27**: desktop MP4 is **3,345,299
-bytes (3.35 MB < 3.5 MB cap)**. - Mobile masters and mobile MP4/poster untouched
-(`?v=18`). Desktop poster/video URLs bumped to fresh `?v=39` in `index.html`;
-`js/app.js` bumped to `?v=20270102a`. - Verified:
-`verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py` pass,
-`verify_no_private_data.py` clean, and live Playwright Chromium on Lease Archive
-(`hero-hampstead-garden-desktop.mp4?v=39`) confirmed black steel framing, crisp
-zoomed background, keyboard and mouse in front of monitor in Act 2, and aligned
-UI/LED/callout.
+  sure if that would master sense and they should be something more appropriate
+  for this type of door. Look at similar photos to find out what this should be
+  and then re do the photos. Note also that the zoomed in photo looks a bit low
+  rez on the desktop version."* - Reference research: real London Crittall /
+  black steel glazed French door installations pair the black steel doors with
+  matching slim matte-black powder-coated steel perimeter frames and smooth
+  plaster wall returns and ceilings — not chunky bare yellow pine posts and
+  exposed pine beams. Also used a real Pexels photograph (`13915491`, white
+  climbing roses on an English brick wall) strictly as a texture/focus reference
+  in `converse` so foliage and brick render with fine photographic detail. -
+  Multi-turn lineage (policy 7, Google direct `converse`, wire-verified
+  `previous_interaction_id` on every non-root turn; session `~/.cache/heathandci
+  ty-hero-assets/sessions/hampstead-door-frames-2027-01-01/`): - Act 1 master:
+  `turn09_conversation_0.png` (`5440×3060` native `4K` `conversation`, chain `1
+  → 2 → 4 → 9`, rejected Turn 3 excluded). - Act 2 master:
+  `turn10_conversation_0.png` (`5440×3060` native `4K` `conversation`, chain `1
+  → 2 → 4 → 10`). Both generated with high `thinking_level` and real-photograph
+  texture reference. - Pair continuity measured by critics: desk back edge at
+  **72.61%** on both Act 1 and Act 2 (identical row), all mullion/jamb/pillar
+  positions match to **0.00pp** difference — zero wall/desk jump at whip-pan. -
+  Both masters passed `verify_hero_lineage.py` with exit 0 (3 distinct critic
+  session ACCEPT votes recorded on each exact SHA-256 hash). - Masters installed
+  byte-identically (SHA-256 verified against `session.json`); pre-pine backups
+  in `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_hampstead_pine_2027_01_0
+  2/`. - Constants and builder changes: - `TWO_SHOT_SCENES["hampstead-garden"]`:
+  `hw_box = (500.05, 519.56, 846.92, 642.6)` (25.81%w × 16.27%h, centre x
+  50.11%, bottom 85.00%), `hw_led = (825.67, 581.33)`. -
+  `NEW_SCENES["hampstead-garden"]` (`hero_scenes.py`): `desk_scr = (498.0,
+  333.0, 843.0, 529.0)` (aspect 1.76), `desk_box = (874.0, 528.0, 1047.0,
+  607.0)`, `desk_led = (1033.0, 581.0)`. -
+  `ACT1_DESKTOP_BOX_TOP_MP4["hampstead-garden"] = 989.64` in `js/app.js`
+  (`519.56 × 1440 / 756`). - `ACT2_KEYBOARD_MOUSE["hampstead-garden"]["desk"]`
+  updated to the new keyboard/mouse ROIs (`(486, 647, 846, 698)`, `(881, 649,
+  915, 696)`, `wood_ref (486, 706, 846, 720)`); cross-scene keyboard/mouse gate
+  passes. - `smooth_zoom: True` (sub-pixel float affine crops, continuous rail
+  whip-pan, single 46-frame smootherstep glide — verified duration stays
+  `9.833333 s` / 236 frames and `ACT1_WAKE_FADE` `[3.79, 4.29]` passes) and
+  opt-in `zoom_sharpen_strong: True` (`UnsharpMask(radius=1.1, percent=72,
+  threshold=1)` on desktop room frames; default False for all other scenes so
+  other scenes remain bit-identical). - `desk_crf` set to **27**: desktop MP4 is
+  **3,345,299 bytes (3.35 MB < 3.5 MB cap)**. - Mobile masters and mobile
+  MP4/poster untouched (`?v=18`). Desktop poster/video URLs bumped to fresh
+  `?v=39` in `index.html`; `js/app.js` bumped to `?v=20270102a`. - Verified:
+  `verify_hero_image_consistency.py` `RESULT: PASS`, `verify_site.py` pass,
+  `verify_no_private_data.py` clean, and live Playwright Chromium on Lease
+  Archive (`hero-hampstead-garden-desktop.mp4?v=39`) confirmed black steel
+  framing, crisp zoomed background, keyboard and mouse in front of monitor in
+  Act 2, and aligned UI/LED/callout.
 
 ### Medical Reporting LED on metallic strip and pinpoint glow — 2 January 2027
 (`?v=41` desktop)
 
 - Operator reports (verbatim): 1. *"There are two leds on the act1 and act2
-images of Medical Reporting. Only the glowing LED on the right should be
-there."* 2. *"Also the first act has a tear shaped irregular glow. It makes it
-looks like a drop of lava."* 3. Clarification on placement: *"Note that the only
-LED should be on the vertical metallic strip on the right hand side of the
-box."* - Root causes: - Act 1 had a dot on the cream panel at `(709, 601)` and
-an elongated vertical slit on the right metallic trim strip at `(754, 600)`;
-builder legacy `"halo"` glow plus concentric ripple rings on `hw_led` stretched
-that slit into a tall teardrop / lava-drop glow. - Act 2 had two dots at `(927,
-585)` and `(950, 587)`. - Multi-turn `converse` on Google direct Nano Banana 3
-(policy 7, wire-verified `previous_interaction_id`, zero Python pixel
-compositing): - Act 1 session `medical-led-act1-2027-01-02`: promoted chain `1 →
-3 → 5 → 6` (Turn 2 rejected and excluded; Turn 3 cleaned slit/left dot; Turn 5
-`medium` thinking placed one round LED on the metallic strip with cream panel
-blank; Turn 6 native `4K` `converse` `5440×3060`, `role: conversation`). - Act 2
-session `medical-led-act2-2027-01-02`: promoted chain `1 → 2 → 3 → 5 → 6` (Turn
-5 placed one round LED on metallic strip with cream panel blank; Turn 6 native
-`4K` `converse` `5440×3060`, `role: conversation`). - Measured on 4K: single
-round LED (`FWHM` width 3.71 vs height 3.21 logical px on Act 1, 3.46 vs 3.21 on
-Act 2 — round bead, not a slit), cream front panel clean. Both
-`verify_hero_lineage.py` runs exited **0** with 3 distinct critic ACCEPT votes
-recorded on each exact SHA-256. Masters installed byte-identically (SHA-256
-verified). Original pre-fix masters backed up in
-`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_med_led_2027_01_02/`. - Glow
-and constants: - `led_glow_style: "pinpoint"` and `led_ripples: False` on
-`harley-street-clinic` (round core with small circular aura, no rings and no
-lava smear). - Opt-in `act2_led_glow: True` on `harley-street-clinic` so that
-single metallic-strip LED also glows in Act 2 on `desk_led` (default False on
-all other scenes so their Act 2 stays unchanged). - `hw_led = (755.67, 596.54)`
-and `desk_led = (947.6, 583.04)` on the vertical metallic strip (both strictly
-inside `hw_box` and `desk_box`); `hw_box = (570.5, 355.8, 772.06, 644.33)` and
-`desk_box` `(877, 481, 956, 604)` (`desk_scr` `(471, 267, 872, 495)` unchanged),
-`ACT1_DESKTOP_BOX_TOP_MP4 = 677.71` (SUPERSEDED by `620.7` on `?v=44` — see
-rebuild record below). - Rule recorded in rulebook §3.1 item 4 (single round LED
-on metallic strip, cream panel blank) and `act2_led_glow` marker in
-`verify_hero_image_consistency.py`. - Rebuilt `--scene harley-street-clinic
---desktop-only`: MP4 = 3,041,954 bytes (3.04 MB < 3.5 MB); mobile unchanged
-(`?v=18`). Desktop URLs bumped to fresh `?v=41` (never reusing the locally
-tested intermediate `?v=40` tag — later superseded by `?v=42` then current
-`?v=44` on 2 Jan 2027) and `js/app.js` to `?v=20270102b`.
+  images of Medical Reporting. Only the glowing LED on the right should be
+  there."* 2. *"Also the first act has a tear shaped irregular glow. It makes it
+  looks like a drop of lava."* 3. Clarification on placement: *"Note that the
+  only LED should be on the vertical metallic strip on the right hand side of
+  the box."* - Root causes: - Act 1 had a dot on the cream panel at `(709, 601)`
+  and an elongated vertical slit on the right metallic trim strip at `(754,
+  600)`; builder legacy `"halo"` glow plus concentric ripple rings on `hw_led`
+  stretched that slit into a tall teardrop / lava-drop glow. - Act 2 had two
+  dots at `(927, 585)` and `(950, 587)`. - Multi-turn `converse` on Google
+  direct Nano Banana 3 (policy 7, wire-verified `previous_interaction_id`, zero
+  Python pixel compositing): - Act 1 session `medical-led-act1-2027-01-02`:
+  promoted chain `1 → 3 → 5 → 6` (Turn 2 rejected and excluded; Turn 3 cleaned
+  slit/left dot; Turn 5 `medium` thinking placed one round LED on the metallic
+  strip with cream panel blank; Turn 6 native `4K` `converse` `5440×3060`,
+  `role: conversation`). - Act 2 session `medical-led-act2-2027-01-02`: promoted
+  chain `1 → 2 → 3 → 5 → 6` (Turn 5 placed one round LED on metallic strip with
+  cream panel blank; Turn 6 native `4K` `converse` `5440×3060`, `role:
+  conversation`). - Measured on 4K: single round LED (`FWHM` width 3.71 vs
+  height 3.21 logical px on Act 1, 3.46 vs 3.21 on Act 2 — round bead, not a
+  slit), cream front panel clean. Both `verify_hero_lineage.py` runs exited
+  **0** with 3 distinct critic ACCEPT votes recorded on each exact SHA-256.
+  Masters installed byte-identically (SHA-256 verified). Original pre-fix
+  masters backed up in
+  `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_med_led_2027_01_02/`. -
+  Glow and constants: - `led_glow_style: "pinpoint"` and `led_ripples: False` on
+  `harley-street-clinic` (round core with small circular aura, no rings and no
+  lava smear). - Opt-in `act2_led_glow: True` on `harley-street-clinic` so that
+  single metallic-strip LED also glows in Act 2 on `desk_led` (default False on
+  all other scenes so their Act 2 stays unchanged). - `hw_led = (755.67,
+  596.54)` and `desk_led = (947.6, 583.04)` on the vertical metallic strip (both
+  strictly inside `hw_box` and `desk_box`); `hw_box = (570.5, 355.8, 772.06,
+  644.33)` and `desk_box` `(877, 481, 956, 604)` (`desk_scr` `(471, 267, 872,
+  495)` unchanged), `ACT1_DESKTOP_BOX_TOP_MP4 = 677.71` (SUPERSEDED by `620.7`
+  on `?v=44` — see rebuild record below). - Rule recorded in rulebook §3.1 item
+  4 (single round LED on metallic strip, cream panel blank) and `act2_led_glow`
+  marker in `verify_hero_image_consistency.py`. - Rebuilt `--scene
+  harley-street-clinic --desktop-only`: MP4 = 3,041,954 bytes (3.04 MB < 3.5
+  MB); mobile unchanged (`?v=18`). Desktop URLs bumped to fresh `?v=41` (never
+  reusing the locally tested intermediate `?v=40` tag — later superseded by
+  `?v=42` then current `?v=44` on 2 Jan 2027) and `js/app.js` to `?v=20270102b`.
 
 
 ---
@@ -2239,52 +2264,52 @@ required documentation files were updated together and checked with
 PASS`):
 
 1. `docs/HERO_IMAGE_CONSISTENCY_RULES.md` — §3.1 desktop benchmark table
-replaced with current measured values for all five scenes (was stale `30.5 /
-19.9 / 22.5 / 37.6 / 15.0`), Medical Reporting angle, Act-2-proportion and
-solid-strip finish rules and reference constants, Canary mobile smooth-zoom
-lateral smoothness rule and 50%-brightness mobile legibility benchmark and
-reference values. 2. `docs/HERO_PLATE_SPECIFICATIONS.md` — §3 index completed
-for all five scenes, new §3.1 full current-values and live-tag tables, stale §4
-status and §4.0 benchmark figures marked superseded, trailing orphaned duplicate
-fragment removed, and full current-state briefs added for `city-office` (§4.2),
-`hampstead-garden` (§4.3), `mayfair-evening` (§4.4) and `harley-street-clinic`
-(§4.5) alongside refreshed Canary (§4 + §3.1). 3. `docs/HERO_VIDEO_PIPELINE.md`
-— this rebuild record, superseding annotations on `?v=41/42` and `677.71` and
-refreshed active-session pointer below. 4.
-`docs/HERO_IMAGE_REPEATABLE_PROTOCOL.md` — §10 lessons log (wire guardrail fix,
-painted flat-stripe guide lesson, `minimal` 4K gradient regression lesson,
-perspective peak geometry, Act-2 proportion parity, build/edit race and
-encoded-MP4 verification, `_act1_mobile_smooth_crop` wobble lesson, visual
-exposure target guides for 50%-brightness mobile relights, real-photo garden
-texture references). 5. `docs/ARCHITECTURE.md` — System A item 1 updated with
-current per-scene motion, LED, angle and keyboard/mouse architecture and policy
-8 cross-references, plus mobile brightness parity sentence. 6. `STATUS.md` —
-item 151 annotated as superseded by item 152 and new item 152 recording `?v=44`
-Medical Reporting and `?v=39` Canary mobile changes; `AGENTS.local.md` policy 8
-added and committed. 7. Session `HANDOVER.md` files written in all three
-sessions (`medical-top-angle-2027-01-02`, `canary-mob-bright-act1-2027-01-02`,
-`canary-mob-bright-act2-2027-01-02`) and master
-`~/.cache/heathandcity-hero-assets/sessions/LATEST_HANDOVER.md` updated with
-full chain IDs, SHA-256 hashes, measurements and policy 8 rules.
+  replaced with current measured values for all five scenes (was stale `30.5 /
+  19.9 / 22.5 / 37.6 / 15.0`), Medical Reporting angle, Act-2-proportion and
+  solid-strip finish rules and reference constants, Canary mobile smooth-zoom
+  lateral smoothness rule and 50%-brightness mobile legibility benchmark and
+  reference values. 2. `docs/HERO_PLATE_SPECIFICATIONS.md` — §3 index completed
+  for all five scenes, new §3.1 full current-values and live-tag tables, stale
+  §4 status and §4.0 benchmark figures marked superseded, trailing orphaned
+  duplicate fragment removed, and full current-state briefs added for
+  `city-office` (§4.2), `hampstead-garden` (§4.3), `mayfair-evening` (§4.4) and
+  `harley-street-clinic` (§4.5) alongside refreshed Canary (§4 + §3.1). 3.
+  `docs/HERO_VIDEO_PIPELINE.md` — this rebuild record, superseding annotations
+  on `?v=41/42` and `677.71` and refreshed active-session pointer below. 4.
+  `docs/HERO_IMAGE_REPEATABLE_PROTOCOL.md` — §10 lessons log (wire guardrail
+  fix, painted flat-stripe guide lesson, `minimal` 4K gradient regression
+  lesson, perspective peak geometry, Act-2 proportion parity, build/edit race
+  and encoded-MP4 verification, `_act1_mobile_smooth_crop` wobble lesson, visual
+  exposure target guides for 50%-brightness mobile relights, real-photo garden
+  texture references). 5. `docs/ARCHITECTURE.md` — System A item 1 updated with
+  current per-scene motion, LED, angle and keyboard/mouse architecture and
+  policy 8 cross-references, plus mobile brightness parity sentence. 6.
+  `STATUS.md` — item 151 annotated as superseded by item 152 and new item 152
+  recording `?v=44` Medical Reporting and `?v=39` Canary mobile changes;
+  `AGENTS.local.md` policy 8 added and committed. 7. Session `HANDOVER.md` files
+  written in all three sessions (`medical-top-angle-2027-01-02`,
+  `canary-mob-bright-act1-2027-01-02`, `canary-mob-bright-act2-2027-01-02`) and
+  master `~/.cache/heathandcity-hero-assets/sessions/LATEST_HANDOVER.md` updated
+  with full chain IDs, SHA-256 hashes, measurements and policy 8 rules.
 
 ### Active Hero Plate Session Pointer (updated 2 January 2027)
 
 The sessions active in this commit are complete and installed:
 
 - Medical Reporting Act 1 top angle / proportion / solid strip:
-`~/.cache/heathandcity-hero-assets/sessions/medical-top-angle-2027-01-02/` —
-final installed master `turn13_conversation_0.png` (SHA-256 `4c3402940e18c47f…`,
-chain `1 → 5 → 6 → 11 → 13`), installed desktop `?v=44`. Master installed and
-approved; next edits on this plate must chain from Turn 13 (active approved
-turn) or a newer approved branch, never from rejected Turn 3. - Canary Wharf
-mobile brightness relight Act 1:
-`~/.cache/heathandcity-hero-assets/sessions/canary-mob-bright-act1-2027-01-02/`
-— final installed master `turn07_conversation_0.png` (SHA-256
-`2207a5101ac1d75d…`, chain `1 → 5` note: chain `1 → 2 → 5 → 6 → 7`), installed
-mobile `?v=39`. - Canary Wharf mobile brightness relight Act 2:
-`~/.cache/heathandcity-hero-assets/sessions/canary-mob-bright-act2-2027-01-02/`
-— final installed master `turn02_conversation_0.png` (SHA-256
-`888701ce6ae7bb69…`, chain `1 → 2`), installed mobile `?v=39`.
+  `~/.cache/heathandcity-hero-assets/sessions/medical-top-angle-2027-01-02/` —
+  final installed master `turn13_conversation_0.png` (SHA-256
+  `4c3402940e18c47f…`, chain `1 → 5 → 6 → 11 → 13`), installed desktop `?v=44`.
+  Master installed and approved; next edits on this plate must chain from Turn
+  13 (active approved turn) or a newer approved branch, never from rejected Turn
+  3. - Canary Wharf mobile brightness relight Act 1: `~/.cache/heathandcity-hero
+  -assets/sessions/canary-mob-bright-act1-2027-01-02/` — final installed master
+  `turn07_conversation_0.png` (SHA-256 `2207a5101ac1d75d…`, chain `1 → 5` note:
+  chain `1 → 2 → 5 → 6 → 7`), installed mobile `?v=39`. - Canary Wharf mobile
+  brightness relight Act 2: `~/.cache/heathandcity-hero-assets/sessions/canary-m
+  ob-bright-act2-2027-01-02/` — final installed master
+  `turn02_conversation_0.png` (SHA-256 `888701ce6ae7bb69…`, chain `1 → 2`),
+  installed mobile `?v=39`.
 
 Older session folders (`canary-cw-inside-2027-01-01`,
 `canary-multiturn-2027-01-01`, etc.) are historical archives whose outputs are
@@ -2292,3 +2317,108 @@ already installed; do not branch from their superseded `interaction_id`s for
 current scene changes without first verifying against the current master.
 Standing resume log:
 `~/.cache/heathandcity-hero-assets/sessions/LATEST_HANDOVER.md`.
+
+
+---
+
+## Rebuild record — Medical Reporting MOBILE Act 1 sunrise glow fix (`?v=45`,
+
+Date: 2 January 2027.
+
+Operator reports (verbatim):
+
+- - *"On the white box for the surgery example there is a similar glow to the
+  led along the top line of the box in act 1"*
+
+- *"It's a sunrise effect at the top horizontal edge that hums in tune with the
+  led. Which is obviously wrong. Remove that glow."*
+
+- *"Note that this only appears on the mobile version. The desktop version is
+  fine."*
+
+Root cause (proven on production MP4 pixels and in `_apply_box_glow` code): 1.
+All earlier Medical Reporting LED and strip fixes on 2 January 2027 were run
+with `--desktop-only`, so mobile stayed on `hero-harley-street-mobile.mp4?v=18`
+— encoded on **31 December 2026** before `led_glow_style: "pinpoint"` was added
+to `harley-street-clinic`. On `?v=18` the mobile MP4 used legacy `"halo"` glow
+in `_apply_box_glow`, which draws a wide warm amber ellipse around `box_px`
+(`fill=(245, 162, 16, 165)`, radius `36 * gs`, blur `36 * gs`) with a
+rounded-rectangle cutout inside the box. The cutout's border leaves a bright
+amber arc hugging the outside of the box's top line (`by0`) that brightens and
+dims in exact rhythm with the LED (`_opening_glow` `double_swell` curve).
+Simulated `pinpoint` glow changed only 770 pixels around the strip LED at
+540×960 (0 in the top band), whereas legacy `halo` changed 85,424 pixels
+including **8,437** in the top band. 2. The old mobile master
+(`harley_street_clinic_hw_mob_4x.png`) also still had two LEDs (a cream-panel
+dot at logical (434.8, 1130.5) and an elongated vertical slit on the strip at
+(507.5, 1133)), and `mob_hw_led` pointed at the **cream-panel** dot `(434.65,
+1134.41)` — so the mobile glow drew a large pulsing amber blob on the cream
+panel too. 3. Desktop (`?v=44`) was already fine because it was rebuilt with
+`pinpoint` glow and the clean desktop master. Android Chrome cached `?v=18`
+aggressively, so a phone hard refresh on the same URL would not fix the
+underlying `?v=18` artefact — changing `?v=` and rebuilding mobile was required.
+
+Mobile Act 1 master replacement (policy 7, Google direct Nano Banana 3
+`converse`): - Session folder:
+`~/.cache/heathandcity-hero-assets/sessions/medical-mob-top-glow-2027-01-02/` -
+Promoted candidate: `turn02_conversation_0.png` (`1530×2720` native 2K `9:16`,
+`role: conversation`), SHA-256
+`6f490dbbdcb00c09e8d3dfde6f30a378df1c0732456210ba317718428fafa95c` (full hash
+verified equal to installed master `~/.cache/heathandcity-hero-assets/upscaled_4
+x/harley_street_clinic_hw_mob_4x.png`). - Lineage chain: `1 → 2` (Turn 1 root
+anchor `conversation` of the mobile master via `--ref-image`; Turn 2 `converse`
+chained to Turn 1 via wire-verified `previous_interaction_id` with a visual
+`--ref-image` guide; later Turns 3 and 4 branch from Turn 2 and are NOT in Turn
+2's ancestry). Active approved turn = Turn 2. - Critic and lineage gate: 3
+critic ACCEPTs recorded via `record-critic` on exact Turn 2 SHA-256
+(`ses_d2bd3416affe6iQ3t3IwswyQ4r`, `ses_d2bd34164ffeP8VsUtx3atJx58`,
+`ses_d2bd34163ffe7RpkbRxYW8Icnf`); `scripts/verify_hero_lineage.py` exited
+**0**. Master installed byte-identically (unlink-then-copy if symlink; SHA-256
+verified). Original mobile master and `?v=18` MP4 backed up in
+`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_med_mob_glow_2027_01_02/`. -
+Candidate measurements: cream front panel 100% blank (zero amber pixels and no
+ghosting at old (434.8, 1130.5)); one round amber bead on the right metallic
+strip at logical `(508.94, 1132.59)` (FWHM 4.94×4.94 logical px — round, no
+slit). `top_strip_mae` against `harley_street_clinic_mobile_4x.png` = **43.176**
+(≥20 gate). Geometry NCC vs old master 0.86–0.97 at <0.5 logical px.
+
+Mobile constants synced: -
+`TWO_SHOT_SCENES["harley-street-clinic"]["mob_hw_box"]` = **`(222.85, 741.18,
+533.65, 1200.21)`** (was `(220.13, 739.31, 536.29, 1210.13)` which slightly
+overhung into the bottom shadow) → width 41.11%, height 34.15%, centre x 50.03%,
+top 55.15%, bottom 89.30% (passes native mobile gates 35–80%w, 13–36%h, 45–55%
+centre, top ≤76%). - `TWO_SHOT_SCENES["harley-street-clinic"]["mob_hw_led"]` =
+**`(508.94, 1132.59)`** (was `(434.65, 1134.41)` on the cream panel) — strictly
+inside `mob_hw_box` on the strip LED. -
+`ACT1_MOBILE_BOX_TOP_MP4["harley-street-clinic"]` in `js/app.js` = **`529.41`**
+(`round(741.18*960/1344, 2)`). Push-in remains bottom-anchored (`cy_frac =
+0.72224 > 0.5652`); JS minus builder top is −0.0046 MP4 px at push 0, 0.5 and
+1.0. - Glow stays `led_glow_style: "pinpoint"`, `led_ripples` False (`cue_tone`
+`"dark"`, `cue_scrim` 0). Desktop constants (`hw_box`, `hw_led`,
+`ACT1_DESKTOP_BOX_TOP_MP4` 620.7) untouched.
+
+Rebuild and verification: - Sequential `python3 scripts/build_hero_demo.py
+--scene harley-street-clinic --mobile-only` (no parallel edits). Desktop MP4
+`img/hero-harley-street-desktop.mp4` SHA-256 verified **bit-identical** before
+and after (`ce3d9abde13c1d59…`, still `?v=44`). - Mobile MP4
+`img/hero-harley-street-mobile.mp4`: **713,864 bytes** (0.71 MB), duration
+**9.500000 s** (mobile builder's current `harley-street-clinic` mobile duration
+— Act 1 push-in, whip-pan, wake, UI query and 9.5 s film runtime verified by
+full decode and `verify_hero_image_consistency.py`), `mob_crf` 20, poster
+`hero-harley-street-poster-mobile.webp` 26,850 bytes. - Encoded mobile MP4
+pixels verified directly across all 80 Act 1 frames: mean `R-B` difference
+between MP4 and the clean master in the 20-pixel band just above the box top
+(excluding stem) stays in **[-0.26, +0.20]** (zero sunrise glow — legacy `halo`
+had strong pulsing positive excess there); zero amber glow cluster on the cream
+front panel; single amber cluster only on the metallic strip around
+`mob_hw_led`. - Critic 2's builder-overlay simulation: cue text and rule sit
+9.41 MP4 px above the 529.41 box top, wall-to-ink contrast 9.47:1 nominal
+(8.58:1 measured dark text). - Live Chromium test on an Android Pixel 7 viewport
+(412×915 CSS px, DPR 2.625, mobile UA) loaded
+`hero-harley-street-mobile.mp4?v=45` at `t = 0.4, 1.2, 2.2, 3.1` s and
+confirmed: no glow along the top line, no cream-panel glow, one crisp glowing
+dot on the metallic strip, and legible headline/callout. - Cache tags:
+`harley-street-clinic` `mobilePoster` and `mobileVideo` bumped to fresh
+**`?v=45`** (was `?v=18` — guaranteed cache miss on Android phones);
+`desktopPoster`/`desktopVideo` stay `?v=44`; `js/app.js` script tag bumped to
+`?v=20270102h`.

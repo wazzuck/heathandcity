@@ -334,7 +334,7 @@ function initCinemaOpener() {
     "canary-wharf-night": 634.94,
     "hampstead-garden": 714.93,
     "mayfair-evening": 619.54,
-    "harley-street-clinic": 528.08
+    "harley-street-clinic": 529.41
   };
 
   // Step 3: Appliance box tops in finished desktop video

@@ -114,9 +114,9 @@ Live URL cache tags and motion/glow settings:
 | `canary-wharf-night` | 37 | 39 | 978.1 | 634.94 | `pinpoint` / `single_brief`, `led_ripples` False | `smooth_zoom` True (mobile Act 1 uses `_act1_mobile_smooth_crop`) |
 | `hampstead-garden` | 39 | 18 | 989.64 | 714.93 | `halo` / default | `smooth_zoom` True, `zoom_sharpen_strong` True |
 | `mayfair-evening` | 36 | 18 | 824.29 | 619.54 | `halo` / default | `smooth_zoom` False |
-| `harley-street-clinic` | 44 | 18 | 620.7 | 528.08 | `pinpoint`, `led_ripples` False, `act2_led_glow` True | `smooth_zoom` False |
+| `harley-street-clinic` | 44 | 45 | 620.7 | 529.41 | `pinpoint`, `led_ripples` False, `act2_led_glow` True | `smooth_zoom` False |
 
-`js/app.js` script tag: `js/app.js?v=20270102g`. Encoding CRF:
+`js/app.js` script tag: `js/app.js?v=20270102h`. Encoding CRF:
 `canary-wharf-night` `desk_crf` 29 and `mob_crf` 26; `hampstead-garden`
 `desk_crf` 27; `city-office` `desk_crf` 25; default CRF elsewhere. All desktop
 MP4s are below 3.5 MB.
@@ -152,8 +152,14 @@ Native mobile masters (`mob_hw_base` and `mob_base`):
 - `mayfair-evening`: `mayfair_evening_hw_mob_4x.png` (1530×2720), `mob_hw_box`
   (84.74, 867.35, 671.49, 1165.56), mobile `?v=18`.
 
-- `harley-street-clinic`: `harley_street_clinic_hw_mob_4x.png` (1530×2720),
-  `mob_hw_box` (220.13, 739.31, 536.29, 1210.13), mobile `?v=18`.
+- - `harley-street-clinic`: `harley_street_clinic_hw_mob_4x.png` (1530×2720 native
+2K `role: conversation`), master `turn02_conversation_0.png` from session
+`medical-mob-top-glow-2027-01-02` (chain `1 → 2`, `verify_hero_lineage.py` exit
+0 with 3 critic ACCEPTs), mobile `?v=45` (rebuilt `--mobile-only`; desktop stays
+`?v=44`). Cream front panel 100% blank; ONE round amber LED on the right
+metallic strip at `mob_hw_led` (508.94, 1132.59). `mob_hw_box` `(222.85, 741.18,
+533.65, 1200.21)`, `ACT1_MOBILE_BOX_TOP_MP4` `529.41`, `top_strip_mae` 43.176,
+`pinpoint` glow and `led_ripples` False.
 
 Cross-scene Act 2 keyboard and mouse rule (rulebook §3.1): every `desk_base` and
 `mob_base` (all five desktop and all five mobile Act 2 masters) has a wireless
@@ -813,9 +819,13 @@ framing)
    RGB ~ `[91, 84, 75]`). Live Chromium desktop check at 1920×930 on `?v=44`
    confirmed solid dark strip, sloping top with hidden lid, one glowing strip
    LED and callout/headline clear of lid. Desktop MP4 3,173,319 bytes (3.17 MB <
-   3.5 MB); live desktop `?v=44`, mobile unchanged at `?v=18` (`mob_hw_box`
-   (220.13, 739.31, 536.29, 1210.13) on `harley_street_clinic_hw_mob_4x.png`
-   1530×2720, `ACT1_MOBILE_BOX_TOP_MP4` 528.08).
+   3.5 MB); live desktop `?v=44` (untouched by the mobile-only rebuild — desktop MP4 SHA-256
+verified unchanged) and mobile `?v=45` with `mob_hw_box` `(222.85, 741.18,
+533.65, 1200.21)` on `harley_street_clinic_hw_mob_4x.png` 1530×2720 (`turn02` of
+`medical-mob-top-glow-2027-01-02`, cream panel blank, one round strip LED at
+`mob_hw_led` `(508.94, 1132.59)`), `ACT1_MOBILE_BOX_TOP_MP4` `529.41`, mobile
+MP4 713,864 bytes, duration 9.500 s — see the mobile rebuild record in
+`HERO_VIDEO_PIPELINE.md`.
 
 10. **Generation notes.** All turns via `scripts/nb_hero_session.py` `converse`
     on Google direct Nano Banana 3 (policy 7, wire `previous_interaction_id`

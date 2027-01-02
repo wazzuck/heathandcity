@@ -105,8 +105,10 @@ The public static site centres on `index.html` and runs sequentially:
    to prevent crop-clamp lateral wobble); Medical Reporting uses a
    single round LED on the box's solid matte dark right metallic trim
    strip (cream front panel blank, `pinpoint` glow, `act2_led_glow`
-   True) on a tall tower posed with a non-flat perspective top line and
-   hidden lid matching Act 2's proportions; Accounts & FX desktop Act 1
+   True on both desktop and mobile — with cream front panel blank and
+   `mob_hw_led` on the strip LED on mobile too) on a tall tower posed
+   with a non-flat perspective top line and hidden lid matching Act 2's
+   proportions; Accounts & FX desktop Act 1
    is head-on with a visible lid band; Morning Briefing Act 1 is 31.77%
    width; Lease Archive uses black Crittall steel frames with
    `smooth_zoom` and `zoom_sharpen_strong`. Canary Wharf's mobile

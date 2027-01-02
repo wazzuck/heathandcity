@@ -421,8 +421,8 @@ TWO_SHOT_SCENES = {
         # the native height gate.
         "mob_hw_base": "harley_street_clinic_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (220.13, 739.31, 536.29, 1210.13),
-        "mob_hw_led": (434.65, 1134.41),
+        "mob_hw_box": (222.85, 741.18, 533.65, 1200.21),
+        "mob_hw_led": (508.94, 1132.59),
         "act1_breath": 0.1304,
         "mob_act1_breath": 0.1304,
         "cue_tone": "dark",

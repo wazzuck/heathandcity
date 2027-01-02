@@ -428,7 +428,7 @@ box extents on the encoded MP4s):
 | `canary-wharf-night` | 23.51% | 19.94% | 49.89% | 67.92% | 87.86% | `?v=37` / `?v=39` |
 | `hampstead-garden` | 25.81% | 16.28% | 50.11% | 68.72% | 85.00% | `?v=39` / `?v=18` |
 | `mayfair-evening` | 31.77% | 25.93% | 50.35% | 57.24% | 83.17% | `?v=36` / `?v=18` |
-| `harley-street-clinic` | 15.09% | 41.99% | 49.95% | 43.10% | 85.10% | `?v=44` / `?v=18` |
+| `harley-street-clinic` | 15.09% | 41.99% | 49.95% | 43.10% | 85.10% | `?v=44` / `?v=45` |
 
 Earlier 31 December 2026 measurements (`30.5%`, `19.9%`,
 `22.5%`, `37.6%`, `15.0%` widths) were superseded by the
@@ -537,6 +537,30 @@ Per-scene full briefs live in `docs/HERO_PLATE_SPECIFICATIONS.md`.
        `ACT1_DESKTOP_BOX_TOP_MP4["harley-street-clinic"]` =
        `620.7`, `led_glow_style` `"pinpoint"`, `led_ripples`
        `False`, `act2_led_glow` `True`.
+- `harley-street-clinic` MOBILE Act 1 rule (operator, 2 January 2027: *"On the
+white box for the surgery example there is a similar glow to the led along the
+top line of the box in act 1"*, *"It's a sunrise effect at the top horizontal
+edge that hums in tune with the led. Which is obviously wrong. Remove that
+glow"*, *"Note that this only appears on the mobile version. The desktop version
+is fine"*): on mobile Act 1 (`mob_hw_base`) the single round LED on the metallic
+strip and blank cream panel rule applies identically to desktop — `mob_hw_led`
+MUST sit on the metallic-strip LED (never on the cream panel) and `mob_hw_box`
+MUST be measured on that mobile master. `harley-street-clinic` mobile Act 1 MUST
+render with `led_glow_style: "pinpoint"` and `led_ripples: False` (never the
+legacy `"halo"` profile, which draws a large amber ellipse around `box_px`
+leaving a bright warm arc hugging the top line of the box that pulses in sync
+with the LED — the exact "sunrise effect" reported on Android). Never run a
+desktop-only rebuild of a plate or LED fix and leave mobile on its stale `?v=`
+tag without checking mobile pixels; Android Chrome serves cached `<video>` range
+requests aggressively for unchanged `?v=` URLs. Reference values on mobile
+`?v=45` (master `turn02_conversation_0.png` of
+`medical-mob-top-glow-2027-01-02`, 1530×2720 native 2K): `mob_hw_box` =
+`(222.85, 741.18, 533.65, 1200.21)` (41.11%w × 34.15%h, centre x 50.03%, top
+55.15%, bottom 89.30%), `mob_hw_led` = `(508.94, 1132.59)` (round bead FWHM
+4.94×4.94 logical px, inside `mob_hw_box`),
+`ACT1_MOBILE_BOX_TOP_MP4["harley-street-clinic"]` = `529.41`
+(`round(741.18*960/1344, 2)`), `led_glow_style` `"pinpoint"`, `led_ripples`
+`False`.
 5. Desktop Act 2 benchmark at `t=4.72 s`: the
    `city-office` monitor sits centred, waking with a
    white UI; `DESK_SCR` takes 22.8% of master width by

@@ -738,3 +738,39 @@ relit masters and sync `mob_hw_led` and `mob_led` to the background-subtracted
 centroid (not single-pixel peak), and micro-check `mob_scr` inner screen
 rectangle (on the relit pair: `mob_hw_led` (451.72, 1029.94), `mob_led` (685.13,
 1002.75), `mob_scr` (70.40, 798.15, 437.49, 1007.43)).
+
+
+### 10.8 Desktop-only rebuilds leave mobile glow/plate bugs live on Android
+
+When a fix targets only one form factor (`build_hero_demo.py --scene <id>
+--desktop-only`), the mobile MP4 keeps its previous master and glow profile and
+its unchanged `?v=` cache tag. On 2 January 2027, Medical Reporting's desktop
+metallic-strip LED and `pinpoint` glow fixes were all run with `--desktop-only`,
+leaving `hero-harley-street-mobile.mp4?v=18` encoded from 31 December. That
+mobile MP4 still had (a) the legacy `"halo"` glow in `_apply_box_glow`, which
+draws a large amber ellipse around `box_px` with a cutout inside the box —
+leaving a bright warm arc hugging the box's top edge that pulses in exact rhythm
+with the LED (the operator's "sunrise effect ... that hums in tune with the led"
+on mobile only, while desktop was fine) — and (b) an old mobile master with two
+LEDs and `mob_hw_led` on the cream panel.
+
+Diagnosis method that proved it conclusively on pixels: render `_apply_box_glow`
+with `glow_style="halo"` versus `"pinpoint"` at an exact decoded frame's
+`_act1_crop` window and compare mean RGB in the strip just above `box_px` top
+(where only the `halo` backlight ellipse reaches). Here the MP4 top-halo zone
+matched `halo` at mean abs error 1.58 vs 3.71 for clean `pinpoint`, confirming
+the sunrise arc came from the stale MP4's glow profile rather than from the
+master PNG. Never spend model turns editing a master for a pulsing overlay
+artefact before proving whether the artefact is drawn by builder code at build
+time.
+
+Fix workflow for mobile-only glow/plate defects: regenerate only the affected
+mobile master via `converse` (blank cream panel, one round strip LED on mobile
+too), set `mob_hw_led` to the round strip LED centroid and remeasure
+`mob_hw_box` plus `ACT1_MOBILE_BOX_TOP_MP4` (`mob_hw_box[1] * 960 / 1344`),
+rebuild with `--mobile-only` (leaving approved desktop MP4 bytes untouched),
+verify encoded mobile MP4 pixels directly (no warm band above `box_px` top
+beyond callout stem, zero amber on cream panel, single amber cluster on metallic
+strip), bump mobile to a fresh never-used `?v=` tag (e.g. `?v=45` replacing
+`?v=18`) so Android Chrome's cached range requests cannot serve the old MP4, and
+complete the policy 8 doc update in the same commit.
