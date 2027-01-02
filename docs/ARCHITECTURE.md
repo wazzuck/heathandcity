@@ -100,22 +100,30 @@ The public static site centres on `index.html` and runs sequentially:
    `smooth_zoom` (sub-pixel float affine `_crop_resize_float`, continuous rail
    whip-pan `_whip_pan_continuous` and `_act1_mobile_smooth_crop` on mobile Act
    1 to prevent crop-clamp lateral wobble); Medical Reporting uses a single
-   round LED on the box's solid matte dark right metallic trim strip (cream
-   front panel blank, `pinpoint` glow, `act2_led_glow` True on both desktop and
-   mobile — with cream front panel blank and `mob_hw_led` on the strip LED on
-   mobile too) on a tall tower posed with a non-flat perspective top line and
-   hidden lid matching Act 2's proportions; Accounts & FX desktop Act 1 is
-   head-on with a visible lid band; Morning Briefing Act 1 is 31.77% width;
+   round warm-amber LED bead in the right vertical groove with the cream front
+   panel blank (`pinpoint` glow, `led_ripples` False and `act2_led_glow` True —
+   mobile Act 2 `?v=49` removes a prior double-LED defect and places `mob_led`
+   on the groove bead) on a tall tower posed with a non-flat perspective top
+   line and hidden lid matching Act 2's proportions; Accounts & FX desktop Act 1
+   is head-on with a visible lid band; Morning Briefing Act 1 is 31.77% width;
    Lease Archive uses black Crittall steel frames with `smooth_zoom` and
-   `zoom_sharpen_strong`. Canary Wharf's mobile plates (`mob_hw_base` and
-   `mob_base`) carry a matched warm interior ambient exposure lift so both acts
-   stay legible on phones at 50% brightness while keeping a deep navy night sky.
-   Morning Briefing's mobile Act 1 grille uses a brighter warm graphite-pewter
-   finish with mobile-only `mob_led_glow_style: "pinpoint"` (`mob_led_ripples`
-   False) so mobile Act 1 gets pinpoint glow without altering desktop glow. The
-   pause button switches to a play/replay arrow when paused or ended, decoding
-   pauses once covered by the rising sheet, and `prefers-reduced-motion` is
-   honoured. Full production steps are documented in
+   `zoom_sharpen_strong` plus Forensic-CV-audited brushed-silver chassis
+   proportions (`?v=47`/`?v=48`). Accounts & FX mobile Act 2 uses the
+   CV-verified slim chassis (`MOB_BOX` `(523.5, 1027.0, 733.5, 1097.0)`,
+   `MOB_LED` `(560.12, 1081.09)` on mobile `?v=50`). Canary Wharf mobile Act 1
+   uses `mob_hw_box` locked to true outer chassis bounds `(182.0, 940.0, 589.0,
+   1166.0)` (`?v=51` mobile). Across all five scenes, `ACT2_KEYBOARD_MOUSE` ROIs
+   sit strictly on-object and pass pairwise non-overlap and
+   `min_mouse_vs_ref_ratio` gates, and `verify_hero_image_consistency.py` locks
+   CV-audited mobile geometry constants. Canary Wharf's mobile plates
+   (`mob_hw_base` and `mob_base`) carry a matched warm interior ambient exposure
+   lift so both acts stay legible on phones at 50% brightness while keeping a
+   deep navy night sky. Morning Briefing's mobile Act 1 grille uses a brighter
+   warm graphite-pewter finish with mobile-only `mob_led_glow_style: "pinpoint"`
+   (`mob_led_ripples` False) so mobile Act 1 gets pinpoint glow without altering
+   desktop glow. The pause button switches to a play/replay arrow when paused or
+   ended, decoding pauses once covered by the rising sheet, and
+   `prefers-reduced-motion` is honoured. Full production steps are documented in
    `docs/HERO_VIDEO_PIPELINE.md`; per-scene plate briefs and benchmark tables
    live in `docs/HERO_PLATE_SPECIFICATIONS.md` and
    `docs/HERO_IMAGE_CONSISTENCY_RULES.md` and are updated in the same commit as

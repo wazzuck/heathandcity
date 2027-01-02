@@ -2577,6 +2577,60 @@
        and policy 8 docs in the same commit. Cross-scene proportion audit of the
        other four scenes follows next.
 
+156. **Cross-scene device proportion audit and mobile fixes for City, Canary and
+     Harley (`?v=50` City mobile, `?v=51` Canary mobile, `?v=49` Harley mobile,
+     2 January 2027):**
+     - Ran the same native-pixel CV proportion audit across the other four
+       scenes (operator: *"Once finished do the same anylsis on the other
+       devices and fix any ratio issues"*), cross-checking sloped Canny/Sobel
+       line fits, interior planar feature ratios (grille black-slit `H/W` ),
+       lid-homography 3D front back-projection with focal sensitivity, and
+       `Hb/W_outer` yaw-invariant ratios so yaw differences were never mistaken
+       for chassis mismatches.
+     - Findings and master fixes: City desktop pair and Mayfair and Canary
+       masters and Harley chassis proportions verified CLEAN (no Mayfair
+       master/film touched). Replaced two mobile Act 2 masters with `converse`
+       `role: conversation` outputs, each passing `verify_hero_lineage.py` exit
+       0 with 3 critic ACCEPTs on exact SHA-256: City
+       `city_office_mobile_4x.png` (`city-prop-mob-a2-v2-2027-01-02` `turn02` ,
+       SHA `b373a34a…` , chain `1 → 2` ) fixing a +16% `Hb_seam/Wf` mismatch
+       (0.275 → ~0.22) while preserving live wide-angle cloudy skyline to MAE
+       0.66; Harley `harley_street_clinic_mobile_4x.png`
+       (`harley-ledfix-mob-a2-2027-01-02` `turn03` , SHA `4cdc1163…` , chain
+       `1 → 2 → 3` ) removing a second baked cream-panel LED dot and placing
+       `mob_led` `(564.28, 1067.93)` on the single round groove bead.
+     - Constants and `?v=` tags: City `MOB_BOX` `(523.5, 1027.0, 733.5, 1097.0)`
+       and `MOB_LED` `(560.12, 1081.09)` ; Canary stale `mob_hw_box`
+       `(149.22, 888.92, 588.99, 1181.44)` corrected to true outer chassis
+       `(182.0, 940.0, 589.0, 1166.0)` with `ACT1_MOBILE_BOX_TOP_MP4` `671.43`
+       (so `LOCAL AI` sits above the lid; wobble and headline sync gates pass) —
+       Canary master PNGs unchanged, rebuilt `--mobile-only` to `?v=51` . Harley
+       `mob_led` `(564.28, 1067.93)` , rebuilt `--mobile-only` to `?v=49` . City
+       mobile bumped to `?v=50` . All three desktop films (`?v=38` City, `?v=37`
+       Canary, `?v=44` Harley) and Hampstead `?v=47` /`?v=48` and Mayfair
+       `?v=36` /`?v=46` remain byte-identical (SHA-256 verified). `js/app.js`
+       script tag `?v=20270102k` .
+     - Recalibrated false-pass `ACT2_KEYBOARD_MOUSE` ROIs (`mouse` on numpad
+       keys, `wood_ref` on stand base/mat/wood edges) across City, Canary,
+       Mayfair and Harley to tight on-object rectangles verified via `read` on
+       native overlays; since `ACT2_KEYBOARD_MOUSE` is checker-only, desktop
+       films needed no rebuild. Added `wood_ref` pairwise non-overlap,
+       `min_mouse_vs_ref_ratio` (default 1.2) and
+       `check_cross_scene_mobile_geometry_locks` to
+       `verify_hero_image_consistency.py` (`RESULT: PASS`), `verify_site.py`
+       pass. Verified encoded MP4 pixels with `ffmpeg` decode and live Chromium
+       at 1920×930 desktop, 390×844 mobile and Pixel 7 412×915. Rules and all
+       Policy 8 docs updated in the same commit (including binding
+       proportion/ROI rule in `AGENTS.local.md` policy 5 and Rulebook §12).
+     - Skipped external check note (`scripts/verify_legal_compliance.py`, golden
+       master policy 14): fails on this machine independent of this commit — it
+       hard-codes `~/practice-vault` (absent here; the backend repository on
+       this machine is `~/datavault` ) and, when `~/practice-vault` is
+       temporarily symlinked to `~/datavault` , its Gate 2 (`127.0.0.1` default
+       string) and Gate 3 (verbatim refusal phrase) fail against current
+       `datavault` backend code. Gates 1 (licences) and 4 (Caldicott) pass. None
+       of our changed files touch `datavault` backend code.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

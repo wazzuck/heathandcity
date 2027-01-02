@@ -2614,3 +2614,166 @@ Scope discipline: the other four scenes (`city-office`, `canary-wharf-night`,
 `mayfair-evening`, `harley-street-clinic`) were not touched by this commit; the
 cross-scene proportion audit and fixes for them run next per operator's
 follow-up instruction.
+
+---
+
+## Rebuild record — Cross-scene proportion fixes (`?v=50`, `?v=51`, `?v=49`)
+
+Date: 2 January 2027.
+
+Operator instruction (verbatim): after Lease Archive (`hampstead-garden`)
+shipped on `?v=47` /`?v=48` (commit `771b055` ), *"Once finished do the same
+anylsis on the other devices and fix any ratio issues."* Follow-up: *"Once
+finished update the rules and documentation."* Scope: run the same native-pixel
+edge-detection proportion analysis across `city-office` , `canary-wharf-night` ,
+`mayfair-evening` and `harley-street-clinic` (desktop Act 1 vs Act 2, mobile Act
+1 vs Act 2, and cross-form-factor check) and fix confirmed ratio/LED/geometry
+defects, updating all rules and documentation in the same commit.
+
+Method and cross-checks (avoiding false positives): native-pixel Canny/Hough +
+sub-pixel Sobel line fits with sloped-seed constrained intercepts, read-verified
+on 1:1 native edge overlays; interior planar-feature ratios immune to lid depth
+(City vent grille black-slit envelope `H/W` , Canary louvre band `H/W` );
+warm-pixel connected-component LED counting (`R−B` and `R` thresholds) for LED
+count and exact centroids; full-lid homography 3D back-projection with `f`
+sensitivity sweeps (`f` 800–3500 logical px, rejecting AI lids that fail
+rectangle closure) and front-rectangle reprojection error ≤2 px; plus an
+independent Visual Proportion Critic on equal-outer-width matched-baseline
+sheets and tight on-object overlay checks of `ACT2_KEYBOARD_MOUSE` . Oblique
+camera yaw compresses projected `Wf` and inflates `Hb/Wf` while `Hb/W_outer`
+stays constant — this prevented false regeneration of Harley's yawed plates.
+
+Audit findings per scene: (1) `city-office` — desktop Act 1/Act 2 and Act 1
+mobile clean (`Hb_seam/Wf` D-A1 0.222–0.238, D-A2 0.238, M-A1 0.237); mobile Act
+2 was a genuine outlier (`Hb_seam/Wf` 0.275 = +16%, grille black-slit `H/W`
+0.534 vs 0.440–0.466). Also `MOB_LED` (565.27, 1074.21) sat above the real LED
+bead and `ACT2_KEYBOARD_MOUSE` ROIs were false passes. (2) `canary-wharf-night`
+— all four master PNGs match (`H_seam/W` desktop 0.472/0.468, mobile
+0.514/0.504) so no Canary master was regenerated, but mobile Act 1 `mob_hw_box`
+(149.22, 888.92, 588.99, 1181.44) was stale (left x=149.22 sat on window
+mullions/desk 33 px left of true box x=182, top 888.92 sat 51 px above lid back
+940.0), which made the baked `LOCAL AI` cue overlap the box and
+`ACT1_MOBILE_BOX_TOP_MP4` `634.94` sit on the lid rather than above it; plus
+`ACT2_KEYBOARD_MOUSE` mob `wood_ref` touched the monitor stand. (3)
+`mayfair-evening` — proportions clean once yaw and wide-angle perspective are
+accounted for (telephoto `f≥1800` lid-homography `D/W` figures fail rectangle
+closure on AI lids and were discarded); masters and films untouched; only
+`ACT2_KEYBOARD_MOUSE` desk/mob ROIs recalibrated. (4) `harley-street-clinic` —
+chassis proportions clean once yaw is accounted for (`Hb/Wo` 1.44–1.57 across
+all 4), but live mobile Act 2 master had two baked amber lights (extra dot at
+logical (544.0, 1067.4) on cream panel plus groove LED at (564.6, 1068.0)) with
+`mob_led` (544.0, 1064.0) pointing at the extra dot.
+
+Master replacements installed (byte-identical `shutil.copy2` after unlinking any
+symlinks and after `verify_hero_lineage.py` exit 0; SHA-256 of installed master
+equals session PNG SHA-256; backups in
+`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_crossscene_prop_2027_01_02/`
+): (a) `city_office_mobile_4x.png` =
+`city-prop-mob-a2-v2-2027-01-02/turn02_conversation_0.png` (`1530×2720`, chain
+`1 → 2` , `role: conversation` , SHA-256
+`b373a34aa5e670af0adaa5320259a0e325b6fa1cf53e010de30a4504bd8d5105` , 3 critic
+ACCEPTs from `ses_d2b13762effesx97WMGgqD1YqQ` , `ses_d2b137629ffe7JDfw2bIB8ByGJ`
+, `ses_d2b137628ffe5GrP94oZvLL0hL` ; sky MAE vs live 0.66, outside-box MAE 0.96
+with 0% pixels Δ>25). (b) `harley_street_clinic_mobile_4x.png` =
+`harley-ledfix-mob-a2-2027-01-02/turn03_conversation_0.png` (`1530×2720`, chain
+`1 → 2 → 3` , `role: conversation` , SHA-256
+`4cdc11635fba30c85a5d0b1537d0fe06a53e459e09467462391c8897709362f0` , 3 critic
+ACCEPTs from `ses_d2b1f5c4bffe2L7C2MYugyUoLq` , `ses_d2b1f5c4affe90gf3E2W1vzn7D`
+, `ses_d2b1f5c49ffemfeln9sxASzr9f` ; single round groove LED at (564.28,
+1067.93)). Superseded branches never chained into installed ancestry:
+`city-prop-mob-a2-2027-01-02` Turn 2 (close-in sky drift) marked `reject` via
+`nb_hero_session.py reject` (zero critic votes on it);
+`harley-ledfix-mob-a2-2027-01-02` Turn 2 (elongated capsule LED, superseded by
+Turn 3) not marked rejected so Turn 3's `1 → 2 → 3` chain stays clean (zero
+REJECT critic votes on Turn 2).
+
+Constants synced in `scripts/build_hero_demo.py` , `scripts/hero_scenes.py` and
+`js/app.js` : City `MOB_BOX` (523.5, 1027.0, 733.5, 1097.0) and `MOB_LED`
+(560.12, 1081.09) (`MOB_SCR` unchanged (217.41, 865.69, 508.45, 1013.93); City
+`hw_box` /`mob_hw_box` unchanged so `ACT1_DESKTOP_BOX_TOP_MP4` `973.18` and
+`ACT1_MOBILE_BOX_TOP_MP4` `680.9` unchanged). Canary `TWO_SHOT_SCENES`
+`canary-wharf-night` `mob_hw_box` = (182.0, 940.0, 589.0, 1166.0) (`mob_hw_led`
+(451.72, 1029.94) unchanged), `ACT1_MOBILE_BOX_TOP_MP4` = `671.43` (exact
+`round(940.0*960/1344, 2)` ). Harley `NEW_SCENES` `harley-street-clinic`
+`mob_led` = (564.28, 1067.93) (`mob_box` unchanged (506, 961, 571, 1080);
+`ACT1_MOBILE_BOX_TOP_MP4` `529.41` unchanged).
+
+`ACT2_KEYBOARD_MOUSE` full recalibration (checker-only — `grep` proved it is
+consumed solely by `scripts/verify_hero_image_consistency.py` and never by
+`build_hero_demo.py` rendering, so desktop MP4s and desktop `?v=` tags are
+unchanged): City desk `keyboard` (545,646,775,692) / `mouse` (806,649,870,690) /
+`wood_ref` (432,626,520,644) (floors 22.0/16.0/1.40); City mob `keyboard`
+(305,1110,478,1152) / `mouse` (490,1122,533,1158) / `wood_ref`
+(172,1082,268,1098) (22.0/18.0/1.40); Canary mob `keyboard` (112,1098,354,1136)
+/ `mouse` (416,1108,462,1144) / `wood_ref` (140,1152,340,1168) (25.0/20.0/1.35);
+Mayfair desk `keyboard` (550,583,776,599) / `mouse` (807,585,837,601) /
+`wood_ref` (370,582,470,602) (20.0/16.0/1.25); Mayfair mob `keyboard`
+(245,1116,488,1144) / `mouse` (497,1120,533,1144) / `wood_ref` (25,1110,95,1160)
+(20.0/14.0/1.25); Harley desk `keyboard` (514,619,802,640) / `mouse`
+(847,621,893,644) / `wood_ref` (540,649,800,660) (25.0/16.0/1.25); Harley mob
+`keyboard` (178,1090,492,1110) / `mouse` (541,1095,593,1118) / `wood_ref`
+(96,1092,158,1116) (25.0/15.0/1.25). Canary desk and Hampstead desk/mob ROIs
+(already verified on-object) unchanged.
+
+Offline checker enhancements in `scripts/verify_hero_image_consistency.py` : (1)
+`check_act2_keyboard_and_mouse_rule` now requires `wood_ref` inside frame and
+pairwise disjoint with `keyboard` , `mouse` , `box` and `scr` (previously
+`wood_ref` had zero non-overlap checks, letting Canary's `wood_ref` touch the
+monitor stand pass) and adds `min_mouse_vs_ref_ratio` (default `1.2` ) requiring
+`mc >= rc * min_mouse_vs_ref_ratio` so a `mouse` ROI sitting on bare wood fails.
+(2) New `check_cross_scene_mobile_geometry_locks(builder)`
+(`VERIFIED_MOBILE_GEOMETRY_LOCKS` table) locks City `MOB_BOX` /`MOB_LED`, Harley
+`mob_box` /`mob_led` and Canary `mob_hw_box` /`mob_hw_led` to the CV-audited
+tuples within ±0.6 logical px.
+
+Sequential rebuilds (single scene each, `--mobile-only` , never parallel with
+edits): `build_hero_demo.py --scene city-office --mobile-only --jobs 1` (11.9 s)
+→ `hero-office-mobile.mp4` **1,356,476 bytes** (1.356 MB), duration **10.375
+s**, `mob_crf` 20, poster `hero-office-poster-mobile.webp` 79.7 KB;
+`--scene canary-wharf-night --mobile-only --jobs 1` (18.7 s) →
+`hero-canary-wharf-mobile.mp4` **1,234,591 bytes** (1.235 MB), duration
+**9.791667 s**, `mob_crf` 26, poster 111.2 KB;
+`--scene harley-street-clinic --mobile-only --jobs 1` (17.9 s) →
+`hero-harley-street-mobile.mp4` **730,927 bytes** (0.731 MB), duration **9.500
+s**, `mob_crf` 20, poster 26.2 KB. SHA-256 comparison of all 10 MP4s against
+pre-build snapshot (`/tmp/opencode/pre_release_mp4_sha256.json`) proved ONLY the
+three target mobile MP4s changed — every desktop MP4 and Mayfair/Hampstead
+mobile MP4 is byte-identical.
+
+Cache-bust tags (`index.html` and `js/app.js` ): City mobile `srcset` (line
+293), `<source>` (line 316), `mobilePoster` (line 332) and `mobileVideo` (line
+334) bumped from `?v=32` to fresh **`?v=50`** (City desktop stays `?v=38` );
+Canary mobile `mobilePoster` /`mobileVideo` bumped from `?v=39` to fresh
+**`?v=51`** (desktop stays `?v=37` ); Harley mobile `mobilePoster`
+/`mobileVideo` bumped from `?v=45` to fresh **`?v=49`** (desktop stays `?v=44`
+). `js/app.js` `fallbackScene` mobile poster/video bumped to `?v=50` and
+fallback desktop aligned to live `?v=38` . `js/app.js` script tag bumped once to
+**`?v=20270102k`** (`index.html` line 1770).
+
+Verification evidence: (a) `verify_hero_lineage.py` exit **0** on both installed
+new masters before installation (3 distinct critic ACCEPTs on exact SHA-256,
+zero REJECT votes). (b) `verify_hero_image_consistency.py` **`RESULT: PASS`**
+and `verify_site.py` pass, `verify_no_private_data.py` clean.
+(`scripts/verify_legal_compliance.py` is an external backend script that fails
+on this machine independent of this commit: it hard-codes `~/practice-vault`
+which does not exist here — repository is at `~/datavault` — and when pointed at
+`~/datavault` flags backend string conventions in `datavault` code untouched by
+this website repo; documented in `STATUS.md` item 156.) (c) Encoded MP4 pixels
+decoded directly with `ffmpeg` and inspected via `read` : City mobile Act 2 slim
+box with LED glow centred on physical bead above button (no box-top arc),
+skyline intact; Canary mobile Act 1 `LOCAL AI · OFFLINE` legible above lid at
+push 0 and at push-in hold (`t=1.6 s`) with pinpoint glow on LED only; Harley
+mobile Act 2 single groove LED glow on cream tower with blank cream front panel,
+clean Act 1, UI/keyboard/mouse intact. (d) Live Chromium local HTTP Range server
+checks at `1920×930` desktop (serving `?v=38` , `?v=37` , `?v=44` ) and
+`390×844` mobile plus Pixel 7 `412×915` Android user-agent mobile (serving
+`?v=50` , `?v=51` , `?v=49` ) — all expected `?v=` URLs loaded, zero horizontal
+overflow, headline tracking cleanly above callouts.
+
+Active session and handover pointers: installed candidates' session directories
+under `~/.cache/heathandcity-hero-assets/sessions/` are
+`city-prop-mob-a2-v2-2027-01-02/` (`HANDOVER.md` present, active approved = Turn
+2), `harley-ledfix-mob-a2-2027-01-02/` (`HANDOVER.md` present, active approved =
+Turn 3, chain `1 → 2 → 3` ), and master
+`~/.cache/heathandcity-hero-assets/sessions/LATEST_HANDOVER.md` updated with
+this release and full next steps.

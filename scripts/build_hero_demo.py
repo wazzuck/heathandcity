@@ -103,8 +103,10 @@ DESK_SCR = (519.56, 402.21, 825.42, 570.95)
 DESK_BOX = (899.54, 544.02, 1173.04, 640.87)
 DESK_LED = (954.64, 609.0)
 MOB_SCR = (217.41, 865.69, 508.45, 1013.93)
-MOB_BOX = (522.78, 1009.48, 735.25, 1101.39)
-MOB_LED = (565.27, 1074.21)
+# Measured on CV-verified slim mobile Act 2 master (2 Jan 2027,
+# city-prop-mob-a2-v2 turn02) fixing the previous 16% too-tall chassis:
+MOB_BOX = (523.5, 1027.0, 733.5, 1097.0)
+MOB_LED = (560.12, 1081.09)
 
 # Optional panoramic Wes Anderson lateral-pan master for city-office.
 CITY_PANO_NAME = "city_office_pano_4x.png"
@@ -147,22 +149,27 @@ ACT1_PUSH_END_FRAME = 68
 # bare-desk master cannot pass (bare-wood micro-contrast is well
 # below keyboard keycap contrast on every scene).
 ACT2_KEYBOARD_MOUSE = {
+    # All ROIs below were recalibrated on native master pixels
+    # (2 Jan 2027) after an on-object overlay audit found earlier
+    # `mouse` ROIs sitting on keyboard numpad keys or mouse-mat
+    # (false micro-contrast passes) and `wood_ref` touching stand
+    # bases or mats. Each ROI is now strictly on its named object.
     "city-office": {
         "desk": {
-            "keyboard": (258, 640, 412, 686),
-            "mouse": (440, 642, 478, 690),
-            "wood_ref": (265, 700, 415, 712),
-            "min_kbd_contrast": 14.0,
-            "min_mouse_contrast": 10.0,
+            "keyboard": (545, 646, 775, 692),
+            "mouse": (806, 649, 870, 690),
+            "wood_ref": (432, 626, 520, 644),
+            "min_kbd_contrast": 22.0,
+            "min_mouse_contrast": 16.0,
             "min_kbd_vs_ref_ratio": 1.40,
         },
         "mob": {
-            "keyboard": (150, 1110, 335, 1175),
-            "mouse": (362, 1112, 400, 1175),
-            "wood_ref": (160, 1082, 325, 1094),
-            "min_kbd_contrast": 16.0,
-            "min_mouse_contrast": 22.0,
-            "min_kbd_vs_ref_ratio": 1.05,
+            "keyboard": (305, 1110, 478, 1152),
+            "mouse": (490, 1122, 533, 1158),
+            "wood_ref": (172, 1082, 268, 1098),
+            "min_kbd_contrast": 22.0,
+            "min_mouse_contrast": 18.0,
+            "min_kbd_vs_ref_ratio": 1.40,
         },
     },
     "canary-wharf-night": {
@@ -175,9 +182,9 @@ ACT2_KEYBOARD_MOUSE = {
             "min_kbd_vs_ref_ratio": 1.35,
         },
         "mob": {
-            "keyboard": (132, 1092, 348, 1134),
-            "mouse": (412, 1094, 454, 1134),
-            "wood_ref": (140, 1068, 340, 1082),
+            "keyboard": (112, 1098, 354, 1136),
+            "mouse": (416, 1108, 462, 1144),
+            "wood_ref": (140, 1152, 340, 1168),
             "min_kbd_contrast": 25.0,
             "min_mouse_contrast": 20.0,
             "min_kbd_vs_ref_ratio": 1.35,
@@ -206,37 +213,37 @@ ACT2_KEYBOARD_MOUSE = {
     },
     "mayfair-evening": {
         "desk": {
-            "keyboard": (578, 590, 748, 618),
-            "mouse": (770, 590, 798, 618),
-            "wood_ref": (578, 574, 748, 582),
+            "keyboard": (550, 583, 776, 599),
+            "mouse": (807, 585, 837, 601),
+            "wood_ref": (370, 582, 470, 602),
+            "min_kbd_contrast": 20.0,
+            "min_mouse_contrast": 16.0,
+            "min_kbd_vs_ref_ratio": 1.25,
+        },
+        "mob": {
+            "keyboard": (245, 1116, 488, 1144),
+            "mouse": (497, 1120, 533, 1144),
+            "wood_ref": (25, 1110, 95, 1160),
             "min_kbd_contrast": 20.0,
             "min_mouse_contrast": 14.0,
             "min_kbd_vs_ref_ratio": 1.25,
         },
-        "mob": {
-            "keyboard": (158, 1110, 405, 1158),
-            "mouse": (428, 1110, 456, 1158),
-            "wood_ref": (100, 1115, 148, 1155),
-            "min_kbd_contrast": 16.0,
-            "min_mouse_contrast": 25.0,
-            "min_kbd_vs_ref_ratio": 1.40,
-        },
     },
     "harley-street-clinic": {
         "desk": {
-            "keyboard": (536, 612, 724, 652),
-            "mouse": (744, 616, 768, 652),
-            "wood_ref": (536, 594, 724, 604),
+            "keyboard": (514, 619, 802, 640),
+            "mouse": (847, 621, 893, 644),
+            "wood_ref": (540, 649, 800, 660),
             "min_kbd_contrast": 25.0,
-            "min_mouse_contrast": 25.0,
+            "min_mouse_contrast": 16.0,
             "min_kbd_vs_ref_ratio": 1.25,
         },
         "mob": {
-            "keyboard": (210, 1094, 442, 1142),
-            "mouse": (460, 1096, 484, 1140),
-            "wood_ref": (212, 1078, 440, 1088),
+            "keyboard": (178, 1090, 492, 1110),
+            "mouse": (541, 1095, 593, 1118),
+            "wood_ref": (96, 1092, 158, 1116),
             "min_kbd_contrast": 25.0,
-            "min_mouse_contrast": 25.0,
+            "min_mouse_contrast": 15.0,
             "min_kbd_vs_ref_ratio": 1.25,
         },
     },
@@ -306,7 +313,12 @@ TWO_SHOT_SCENES = {
         # canary-mob-bright-act1-2027-01-02, 2 Jan 2027 — lifted for
         # 50% phone brightness on the flat-frontal master).
         # Logical 756x1344 coords measured on 1530x2720.
-        "mob_hw_box": (149.22, 888.92, 588.99, 1181.44),
+        # True outer chassis bounds remeasured on the native 1530x2720
+        # master (2 Jan 2027) — the earlier box (149.22, 888.92, 588.99,
+        # 1181.44) sat 33 logical px left of the box on window/desk and
+        # 51 px above the lid on window mullions. New bounds pass all
+        # native share gates and smooth_zoom monotonic wobble check.
+        "mob_hw_box": (182.0, 940.0, 589.0, 1166.0),
         "mob_hw_led": (451.72, 1029.94),
         "act1_breath": 0.1304,
         "mob_act1_breath": 0.1304,

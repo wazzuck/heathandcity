@@ -157,6 +157,31 @@ supplies them. Renumbering below is local to this file.
      screen rectangle. A bare desk with only a monitor
      and appliance fails this rule. Verified in
      `scripts/verify_hero_image_consistency.py`.
+    - **Cross-scene chassis proportion and on-object ROI rule (operator, 2
+      January 2027: *"Once finished do the same anylsis on the other devices and
+      fix any ratio issues"*):** (a) Verify proportions across acts and form
+      factors on native master pixels by edge detection (Canny/Hough + sub-pixel
+      Sobel line fits and consistent interior-feature ratios such as
+      seam-to-bottom body height divided by front-face width, or grille
+      black-slit `H/W`), never by builder `box` constants or 2D bounding `W/H`
+      alone. Before regenerating a plate for an alleged ratio mismatch, account
+      for camera yaw and elevation (an oblique view compresses projected front
+      width `Wf` and inflates `Hb/Wf` while `Hb/W_outer` stays constant) and
+      discard non-perspective AI lid planes. Only regenerate masters with a
+      confirmed 3D ratio mismatch; never restyle clean products.
+    - (b) Every `ACT2_KEYBOARD_MOUSE` ROI (`keyboard`, `mouse` and `wood_ref`)
+      must sit strictly on its named object verified on an annotated
+      native-pixel overlay (`read` inspection) — never `mouse` on keyboard
+      numpad keys or `keyboard` on desk/mouse-mat. All three ROIs must be
+      pairwise disjoint and clear of `box` and `scr`; `mouse` must also exceed
+      `wood_ref` micro-contrast by `min_mouse_vs_ref_ratio` (default 1.2).
+      `ACT2_KEYBOARD_MOUSE` is checker-only — recalibrating ROIs alone never
+      requires a film rebuild.
+    - (c) Each appliance must carry exactly one LED matching its sibling plates
+      (position, round bead shape and groove/panel placement); `box` and `led`
+      constants must be measured on physical body edges and the bright LED bead
+      (never on a power-button rim glint or an extra baked dot) and updated in
+      the same commit as the master.
 
 6. **Image-generation session state and handover notes (binding).**
    - Standing operator instruction (1 January 2027): when

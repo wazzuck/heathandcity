@@ -331,7 +331,7 @@ function initCinemaOpener() {
   // two copies describe the same pixels.
   const ACT1_MOBILE_BOX_TOP_MP4 = {
     "city-office": 680.9,
-    "canary-wharf-night": 634.94,
+    "canary-wharf-night": 671.43,
     "hampstead-garden": 686.74,
     "mayfair-evening": 619.54,
     "harley-street-clinic": 529.41
@@ -438,10 +438,10 @@ function initCinemaOpener() {
 
   const fallbackScene = {
     id: "city-office",
-    desktopPoster: "img/hero-office-poster-desktop.webp?v=32",
-    mobilePoster: "img/hero-office-poster-mobile.webp?v=32",
-    desktopVideo: "img/hero-office-desktop.mp4?v=32",
-    mobileVideo: "img/hero-office-mobile.mp4?v=32",
+    desktopPoster: "img/hero-office-poster-desktop.webp?v=38",
+    mobilePoster: "img/hero-office-poster-mobile.webp?v=50",
+    desktopVideo: "img/hero-office-desktop.mp4?v=38",
+    mobileVideo: "img/hero-office-mobile.mp4?v=50",
     alt:
       "Sunlit City of London executive office with a bespoke " +
       "dark-bronze and fluted smoked-walnut local AI appliance " +

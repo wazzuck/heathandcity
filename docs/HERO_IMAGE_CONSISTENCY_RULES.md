@@ -424,11 +424,11 @@ box extents on the encoded MP4s):
 
 | Scene | Box width | Box height | Centre x | Top | Bottom | Live desktop / mobile `?v=` |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `city-office` | 35.20% | 17.65% | 49.97% | 67.58% | 85.23% | `?v=38` / `?v=32` |
-| `canary-wharf-night` | 23.51% | 19.94% | 49.89% | 67.92% | 87.86% | `?v=37` / `?v=39` |
+| `city-office` | 35.20% | 17.65% | 49.97% | 67.58% | 85.23% | `?v=38` / `?v=50` |
+| `canary-wharf-night` | 23.51% | 19.94% | 49.89% | 67.92% | 87.86% | `?v=37` / `?v=51` |
 | `hampstead-garden` | 24.54% | 20.98% | 49.96% | 64.28% | 85.26% | `?v=47` / `?v=48` |
 | `mayfair-evening` | 31.77% | 25.93% | 50.35% | 57.24% | 83.17% | `?v=36` / `?v=46` |
-| `harley-street-clinic` | 15.09% | 41.99% | 49.95% | 43.10% | 85.10% | `?v=44` / `?v=45` |
+| `harley-street-clinic` | 15.09% | 41.99% | 49.95% | 43.10% | 85.10% | `?v=44` / `?v=49` |
 
 Earlier 31 December 2026 measurements (`30.5%`, `19.9%`,
 `22.5%`, `37.6%`, `15.0%` widths) were superseded by the
@@ -804,8 +804,8 @@ stale after the 1–2 January mobile plate revisions). All five scenes pass the
 native mobile gates (rules 1 to 4 and the native share ranges in
 `scripts/verify_hero_image_consistency.py`):
 
-- `canary-wharf-night`: `mob_hw_box` (149.22, 888.92, 588.99, 1181.44);
-`mob_hw_led` (451.72, 1029.94); width 58.17%, height 21.76%, centre 48.82%.
+- `canary-wharf-night` : `mob_hw_box` (182.0, 940.0, 589.0, 1166.0);
+  `mob_hw_led` (451.72, 1029.94); width 53.84%, height 16.82%, centre 50.99%.
 
 - `hampstead-garden`: `mob_hw_box` (83.65, 1000.9, 672.53, 1265.67);
 `mob_hw_led` (633.49, 1143.44); width 77.89%, height 19.70%, centre 50.01%.
@@ -877,11 +877,12 @@ the mobile whip-pan shows no brightness jump, and the no-blurred-band
 `top_strip_mae` gate (≥20.0 against `make_blurred_room_backdrop(mob_base)`) must
 still pass (20.815 measured after the Turn 7 ceiling soffit shadow refinement).
 
-Current Canary mobile reference values on `?v=39` (centroids measured on the
-relit masters): `mob_hw_box` = `(149.22, 888.92, 588.99, 1181.44)`, `mob_hw_led`
-= `(451.72, 1029.94)`, `mob_scr` = `(70.40, 798.15, 437.49, 1007.43)`, `mob_box`
-= `(480.78, 940.31, 710.54, 1099.91)`, `mob_led` = `(685.13, 1002.75)`,
-`ACT1_MOBILE_BOX_TOP_MP4` = `634.94`.
+Current Canary mobile reference values on `?v=51` (master PNGs unchanged from
+the `?v=39` relit pair; `mob_hw_box` remeasured on true outer chassis bounds):
+`mob_hw_box` = (182.0, 940.0, 589.0, 1166.0), `mob_hw_led` = (451.72, 1029.94),
+`mob_scr` = (70.40, 798.15, 437.49, 1007.43), `mob_box` = (480.78, 940.31,
+710.54, 1099.91), `mob_led` = (685.13, 1002.75), `ACT1_MOBILE_BOX_TOP_MP4` =
+671.43.
 
 
 **Mayfair (`mayfair-evening`) mobile Act 1 brightness and pinpoint glow rule
@@ -1273,8 +1274,8 @@ and to each other scene mobile room master.
 City-office reference values (logical units):
 
 - `MOB_SCR` (217.41, 865.69, 508.45, 1013.93).
-- `MOB_BOX` (522.78, 1009.48, 735.25, 1101.39).
-- `MOB_LED` (565.27, 1074.21), inside `MOB_BOX`.
+- `MOB_BOX` (523.5, 1027.0, 733.5, 1097.0).
+- `MOB_LED` (560.12, 1081.09), inside `MOB_BOX` (LED bead above power button).
 
 ---
 
@@ -2821,3 +2822,106 @@ below are enforced in code and bind every session and subagent
    and cyan `hw_led` overlay before acceptance (section 11),
    never trusting exit code 0 alone without visual overlay
    confirmation.
+
+---
+
+## 12. Cross-scene proportion, single-LED and on-object ROI rules (2 Jan 2027)
+
+**Rule 1 — Multi-landmark CV proportion verification with yaw awareness.**
+Operator instruction (verbatim): *"Once finished do the same anylsis on the
+other devices and fix any ratio issues."* Following the Lease Archive
+(`hampstead-garden`) audit, the same native-pixel edge-detection audit ran on
+`city-office` , `canary-wharf-night` , `mayfair-evening` and
+`harley-street-clinic` . Never judge proportions from declared `box` tuples, 2D
+bounding `W/H` alone, or hand-guessed verticals that latch onto LED grooves or
+grille ribs. Combine: (a) front body height below parting seam divided by
+front-face width (`Hb/Wf`), (b) interior planar-feature ratios on one plane
+(City vent grille black-slit envelope `H/W` , Canary louvre `H/W` , Harley
+`Hb/W_outer` ), and (c) front-plane homography rectification with focal
+sensitivity (`f` 800–3500 logical px — AI lids often fail rectangle closure, so
+weight front-plane ratios over lid `D/W` ). Oblique yaw compresses projected
+`Wf` and inflates `Hb/Wf` while `Hb/W_outer` stays constant — never regenerate a
+plate for yaw-only differences, and never restyle clean product finishes.
+
+**Rule 2 — Per-scene audit outcomes and canonical ratios.**
+
+- `city-office` : canonical `Hb_seam/Wf` 0.237 (`M-A1`) and 0.238 (`D-A2`),
+  grille black-slit `H/W` 0.440–0.466. Desktop A1/A2 clean (not regenerated).
+  Prior live mobile Act 2 was an outlier (`Hb_seam/Wf` 0.275, grille `H/W`
+  0.534). Replaced with `city-prop-mob-a2-v2-2027-01-02` `turn02` (SHA-256
+  `b373a34aa5e670af0adaa5320259a0e325b6fa1cf53e010de30a4504bd8d5105` , chain
+  `1 → 2` ): `MOB_BOX` `(523.5, 1027.0, 733.5, 1097.0)` , `MOB_LED`
+  `(560.12, 1081.09)` (bead above power button), `MOB_SCR`
+  `(217.41, 865.69, 508.45, 1013.93)` unchanged; mobile `?v=50` (`?v=32`
+  superseded), desktop stays `?v=38` .
+
+- `canary-wharf-night` : all four master PNGs match (`H_seam/W` desktop
+  0.472/0.468, mobile 0.514/0.504) — do NOT regenerate Canary masters. Stale
+  `mob_hw_box` `(149.22, 888.92, 588.99, 1181.44)` sat 33 logical px left of and
+  51 px above the true chassis on window mullions, causing `LOCAL AI` to overlap
+  the box: corrected to `(182.0, 940.0, 589.0, 1166.0)` with
+  `ACT1_MOBILE_BOX_TOP_MP4` `671.43` (exact `round(940.0*960/1344, 2)` ). Mobile
+  rebuilt `--mobile-only` to `?v=51` (`?v=39` superseded for mobile); desktop
+  `?v=37` untouched.
+
+- `mayfair-evening` : proportions clean once wide-angle yaw is accounted for
+  (`D-A1` left/right heights 170/149 px explains apparent height difference at
+  telephoto `f≥1800` grids where AI lid homographies fail closure by >700 px).
+  Do not regenerate Mayfair masters on telephoto-grid `D/W` figures. Live
+  `?v=36` desktop and `?v=46` mobile unchanged; only `ACT2_KEYBOARD_MOUSE` ROIs
+  recalibrated.
+
+- `harley-street-clinic` : `Hb/W_outer` is 1.51, 1.50, 1.44 and 1.57 across
+  D-A1, D-A2, M-A1, M-A2 — one slender tower chassis (`Hb/Wf` variation is yaw).
+  Genuine defect on old live mobile Act 2 (`?v=45`): two baked amber lights
+  (extra dot at logical `(544.0, 1067.4)` on cream panel plus groove LED at
+  `(564.6, 1068.0)` ) with `mob_led` `(544.0, 1064.0)` firing on the extra dot.
+  Fixed with `harley-ledfix-mob-a2-2027-01-02` `turn03` (SHA-256
+  `4cdc11635fba30c85a5d0b1537d0fe06a53e459e09467462391c8897709362f0` , chain
+  `1 → 2 → 3` ): one round warm-amber groove bead at `mob_led`
+  `(564.28, 1067.93)` , `mob_box` unchanged `(506, 961, 571, 1080)` ,
+  `ACT1_MOBILE_BOX_TOP_MP4` unchanged `529.41` . Mobile rebuilt `--mobile-only`
+  to fresh `?v=49` ; desktop `?v=44` untouched.
+
+**Rule 3 — Exactly one LED bead and exact `led` placement.** Each appliance must
+carry one LED matching its siblings' placement and round bead shape (Harley:
+right vertical groove, cream panel blank; City: tiny bead above power button).
+Count warm clusters (`R−B > 55–60`, `R > 110` ) inside the appliance body on
+native pixels to prove count = 1. Measure `led` on the bright bead centroid and
+verify with a crosshair `read` crop — never on a power-button rim glint or an
+extra baked dot.
+
+**Rule 4 — On-object `ACT2_KEYBOARD_MOUSE` ROIs.** `ACT2_KEYBOARD_MOUSE` is
+consumed only by `verify_hero_image_consistency.py` (never by film rendering),
+so recalibrating ROIs requires no MP4 rebuild. Prior ROIs had false passes
+(`mouse` on keyboard numpad/key edges on City mobile, Mayfair and Harley; City
+desk `keyboard` on wood/coaster; Canary mob `wood_ref` on stand base). Enforced
+offline in `check_act2_keyboard_and_mouse_rule` : (a) `keyboard` , `mouse` and
+`wood_ref` all inside frame, **pairwise disjoint** and disjoint from `box` and
+`scr` (`wood_ref` included); (b) honest `min_mouse_contrast` floors calibrated
+on smooth mouse bodies (micro-contrast ~17–31 vs keys 40–80 and wood 8–17); (c)
+`min_mouse_vs_ref_ratio` (default `1.2` ) requiring
+`mc >= rc * min_mouse_vs_ref_ratio` so a `mouse` ROI on bare wood fails. Verify
+every ROI set with `read` on annotated native-pixel overlays.
+
+**Rule 5 — Preventing `--ref-image` background pull on room-preserving
+`converse` edits.** Passing a full-frame Act 1 photograph as a second
+`--ref-image` when editing an Act 2 room pulls Act 1's skyline/sky into Act 2's
+window (observed on City v1 `turn02` : sky MAE 42.9 vs live — rejected and
+`reject` ed). Instead: root Turn 1 on the exact live Act 2 master at
+`thinking: high` ; pass only an isolated device-on-neutral-grey reference card
+via `--ref-image` (no background sky); instruct the model explicitly to keep
+sky/clouds/buildings/monitor/stand/cup/keyboard/mouse/desk identical to Turn 1;
+and gate native MAE outside a padded target box (< 1.5 MAE and 0% of pixels
+Δ>25, upper-sky MAE < 2) before requesting critic votes.
+
+**Rule 6 — URL tag bump completeness and geometry locks.** In `index.html` ,
+update `srcset` , `<source src>` and `SCENES` `mobilePoster` /`mobileVideo` for
+every rebuilt mobile film, and update `js/app.js` `fallbackScene` mobile URLs
+(aligning fallback desktop to live tag) without extra script-tag bumps. In this
+release: City mobile `?v=32 → ?v=50` , Canary mobile `?v=39 → ?v=51` , Harley
+mobile `?v=45 → ?v=49` ; desktop `?v=38` /`?v=37`/`?v=44` unchanged;
+`js/app.js?v=20270102k` bumped once. `check_cross_scene_mobile_geometry_locks`
+in `verify_hero_image_consistency.py` now locks City `MOB_BOX` /`MOB_LED`,
+Harley `mob_box` /`mob_led` and Canary `mob_hw_box` /`mob_hw_led` to these
+CV-audited values within ±0.6 logical px.

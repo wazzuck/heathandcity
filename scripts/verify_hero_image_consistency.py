@@ -1586,6 +1586,85 @@ HAMPSTEAD_VERIFIED_BOXES = {
 }
 
 
+# Cross-scene native-CV-audited mobile Act 2 and Canary Act 1
+# geometry locks (2 January 2027 cross-scene proportion audit —
+# operator: *"Once finished do the same anylsis on the other
+# devices and fix any ratio issues"*):
+# - `city-office` `MOB_BOX` / `MOB_LED` locked to the CV-verified
+#   slim chassis of `city-prop-mob-a2-v2` `turn02` (the live Act 2
+#   chassis had `Hb/Wf` 0.275 vs canonical 0.237, fixed to ~0.22).
+# - `harley-street-clinic` `mob_box` / `mob_led` locked to the
+#   single round groove-bead LED master of `harley-ledfix-mob-a2`
+#   `turn03` (old master had a second amber dot at (544, 1067) on
+#   the cream panel and `mob_led` pointed at that extra dot).
+# - `canary-wharf-night` `mob_hw_box` locked to true outer chassis
+#   bounds (old stale box x0=149.22 sat on window/desk 33 px left
+#   of the device and top 888.92 sat 51 px above the lid).
+VERIFIED_MOBILE_GEOMETRY_LOCKS = {
+    "city-office": {
+        "kind": "city_mob_box",
+        "box_expected": (523.5, 1027.0, 733.5, 1097.0),
+        "led_expected": (560.12, 1081.09),
+    },
+    "harley-street-clinic": {
+        "kind": "new_scene_mob",
+        "box_expected": (506, 961, 571, 1080),
+        "led_expected": (564.28, 1067.93),
+    },
+    "canary-wharf-night": {
+        "kind": "mob_hw_box",
+        "box_expected": (182.0, 940.0, 589.0, 1166.0),
+        "led_expected": (451.72, 1029.94),
+    },
+}
+
+
+def check_cross_scene_mobile_geometry_locks(builder) -> list:
+    """Verify mobile Act 2 and Canary Act 1 mobile constants stay CV-locked.
+
+    Purpose: fail closed if `MOB_BOX`/`MOB_LED` (`city-office`),
+    `NEW_SCENES[sid]["mob_box"]`/`["mob_led"]` (Harley) or
+    `mob_hw_box`/`mob_hw_led` (Canary) drift away from the exact
+    tuples verified by native Canny/Sobel edge detection and
+    3-critic proportion review. Tolerance 0.6 logical px (builder
+    rounding safe, stale/off-LED values rejected).
+    Args:
+        builder: imported `scripts/build_hero_demo.py` module.
+    Returns:
+        List of failure label strings (empty on pass).
+    """
+    failures = []
+    cfg_city = builder.TWO_SHOT_SCENES.get("city-office", {})
+    for sid, spec in VERIFIED_MOBILE_GEOMETRY_LOCKS.items():
+        kind = spec["kind"]
+        if kind == "city_mob_box":
+            act_box = getattr(builder, "MOB_BOX", None)
+            act_led = getattr(builder, "MOB_LED", None)
+        elif kind == "new_scene_mob":
+            ncfg = getattr(builder, "NEW_SCENES", {}).get(sid, {})
+            act_box = ncfg.get("mob_box")
+            act_led = ncfg.get("mob_led")
+        else:
+            cfg = builder.TWO_SHOT_SCENES.get(sid, {})
+            act_box = cfg.get("mob_hw_box")
+            act_led = cfg.get("mob_hw_led")
+        exp_box, exp_led = spec["box_expected"], spec["led_expected"]
+        for label, act, exp in (("box", act_box, exp_box), ("led", act_led, exp_led)):
+            if not act or len(act) != len(exp):
+                print(f"[FAIL] {sid} mobile {label} missing or malformed: {act}")
+                failures.append(f"{sid} mobile {label} malformed")
+                continue
+            max_d = max(abs(float(a) - float(e)) for a, e in zip(act, exp))
+            ok = max_d <= 0.6
+            print(
+                f"[{'PASS' if ok else 'FAIL'}] {sid} mobile {label} matches "
+                f"CV-audited value (max delta {max_d:.2f} logical px <= 0.6)"
+            )
+            if not ok:
+                failures.append(f"{sid} mobile {label} deviates from CV audit")
+    return failures
+
+
 def check_hampstead_act_pair_proportions(builder, assets_dir: Path) -> list:
     """Verify Lease Archive keeps its forensic-CV-verified proportions.
 
@@ -1730,15 +1809,28 @@ def check_act2_keyboard_and_mouse_rule(
                     and r1[1] < r2[3] and r1[3] > r2[1]
                 )
 
-            kb, ms = spec["keyboard"], spec["mouse"]
+            # Operator cross-scene audit (2 January 2027): a
+            # `mouse` ROI sitting on keyboard numpad keys or a
+            # `wood_ref` ROI touching stand bases/keyboards gave
+            # false-pass contrast. Require all three ROIs to sit
+            # wholly inside frame and be pairwise disjoint and
+            # disjoint from `scr` and `box` (`wood_ref` included).
+            kb, ms, wr = spec["keyboard"], spec["mouse"], spec["wood_ref"]
             geom_ok = (
                 kb[0] >= 0 and kb[2] <= lw and kb[1] >= 0 and kb[3] <= lh
                 and ms[0] >= 0 and ms[2] <= lw and ms[1] >= 0 and ms[3] <= lh
+                and wr[0] >= 0 and wr[2] <= lw and wr[1] >= 0 and wr[3] <= lh
                 and not overlaps(kb, scr) and not overlaps(ms, scr)
+                and not overlaps(wr, scr)
                 and not overlaps(kb, box) and not overlaps(ms, box)
-                and not overlaps(kb, ms)
+                and not overlaps(wr, box)
+                and not overlaps(kb, ms) and not overlaps(kb, wr)
+                and not overlaps(ms, wr)
             )
-            print(f"[{'PASS' if geom_ok else 'FAIL'}] {label} clear of screen/box")
+            print(
+                f"[{'PASS' if geom_ok else 'FAIL'}] {label} "
+                f"clear of screen/box/pairwise overlap"
+            )
             if not geom_ok:
                 failures.append(f"{label} overlap")
 
@@ -1751,15 +1843,18 @@ def check_act2_keyboard_and_mouse_rule(
             kc = _patch_micro_contrast(rgb, kb, lw, lh)
             mc = _patch_micro_contrast(rgb, ms, lw, lh)
             rc = _patch_micro_contrast(rgb, spec["wood_ref"], lw, lh)
+            min_mouse_vs_ref = float(spec.get("min_mouse_vs_ref_ratio", 1.2))
             pix_ok = (
                 kc >= spec["min_kbd_contrast"]
                 and mc >= spec["min_mouse_contrast"]
                 and kc >= rc * spec["min_kbd_vs_ref_ratio"]
+                and mc >= rc * min_mouse_vs_ref
             )
             print(
                 f"[{'PASS' if pix_ok else 'FAIL'}] {label} pixels: "
                 f"kbd={kc:.1f} (>={spec['min_kbd_contrast']}), "
-                f"mouse={mc:.1f} (>={spec['min_mouse_contrast']}), "
+                f"mouse={mc:.1f} (>={spec['min_mouse_contrast']}, "
+                f"{mc / max(1e-6, rc):.2f}x ref >={min_mouse_vs_ref}), "
                 f"wood_ref={rc:.1f}"
             )
             if not pix_ok:
@@ -2101,6 +2196,7 @@ def main(argv=None):
         failures.extend(check_canary_single_brief_led_pulse(builder_text, ns))
         failures.extend(check_smooth_mobile_act1_no_wobble(builder_text, ns))
         failures.extend(check_hampstead_act_pair_proportions(builder, assets_dir))
+        failures.extend(check_cross_scene_mobile_geometry_locks(builder))
     except Exception as error:
         print(f"[FAIL] canary single-brief check error: {error}")
         failures.append("canary single-brief check error")

@@ -834,3 +834,46 @@ fixed before `record-critic` so zero REJECT votes landed on the hash); (b)
 duplicate `desk_crf` dict keys in `TWO_SHOT_SCENES` (`31` followed by `27` meant
 Python silently kept `27` and the MP4 byte size did not change) — check
 effective `TWO_SHOT_SCENES[sid]["desk_crf"]` value after editing.
+
+### 10.11 Cross-scene proportion audits, LED bead checks and background pull
+
+Avoid three 2D measurement traps that produced false ratio-mismatch signals
+until cross-checked (2 January 2027): (1) fitting sloped lines (Canary and
+Harley edges slope 2.5°–5.2°) in windows too narrow horizontally for the line to
+pass through both ends; (2) unconstrained vertical `argmax` searches latching
+onto internal LED grooves or grille ribs instead of outer body corners (use
+non-parallel edge intersections such as front seam line ∩ side seam line, since
+the parting seam wraps continuously around the corner); and (3) intersecting two
+short nearly parallel lines 100 px long to find a vanishing point (lands 100,000
+px away and turns 0.1° slope noise into 40% ratio swings). Use interior planar
+feature ratios (`Hb/W_outer`, grille black-slit `H/W` ) and multi-`f`
+front-plane homographies instead.
+
+Correct for camera yaw before declaring a height mismatch: rotating a box more
+obliquely compresses projected front width `Wf` (`cos yaw`) and inflates `Hb/Wf`
+by 20–35% while `Hb/W_outer` stays constant (on Harley `Hb/W_outer` was
+1.44–1.57 across all four poses while raw `Hb/Wf` ranged 1.85–2.60). Only
+regenerate masters when `Hb/W_outer` or `f` -invariant front-plane rectified
+`H/W` also disagrees beyond pose tolerance.
+
+Prevent `--ref-image` background pull on `converse` room edits:
+`thinking: minimal` on Turn 1 root anchoring altered clouds (sky MAE 24–27 vs
+live), and passing a full-frame Act 1 hero photo as a second `--ref-image` to
+Turn 2 pulled Act 1's close-in skyline into Act 2's window (sky MAE 42.9, Critic
+2 REJECT, turn `reject` ed). Reliable recipe: Turn 1 at `thinking: high` on the
+exact live master; Turn 2 `--ref-image` carrying only the isolated object on a
+neutral grey matte card; explicit prompt list of scene elements that must remain
+identical to Turn 1; and native MAE gates on sky (<2) and outside-target pixels
+(<1.5, 0% Δ>25) before critic review.
+
+Count LEDs and separate LED bead from button rim: a tower had a second baked
+amber dot that `mob_led` pointed at, glowing on the wrong spot. On a
+power-button-plus-LED assembly, averaging warm pixels over a 20×20 px window
+mixes the round power button's rim glint with the tiny LED above it — locate the
+bright bead peak locally and verify `mob_led` with a crosshair `read` overlay.
+
+Audit `ACT2_KEYBOARD_MOUSE` with `read` overlays, never micro-contrast alone:
+high mouse micro-contrast usually meant the ROI sat on keyboard numpad keys.
+Smooth mouse bodies measure ~17–31 Laplacian micro-contrast, keys 40–80, bare
+wood 8–17 — use honest `min_mouse_contrast` floors plus `min_mouse_vs_ref_ratio`
+(≥1.2) and pairwise `wood_ref` non-overlap.

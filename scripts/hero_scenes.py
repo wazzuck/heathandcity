@@ -263,7 +263,7 @@ NEW_SCENES: Dict[str, dict] = {
         "desk_led": (947.6, 583.04),
         "mob_scr": (188, 724, 567, 942),
         "mob_box": (506, 961, 571, 1080),
-        "mob_led": (544.0, 1064.0),
+        "mob_led": (564.28, 1067.93),
         "desk_pad_x": 112.0,
         "mob_pad_w": 24.0,
         "out_prefix": "hero-harley-street",
