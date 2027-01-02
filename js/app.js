@@ -332,7 +332,7 @@ function initCinemaOpener() {
   const ACT1_MOBILE_BOX_TOP_MP4 = {
     "city-office": 680.9,
     "canary-wharf-night": 634.94,
-    "hampstead-garden": 714.93,
+    "hampstead-garden": 686.74,
     "mayfair-evening": 619.54,
     "harley-street-clinic": 529.41
   };
@@ -348,7 +348,7 @@ function initCinemaOpener() {
   const ACT1_DESKTOP_BOX_TOP_MP4 = {
     "city-office": 973.18,
     "canary-wharf-night": 978.1,
-    "hampstead-garden": 989.64,
+    "hampstead-garden": 925.62,
     "mayfair-evening": 824.29,
     "harley-street-clinic": 620.7
   };

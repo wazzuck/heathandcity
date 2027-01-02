@@ -80,7 +80,7 @@ Each entry must record, in this order:
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `city-office` | `city_office_hw_hero_4x.png` | `city_office_hw_mob_4x.png` | `city_office_desktop_4x.png` | `city_office_mobile_4x.png` | Act 1 desktop brief §4.2; current values for all plates in §3.1 |
 | `canary-wharf-night` | `canary_wharf_night_hw_hero_4x.png` | `canary_wharf_night_hw_mob_4x.png` | `canary_wharf_night_desktop_4x.png` | `canary_wharf_night_mobile_4x.png` | Desktop history in §4/§4.0 (current state note at top of §4 governs); mobile Act 1 & Act 2 brightness/motion state and all live values in §3.1 |
-| `hampstead-garden` | `hampstead_garden_hw_hero_4x.png` | `hampstead_garden_hw_mob_4x.png` | `hampstead_garden_desktop_4x.png` | `hampstead_garden_mobile_4x.png` | Act 1 desktop and Act 2 framing brief §4.3; current values in §3.1 |
+| `hampstead-garden` | `hampstead_garden_hw_hero_4x.png` | `hampstead_garden_hw_mob_4x.png` | `hampstead_garden_desktop_4x.png` | `hampstead_garden_mobile_4x.png` | Act 1 and Act 2 brushed-silver and CV proportion brief §4.3; current values in §3.1 |
 | `mayfair-evening` | `mayfair_evening_hw_hero_4x.png` | `mayfair_evening_hw_mob_4x.png` | `mayfair_evening_desktop_4x.png` | `mayfair_evening_mobile_4x.png` | Act 1 desktop scale brief §4.4; current values in §3.1 |
 | `harley-street-clinic` | `harley_street_clinic_hw_hero_4x.png` | `harley_street_clinic_hw_mob_4x.png` | `harley_street_clinic_desktop_4x.png` | `harley_street_clinic_mobile_4x.png` | Act 1 angle/proportion/strip and Act 2 LED brief §4.5; current values in §3.1 |
 
@@ -102,7 +102,7 @@ coordinates use 756×1344.
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `city-office` | 5440×3060 / 5440×3060 | (435.07, 510.92, 908.19, 644.33) | (482.26, 588.0) | 35.20% × 17.65% | 49.97% / 85.23% | `DESK_SCR` (519.56, 402.21, 825.42, 570.95); `DESK_BOX` (899.54, 544.02, 1173.04, 640.87) |
 | `canary-wharf-night` | 5376×3024 / 5440×3060 | (512.5, 513.5, 828.5, 664.25) | (710.97, 561.4) | 23.51% × 19.94% | 49.89% / 87.86% | `desk_scr` (492.0, 329.0, 852.0, 553.5); `desk_box` (888.0, 511.5, 1149.25, 652.5); `desk_led` (1123.25, 554.34) |
-| `hampstead-garden` | 5440×3060 / 5440×3060 | (500.05, 519.56, 846.92, 642.6) | (825.67, 581.33) | 25.81% × 16.28% | 50.11% / 85.00% | `desk_scr` (498.0, 333.0, 843.0, 529.0); `desk_box` (874.0, 528.0, 1047.0, 607.0); `desk_led` (1033.0, 581.0) |
+| `hampstead-garden` | 5440×3060 / 5440×3060 | (506.45, 485.95, 835.75, 644.58) | (808.9, 580.6) | 24.54% × 20.98% | 49.96% / 85.26% | `desk_scr` (498.0, 333.0, 843.0, 529.0); `desk_box` (875.32, 528.53, 1048.43, 614.89); `desk_led` (1024.4, 584.4) |
 | `mayfair-evening` | 5376×3024 / 5376×3024 | (463.25, 432.75, 890.25, 628.75) | (845.38, 497.72) | 31.77% × 25.93% | 50.35% / 83.17% | `desk_scr` (493, 288, 849, 490); `desk_box` (848, 514, 978, 577); `desk_led` (960.0, 544.0) |
 | `harley-street-clinic` | 5440×3060 / 5440×3060 | (569.96, 325.87, 772.8, 643.34) | (755.44, 596.1) | 15.09% × 41.99% | 49.95% / 85.10% | `desk_scr` (471, 267, 872, 495); `desk_box` (877, 481, 956, 604); `desk_led` (947.6, 583.04) |
 
@@ -112,13 +112,13 @@ Live URL cache tags and motion/glow settings:
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `city-office` | 38 | 32 | 973.18 | 680.9 | `halo` / default pulse | `smooth_zoom` False, `act1_breath` 0.1304 |
 | `canary-wharf-night` | 37 | 39 | 978.1 | 634.94 | `pinpoint` / `single_brief`, `led_ripples` False | `smooth_zoom` True (mobile Act 1 uses `_act1_mobile_smooth_crop`) |
-| `hampstead-garden` | 39 | 18 | 989.64 | 714.93 | `halo` / default | `smooth_zoom` True, `zoom_sharpen_strong` True |
+| `hampstead-garden` | 47 | 48 | 925.62 | 686.74 | `halo` (all scenes unchanged glow) | `smooth_zoom` True, `zoom_sharpen_strong` True, `desk_crf` 31 |
 | `mayfair-evening` | 36 | 46 | 824.29 | 619.54 | `pinpoint` mobile / `halo` desktop | `smooth_zoom` False |
 | `harley-street-clinic` | 44 | 45 | 620.7 | 529.41 | `pinpoint`, `led_ripples` False, `act2_led_glow` True | `smooth_zoom` False |
 
-`js/app.js` script tag: `js/app.js?v=20270102i`. Encoding CRF:
+`js/app.js` script tag: `js/app.js?v=20270102j`. Encoding CRF:
 `canary-wharf-night` `desk_crf` 29 and `mob_crf` 26; `hampstead-garden`
-`desk_crf` 27; `city-office` `desk_crf` 25; default CRF elsewhere. All desktop
+`desk_crf` 31; `city-office` `desk_crf` 25; default CRF elsewhere. All desktop
 MP4s are below 3.5 MB.
 
 Native mobile masters (`mob_hw_base` and `mob_base`):
@@ -146,8 +146,15 @@ Native mobile masters (`mob_hw_base` and `mob_base`):
   27.1 (≥20). Mobile Act 1 push-in uses `_act1_mobile_smooth_crop` so the zoom
   has zero left-right wobble.
 
-- `hampstead-garden`: `hampstead_garden_hw_mob_4x.png` (1530×2720), `mob_hw_box`
-  (83.65, 1000.9, 672.53, 1265.67), mobile `?v=18`.
+- `hampstead-garden` (mobile `?v=48`): `hampstead_garden_hw_mob_4x.png`
+  (1530×2720 `turn02` of `hamp-canon-mob-a1-v2-2027-01-02`, chain `1 → 2`) and
+  Act 2 `hampstead_garden_mobile_4x.png` (1530×2720 `turn03` of
+  `hamp-canon-mob-a2-v2-2027-01-02`, chain `1 → 3` — Turn 2 rejected outlier
+  excluded). `mob_hw_box` `(138.95, 961.43, 615.71, 1210.8)`, `mob_hw_led`
+  `(578.0, 1100.3)`, `ACT1_MOBILE_BOX_TOP_MP4` `686.74`; Act 2 `mob_box`
+  `(476.2, 995.2, 610.0, 1080.1)`, `mob_led` `(597.4, 1056.7)`, `mob_scr` `(108,
+  679, 646, 982)`; recalibrated `ACT2_KEYBOARD_MOUSE` mob ROIs per §4.3. Both
+  pass forensic CV single-chassis measurement.
 
 - `mayfair-evening`: `mayfair_evening_hw_mob_4x.png` (1530×2720 native 2K
   `conversation` `turn06_conversation_0.png` from session
@@ -572,13 +579,120 @@ Current-state brief maintained 2 January 2027 under policy 8.
 
 ---
 
-## 4.3 `hampstead-garden` — Lease Archive — Act 1 desktop hero
+## 4.3 `hampstead-garden` — Lease Archive — Brushed-silver Act 1 & Act 2
 
+Current-state brief rewritten 2 January 2027 under policy 8.
 
+1. **Film moment.** Act 1 opening hero on desktop and mobile for Lease Archive
+   (`?scene=hampstead-garden`) with `smooth_zoom` True (sub-pixel float affine
+   `_crop_resize_float` on desktop; `_act1_mobile_smooth_crop` on mobile Act 1
+   so lateral push-in has zero wobble), then continuous smooth whip-pan to Act 2
+   monitor wake and 60% zoom.
 
-Current-state brief maintained 2 January 2027 under policy 8.
+2. **Master file and size.** Desktop Act 1: `hampstead_garden_hw_hero_4x.png`
+   (**5440×3060** native 4K `turn02_conversation_0.png` from session
+   `hamp-canon-desk-a1-v2-2027-01-02`, chain `1 → 2`, SHA-256
+   `80fc86e853861d1ba068a15116c643ade396523ca3c45424cc05aa94ea31850a`). Desktop
+   Act 2: `hampstead_garden_desktop_4x.png` (**5440×3060**
+   `turn02_conversation_0.png` from `hamp-canon-desk-a2-v2-2027-01-02`, chain `1
+   → 2`, SHA-256
+   `0382c425fef57234700eb28948abc21bc038b4b83c96a4013192ad587ceb9255`). Mobile
+   Act 1: `hampstead_garden_hw_mob_4x.png` (**1530×2720**
+   `turn02_conversation_0.png` from `hamp-canon-mob-a1-v2-2027-01-02`, chain `1
+   → 2`, SHA-256
+   `7ffa6a4a3c639e94c4a1e9b5bcf3ebc997bbd1cafecc6cc7cf5a840296fbdc70`). Mobile
+   Act 2: `hampstead_garden_mobile_4x.png` (**1530×2720**
+   `turn03_conversation_0.png` from `hamp-canon-mob-a2-v2-2027-01-02`, chain `1
+   → 3`, SHA-256
+   `dc46644d66f5f646ee71fe6196a1ddf9ac8060ecc6eecac99cb42159ab1fe743`). All
+   `role: conversation` with wire-verified `previous_interaction_id`, installed
+   byte-identically.
 
+3. **Subject.** One canonical brushed-silver aluminium compact workstation
+   across all four plates: satin brushed silver lid (unclipped RGB ~200–232,
+   smooth quadrilateral plane with gentle sheen), precision lid parting seam,
+   **two vertical oval USB-C ports plus one horizontal SD card slot** on the
+   front-left of the front face (realistic scale: USB-C long side ~4.7–5.2% of
+   front width, SD ~13%), precision intake louvre band along base, and **one
+   small round amber LED** on front-right: `hw_led` `(808.9, 580.6)`, `desk_led`
+   `(1024.4, 584.4)`, `mob_hw_led` `(578.0, 1100.3)`, `mob_led` `(597.4,
+   1056.7)` — all strictly inside their boxes. Glow settings unchanged (`halo`
+   default with `led_ripples` True — operator only asked for physical features
+   and proportions). Zero logos or text.
 
+4. **Camera and composition.** Front-dominant compact workstation pose with
+   narrow rounded left side and shallow level lid band. Verified boxes: `hw_box`
+   = **`(506.45, 485.95, 835.75, 644.58)`** (width **24.54%**, height
+   **20.98%**, centre x **49.96%**, top **64.28%**, bottom **85.26%**),
+   `ACT1_DESKTOP_BOX_TOP_MP4` = **`925.62`**; `mob_hw_box` = **`(138.95, 961.43,
+   615.71, 1210.8)`** (width **63.06%**, height **18.55%**, centre **49.91%**,
+   top **71.53%**), `ACT1_MOBILE_BOX_TOP_MP4` = **`686.74`**; `desk_box` =
+   **`(875.32, 528.53, 1048.43, 614.89)`**, `desk_scr` `(498.0, 333.0, 843.0,
+   529.0)`; `mob_box` = **`(476.2, 995.2, 610.0, 1080.1)`**, `mob_scr` `(108,
+   679, 646, 982)`. Chassis proportion audit (native Canny/Hough + sub-pixel
+   Sobel, independent of lid depth): `desk_a1` `FbH/Fw = 0.289`, `mob_a1`
+   `0.289`, `desk_a2` `0.257`, `mob_a2` `0.257` — one single chassis family.
+
+5. **Background and Act 2 keyboard/mouse.** Desktop pair locked-off: black
+   Crittall steel door/window frames, off-white plaster, brick wall, white
+   roses, birch tree, stone steps, potted eucalyptus and wood desk grain to
+   bottom border (garden kept crisp via `zoom_sharpen_strong` True). Mobile Act
+   1 open-garden hero vs Mobile Act 2 conservatory room (established mobile
+   grammar preserved). Recalibrated tight on-object
+   `ACT2_KEYBOARD_MOUSE["hampstead-garden"]` ROIs so neither ROI straddles
+   keyboard keys: desk `keyboard` `(490, 647, 848, 698)` (contrast 59.55),
+   `mouse` `(882, 649, 948, 702)` (40.88), `wood_ref` `(490, 708, 848, 722)`;
+   mob `keyboard` `(205, 1104, 505, 1158)` (80.13), `mouse` `(540, 1110, 608,
+   1156)` (47.09), `wood_ref` `(200, 1085, 470, 1099)` — all floors pass and
+   zero overlap with boxes or screens.
+
+6. **Light and grade.** Crisp British garden daylight on brushed silver body,
+   soft satin highlight on lid (unclipped, 0% pixels ≥250 on lid), attached
+   natural contact shadow on desk, warm `halo` LED glow on single amber dot.
+   `smooth_zoom` True, `zoom_sharpen_strong` True, `desk_crf` **31** (keeps
+   brushed port/seam detail and sharp garden under 3.5 MB budget: desktop MP4
+   2,633,537 bytes), `mob_crf` **20** (mobile MP4 2,191,486 bytes).
+
+7. **Defects resolved (2 January 2027, Lease Archive only).** (a) *"Unnatural
+   plain white triangle along to top"* on mobile Act 1 — eliminated by smooth
+   quadrilateral satin lid. (b) *"Too featureless, and unnaturally plain"* —
+   added real Mac Studio / Mac mini brushed-metal features (ports, seam, intake
+   louvre) with no logos. (c) *"2 different pairs of sizes masked by 2D edge
+   detection"* — an independent CV audit proved our first draft set had desktop
+   front-body H/W ~0.44 vs mobile ~0.34 (25% 3D chassis split) hidden by
+   bounding `W/H` (2.07 vs 2.27) because lid depth differed; fixed by generating
+   from **one pinhole-projected 3D cuboid** across all four plates and rejecting
+   `mob_a2` `turn02` outlier (`turn03` passed CV). (d) Recalibrated stale
+   keyboard/mouse ROIs after Act 2 layout shift (old mob mouse ROI had sat on
+   keyboard keys).
+
+8. **Forbidden.** White polygon triangle or facet on lid; logos or text; plain
+   featureless slab without port bay/seam/louvre; judging chassis parity by 2D
+   bounding `W/H` alone; running desktop rebuild without removing duplicate
+   `desk_crf` dict keys (`27` silently overrode `31` until removed);
+   desktop-only rebuild when mobile changes or vice versa on a paired chassis
+   update.
+
+9. **Acceptance.** All four masters passed `verify_hero_lineage.py` exit **0**
+   with 3 critic ACCEPTs on each exact SHA-256 and clean `conversation`
+   wire-chained ancestry (rejected turns excluded). Independent Forensic CV
+   agent returned **PASS (one chassis)** on the final four.
+   `verify_hero_image_consistency.py` `RESULT: PASS` (including new
+   `check_hampstead_act_pair_proportions` audit lock and
+   `ACT1_DESKTOP_BOX_TOP_MP4` 925.62 within <0.01 px of JS formula),
+   `verify_site.py` pass. Verified live in Chromium desktop (1920×930) and
+   mobile (390×844) playing `?v=47` and `?v=48`.
+
+10. **Generation notes.** Multi-turn `converse` on Google direct Nano Banana 3
+    via `scripts/nb_hero_session.py` (policy 7, wire `previous_interaction_id`
+    verified on wire on every turn, rejected branches never chained). Painted 3D
+    pinhole cuboid cards and CC-licensed real Mac Studio/Mac mini photographs
+    (Wikimedia Commons: `File:Mac_Studio_(2022)_front.jpg` CC BY-SA 3.0 by Yasu;
+    `File:MacMiniM4.jpg` CC BY-SA 4.0; `File:Mac_mini_2024_(cropped).jpg` CC BY
+    4.0 by Seasider53 — provenance JSONs stored in
+    `/tmp/opencode/real_device_refs/`) were passed ONLY as `--ref-image` prompts
+    on `converse`; master PNGs are exact unmodified model outputs (zero Python
+    compositing).
 
 ---
 

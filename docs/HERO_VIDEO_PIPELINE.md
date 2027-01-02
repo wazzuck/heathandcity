@@ -2506,3 +2506,111 @@ of the grille with no top-line halo or ring ripple, callout and headline clear
 of the lid. Mobile poster and video URLs bumped to fresh **`?v=46`** (`?v=18`
 was the old tag and `?v=44/45` are used by `harley-street-clinic`); `js/app.js`
 script tag bumped to `?v=20270102i`.
+
+---
+
+## Rebuild record — Lease Archive brushed-silver proportions (`?v=47`/`?v=48`)
+
+Date: 2 January 2027.
+
+Operator instructions (verbatim): (1) *"The silver device on the lease archive
+mobile act 1 image has an unnatural plain white triangle along to top."* (2)
+*"Also I think that all images of the devices look too featureless, and
+unnaturally plain. I understand that plain brushed steel devices such as mac
+studios exist but without logos they look too plain. so perhaps some features
+can be added. Look at example brushed steel devices and add sensible features.
+Also make sure that the device proportions are correct between act 1 and act
+2."* (3) Scope clarification: *"This is specifically regarind the lease archive
+devices, the other devices look fine."* (4) Double-check instruction: *"Can you
+double check the proportions for the devices across all acts both mobilel and
+desktop"* and *"Have an agent critique the proportions as there appears to be 2
+different paid of sizes that are masked by the fact that your vision can't do
+edge detection on the 2d surfaces."*
+
+Industrial design research (real brushed-aluminium compact workstations — Mac
+Studio and Mac mini M4): downloaded CC-licensed real photographs from Wikimedia
+Commons as design/material `--ref-image` references only
+(`Mac_Studio_(2022)_front.jpg` CC BY-SA 3.0 by Yasu, `MacMiniM4.jpg` CC BY-SA
+4.0, `Mac_mini_2024_(cropped).jpg` CC BY 4.0 by Seasider53, plus rear cooling
+hole detail CC BY 2.0 by Paul Hudson; provenance JSONs saved alongside
+downloads). Chosen unbranded feature set: satin brushed silver lid (no logo, no
+white polygon facet), precision lid parting seam, two vertical USB-C ports plus
+one horizontal SD card slot on front-left (measured on final plates: USB-C
+~4.7–5.2% of front width, SD ~13%), precision intake louvre base band and one
+small round amber LED on front-right.
+
+Forensic CV proportion audit findings and correction: first candidate set
+(`hamp-feat-*-2027-01-02`) was audited by an independent Forensic CV agent using
+native-resolution Canny/Hough line detection plus perpendicular Sobel sub-pixel
+refinement (never using `box` constants in ratios). That audit PROVED **two
+different chassis size pairs** — desktop pair `FbH/Fw` ~0.39–0.44 (`H/W` 3D fit
+0.438) vs mobile pair `FbH/Fw` ~0.32–0.335 (`H/W` fit 0.350), a 23–25% true 3D
+height split **masked by 2D bounding `W/H`** (`2.07` vs `2.27`, only ~10% apart)
+because lid-view depth differed with camera elevation. Fix: generated all four
+plates from **one pinhole-projected 3D cuboid model** shared across desktop and
+mobile target rectangles. On the resulting `hamp-canon-*-v2` set, `deskA1`,
+`mobA1` and `deskA2` matched while `mobA2` `turn02` was a +30–41% `FbH/Fw`
+outlier — rejected (never in final ancestry) and regenerated from Turn 1
+anchored to CV-verified `mobA1` device photo, producing `turn03` (chain `1 → 3`,
+`FbH/Fw` 0.257 vs `deskA2` 0.257, outer-width body share 0.231 vs 0.236).
+Forensic verdict: **PASS (one chassis)**.
+
+Final installed masters (all `role: conversation` from Google direct Nano Banana
+3 `converse` via `nb_hero_session.py`, wire-verified `previous_interaction_id`,
+zero Python compositing, installed byte-identically with SHA-256 verified):
+`hampstead_garden_hw_hero_4x.png` = `hamp-canon-desk-a1-v2-2027-01-02/turn02`
+(`5440×3060`, chain `1 → 2`, SHA-256
+`80fc86e853861d1ba068a15116c643ade396523ca3c45424cc05aa94ea31850a`);
+`hampstead_garden_desktop_4x.png` = `hamp-canon-desk-a2-v2-2027-01-02/turn02`
+(`5440×3060`, chain `1 → 2`, SHA-256
+`0382c425fef57234700eb28948abc21bc038b4b83c96a4013192ad587ceb9255`);
+`hampstead_garden_hw_mob_4x.png` = `hamp-canon-mob-a1-v2-2027-01-02/turn02`
+(`1530×2720`, chain `1 → 2`, SHA-256
+`7ffa6a4a3c639e94c4a1e9b5bcf3ebc997bbd1cafecc6cc7cf5a840296fbdc70`);
+`hampstead_garden_mobile_4x.png` = `hamp-canon-mob-a2-v2-2027-01-02/turn03`
+(`1530×2720`, chain `1 → 3` — rejected Turn 2 excluded, SHA-256
+`dc46644d66f5f646ee71fe6196a1ddf9ac8060ecc6eecac99cb42159ab1fe743`). Each passed
+`verify_hero_lineage.py` exit **0** with 3 distinct critic ACCEPTs recorded on
+its exact SHA-256 (`ses_d2b633262ffe0dlRtcDSK47Yzj`,
+`ses_d2b633261ffeCk0MZJtQqSX22X`, `ses_d2b633260ffeBnT0EJCNYJVPFI`). Backups of
+pre-change masters and MP4s in
+`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_hamp_features_2027_01_02/`.
+
+Constants synced: `hw_box` `(506.45, 485.95, 835.75, 644.58)` (`24.54%w ×
+20.98%h`, cx `49.96%`, top `64.28%`, bottom `85.26%`), `hw_led` `(808.9,
+580.6)`, `ACT1_DESKTOP_BOX_TOP_MP4` **`925.62`** (Python `round(485.95*1440/756,
+2)` — initial hand-rounded `925.34` caught by 2 critics and corrected before
+install); `mob_hw_box` `(138.95, 961.43, 615.71, 1210.8)` (`63.06%w × 18.55%h`,
+cx `49.91%`, top `71.53%`), `mob_hw_led` `(578.0, 1100.3)`,
+`ACT1_MOBILE_BOX_TOP_MP4` **`686.74`**; `desk_box` `(875.32, 528.53, 1048.43,
+614.89)`, `desk_led` `(1024.4, 584.4)`; `mob_box` `(476.2, 995.2, 610.0,
+1080.1)`, `mob_led` `(597.4, 1056.7)`. `desk_scr` `(498.0, 333.0, 843.0, 529.0)`
+and `mob_scr` `(108, 679, 646, 982)` verified unchanged and exact for UI paste.
+Recalibrated `ACT2_KEYBOARD_MOUSE["hampstead-garden"]` tight on-object ROIs so
+old mobile mouse ROI no longer sits on keyboard keys (verified on pixel grids).
+Push-in verified bottom-anchored throughout with JS-vs-builder divergence
+`<0.005` px.
+
+Rebuilds and budgets: sequential `build_hero_demo.py --scene hampstead-garden`
+(desktop and mobile in one sequential job, plus desktop re-run after CRF fix).
+Caught duplicate `desk_crf` key (`27` overriding `31` in the same dict) —
+removed duplicate so `desk_crf` 31 takes effect: desktop MP4
+`hero-hampstead-garden-desktop.mp4` is **2,633,537 bytes** (2.63 MB < 3.5 MB
+budget; was 4.37 MB at CRF 27 with sharper garden/port detail), duration
+**9.833333 s**; mobile MP4 `hero-hampstead-garden-mobile.mp4` is **2,191,486
+bytes** (2.19 MB), duration **9.500000 s**, `mob_crf` 20. `zoom_sharpen_strong`
+True and `smooth_zoom` True preserved.
+
+Offline gates added in `scripts/verify_hero_image_consistency.py`:
+`check_hampstead_act_pair_proportions(builder, assets_dir)` locks
+`hw_box`/`desk_box`/`mob_hw_box`/`mob_box` to the Forensic-CV-audited tuples
+(tolerance 0.6 logical px), checks 2D `W/H` parity (≤12% desktop, ≤25% mobile
+elevation difference) and LED containment. Verified live in Chromium desktop
+(1920×930) and mobile (390×844) on `?v=47` and `?v=48`. Bumped desktop
+poster/video to fresh **`?v=47`** (from `?v=39`) and mobile to fresh **`?v=48`**
+(from `?v=18`); `js/app.js` script tag bumped to `?v=20270102j`.
+
+Scope discipline: the other four scenes (`city-office`, `canary-wharf-night`,
+`mayfair-evening`, `harley-street-clinic`) were not touched by this commit; the
+cross-scene proportion audit and fixes for them run next per operator's
+follow-up instruction.

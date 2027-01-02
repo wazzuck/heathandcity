@@ -184,18 +184,21 @@ ACT2_KEYBOARD_MOUSE = {
         },
     },
     "hampstead-garden": {
+        # Recalibrated on CV-verified brushed-silver Act 2 masters
+        # (2 Jan 2027) so keyboard/mouse ROIs sit strictly on keys and
+        # mouse (never overlapping or straddling keys).
         "desk": {
-            "keyboard": (486, 647, 846, 698),
-            "mouse": (881, 649, 915, 696),
-            "wood_ref": (486, 706, 846, 720),
+            "keyboard": (490, 647, 848, 698),
+            "mouse": (882, 649, 948, 702),
+            "wood_ref": (490, 708, 848, 722),
             "min_kbd_contrast": 30.0,
             "min_mouse_contrast": 20.0,
             "min_kbd_vs_ref_ratio": 1.40,
         },
         "mob": {
-            "keyboard": (136, 1085, 390, 1150),
-            "mouse": (422, 1096, 468, 1146),
-            "wood_ref": (140, 1068, 385, 1080),
+            "keyboard": (205, 1104, 505, 1158),
+            "mouse": (540, 1110, 608, 1156),
+            "wood_ref": (200, 1085, 470, 1099),
             "min_kbd_contrast": 28.0,
             "min_mouse_contrast": 35.0,
             "min_kbd_vs_ref_ratio": 1.25,
@@ -335,8 +338,8 @@ TWO_SHOT_SCENES = {
         # Black Crittall steel framing + off-white plaster (operator
         # 2 Jan 2027: replace pine door frames, sharper zoom detail).
         # Master turn09 of hampstead-door-frames-2027-01-01 (5440x3060).
-        "hw_box": (500.05, 519.56, 846.92, 642.6),
-        "hw_led": (825.67, 581.33),
+        "hw_box": (506.45, 485.95, 835.75, 644.58),
+        "hw_led": (808.9, 580.6),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (412.0, 934.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
@@ -348,8 +351,8 @@ TWO_SHOT_SCENES = {
         # remapped by that exact crop.
         "mob_hw_base": "hampstead_garden_hw_mob_4x.png",
         "orig_mob_hw_size": (756.0, 1344.0),
-        "mob_hw_box": (83.65, 1000.9, 672.53, 1265.67),
-        "mob_hw_led": (633.49, 1143.44),
+        "mob_hw_box": (138.95, 961.43, 615.71, 1210.8),
+        "mob_hw_led": (578.0, 1100.3),
         "act1_breath": 0.1304,
         "mob_act1_breath": 0.1304,
         "cue_tone": "light",
@@ -360,8 +363,9 @@ TWO_SHOT_SCENES = {
         # "zoomed in photo looks a bit low rez on the desktop version").
         "smooth_zoom": True,
         "zoom_sharpen_strong": True,
-        # CRF 27 keeps desktop MP4 under 3.5 MB (~3.35 MB).
-        "desk_crf": 27,
+        # CRF 31 keeps brushed-metal port/seam detail and sharper garden
+        # under the 3.5 MB desktop MP4 budget (measured <3.5 MB).
+        "desk_crf": 31,
         "mob_crf": 20,
     },
     "mayfair-evening": {

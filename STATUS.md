@@ -2545,6 +2545,38 @@
        50% brightness. Fresh mobile `?v=46` tag, `js/app.js?v=20270102i`, and
        full policy 8 docs updated in the same commit.
 
+155. **Lease Archive (`hampstead-garden`) brushed-silver features,
+     white-triangle fix and CV-verified chassis proportion parity (`?v=47`
+     desktop, `?v=48` mobile, 2 January 2027):**
+     - Scope Lease Archive only (other 4 scenes untouched). Added realistic
+       unbranded brushed-silver features on all four plates (satin lid with no
+       white polygon triangle, parting seam, two USB-C ports + SD slot at real
+       scale, base louvre intake, single amber LED on front-right) based on
+       CC-licensed real Mac Studio / Mac mini reference photographs used only as
+       `--ref-image` on `converse`.
+     - Forensic CV caught "2 different pairs of sizes": an independent
+       Canny/Hough + sub-pixel Sobel audit proved our first draft set had
+       desktop `FbH/Fw` ~0.39–0.44 vs mobile ~0.32–0.335 (23–25% 3D chassis
+       split masked by 2D bounding `W/H` 2.07 vs 2.27 due to lid depth).
+       Regenerated all 4 from one pinhole 3D cuboid model and replaced a lone
+       `mob_a2` outlier (`turn02` rejected → `turn03` passed CV). Final four
+       verified as one chassis (`FbH/Fw` 0.289/0.289/0.257/0.257).
+     - Installed all 4 masters byte-identically (chains `1→2`, `1→2`, `1→2`,
+       `1→3` wire-verified `conversation`, all `verify_hero_lineage.py` exit 0
+       with 3 critic ACCEPTs each on exact SHA-256). `hw_box` `(506.45, 485.95,
+       835.75, 644.58)` (`ACT1_DESKTOP_BOX_TOP_MP4` `925.62`), `mob_hw_box`
+       `(138.95, 961.43, 615.71, 1210.8)` (`ACT1_MOBILE_BOX_TOP_MP4` `686.74`),
+       `desk_box` `(875.32, 528.53, 1048.43, 614.89)`, `mob_box` `(476.2, 995.2,
+       610.0, 1080.1)` and all 4 LED positions synced; `ACT2_KEYBOARD_MOUSE`
+       ROIs recalibrated tight on-object.
+     - Rebuilt sequentially. Removed a duplicate `desk_crf` key so `desk_crf` 31
+       takes effect (desktop MP4 2,633,537 bytes < 3.5 MB, 9.833 s; mobile MP4
+       2,191,486 bytes, 9.500 s). Added `check_hampstead_act_pair_proportions`
+       to `verify_hero_image_consistency.py` (`RESULT: PASS`). Verified live in
+       Chromium on desktop `?v=47` and mobile `?v=48`, `js/app.js?v=20270102j`,
+       and policy 8 docs in the same commit. Cross-scene proportion audit of the
+       other four scenes follows next.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

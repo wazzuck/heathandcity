@@ -798,3 +798,39 @@ override keys `mob_led_glow_style` and `mob_led_ripples` added to `comp_hw_mob`
 scenes and desktop renders are bit-identical unless explicitly set). Verify
 desktop MP4 SHA-256 before and after the `--mobile-only` rebuild and bump mobile
 to a fresh unused `?v=` tag.
+
+
+### 10.10 Anti-bbox-masking proportion verification and CV-driven generation loop
+
+Never judge cross-act chassis proportions by 2D bounding-box `W/H` alone. On 2D
+surfaces bounding height equals projected front body height plus projected
+lid-surface depth (`(y_body_bottom - y_seam) + (y_lid_front - y_lid_back)`), so
+two boxes with 25% different true body-height-to-width ratios can show similar
+bounding `W/H` (2.07 vs 2.27) while two boxes with identical body ratios show
+very different `W/H` (2.56 vs 1.85). Always verify with native-pixel Canny/Hough
++ perpendicular sub-pixel Sobel line fits measuring parting-seam to body-bottom
+height vs front width.
+
+Wireframe overlays alone are often too weak against a strong existing `box`
+silhouette in an image-to-image edit — the model keeps the reference pose and
+hangs new ports onto it (producing a corner-on wedge with ports on the side, or
+an over-wide slab). What fixed chassis pose reliably was a **single
+pinhole-projected 3D cuboid card** rendered once and uniformly scaled/translated
+into each target rectangle (`converse --ref-image` alongside the real room and
+real brushed-metal references), plus an iterative CV-measure → reject outlier
+turn → regenerate loop with the same CV measurer until all four plates return
+PASS on one chassis.
+
+When moving an appliance in an Act 2 room shot, always recalibrate
+`ACT2_KEYBOARD_MOUSE` ROIs on pixel-grid overlays — a spurious `mouse`
+micro-contrast score (63.1 vs floor 35) came from a stale ROI sitting on
+keyboard keys while the real mouse moved +119 logical px right. Tight on-object
+ROIs verified by contrast and by `read` on annotated crops are mandatory.
+
+Two small code traps caught and fixed in this batch: (a) `round()`
+hand-arithmetic on `ACT1_DESKTOP_BOX_TOP_MP4` (typed 925.34 instead of exact
+Python `round(485.95*1440/756, 2)` = 925.62 — caught by both layout critics and
+fixed before `record-critic` so zero REJECT votes landed on the hash); (b)
+duplicate `desk_crf` dict keys in `TWO_SHOT_SCENES` (`31` followed by `27` meant
+Python silently kept `27` and the MP4 byte size did not change) — check
+effective `TWO_SHOT_SCENES[sid]["desk_crf"]` value after editing.

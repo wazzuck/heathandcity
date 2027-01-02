@@ -426,7 +426,7 @@ box extents on the encoded MP4s):
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `city-office` | 35.20% | 17.65% | 49.97% | 67.58% | 85.23% | `?v=38` / `?v=32` |
 | `canary-wharf-night` | 23.51% | 19.94% | 49.89% | 67.92% | 87.86% | `?v=37` / `?v=39` |
-| `hampstead-garden` | 25.81% | 16.28% | 50.11% | 68.72% | 85.00% | `?v=39` / `?v=18` |
+| `hampstead-garden` | 24.54% | 20.98% | 49.96% | 64.28% | 85.26% | `?v=47` / `?v=48` |
 | `mayfair-evening` | 31.77% | 25.93% | 50.35% | 57.24% | 83.17% | `?v=36` / `?v=46` |
 | `harley-street-clinic` | 15.09% | 41.99% | 49.95% | 43.10% | 85.10% | `?v=44` / `?v=45` |
 
@@ -561,6 +561,57 @@ requests aggressively for unchanged `?v=` URLs. Reference values on mobile
 `ACT1_MOBILE_BOX_TOP_MP4["harley-street-clinic"]` = `529.41`
 (`round(741.18*960/1344, 2)`), `led_glow_style` `"pinpoint"`, `led_ripples`
 `False`.
+   - Lease Archive (`hampstead-garden`) brushed-metal feature and
+     anti-bbox-masking proportion rule (operator, 2 January 2027):
+     (a) White triangle forbidden — *"The silver device on the lease
+     archive mobile act 1 image has an unnatural plain white
+     triangle along to top."* Lid must be a smooth satin brushed
+     silver quadrilateral surface (RGB ~205–232, unclipped, zero
+     polygon facet peak or white wedge), never pure flat white.
+     (b) Brushed-aluminium feature set — *"plain brushed steel
+     devices such as mac studios exist but without logos they look
+     too plain. so perhaps some features can be added... Also
+     make sure that the device proportions are correct between
+     act 1 and act 2."* (Clarified scope: Lease Archive only.)
+     All four Lease plates (`hw_base`, `desk_base`, `mob_hw_base`,
+     `mob_base`) must depict the same satin brushed-silver compact
+     workstation with: fine lid parting seam, two vertical oval
+     USB-C ports plus one horizontal SD card slot on front-left
+     (USB-C long side ~4.7–5.2% of front width, SD slot ~13% —
+     realistic real-world port scale), precision intake louvre
+     band along the base, one tiny round amber LED on front-right
+     and no logos or text.
+     (c) Anti-bbox-masking rule: *"there appears to be 2 different
+     paid of sizes that are masked by the fact that your vision
+     can't do edge detection on the 2d surfaces."* Bounding-box
+     `W/H` MUST NOT be used alone to judge chassis match because
+     lid-surface depth (camera elevation) inflates bounding height
+     (a 25% front-body height-to-width difference once hid behind
+     `W/H` values 2.07 and 2.27). Chassis proportions must be
+     verified by native-pixel edge detection on `(body_bottom -
+     seam) / front_width` (measured via Canny/Hough + sub-pixel
+     Sobel line fitting on full-resolution masters) and locked to
+     the forensic-CV-verified values enforced by
+     `check_hampstead_act_pair_proportions` in
+     `scripts/verify_hero_image_consistency.py`. Current
+     `box` / `led` reference values:
+     - `hw_box` = `(506.45, 485.95, 835.75, 644.58)` (24.54%w ×
+       20.98%h, cx 49.96%, top 64.28%, bottom 85.26%),
+       `hw_led` = `(808.9, 580.6)`,
+       `ACT1_DESKTOP_BOX_TOP_MP4` = `925.62` (exact `round(485.95*
+       1440/756, 2)` — never round by hand), `desk_crf` = `31`.
+     - `desk_box` = `(875.32, 528.53, 1048.43, 614.89)`,
+       `desk_led` = `(1024.4, 584.4)`, `desk_scr` `(498, 333, 843, 529)`.
+     - `mob_hw_box` = `(138.95, 961.43, 615.71, 1210.8)` (63.06%w ×
+       18.55%h, cx 49.91%, top 71.53%), `mob_hw_led` =
+       `(578.0, 1100.3)`, `ACT1_MOBILE_BOX_TOP_MP4` = `686.74`.
+     - `mob_box` = `(476.2, 995.2, 610.0, 1080.1)`, `mob_led` =
+       `(597.4, 1056.7)`, `mob_scr` `(108, 679, 646, 982)`.
+     - Recalibrated `ACT2_KEYBOARD_MOUSE` ROIs (tight on-object,
+       never straddling keys): desk keyboard `(490, 647, 848, 698)`,
+       mouse `(882, 649, 948, 702)`, wood_ref `(490, 708, 848, 722)`;
+       mob keyboard `(205, 1104, 505, 1158)`, mouse
+       `(540, 1110, 608, 1156)`, wood_ref `(200, 1085, 470, 1099)`.
 5. Desktop Act 2 benchmark at `t=4.72 s`: the
    `city-office` monitor sits centred, waking with a
    white UI; `DESK_SCR` takes 22.8% of master width by

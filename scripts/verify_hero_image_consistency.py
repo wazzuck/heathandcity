@@ -1570,6 +1570,86 @@ def check_smooth_mobile_act1_no_wobble(builder_text: str, ns: dict) -> list:
     return failures
 
 
+# Forensic CV-verified Lease Archive chassis proportion audit
+# (2 January 2027, independent native Canny/Hough + sub-pixel Sobel
+# measurement — operator 2 January 2027: *"Have an agent critique the
+# proportions as there appears to be 2 different paid of sizes that
+# are masked by the fact that your vision can't do edge detection on
+# the 2d surfaces"*). Measured chassis `FbH/Fw` below parting seam:
+# `desk_a1` 0.289, `mob_a1` 0.289, `desk_a2` 0.257, `mob_a2` 0.257
+# (cross-form-factor body-to-outer-width shares all 0.231–0.236).
+HAMPSTEAD_VERIFIED_BOXES = {
+    "hw_box": (506.45, 485.95, 835.75, 644.58),
+    "desk_box": (875.32, 528.53, 1048.43, 614.89),
+    "mob_hw_box": (138.95, 961.43, 615.71, 1210.8),
+    "mob_box": (476.2, 995.2, 610.0, 1080.1),
+}
+
+
+def check_hampstead_act_pair_proportions(builder, assets_dir: Path) -> list:
+    """Verify Lease Archive keeps its forensic-CV-verified proportions.
+
+    Locks `hw_box`, `desk_box`, `mob_hw_box` and `mob_box` to the exact
+    tuples verified by native Canny/Hough + sub-pixel Sobel proportion
+    audit (tolerance 0.6 logical px) so any future silent coordinate
+    change that breaks cross-act chassis parity or drifts `box` off the
+    device body fails closed. Also checks 2D `W/H` parity (<=12% on
+    desktop pair and <=25% on mobile pair, which sits at a slightly
+    different Act 2 elevation) and `led` containment. Returns failure
+    label strings (empty on pass).
+    """
+    failures = []
+    cfg = builder.TWO_SHOT_SCENES.get("hampstead-garden", {})
+    ncfg = getattr(builder, "NEW_SCENES", {}).get("hampstead-garden", {})
+    actual_map = {
+        "hw_box": cfg.get("hw_box"),
+        "desk_box": ncfg.get("desk_box"),
+        "mob_hw_box": cfg.get("mob_hw_box"),
+        "mob_box": ncfg.get("mob_box"),
+    }
+    for key, expected in HAMPSTEAD_VERIFIED_BOXES.items():
+        act = actual_map.get(key)
+        if not act or len(act) != 4:
+            print(f"[FAIL] hampstead {key} missing or malformed: {act}")
+            failures.append(f"hampstead {key} malformed")
+            continue
+        max_d = max(abs(float(a) - float(e)) for a, e in zip(act, expected))
+        ok = max_d <= 0.6
+        print(
+            f"[{'PASS' if ok else 'FAIL'}] hampstead {key} matches "
+            f"forensic-CV-audited box (max delta {max_d:.2f} logical px <= 0.6)"
+        )
+        if not ok:
+            failures.append(f"hampstead {key} deviates from forensic audit")
+
+    for label, b1, b2, tol in (
+        ("desktop", cfg.get("hw_box"), ncfg.get("desk_box"), 0.12),
+        ("mobile", cfg.get("mob_hw_box"), ncfg.get("mob_box"), 0.25),
+    ):
+        if b1 and b2:
+            r1 = (b1[2] - b1[0]) / max(1e-6, b1[3] - b1[1])
+            r2 = (b2[2] - b2[0]) / max(1e-6, b2[3] - b2[1])
+            diff = abs(r1 - r2) / r2
+            ok = diff <= tol
+            print(
+                f"[{'PASS' if ok else 'FAIL'}] hampstead {label} 2D W/H "
+                f"parity (A1={r1:.3f}, A2={r2:.3f}, diff {diff*100:.1f}%)"
+            )
+            if not ok:
+                failures.append(f"hampstead {label} 2D W/H parity")
+
+    for lbl, led, box in (
+        ("hw_led in hw_box", cfg.get("hw_led"), cfg.get("hw_box")),
+        ("desk_led in desk_box", ncfg.get("desk_led"), ncfg.get("desk_box")),
+        ("mob_hw_led in mob_hw_box", cfg.get("mob_hw_led"), cfg.get("mob_hw_box")),
+        ("mob_led in mob_box", ncfg.get("mob_led"), ncfg.get("mob_box")),
+    ):
+        if led and box and not (box[0] < led[0] < box[2] and box[1] < led[1] < box[3]):
+            print(f"[FAIL] hampstead {lbl}: {led} not in {box}")
+            failures.append(f"hampstead {lbl}")
+    return failures
+
+
 def _patch_micro_contrast(rgb_float, roi, logical_w, logical_h):
     """Mean p90-p10 contrast over 12x6 sub-tiles in canonical space."""
     import cv2
@@ -2020,6 +2100,7 @@ def main(argv=None):
         exec(compile(builder_text, str(builder_path), "exec"), ns)
         failures.extend(check_canary_single_brief_led_pulse(builder_text, ns))
         failures.extend(check_smooth_mobile_act1_no_wobble(builder_text, ns))
+        failures.extend(check_hampstead_act_pair_proportions(builder, assets_dir))
     except Exception as error:
         print(f"[FAIL] canary single-brief check error: {error}")
         failures.append("canary single-brief check error")
