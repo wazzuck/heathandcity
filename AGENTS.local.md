@@ -182,6 +182,22 @@ supplies them. Renumbering below is local to this file.
       constants must be measured on physical body edges and the bright LED bead
       (never on a power-button rim glint or an extra baked dot) and updated in
       the same commit as the master.
+    - Mobile smooth-zoom anti-aliasing rule (operator, 2 January 2027:
+      *"On some of the mobile images for the devices I can see 'tears'
+      or jagged edges on diagonal lines on the edges of the devices"*,
+      *"I can see this on the canary wharf device"* and *"And the
+      garden background where the door are open"*): never minify
+      hero masters with bare `Image.transform(AFFINE, BICUBIC)` —
+      Pillow `transform` has no LANCZOS support and point-samples,
+      producing staircase tears on diagonal edges. Mobile
+      `smooth_zoom` scenes must use `_crop_resize_float(...,
+      anti_alias=True)` (half-size Lanczos pre-filter + 2x
+      supersampled float affine BICUBIC + Lanczos downsample, with
+      exact float offset `vx0 / 2` so push-in has zero integer-box
+      wobble). Never use `Image.resize(box=...)` for push-in/zoom
+      because Pillow truncates `box` bounds to integer pixels.
+      Enforced by `check_mobile_smooth_zoom_anti_alias` in
+      `scripts/verify_hero_image_consistency.py`.
 
 6. **Image-generation session state and handover notes (binding).**
    - Standing operator instruction (1 January 2027): when

@@ -2631,6 +2631,52 @@
        `datavault` backend code. Gates 1 (licences) and 4 (Caldicott) pass. None
        of our changed files touch `datavault` backend code.
 
+157. **Mobile `smooth_zoom` anti-aliasing fix for Canary Wharf and Lease Archive
+diagonal
+'tears' (`?v=54` Canary mobile, `?v=55` Hampstead mobile, 2 January 2027):** -
+Addressed operator reports (verbatim): *"On some of the mobile images for the
+devices I can see 'tears' or jagged edges on diagonal lines on the edges of the
+devices"*, *"I can see this on the canary wharf device"* and *"And the garden
+background where the door are open"*. - Root cause found in renderer, not
+masters: both `canary-wharf-night` and `hampstead-garden` use `smooth_zoom` True
+on mobile Act 1 and Act 3, which
+called `_crop_resize_float` using Pillow `Image.transform(AFFINE, BICUBIC)` —
+point-sampling with no area anti-aliasing (`transform`
+does not support LANCZOS). When minifying 1530×2720 masters to 540×960, diagonal
+lid edges and open Crittall door mullions broke into staircase teeth on encoded
+MP4 frames. Confirmed `Image.resize(box=...)` truncates float box bounds to
+integers (would cause
+wobble), so instead implemented `anti_alias=True` path in `_crop_resize_float`:
+half-size Lanczos
+pre-filtered master (cached once) → exact float affine BICUBIC into 2×
+supersampled target (`tx = vx0/2`, 0.000 px phase error, pure magnification so
+zero
+aliasing) → Lanczos 2× downsample. Base crops pre-warmed on 4 threads via
+`mob_aa_base_cache`
+with sequential deterministic compositing. Desktop `smooth_zoom` and all
+masters/box
+constants unchanged. - Rebuilt `--mobile-only` sequentially (masters SHA-256
+verified
+unchanged; other 8 MP4s byte-identical to HEAD): Canary
+`hero-canary-wharf-mobile.mp4` 715,637 bytes
+(0.72 MB), 9.791667 s, `mob_crf` 26, bumped `?v=51 → ?v=54` (desktop stays
+`?v=37`); Hampstead
+`hero-hampstead-garden-mobile.mp4` 1,566,673 bytes (1.57 MB), 9.500000 s,
+`mob_crf` 20, bumped `?v=48 → ?v=55` (desktop
+stays `?v=47`). `js/app.js` script tag `?v=20270102l` (script unchanged). -
+Independent critic
+(`ses_d28dd8f3effeeJyb9RTVDbXX8H`) returned ACCEPT on decoded MP4 pixels:
+staircase tears replaced by
+continuous edges while door sharpness Laplacian ratio stayed 0.94–0.99, max
+horizontal reversal over push frames 0–68 was 0.0005 px Canary and 0.0054 px
+Hampstead (better than pre-fix 0.0006/0.0232 px), callout/LED/UI/durations
+unchanged. Added offline gate `check_mobile_smooth_zoom_anti_alias` in
+`verify_hero_image_consistency.py` (`RESULT: PASS` — synthetic diagonal RMS
+0.0431 px AA vs 0.1231 px non-AA), `verify_site.py` pass, verified live Chromium
+on Pixel 7
+412×915 (`?v=54`/`?v=55` loaded, zero overflow). Rules (`AGENTS.local.md` policy
+5 and Rulebook
+§12 Rule 7) and all Policy 8 docs updated in the same commit.
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

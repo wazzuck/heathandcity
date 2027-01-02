@@ -1619,6 +1619,100 @@ VERIFIED_MOBILE_GEOMETRY_LOCKS = {
 }
 
 
+def check_mobile_smooth_zoom_anti_alias(
+    builder_text: str, builder
+) -> list:
+    """Verify mobile smooth_zoom crops use anti-aliased Lanczos pipeline.
+
+    Rule (operator, 2 January 2027: *"On some of the mobile images for
+    the devices I can see 'tears' or jagged edges on diagonal lines on
+    the edges of the devices... I can see this on the canary wharf
+    device... And the garden background where the door are open"*):
+    `Image.transform(AFFINE, BICUBIC)` point-samples without area
+    anti-aliasing (Pillow's `transform` does not support LANCZOS),
+    producing staircase tears on diagonal edges when minifying 1530×2720
+    masters to 540×960. Mobile `smooth_zoom` scenes must call
+    `_crop_resize_float` with `anti_alias=True` (half-size Lanczos
+    pre-filter + 2x supersampled float affine + Lanczos downsample).
+    Checks:
+    1. `anti_alias=True` appears in `scripts/build_hero_demo.py` at the
+       mobile `smooth_zoom` call sites (`anti_alias=True,` >= 4 sites).
+    2. Functional test: renders a sharp 24° diagonal on a synthetic
+       1530×2720 master and verifies that `anti_alias=True` reduces
+       centreline RMS deviation from the true geometric line to less
+       than 65% of the un-antialiased render (`0.043` px vs `0.123` px
+       measured on introduction — catches both removal of the flag
+       and silent regression to point-sampling).
+    Returns list of failure strings (empty on pass).
+    """
+    failures = []
+    count_aa = builder_text.count("anti_alias=True")
+    ok_markers = (
+        count_aa >= 4
+        and "_get_half_lanczos_master" in builder_text
+        and "def _crop_resize_float(" in builder_text
+    )
+    print(
+        f"[{'PASS' if ok_markers else 'FAIL'}] mobile smooth_zoom "
+        f"anti_alias=True markers present ({count_aa} call sites >= 4)"
+    )
+    if not ok_markers:
+        failures.append("mobile smooth_zoom anti_alias markers missing")
+
+    h_m, w_m = 2720, 1530
+    yy, xx = np.mgrid[0:h_m, 0:w_m]
+    dist = np.abs(yy - (1000.0 + 0.42 * (xx - 500.0)))
+    arr = np.where(dist < 6.0, 235, 25).astype(np.uint8)
+    im = Image.fromarray(arr).convert("RGB")
+    vx0, vy0, cw, ch = 20.0, 50.0, 1480.0, 2630.0
+    fn = getattr(builder, "_crop_resize_float", None)
+    if fn is None:
+        failures.append("_crop_resize_float missing")
+        return failures
+
+    def _rms(flag):
+        out = np.asarray(
+            fn(im, vx0, vy0, cw, ch, 540, 960, anti_alias=flag),
+            dtype=np.float32,
+        ).mean(axis=2)
+        ys_m, ys_e = [], []
+        for j in range(180, 360):
+            y_exp = (
+                1000.0 + 0.42 * (vx0 + (j + 0.5) * cw / 540.0 - 500.0) - vy0
+            ) / ch * 960.0
+            yc = int(round(y_exp))
+            seg = np.maximum(0.0, out[yc - 14:yc + 14, j] - 40.0)
+            if seg.sum() > 50:
+                ys_m.append(
+                    yc - 14
+                    + float(
+                        np.sum(np.arange(len(seg)) * seg) / seg.sum()
+                    )
+                )
+                ys_e.append(y_exp)
+        res = np.array(ys_m) - np.array(ys_e)
+        xa = np.arange(len(res))
+        m, c = np.polyfit(xa, res, 1)
+        r = res - (m * xa + c)
+        return float(np.sqrt(np.mean(r * r)))
+
+    try:
+        r_noaa = _rms(False)
+        r_aa = _rms(True)
+    except Exception as exc:
+        print(f"[FAIL] mobile anti-alias functional check raised: {exc}")
+        return failures + [f"mobile anti-alias check raised {exc}"]
+    ok_aa = r_aa < 0.65 * max(1e-6, r_noaa)
+    print(
+        f"[{'PASS' if ok_aa else 'FAIL'}] mobile anti-alias synthetic "
+        f"diagonal RMS: AA={r_aa:.4f} px vs non-AA={r_noaa:.4f} px "
+        f"(AA < 65% of non-AA)"
+    )
+    if not ok_aa:
+        failures.append("mobile anti-alias functional diagonal RMS")
+    return failures
+
+
 def check_cross_scene_mobile_geometry_locks(builder) -> list:
     """Verify mobile Act 2 and Canary Act 1 mobile constants stay CV-locked.
 
@@ -2197,6 +2291,9 @@ def main(argv=None):
         failures.extend(check_smooth_mobile_act1_no_wobble(builder_text, ns))
         failures.extend(check_hampstead_act_pair_proportions(builder, assets_dir))
         failures.extend(check_cross_scene_mobile_geometry_locks(builder))
+        failures.extend(
+            check_mobile_smooth_zoom_anti_alias(builder_text, builder)
+        )
     except Exception as error:
         print(f"[FAIL] canary single-brief check error: {error}")
         failures.append("canary single-brief check error")

@@ -425,8 +425,8 @@ box extents on the encoded MP4s):
 | Scene | Box width | Box height | Centre x | Top | Bottom | Live desktop / mobile `?v=` |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `city-office` | 35.20% | 17.65% | 49.97% | 67.58% | 85.23% | `?v=38` / `?v=50` |
-| `canary-wharf-night` | 23.51% | 19.94% | 49.89% | 67.92% | 87.86% | `?v=37` / `?v=51` |
-| `hampstead-garden` | 24.54% | 20.98% | 49.96% | 64.28% | 85.26% | `?v=47` / `?v=48` |
+| `canary-wharf-night` | 23.51% | 19.94% | 49.89% | 67.92% | 87.86% | `?v=37` / `?v=54` |
+| `hampstead-garden` | 24.54% | 20.98% | 49.96% | 64.28% | 85.26% | `?v=47` / `?v=55` |
 | `mayfair-evening` | 31.77% | 25.93% | 50.35% | 57.24% | 83.17% | `?v=36` / `?v=46` |
 | `harley-street-clinic` | 15.09% | 41.99% | 49.95% | 43.10% | 85.10% | `?v=44` / `?v=49` |
 
@@ -877,7 +877,7 @@ the mobile whip-pan shows no brightness jump, and the no-blurred-band
 `top_strip_mae` gate (≥20.0 against `make_blurred_room_backdrop(mob_base)`) must
 still pass (20.815 measured after the Turn 7 ceiling soffit shadow refinement).
 
-Current Canary mobile reference values on `?v=51` (master PNGs unchanged from
+Current Canary mobile reference values on `?v=54` (master PNGs unchanged from
 the `?v=39` relit pair; `mob_hw_box` remeasured on true outer chassis bounds):
 `mob_hw_box` = (182.0, 940.0, 589.0, 1166.0), `mob_hw_led` = (451.72, 1029.94),
 `mob_scr` = (70.40, 798.15, 437.49, 1007.43), `mob_box` = (480.78, 940.31,
@@ -2925,3 +2925,62 @@ mobile `?v=45 → ?v=49` ; desktop `?v=38` /`?v=37`/`?v=44` unchanged;
 in `verify_hero_image_consistency.py` now locks City `MOB_BOX` /`MOB_LED`,
 Harley `mob_box` /`mob_led` and Canary `mob_hw_box` /`mob_hw_led` to these
 CV-audited values within ±0.6 logical px.
+**Rule 7 — Mobile smooth-zoom anti-aliasing (mandatory Lanczos pre-filter +
+supersample).** Operator report (verbatim): *"On some of the mobile images for
+the devices I can see 'tears' or jagged edges on diagonal lines on the edges of
+the devices"*, *"I can see this on the canary wharf device"* and *"And the
+garden background where the door are open"* (Lease Archive mobile Act 1 open
+Crittall door garden). Both scenes with mobile `smooth_zoom`
+(`canary-wharf-night` and `hampstead-garden`) used `_crop_resize_float`
+calling `Image.transform(AFFINE, BICUBIC)`. Pillow's `Image.transform`
+point-samples at each output pixel centre without
+area footprint averaging and does **not** support `Resampling.LANCZOS` — when
+minifying `1530×2720`
+masters to `540×960` (factor `2.83×` at push start), smooth diagonal lines break
+into
+blocky staircase 'tears' (verified by 4× NEAREST crops of decoded MP4 frames,
+not present in native masters). Equally important:
+`Image.resize(size, LANCZOS, box=(float...))` **truncates `box`
+bounds to integers** internally (verified by `0.1 px` box shifts producing zero
+sub-pixel movement for 10 steps), so using `resize(box=...)` for push-in would
+re-introduce
+pixel-quantised judder and lateral wobble. - MUST for every mobile `smooth_zoom`
+call
+(mobile Act 1 push-in and mobile Act 3 zoom on `smooth_zoom` scenes): call
+`_crop_resize_float(..., anti_alias=True)`. That
+path (1) pre-filters the master once to half size via Pillow C `LANCZOS`
+(`_get_half_lanczos_master`,
+cached thread-safely on `im.info`), (2) runs the exact float affine BICUBIC
+matrix
+into a `2×` supersampled target (`2*out_w × 2*out_h` = `1080×1920`) with pure
+magnification (`scale >= 1.2×`
+from the half-size plane — impossible to alias) and calibrated phase offset
+`tx = vx0/2`, `ty = vy0/2` (`0.000 px` phase error measured on step edges), and
+(3) downsamples 2×
+with `LANCZOS` to `(out_w, out_h)`. Base crops are pure functions of float crop
+window and
+pre-warmed on `ThreadPoolExecutor(max_workers=4)` into `mob_aa_base_cache` in
+the main thread, keeping compositing strictly
+sequential and deterministic. - Desktop `smooth_zoom` keeps `anti_alias=False`
+(unchanged behaviour;
+desktop films are not rebuilt by a mobile-only AA change). Masters, `box`
+constants, `mob_hw_box`, `ACT1_*_BOX_TOP_MP4` headline maps and frame
+counts/durations are untouched
+by AA-only re-renders — verified by `verify_hero_image_consistency.py` (headline
+sync diff `0.00`, wobble
+check PASS) and the new offline gate `check_mobile_smooth_zoom_anti_alias`
+(checks `anti_alias=True` call sites and runs a
+synthetic 24° diagonal on a `1530×2720` image requiring `anti_alias=True` RMS
+deviation `< 65%` of
+non-AA: measured `0.043` px vs `0.123` px). - Reference values for this AA
+release
+(2 January 2027): Canary mobile `?v=54` (was `?v=51`, desktop `?v=37` unchanged)
+—
+`hero-canary-wharf-mobile.mp4` **715,637 bytes**, duration **9.791667 s**,
+`mob_crf` 26, poster **90,786
+bytes**; Hampstead mobile `?v=55` (was `?v=48`, desktop `?v=47` unchanged) —
+`hero-hampstead-garden-mobile.mp4`
+**1,566,673 bytes**, duration **9.500000 s**, `mob_crf` 20, poster **127,796
+bytes**. `js/app.js` script tag `?v=20270102l` (script content unchanged). All
+master PNGs
+unchanged (SHA-256 verified against pre-build snapshot).

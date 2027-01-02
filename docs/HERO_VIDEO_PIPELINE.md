@@ -2777,3 +2777,97 @@ under `~/.cache/heathandcity-hero-assets/sessions/` are
 Turn 3, chain `1 → 2 → 3` ), and master
 `~/.cache/heathandcity-hero-assets/sessions/LATEST_HANDOVER.md` updated with
 this release and full next steps.
+
+---
+
+## Rebuild record — Mobile `smooth_zoom` anti-aliasing fix (`?v=54` Canary,
+`?v=55` Hampstead)
+
+Date: 2 January 2027.
+
+Operator reports (verbatim): (1) *"On some of the mobile images for the devices
+I can see 'tears' or jagged edges on diagonal lines on the edges of the
+devices."* (2) *"I can see this on the canary wharf device."* (3) *"And the
+garden background where the door are open."*
+
+Root cause: not the master PNGs (verified clean at native 1:1) and not ffmpeg
+x264 encoding — it was `_crop_resize_float` in `scripts/build_hero_demo.py`,
+which used `Image.transform(AFFINE, BICUBIC)` on `smooth_zoom` scenes
+(`canary-wharf-night` and `hampstead-garden`, both of which use `smooth_zoom`
+on mobile Act 1 and Act 3). Pillow's `Image.transform` point-samples at output
+pixel centres without an area filter and does not support `Resampling.LANCZOS`;
+minifying a `1530×2720` master to `540×960` (2.83× downscale at push start,
+still ~2.47× at full push) turned smooth diagonal lid edges (Canary) and open
+Crittall door diagonal mullions / garden lines (Hampstead) into blocky staircase
+tears. Verified by 5× NEAREST side-by-side comparison of synthetic and real
+master crops: bare `Image.transform` had staircase teeth while Lanczos
+area-footprint resampling was smooth. Also ruled out
+`Image.resize(..., box=(float...))` because Pillow converts float `box` bounds
+to integers (verified: ten `0.1 px` box origin steps produced zero sub-pixel
+motion, jumping 1 px every 10 steps — would cause lateral wobble/judder).
+
+Fix implemented in `scripts/build_hero_demo.py` (renderer only — zero master PNG
+edits): (a) new `_get_half_lanczos_master(im)` builds and thread-safely caches a
+half-resolution (`width//2 × height//2`) `LANCZOS` pre-filtered plane on
+`im.info` under `_CACHE_LOCK`; (b) `_crop_resize_float(..., anti_alias=False)`
+gains `anti_alias=True` path that transforms from that half-size plane into a
+`2×` supersampled output (`2*out_w × 2*out_h`) via
+`Image.transform(AFFINE, BICUBIC)` with scale `a = (cw/2)/(2*out_w)` and exact
+offset `tx = vx0/2, ty = vy0/2` — calibrated on 2-px step lines to `0.000 px`
+phase error and `500.000 px` exact spacing — then downsamples 2× via
+`up.resize((out_w, out_h), LANCZOS)`. From the half-size plane every frame step
+is pure magnification (`>= 1.23×` across full push 0..1), so point-sampled
+BICUBIC cannot alias. (c) Mobile `smooth_zoom` call sites in `comp_hw_mob`
+(mobile Act 1) and `comp_room_mob` (mobile Act 2/3 glide) pass `anti_alias=True`
+with per-crop cache `mob_aa_base_cache` pre-warmed in parallel via
+`ThreadPoolExecutor(max_workers=4)` in the main thread before compositing,
+keeping callout, glow, UI and frame blending strictly sequential and
+deterministic. Desktop `smooth_zoom` calls keep `anti_alias=False` unchanged.
+
+Scope and backups: backups of pre-fix Canary and Hampstead mobile MP4s/posters
+saved to
+`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_mobile_aa_tears_2027_01_02/`
+. Masters SHA-256 verified identical before and after rebuild (`masters changed:
+[]`). Sequential rebuilds:
+`build_hero_demo.py --scene canary-wharf-night --mobile-only --jobs 1` (22.4 s;
+`mob_crf` 26 unchanged) and `--scene hampstead-garden --mobile-only --jobs 1`
+(23.5 s; `mob_crf` 20 unchanged). Output MP4s: `hero-canary-wharf-mobile.mp4`
+**715,637 bytes** (0.716 MB, was 1,234,591 bytes), duration **9.791667 s**,
+poster `hero-canary-wharf-poster-mobile.webp` **90,786 bytes**;
+`hero-hampstead-garden-mobile.mp4` **1,566,673 bytes** (1.567 MB, was 2,191,486
+bytes), duration **9.500000 s**, poster
+`hero-hampstead-garden-poster-mobile.webp` **127,796 bytes**. SHA-256 checks
+against `HEAD` confirmed all other **8** MP4s (all 5 desktop MP4s and City,
+Mayfair and Harley mobile MP4s) are byte-identical.
+
+Fresh cache tags (`index.html`): Canary `mobilePoster` /`mobileVideo`
+`?v=51 → ?v=54` (`SCENES` dict entries; desktop stays `?v=37`), Hampstead
+`mobilePoster` /`mobileVideo` `?v=48 → ?v=55` (desktop stays `?v=47`).
+`js/app.js` script tag bumped `?v=20270102k → ?v=20270102l` (script content
+itself unchanged — no geometry or `ACT1_*_BOX_TOP_MP4` changes because masters
+and `box` constants did not move).
+
+Verification and offline gate: (a) Decoded encoded MP4 pixels with `ffmpeg` (`t
+= 0.0, 1.2, 1.6` and `2.8`) and inspected 4×–5× NEAREST before/after crops —
+staircase tears on Canary lid diagonals and Hampstead door diagonals replaced by
+continuous smooth edges with crisp USB/ports/vent detail and LED sharpness
+retained. (b) Independent critic subagent (`ses_d28dd8f3effeeJyb9RTVDbXX8H`)
+returned **ACCEPT**: door-crop Laplacian variance ratio **0.94–0.99** vs pre-fix
+(sharpness retained, no blur); `cv2.phaseCorrelate` over all frames 0–68 found
+**max horizontal reversal 0.0005 px (Canary) and 0.0054 px (Hampstead)** — equal
+or better than pre-fix (0.0006 / 0.0232 px) — with comparable motion judder RMS;
+callout legible with leader dot on lid at `t=2.8`, Canary pinpoint LED with no
+rings, clean `t=3.6` whip-pan and intact Act 2 UI/keyboard/mouse; durations
+exact. (c) Added offline gate `check_mobile_smooth_zoom_anti_alias` to
+`scripts/verify_hero_image_consistency.py` (requires `anti_alias=True` call
+sites on mobile `smooth_zoom` and runs a synthetic 24° diagonal test requiring
+AA line-centre RMS `< 65%` of non-AA — measured **0.0431 px vs 0.1231 px**).
+`verify_hero_image_consistency.py` `RESULT: PASS` (including headline map sync
+diff 0.00 and wobble check) and `verify_site.py` pass. (d) Live Chromium on
+Pixel 7 `412×915` mobile viewport confirmed both films serve `?v=54` and `?v=55`
+across Act 1 (`t=0.2`, `1.6`) and Act 2 (`t=4.2`) with callout/headline
+placement clean and no horizontal overflow.
+
+Session handover record for this renderer-only fix:
+`~/.cache/heathandcity-hero-assets/session folder ` HANDOVER.md`
+(`mobile-aa-antialiasing-2027-01-02`) plus master `LATEST_HANDOVER.md`.

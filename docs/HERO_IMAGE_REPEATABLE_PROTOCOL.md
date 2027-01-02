@@ -877,3 +877,38 @@ high mouse micro-contrast usually meant the ROI sat on keyboard numpad keys.
 Smooth mouse bodies measure ~17–31 Laplacian micro-contrast, keys 40–80, bare
 wood 8–17 — use honest `min_mouse_contrast` floors plus `min_mouse_vs_ref_ratio`
 (≥1.2) and pairwise `wood_ref` non-overlap.
+
+### 10.12 Pillow `transform` aliasing tears and how to get Lanczos anti-aliasing with exact float motion
+
+Symptom (2 January 2027, operator on Canary Wharf mobile and Hampstead open-door
+garden mobile): blocky 'tears' or staircase jaggies on diagonal device edges and
+angled door mullions during mobile push-in. Native master PNGs were clean — the
+defect came from Pillow `Image.transform` (`AFFINE`, `BICUBIC`) used to do
+sub-pixel float zooming. Pillow's C `transform` samples a fixed kernel around
+each output pixel centre without widening kernel support for minification, and
+never supports `LANCZOS` (passing `Resampling.LANCZOS` to `transform` raises
+`ValueError: Unsupported resampling filter`). At `1530 → 540` (2.83×
+minification) it undersamples diagonal lines into staircase blocks. The same
+applies to `cv2.warpAffine` with `INTER_LANCZOS4` unless source coordinates are
+pre-filtered (OpenCV's Lanczos-4 radius is fixed at 4 source px regardless of
+scale — measured zero edge-smoothing benefit on 2.8× downscale).
+
+Trap to avoid: `Image.resize((w, h), LANCZOS, box=(vx0, vy0, vx0+cw, vy0+ch))`
+looks tempting because it uses Lanczos, **but Pillow's C `resize` truncates
+`box` bounds to integer pixels** (proved by stepping `box` x0 by 0.1 px ten
+times with constant width — output stayed bit-identical for 10 steps, then
+jumped 1 integer pixel). So `resize(box=...)` re-introduces whole-pixel motion
+steps on push-in.
+
+Exact float + true anti-aliasing pattern (pure Pillow, zero new dependencies):
+pre-filter the source master ONCE to exact integer half size `(W//2, H//2)` with
+`LANCZOS` (Pillow's resize *does* stretch Lanczos kernel footprint by the
+integer half scale). Then call `Image.transform` BICUBIC on that half-size image
+into a `2×` supersampled target `(2*out_w, 2*out_h)` with matrix
+`a = (cw/2)/(2*out_w)` and translation `tx = vx0/2` (no `-0.5` offset needed —
+`b_off = vx0/2` measured `0.000 px` phase error and exact `500.000 px` line
+spacing!), then `up.resize((out_w, out_h), LANCZOS)`. Because `out_w*2` is
+larger than `W/2` throughout push-in, the affine transform only ever upscales —
+aliasing is impossible. Cache base crops by rounded window `(vx0, vy0, cw, ch)`
+and pre-warm via `ThreadPoolExecutor(max_workers=4)` in the main thread before
+sequential compositing (~22 s per mobile film rebuild).

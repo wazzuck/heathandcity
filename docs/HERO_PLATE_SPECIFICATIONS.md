@@ -113,12 +113,12 @@ Live URL cache tags and motion/glow settings:
 | Scene | Desktop `?v=` | Mobile `?v=` | `ACT1_DESKTOP_BOX_TOP_MP4` | `ACT1_MOBILE_BOX_TOP_MP4` | Act 1 glow / pulse | Motion options |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `city-office` | 38 | 50 | 973.18 | 680.9 | `halo` / default pulse | `smooth_zoom` False, `act1_breath` 0.1304 |
-| `canary-wharf-night` | 37 | 51 | 978.1 | 671.43 | `pinpoint` / `single_brief`, `led_ripples` False | `smooth_zoom` True (mobile Act 1 uses `_act1_mobile_smooth_crop`) |
-| `hampstead-garden` | 47 | 48 | 925.62 | 686.74 | `halo` (all scenes unchanged glow) | `smooth_zoom` True, `zoom_sharpen_strong` True, `desk_crf` 31 |
+| `canary-wharf-night` | 37 | 54 | 978.1 | 671.43 | `pinpoint` / `single_brief`, `led_ripples` False | `smooth_zoom` True (mobile Act 1 uses `_act1_mobile_smooth_crop`) |
+| `hampstead-garden` | 47 | 55 | 925.62 | 686.74 | `halo` (all scenes unchanged glow) | `smooth_zoom` True, `zoom_sharpen_strong` True, `desk_crf` 31 |
 | `mayfair-evening` | 36 | 46 | 824.29 | 619.54 | `pinpoint` mobile / `halo` desktop | `smooth_zoom` False |
 | `harley-street-clinic` | 44 | 49 | 620.7 | 529.41 | `pinpoint`, `led_ripples` False, `act2_led_glow` True | `smooth_zoom` False |
 
-`js/app.js` script tag: `js/app.js?v=20270102k`. Encoding CRF:
+`js/app.js` script tag: `js/app.js?v=20270102l`. Encoding CRF:
 `canary-wharf-night` `desk_crf` 29 and `mob_crf` 26; `hampstead-garden`
 `desk_crf` 31; `city-office` `desk_crf` 25; default CRF elsewhere. All desktop
 MP4s are below 3.5 MB.
@@ -141,7 +141,7 @@ Native mobile masters (`mob_hw_base` and `mob_base`):
   Rebuilt `--mobile-only` (`mob_crf` 20, MP4 1,356,476 bytes, 10.375 s); desktop
   `?v=38` untouched.
 
-- `canary-wharf-night` (mobile `?v=51` , `mob_crf` 26 — master PNGs unchanged
+- `canary-wharf-night` (mobile `?v=54`, `mob_crf` 26 — master PNGs unchanged
   from the `?v=39` relit pair): mobile Act 1 `turn07_conversation_0.png`
   (1530×2720, `canary-mob-bright-act1-2027-01-02` , chain `1 → 2 → 5 → 6 → 7` )
   and mobile Act 2 `turn02_conversation_0.png` (1530×2720,
@@ -161,7 +161,15 @@ Native mobile masters (`mob_hw_base` and `mob_base`):
   (140, 1152, 340, 1168)). Rebuilt `--mobile-only` (MP4 1,234,591 bytes, 9.7917
   s); desktop `?v=37` untouched.
 
-- `hampstead-garden` (mobile `?v=48`): `hampstead_garden_hw_mob_4x.png`
+Mobile anti-aliasing fix (`?v=51` → `?v=54`, 2 January 2027): rebuilt
+`--mobile-only` with `_crop_resize_float(..., anti_alias=True)` (half-size
+Lanczos pre-filter + 2× supersampled float affine + Lanczos downsample) on
+`smooth_zoom` Act 1 and Act 3 to eliminate staircase tears on device lid
+diagonals reported by the operator. Master PNGs, `box` constants and `mob_crf`
+26 unchanged; MP4 715,637 bytes, duration 9.791667 s, poster 90,786 bytes;
+desktop `?v=37` byte-identical.
+
+- `hampstead-garden` (mobile `?v=55`): `hampstead_garden_hw_mob_4x.png`
   (1530×2720 `turn02` of `hamp-canon-mob-a1-v2-2027-01-02`, chain `1 → 2`) and
   Act 2 `hampstead_garden_mobile_4x.png` (1530×2720 `turn03` of
   `hamp-canon-mob-a2-v2-2027-01-02`, chain `1 → 3` — Turn 2 rejected outlier
@@ -170,6 +178,14 @@ Native mobile masters (`mob_hw_base` and `mob_base`):
   `(476.2, 995.2, 610.0, 1080.1)`, `mob_led` `(597.4, 1056.7)`, `mob_scr` `(108,
   679, 646, 982)`; recalibrated `ACT2_KEYBOARD_MOUSE` mob ROIs per §4.3. Both
   pass forensic CV single-chassis measurement.
+
+Mobile anti-aliasing fix (`?v=48` → `?v=55`, 2 January 2027): rebuilt
+`--mobile-only` with `_crop_resize_float(..., anti_alias=True)` on `smooth_zoom`
+Act 1 and Act 3 to eliminate staircase jaggies on the open Crittall door
+diagonal frames and garden diagonals (and device lid corners) reported by the
+operator. Master PNGs (hashes above unchanged), `hw_box` /`mob_hw_box`/`mob_box`
+and `mob_crf` 20 unchanged; MP4 1,566,673 bytes, duration 9.500000 s, poster
+127,796 bytes; desktop `?v=47` byte-identical.
 
 - `mayfair-evening`: `mayfair_evening_hw_mob_4x.png` (1530×2720 native 2K
   `conversation` `turn06_conversation_0.png` from session
@@ -225,8 +241,8 @@ hero (`hw_box` (512.5, 513.5, 828.5, 664.25) = **23.51%w ×
 `smooth_zoom` True, `desk_crf` 29, `ACT1_DESKTOP_BOX_TOP_MP4`
 978.1, live desktop `?v=37`). Mobile Act 1 uses
 `canary-mob-bright-act1-2027-01-02` Turn 7 (relit for 50% phone
-brightness plus soffit shadow balance; live mobile `?v=51` after the
-`mob_hw_box` correction rebuild, master PNGs unchanged).
+brightness plus soffit shadow balance; live mobile `?v=54` after the
+`mob_hw_box` correction and Lanczos anti-aliasing rebuild, master PNGs unchanged).
 
 Historical status below preserved for audit trail — the field 7b
 15% width target, the §4.1 Stage B 15% prompt, and §4.0 items 12–13's
@@ -770,7 +786,7 @@ Current-state brief rewritten 2 January 2027 under policy 8.
    natural contact shadow on desk, warm `halo` LED glow on single amber dot.
    `smooth_zoom` True, `zoom_sharpen_strong` True, `desk_crf` **31** (keeps
    brushed port/seam detail and sharp garden under 3.5 MB budget: desktop MP4
-   2,633,537 bytes), `mob_crf` **20** (mobile MP4 2,191,486 bytes).
+   2,633,537 bytes), `mob_crf` **20** (mobile MP4 1,566,673 bytes (Lanczos anti-aliased)).
 
 7. **Defects resolved (2 January 2027, Lease Archive only).** (a) *"Unnatural
    plain white triangle along to top"* on mobile Act 1 — eliminated by smooth
@@ -800,7 +816,7 @@ Current-state brief rewritten 2 January 2027 under policy 8.
    `check_hampstead_act_pair_proportions` audit lock and
    `ACT1_DESKTOP_BOX_TOP_MP4` 925.62 within <0.01 px of JS formula),
    `verify_site.py` pass. Verified live in Chromium desktop (1920×930) and
-   mobile (390×844) playing `?v=47` and `?v=48`.
+   mobile (390×844) playing `?v=47` and `?v=55`.
 
 10. **Generation notes.** Multi-turn `converse` on Google direct Nano Banana 3
     via `scripts/nb_hero_session.py` (policy 7, wire `previous_interaction_id`
@@ -812,6 +828,21 @@ Current-state brief rewritten 2 January 2027 under policy 8.
     `/tmp/opencode/real_device_refs/`) were passed ONLY as `--ref-image` prompts
     on `converse`; master PNGs are exact unmodified model outputs (zero Python
     compositing).
+
+Mobile smooth-zoom anti-aliasing update (2 January 2027, `?v=48` → `?v=55`):
+operator reported jagged 'tears' on diagonal edges on Canary Wharf and on the
+Lease Archive open-door garden background. Root cause was `_crop_resize_float`
+using `Image.transform(AFFINE, BICUBIC)` point-sampling (no area anti-aliasing).
+Fixed purely in the renderer via `anti_alias=True` on mobile `smooth_zoom`
+(half-size Lanczos pre-filter → 2× supersampled float affine BICUBIC → Lanczos
+downsample, exact float offset `vx0/2` with zero phase shift). Masters
+(`80fc86e8…`, `0382c425…`, `7ffa6a4a…`, `dc46644d…`), boxes, glow, callout
+and motion window math unchanged; verified on decoded MP4 frames and by
+independent critic (`ses_d28dd8f3effeeJyb9RTVDbXX8H` ACCEPT: door-frame
+Laplacian sharpness ratio 0.94–0.99 vs pre-fix, max horizontal reversal 0.0054
+px). Mobile rebuilt `--mobile-only` (`mob_crf` 20): MP4 1,566,673 bytes (1.57
+MB), duration 9.500 s, poster 127,796 bytes, URL `?v=55`; desktop stays `?v=47`
+.
 
 ---
 

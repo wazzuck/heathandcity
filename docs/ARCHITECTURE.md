@@ -99,7 +99,11 @@ The public static site centres on `index.html` and runs sequentially:
    brief LED pulse (`led_pulse_style: "single_brief"`) on both acts with
    `smooth_zoom` (sub-pixel float affine `_crop_resize_float`, continuous rail
    whip-pan `_whip_pan_continuous` and `_act1_mobile_smooth_crop` on mobile Act
-   1 to prevent crop-clamp lateral wobble); Medical Reporting uses a single
+   1 to prevent crop-clamp lateral wobble and Lanczos-prefiltered 2x
+   supersampled `_crop_resize_float` (`anti_alias=True`) on mobile
+   `smooth_zoom` so diagonal lid and open-door edges have zero tears
+   — Canary mobile `?v=54` and Lease Archive mobile `?v=55`);
+   Medical Reporting uses a single
    round warm-amber LED bead in the right vertical groove with the cream front
    panel blank (`pinpoint` glow, `led_ripples` False and `act2_led_glow` True —
    mobile Act 2 `?v=49` removes a prior double-LED defect and places `mob_led`
@@ -112,7 +116,7 @@ The public static site centres on `index.html` and runs sequentially:
    CV-verified slim chassis (`MOB_BOX` `(523.5, 1027.0, 733.5, 1097.0)`,
    `MOB_LED` `(560.12, 1081.09)` on mobile `?v=50`). Canary Wharf mobile Act 1
    uses `mob_hw_box` locked to true outer chassis bounds `(182.0, 940.0, 589.0,
-   1166.0)` (`?v=51` mobile). Across all five scenes, `ACT2_KEYBOARD_MOUSE` ROIs
+   1166.0)` (`?v=54` mobile). Across all five scenes, `ACT2_KEYBOARD_MOUSE` ROIs
    sit strictly on-object and pass pairwise non-overlap and
    `min_mouse_vs_ref_ratio` gates, and `verify_hero_image_consistency.py` locks
    CV-audited mobile geometry constants. Canary Wharf's mobile plates
