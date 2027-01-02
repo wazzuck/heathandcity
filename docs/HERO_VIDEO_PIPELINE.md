@@ -2661,3 +2661,56 @@ percent=72, threshold=1)`
 (`hero-hampstead-garden-desktop.mp4?v=39`)
   confirmed black steel framing, crisp zoomed background, keyboard and
   mouse in front of monitor in Act 2, and aligned UI/LED/callout.
+
+### Medical Reporting LED on metallic strip and pinpoint glow — 2 January
+2027 (`?v=41` desktop)
+
+- Operator reports (verbatim):
+  1. *"There are two leds on the act1 and act2 images of Medical Reporting.
+     Only the glowing LED on the right should be there."*
+  2. *"Also the first act has a tear shaped irregular glow. It makes it
+     looks like a drop of lava."*
+  3. Clarification on placement: *"Note that the only LED should be on the
+     vertical metallic strip on the right hand side of the box."*
+- Root causes:
+  - Act 1 had a dot on the cream panel at `(709, 601)` and an elongated
+    vertical slit on the right metallic trim strip at `(754, 600)`; builder
+    legacy `"halo"` glow plus concentric ripple rings on `hw_led` stretched
+    that slit into a tall teardrop / lava-drop glow.
+  - Act 2 had two dots at `(927, 585)` and `(950, 587)`.
+- Multi-turn `converse` on Google direct Nano Banana 3 (policy 7, wire-verified
+  `previous_interaction_id`, zero Python pixel compositing):
+  - Act 1 session `medical-led-act1-2027-01-02`: promoted chain `1 → 3 → 5 → 6`
+    (Turn 2 rejected and excluded; Turn 3 cleaned slit/left dot; Turn 5 `medium`
+    thinking placed one round LED on the metallic strip with cream panel
+    blank; Turn 6 native `4K` `converse` `5440×3060`, `role: conversation`).
+  - Act 2 session `medical-led-act2-2027-01-02`: promoted chain `1 → 2 → 3 →
+5 → 6`
+    (Turn 5 placed one round LED on metallic strip with cream panel blank;
+    Turn 6 native `4K` `converse` `5440×3060`, `role: conversation`).
+  - Measured on 4K: single round LED (`FWHM` width 3.71 vs height 3.21 logical
+    px on Act 1, 3.46 vs 3.21 on Act 2 — round bead, not a slit), cream front
+    panel clean. Both `verify_hero_lineage.py` runs exited **0** with 3 distinct
+    critic ACCEPT votes recorded on each exact SHA-256. Masters installed
+    byte-identically (SHA-256 verified). Original pre-fix masters backed up in
+    `~/.cache/heathandcity-hero-assets/upscaled_4x_bak_med_led_2027_01_02/`.
+- Glow and constants:
+  - `led_glow_style: "pinpoint"` and `led_ripples: False` on
+`harley-street-clinic`
+    (round core with small circular aura, no rings and no lava smear).
+  - Opt-in `act2_led_glow: True` on `harley-street-clinic` so that single
+    metallic-strip LED also glows in Act 2 on `desk_led` (default False on
+    all other scenes so their Act 2 stays unchanged).
+  - `hw_led = (755.67, 596.54)` and `desk_led = (947.6, 583.04)` on the vertical
+    metallic strip (both strictly inside `hw_box` and `desk_box`);
+    `hw_box = (570.5, 355.8, 772.06, 644.33)` and `desk_box` `(877, 481,
+956, 604)`
+    (`desk_scr` `(471, 267, 872, 495)` unchanged), `ACT1_DESKTOP_BOX_TOP_MP4
+= 677.71`.
+  - Rule recorded in rulebook §3.1 item 4 (single round LED on metallic strip,
+    cream panel blank) and `act2_led_glow` marker in
+    `verify_hero_image_consistency.py`.
+  - Rebuilt `--scene harley-street-clinic --desktop-only`: MP4 = 3,041,954 bytes
+    (3.04 MB < 3.5 MB); mobile unchanged (`?v=18`). Desktop URLs bumped to fresh
+    `?v=41` (never reusing the locally tested intermediate `?v=40` tag) and
+    `js/app.js` to `?v=20270102b`.

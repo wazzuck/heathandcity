@@ -350,7 +350,7 @@ function initCinemaOpener() {
     "canary-wharf-night": 978.1,
     "hampstead-garden": 989.64,
     "mayfair-evening": 824.29,
-    "harley-street-clinic": 676.19
+    "harley-street-clinic": 677.71
   };
 
   // Step 4: Desktop callout capital offset, in finished

@@ -1485,6 +1485,7 @@ def check_canary_single_brief_led_pulse(
         '"smooth_zoom": True',
         'def _crop_resize_float(',
         'def _whip_pan_continuous(',
+        '"act2_led_glow": True',
     ]
     for marker in required_markers:
         ok = marker in builder_text

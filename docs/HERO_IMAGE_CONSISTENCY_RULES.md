@@ -468,6 +468,25 @@ MP4s, compared side by side. Desktop Act 1 box shares:
    the lid without covering the box, LED glow on the
    physical LED, plumb mullions, and within-pair
    lighting and horizon continuity.
+   - Single clean round LED rule (operator, 2 January 2027,
+     `Medical Reporting` / `harley-street-clinic` — *"There
+     are two leds on the act1 and act2 images of Medical
+     Reporting. Only the glowing LED on the right should be
+     there"* and *"Also the first act has a tear shaped
+     irregular glow. It makes it looks like a drop of
+     lava"*, followed by clarification *"Note that the only
+     LED should be on the vertical metallic strip on the
+     right hand side of the box"*): on `harley-street-clinic`
+     BOTH desktop Act 1 and desktop Act 2 masters MUST have
+     a **completely clean, blank cream front panel** (zero
+     LEDs on the cream panel) and **only ONE round amber
+     status LED ON the vertical metallic trim strip** on
+     the right-hand side of the box (round bead — never an
+     elongated vertical slit). Glow MUST use
+     `led_glow_style: "pinpoint"` and `led_ripples: False`
+     with `hw_led` / `desk_led` on the exact centre of that
+     round metallic-strip LED so no ring halo or lava-drop
+     smear appears.
 5. Desktop Act 2 benchmark at `t=4.72 s`: the
    `city-office` monitor sits centred, waking with a
    white UI; `DESK_SCR` takes 22.8% of master width by

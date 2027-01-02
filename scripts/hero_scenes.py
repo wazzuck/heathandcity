@@ -255,7 +255,9 @@ NEW_SCENES: Dict[str, dict] = {
         "orig_mob_size": (756, 1344),
         "desk_scr": (471, 267, 872, 495),
         "desk_box": (877, 481, 956, 604),
-        "desk_led": (927.0, 589.0),
+        # Single clean round amber LED on the vertical metallic
+        # trim strip on right side (cream panel blank; operator 2 Jan 2027).
+        "desk_led": (947.6, 583.04),
         "mob_scr": (188, 724, 567, 942),
         "mob_box": (506, 961, 571, 1080),
         "mob_led": (544.0, 1064.0),

@@ -2417,6 +2417,23 @@
        `ACT1_DESKTOP_BOX_TOP_MP4` (`989.64`); mobile unchanged (`?v=18`).
        All checkers and live browser checks pass.
 
+151. **Medical Reporting single metallic-strip LED and pinpoint glow
+     (`?v=41` desktop, 2 January 2027):**
+     - Operator: only one glowing LED on right side, and it must sit ON the
+       vertical metallic trim strip on the right side of the box (cream
+       front panel completely blank); remove the tear-shaped "drop of
+       lava" glow on Act 1. Also remove the extra LED on Act 2.
+     - Regenerated via chained `converse` on Google direct (chains `1→3→5→6`
+       and `1→2→3→5→6`, all native `conversation` 4K turns, rejected and
+       sibling branches excluded; both passed `verify_hero_lineage.py`
+       exit 0 with 3 critic ACCEPTs each). Installed byte-identically.
+     - `hw_led` `(755.67, 596.54)` and `desk_led` `(947.6, 583.04)` on the
+       metallic strip; `led_glow_style` `pinpoint`, `led_ripples` False,
+       opt-in `act2_led_glow` True (default False elsewhere).
+       `ACT1_DESKTOP_BOX_TOP_MP4`
+       `677.71`, desktop `?v=41` (MP4 3.04 MB), mobile unchanged (`?v=18`).
+       All checkers and live Chromium checks pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

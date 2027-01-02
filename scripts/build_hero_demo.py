@@ -397,8 +397,17 @@ TWO_SHOT_SCENES = {
     "harley-street-clinic": {
         "hw_base": "harley_street_clinic_hw_hero_4x.png",
         "orig_hw_size": (1344.0, 756.0),
-        "hw_box": (570.0, 355.0, 772.0, 646.0),
-        "hw_led": (756.0, 602.0),
+        # Single clean round amber LED on right of cream front face
+        # (operator 2 Jan 2027: remove second left LED and the elongated
+        # vertical slit on bevel that caused a "drop of lava" glow).
+        # LED on vertical metallic trim strip on right of box
+        # (operator 2 Jan 2027: cream panel completely blank; only
+        # one round LED on the metallic strip, round pinpoint glow).
+        "hw_box": (570.5, 355.8, 772.06, 644.33),
+        "hw_led": (755.67, 596.54),
+        "led_glow_style": "pinpoint",
+        "led_ripples": False,
+        "act2_led_glow": True,
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (431.0, 911.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
@@ -4588,11 +4597,14 @@ def _build_two_shot_scene_videos(
                 t = k / 46.0
                 z = smootherstep((k - 1) / 45.0)
                 wake = min(1.0, t / (18.0 / 46.0))
-                lg = (
-                    _single_brief_curve(k - 1, 0, 45, 14, 0.12)
-                    if pulse_style == "single_brief"
-                    else 0.0
-                )
+                if hw_cfg.get("act2_led_glow", False) and pulse_style != "single_brief":
+                    lg = 0.85 * ease_in_out_cubic(min(1.0, k / 14.0))
+                else:
+                    lg = (
+                        _single_brief_curve(k - 1, 0, 45, 14, 0.12)
+                        if pulse_style == "single_brief"
+                        else 0.0
+                    )
                 fr = comp_room_desk(
                     desk_idle, z, wake, sharpen=False, led_glow=lg
                 )
@@ -4611,11 +4623,14 @@ def _build_two_shot_scene_videos(
             # 3. Act 2 (18f): full uncropped room + screen wake.
             for i in range(1, 19):
                 t = i / 18.0
-                lg = (
-                    _single_brief_curve(i - 1, 0, 45, 14, 0.22)
-                    if pulse_style == "single_brief"
-                    else 0.0
-                )
+                if hw_cfg.get("act2_led_glow", False) and pulse_style != "single_brief":
+                    lg = min(1.0, 0.85 * ease_in_out_cubic(t)) if t < 0.8 else 0.85
+                else:
+                    lg = (
+                        _single_brief_curve(i - 1, 0, 45, 14, 0.22)
+                        if pulse_style == "single_brief"
+                        else 0.0
+                    )
                 fr = comp_room_desk(
                     desk_idle, 0.04 * t, t, sharpen=(i >= 14), led_glow=lg
                 )
@@ -4626,11 +4641,14 @@ def _build_two_shot_scene_videos(
             # 4. Act 3 (28f): single glide into 60% sweet-spot.
             for i in range(1, 29):
                 z = 0.04 + 0.96 * ease_in_out_cubic(i / 28.0)
-                lg = (
-                    _single_brief_curve(17 + i, 0, 45, 14, 0.22)
-                    if pulse_style == "single_brief"
-                    else 0.0
-                )
+                if hw_cfg.get("act2_led_glow", False) and pulse_style != "single_brief":
+                    lg = 0.85
+                else:
+                    lg = (
+                        _single_brief_curve(17 + i, 0, 45, 14, 0.22)
+                        if pulse_style == "single_brief"
+                        else 0.0
+                    )
                 _write_frames(
                     proc,
                     comp_room_desk(desk_idle, z, 1.0, sharpen=False, led_glow=lg),
