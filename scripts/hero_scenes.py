@@ -160,9 +160,12 @@ NEW_SCENES: Dict[str, dict] = {
         "mob_base": "hampstead_garden_mobile_4x.png",
         "orig_desk_size": (1344, 756),
         "orig_mob_size": (756, 1344),
-        "desk_scr": (502, 328, 841, 520),
-        "desk_box": (754, 567, 864, 617),
-        "desk_led": (848.0, 602.0),
+        # Pair-matched Hampstead Act 2 on new black-steel + plaster
+        # room (turn10 of hampstead-door-frames-2027-01-01, 5440x3060;
+        # logical 1344x756 coordinates). Keyboard + mouse in front.
+        "desk_scr": (498.0, 333.0, 843.0, 529.0),
+        "desk_box": (874.0, 528.0, 1047.0, 607.0),
+        "desk_led": (1033.0, 581.0),
         "mob_scr": (108, 679, 646, 982),
         "mob_box": (475, 1008, 610, 1066),
         "mob_led": (590.0, 1052.0),

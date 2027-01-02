@@ -2597,3 +2597,67 @@ canary-wharf-night --mobile-only`:
   Playwright Chromium on Accounts & FX at 1920×930 confirmed
   `hero-office-desktop.mp4?v=38` playback with the visible lid surface,
   aligned callout/headline and clean mug/LED placement.
+
+### Hampstead (Lease Archive) door framing and desktop zoom sharpness — 2
+January 2027 (`?v=39` desktop)
+
+- Operator: *"The lease archive photos seems to have pine door frames. I'm
+  not sure if that would master sense and they should be something more
+  appropriate for this type of door. Look at similar photos to find out
+  what this should be and then re do the photos. Note also that the zoomed
+  in photo looks a bit low rez on the desktop version."*
+- Reference research: real London Crittall / black steel glazed French door
+  installations pair the black steel doors with matching slim matte-black
+  powder-coated steel perimeter frames and smooth plaster wall returns and
+  ceilings — not chunky bare yellow pine posts and exposed pine beams.
+  Also used a real Pexels photograph (`13915491`, white climbing roses on
+  an English brick wall) strictly as a texture/focus reference in
+  `converse` so foliage and brick render with fine photographic detail.
+- Multi-turn lineage (policy 7, Google direct `converse`, wire-verified
+  `previous_interaction_id` on every non-root turn; session
+`~/.cache/heathandcity-hero-assets/sessions/hampstead-door-frames-2027-01-01/`):
+  - Act 1 master: `turn09_conversation_0.png` (`5440×3060` native `4K`
+    `conversation`, chain `1 → 2 → 4 → 9`, rejected Turn 3 excluded).
+  - Act 2 master: `turn10_conversation_0.png` (`5440×3060` native `4K`
+    `conversation`, chain `1 → 2 → 4 → 10`). Both generated with high
+    `thinking_level` and real-photograph texture reference.
+  - Pair continuity measured by critics: desk back edge at **72.61%** on
+    both Act 1 and Act 2 (identical row), all mullion/jamb/pillar positions
+    match to **0.00pp** difference — zero wall/desk jump at whip-pan.
+  - Both masters passed `verify_hero_lineage.py` with exit 0 (3 distinct
+    critic session ACCEPT votes recorded on each exact SHA-256 hash).
+  - Masters installed byte-identically (SHA-256 verified against
+    `session.json`); pre-pine backups in
+`~/.cache/heathandcity-hero-assets/upscaled_4x_bak_hampstead_pine_2027_01_02/`.
+- Constants and builder changes:
+  - `TWO_SHOT_SCENES["hampstead-garden"]`: `hw_box = (500.05, 519.56,
+846.92, 642.6)`
+    (25.81%w × 16.27%h, centre x 50.11%, bottom 85.00%), `hw_led = (825.67,
+581.33)`.
+  - `NEW_SCENES["hampstead-garden"]` (`hero_scenes.py`): `desk_scr = (498.0,
+333.0, 843.0, 529.0)`
+    (aspect 1.76), `desk_box = (874.0, 528.0, 1047.0, 607.0)`, `desk_led =
+(1033.0, 581.0)`.
+  - `ACT1_DESKTOP_BOX_TOP_MP4["hampstead-garden"] = 989.64` in `js/app.js`
+    (`519.56 × 1440 / 756`).
+  - `ACT2_KEYBOARD_MOUSE["hampstead-garden"]["desk"]` updated to the new
+    keyboard/mouse ROIs (`(486, 647, 846, 698)`, `(881, 649, 915, 696)`,
+    `wood_ref (486, 706, 846, 720)`); cross-scene keyboard/mouse gate passes.
+  - `smooth_zoom: True` (sub-pixel float affine crops, continuous rail
+    whip-pan, single 46-frame smootherstep glide — verified duration stays
+    `9.833333 s` / 236 frames and `ACT1_WAKE_FADE` `[3.79, 4.29]` passes)
+    and opt-in `zoom_sharpen_strong: True` (`UnsharpMask(radius=1.1,
+percent=72, threshold=1)`
+    on desktop room frames; default False for all other scenes so other
+    scenes remain bit-identical).
+  - `desk_crf` set to **27**: desktop MP4 is **3,345,299 bytes (3.35 MB <
+3.5 MB cap)**.
+  - Mobile masters and mobile MP4/poster untouched (`?v=18`). Desktop
+    poster/video URLs bumped to fresh `?v=39` in `index.html`; `js/app.js`
+    bumped to `?v=20270102a`.
+- Verified: `verify_hero_image_consistency.py` `RESULT: PASS`,
+  `verify_site.py` pass, `verify_no_private_data.py` clean, and live
+  Playwright Chromium on Lease Archive
+(`hero-hampstead-garden-desktop.mp4?v=39`)
+  confirmed black steel framing, crisp zoomed background, keyboard and
+  mouse in front of monitor in Act 2, and aligned UI/LED/callout.

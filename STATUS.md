@@ -2401,6 +2401,22 @@
        (MP4 3.34 MB < 3.5 MB, 10.375s), desktop `?v=38` and
        `js/app.js?v=20270101d`. All checkers and live browser checks pass.
 
+150. **Lease Archive (`hampstead-garden`) door framing and zoom sharpness
+     (`?v=39` desktop, 2 January 2027):**
+     - Replaced bare yellow pine door frames and ceiling beams with slim
+       matte-black Crittall-style steel framing and off-white plaster
+       returns and ceiling (matching real black steel glazed door
+       installations). Added keyboard and mouse in front of monitor.
+     - Sharper zoomed desktop view via deep-focus botanical/brick texture
+       reference in 4K `converse` plus `smooth_zoom` and opt-in
+       `zoom_sharpen_strong` on this scene (`desk_crf` 27, MP4 3.35 MB).
+     - Both 4K `converse` masters passed `verify_hero_lineage.py` exit 0
+       with 3 critic ACCEPTs each and identical background alignment
+       (desk back edge 72.61% on both). Synced `hw_box`, `hw_led`,
+       `desk_scr`, `desk_box`, `desk_led`, `ACT2_KEYBOARD_MOUSE` and
+       `ACT1_DESKTOP_BOX_TOP_MP4` (`989.64`); mobile unchanged (`?v=18`).
+       All checkers and live browser checks pass.
+
 ## 2. Next
 
 1. **URGENT (21 November 2026): purge the website repository

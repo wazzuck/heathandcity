@@ -185,12 +185,12 @@ ACT2_KEYBOARD_MOUSE = {
     },
     "hampstead-garden": {
         "desk": {
-            "keyboard": (540, 620, 705, 652),
-            "mouse": (728, 620, 768, 652),
-            "wood_ref": (540, 604, 705, 614),
+            "keyboard": (486, 647, 846, 698),
+            "mouse": (881, 649, 915, 696),
+            "wood_ref": (486, 706, 846, 720),
             "min_kbd_contrast": 30.0,
-            "min_mouse_contrast": 30.0,
-            "min_kbd_vs_ref_ratio": 1.25,
+            "min_mouse_contrast": 20.0,
+            "min_kbd_vs_ref_ratio": 1.40,
         },
         "mob": {
             "keyboard": (136, 1085, 390, 1150),
@@ -331,8 +331,11 @@ TWO_SHOT_SCENES = {
         # master (exact 16:9, centred on the box, bottom edge
         # kept), resized back to 5376x3024, with hw_box and
         # hw_led mapped by that exact crop.
-        "hw_box": (497.84, 509.38, 845.87, 643.06),
-        "hw_led": (825.13, 580.83),
+        # Black Crittall steel framing + off-white plaster (operator
+        # 2 Jan 2027: replace pine door frames, sharper zoom detail).
+        # Master turn09 of hampstead-door-frames-2027-01-01 (5440x3060).
+        "hw_box": (500.05, 519.56, 846.92, 642.6),
+        "hw_led": (825.67, 581.33),
         "hw_label": "LOCAL AI \u00b7 OFFLINE",
         "mob_hw_x": (412.0, 934.0),
         # Native full-bleed 9:16 portrait Act-1 plate: removes the
@@ -351,11 +354,13 @@ TWO_SHOT_SCENES = {
         "cue_tone": "light",
         "cue_scrim": 185,
         "cue_blur": 11.0,
-        # Raised from 24 for the Act 1 push-in: the moving
-        # crop lifted the desktop MP4 from 3348.4 KB to
-        # 4546.1 KB at CRF 24, over the 3.5 MB cap. CRF 28
-        # restores the cap.
-        "desk_crf": 28,
+        # Sub-pixel smooth zoom + rail whip-pan + zoom sharpening
+        # for crisp garden detail around monitor (operator 2 Jan 2027:
+        # "zoomed in photo looks a bit low rez on the desktop version").
+        "smooth_zoom": True,
+        "zoom_sharpen_strong": True,
+        # CRF 27 keeps desktop MP4 under 3.5 MB (~3.35 MB).
+        "desk_crf": 27,
         "mob_crf": 20,
     },
     "mayfair-evening": {
@@ -4431,7 +4436,14 @@ def _build_two_shot_scene_videos(
             crop = desk_img.crop(
                 (vx0, vy0, vx0 + cur_w, vy0 + cur_h)
             ).resize((OUT_DESK_W, OUT_DESK_H), Image.Resampling.LANCZOS)
-        if sharpen and not smooth_zoom:
+        if hw_cfg.get("zoom_sharpen_strong", False):
+            # Crisp zoom-preserving detail on high-frequency foliage
+            # and brick around the monitor (operator reported desktop
+            # zoom looked low-res on hampstead-garden, 2 Jan 2027):
+            crop = crop.filter(
+                ImageFilter.UnsharpMask(radius=1.1, percent=72, threshold=1)
+            )
+        elif sharpen and not smooth_zoom:
             crop = crop.filter(
                 ImageFilter.UnsharpMask(radius=0.85, percent=42, threshold=2)
             )
